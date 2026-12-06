@@ -194,16 +194,49 @@ The smallest touch target of a control is `--s-target` (44px for a fine pointer,
 
 ### The canvas
 
-The app is one whole canvas with no edges, and the screen is only a window onto it. Every view has a place on the canvas,
-a `Standard.Place` (`x` runs in the reading direction, `y` runs down the page; the unit is one step on the app's own map, for example its lines and stations).
-A view change is the window moving:
+The app is one whole canvas with no edges, and the screen is only a window onto it. Every route has a place on the canvas,
+and a view change is the window moving from one to another:
 
 ```ts
 Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Standard.travel(placeOf($.model.route), placeOf(route)))
+  $.evolve({ route }).viewTransition(Standard.travel(AppRoute, $.model.route, route))
 ```
 
-`Standard.travel` returns `forward` / `back` combined with `down` / `up` (for the same place it returns an empty array).
+`Standard.travel` takes the route table (a `Route.union` of `effect/ui`) and two of its routes, and returns `forward` / `back` combined with `down` / `up`
+(for the same place it returns an empty array). The app does not say where a route is; the table does, so the addresses have to be written the way the canvas is drawn:
+
+An address is `/section/page`, and under a page whatever is under it:
+
+- **The section, along the line of reading**: the first segment. Sections lie in the order the table first names them: from `/read/…` to `/settings/…` is forward.
+- **The page, down the page**: the second segment. The pages of a section lie in the order the table declares them, and every section starts at the top.
+  So from the second page of one section to the fifth of another is forward and down, at 45 degrees, and to the first of another forward and up.
+- **Under a page, forward again**: each segment after the second is a step forward from its page: `/read/topics/:id` is straight along from `/read/topics`,
+  and a checkout that follows the basket is `/order/basket/checkout`. Params that follow one another are one step between them.
+- **Params in order**: a `Schema.Literals` param takes a place for each literal, in the order they are given. A param of any other Schema takes one place, and two of its values
+  are in the order a list of them would be read in: numbers as numbers, `B9` before `B10`, `2026-11-24` before `2026-12-02`.
+  So a post that should lie in the order of its date is `/read/latest/:date/:id`.
+- **`/` is not a place**: redirect it to the first page, with `Route.redirect("/", …)`.
+
+Addresses written like that are not always the ones people expect: `/`, `/posts/:id`, `/settings`. For those, draw the canvas by hand, once, with `Standard.canvas`,
+and leave the addresses as they are:
+
+```ts
+const Canvas = Standard.canvas(BlogRoute, [
+  // A section: its pages from the top down, and under a page what is a step forward from it.
+  [{ at: "Latest", under: ["Post"] }, "Archive", { at: "Topics", under: ["Topic"] }],
+  ["Saved", "Write"],
+  ["Display"]
+])
+
+Navigated: ($, { route }) =>
+  $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))
+```
+
+The sections lie along the line of reading, the pages of each down the page from its top, and what is `under` a page a step forward from it, listed downwards.
+A place is the tag of a route, for all its addresses (in the order of their params, as above), or a route, for one address: `BlogRoute.Post({ params: { id } })`.
+An address is at the place that names it, and failing that at the place of its tag. Every route but the catch-all has to be on the canvas, or `canvas` throws.
+A canvas that depends on the Model, such as the posts there are, is drawn in `update`.
+
 You do not need to mark which part will move: what moves is the screen seen in the window. The old screen and the new one slide past end to end, over a distance of one window,
 wherever the page is scrolled to. Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`.
 **Nothing fades**: state changes instantly, and position really moves.
@@ -441,7 +474,7 @@ s.page({ accent },
 ```
 
 - **The brand mark**: when `brand: { name, icon?, src?, colour? }` is given, the mark and the name of the app come first in the first level. They replace the hamburger button (the `menu` icon), and the brand itself is the button that opens and closes the navigator. The mark can be an image or an icon; when neither is given it is a block of colour (in `colour` if that is given, otherwise in the accent). A divider separates it from the groups after it. When the sidebar is closed, only the mark is left. The bottom bar (and so every narrow window) has no brand mark and no divider.
-- **The back button**: with `back: { label, onPress, disabled?, travel? }`, an arrow sits in the corner where the page starts, before the brand mark. Give it as `travel` what `Standard.travel(here, before)` returns for this page and the one that back goes to, and the arrow points the way the window will move: up, down, back along the line, or diagonally. In a change of page that moves the window, the arrow leaves with the old page, clipped by its button, and the new page's arrow comes in from the opposite edge already turned (the button has the view-transition name `s-ui-navigator-back`). When the page changes without the window moving, the arrow turns where it is, the short way round. Without `travel` it points back along the line.
+- **The back button**: with `back: { label, onPress, disabled?, travel? }`, an arrow sits in the corner where the page starts, before the brand mark. Give it as `travel` what `Standard.travel(Routes, here, before)` or `Canvas.travel(here, before)` returns for this page and the one that back goes to, and the arrow points the way the window will move: up, down, back along the line, or diagonally. In a change of page that moves the window, the arrow leaves with the old page, clipped by its button, and the new page's arrow comes in from the opposite edge already turned (the button has the view-transition name `s-ui-navigator-back`). When the page changes without the window moving, the arrow turns where it is, the short way round. Without `travel` it points back along the line.
 - **Closing and opening**: normally only the first level shows. Pressing the hamburger button (sidebar, top bar) or any group opens it; pressing the selected group closes it, and this is how the bottom bar is closed. Pressing a group only changes what the second level shows. It does not navigate to a page, and it is the Model that opens the pane in the same `onShow`.
 - **Docked (`docked`)**: when open it takes up space in the page, and its edge moves as it opens and closes. On a page change it stays open, and the page moves as a whole screen.
 - **Sheet (`sheet`)**: when open it takes up no space. The window moves over to it, and the sheet slides in by as much as the page slides away: the sidebar goes sideways, the bottom bar goes up. The bottom bar is always a sheet.
@@ -461,7 +494,7 @@ s.page({ accent },
 
 **Nothing fades.** State changes instantly; a thing whose position changes moves over as a whole block, so that the eye can follow it.
 
-- **A view change is the window moving on the canvas**: every view has a `Standard.Place`, and `Standard.travel(from, to)` computes the direction (which may be diagonal). What moves is the screen seen in the window (wherever the page is scrolled to); the old one and the new one slide past end to end, over a distance of one window; `navigator` and `toasts` stay in place.
+- **A view change is the window moving on the canvas**: every route has a place, and `Standard.travel(Routes, from, to)` computes the direction from the route table alone, or `Standard.canvas(Routes, sections).travel(from, to)` from a canvas drawn by hand (it may be diagonal). What moves is the screen seen in the window (wherever the page is scrolled to); the old one and the new one slide past end to end, over a distance of one window; `navigator` and `toasts` stay in place.
 - **A sheet is not an overlay**: `sheet` is the neighbouring place on the canvas. When it opens the window moves over to it, and the sheet slides in by as much as the page slides away. Nothing is dimmed and nothing is covered.
 - **The large buttons at the bottom of a dialog**: when `dialog` is given `actions` (a list; `tile` takes the same one), the answers are large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The others come before it, and are one step darker or lighter than the ground of the dialog. When there is only one button, it fills the bottom from edge to edge.
 - **A dialog pushes what is behind it further back**: when `dialog` is open, a thin backdrop in the colour of the page's ground is laid over the page. In the light scheme this makes what is behind lighter (whiter), and in the dark scheme darker. The backdrop and the dialog appear and disappear together, and they do not fade.

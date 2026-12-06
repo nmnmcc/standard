@@ -104,20 +104,24 @@ const hrefOf = (route: BankRoute): Option.Option<string> =>
     NotFound: () => Option.none()
   })
 
-/** Where a page is on the canvas: as far down it as the page is down the navigator. */
-const placeAt = (model: Model, route: BankRoute): Standard.Place => ({
-  x: 0,
-  y: pipe(
-    hrefOf(route),
-    Option.flatMap((href) => Array.findFirstIndex(groups(model).flatMap((group) => group.links), (link) => link.href === href)),
-    Option.getOrElse(() => 0)
-  )
-})
+/**
+ * The canvas, drawn the way the navigator is: its groups along the line,
+ * and the places of each from the top down. The addresses are the ones
+ * people expect, and say none of this, so it is said here. The accounts
+ * and the cards are in the order the route table has their ids in.
+ */
+const Canvas = Standard.canvas(BankRoute, [
+  ["Overview", "Insights"],
+  ["Account", "Goals"],
+  ["Transfer", "Payees", "Scheduled"],
+  ["Card"],
+  ["Profile", "Security", "Display", "Help"]
+])
 
 /** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
 const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
   const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Standard.travel(placeAt(model, model.route), placeAt(model, before))
+  return before === undefined ? [] : Canvas.travel(model.route, before)
 }
 
 const blankDraft = { from: "everyday", to: "", amount: "", reference: "", date: Data.today, repeat: false }
@@ -209,7 +213,7 @@ const BankLogic = Component.define({
         // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
         // A menu along the top closes, which moves nothing.
         : arrived.evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
-          .viewTransition(Standard.travel(placeAt($.model, $.model.route), placeAt($.model, route)))
+          .viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

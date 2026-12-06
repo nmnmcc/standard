@@ -87,20 +87,23 @@ const hrefOf = (route: EstateRoute): Option.Option<string> =>
     NotFound: () => Option.none()
   })
 
-/** Where a page is on the canvas: as far down it as its place is down the navigator, and a home is one step along from the search. */
-const placeAt = (route: EstateRoute): Standard.Place => ({
-  x: route._tag === "Home" ? 1 : 0,
-  y: pipe(
-    hrefOf(route),
-    Option.flatMap((href) => Array.findFirstIndex(groups().flatMap((group) => group.links), (link) => link.href === href)),
-    Option.getOrElse(() => 0)
-  )
-})
+/**
+ * The canvas, drawn the way the navigator is: its groups along the line,
+ * and the places of each from the top down. A home is a step along from
+ * the search, in the order the search lists them. The addresses are the
+ * ones people expect, and say none of this, so it is said here.
+ */
+const Canvas = Standard.canvas(EstateRoute, [
+  [{ at: "Search", under: [...Data.listings.map((home) => EstateRoute.Home({ params: { id: home.id } })), "Home"] }, "Saved"],
+  ["Viewings", "Agents"],
+  ["Valuation", "Mortgage"],
+  ["Alerts", "Display"]
+])
 
 /** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
 const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
   const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Standard.travel(placeAt(model.route), placeAt(before))
+  return before === undefined ? [] : Canvas.travel(model.route, before)
 }
 
 const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: Schema.String } }, ({ text, what }) =>
@@ -173,7 +176,7 @@ const EstateLogic = Component.define({
         // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
         ? arrived.evolve({ pane: null })
         // The navigator stays, and the window moves over the canvas: down and up between places, along to a home and back.
-        : arrived.viewTransition(Standard.travel(placeAt($.model.route), placeAt(route)))
+        : arrived.viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

@@ -7,7 +7,7 @@ import { language } from "./pages/language.ts"
 import { reference } from "./pages/reference.ts"
 import { DocsRoute } from "./routes.ts"
 
-/** Every page, in the order the navigator lists them: top to bottom. The canvas runs the same way. */
+/** Every page, in the order the navigator lists them: group by group, top to bottom. */
 const pages: ReadonlyArray<Page> = [...language, ...components, ...reference]
 
 /** Each group has a colour. It is the colour of its name in the navigator when the group is shown, of its place there, and of the header of its pages. */
@@ -30,8 +30,17 @@ const iconOf = (group: Group): Standard.Icon =>
     Match.exhaustive
   )
 
-const href = (page: Page): string =>
-  page.slug === "" ? DocsRoute.Home.href() : DocsRoute.Doc.href({ params: { slug: page.slug } })
+const routeOf = (page: Page): DocsRoute =>
+  page.slug === "" ? DocsRoute.Home() : DocsRoute.Doc({ params: { slug: page.slug } })
+
+const href = (page: Page): string => DocsRoute.print(routeOf(page))
+
+/**
+ * The canvas, drawn the way the navigator is: the groups along the line,
+ * and the pages of each from the top down. The addresses say none of this,
+ * every page being `/docs/` and its name, so it is said here.
+ */
+const Canvas = Standard.canvas(DocsRoute, Group.literals.map((group) => pages.filter((page) => page.group === group).map(routeOf)))
 
 const indexOf = (route: DocsRoute): Option.Option<number> =>
   pipe(
@@ -43,13 +52,10 @@ const indexOf = (route: DocsRoute): Option.Option<number> =>
     Option.flatMap((slug) => Array.findFirstIndex(pages, (page) => page.slug === slug))
   )
 
-/** Where a page is on the canvas: as far down it as the page is down the navigator. */
-const placeAt = (route: DocsRoute): Standard.Place => ({ x: 0, y: Option.getOrElse(indexOf(route), () => 0) })
-
 /** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
 const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
   const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Standard.travel(placeAt(model.route), placeAt(before))
+  return before === undefined ? [] : Canvas.travel(model.route, before)
 }
 
 /**
@@ -75,9 +81,9 @@ const DocsLogic = Component.define({
       $.model.pane === "sheet"
         // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
         ? $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
-        // The window moves down the canvas to a later page, and up it to an earlier one. A docked navigator stays as it is; a menu closes, which moves nothing.
+        // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is; a menu closes, which moves nothing.
         : $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: (pane) => (pane === "menu" ? null : pane) })
-          .viewTransition(Standard.travel(placeAt($.model.route), placeAt(route))),
+          .viewTransition(Canvas.travel($.model.route, route)),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.

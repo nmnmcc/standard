@@ -46,7 +46,10 @@ export const transfer = (s: S, model: Model): Page => {
             s.row(
               { gap: 2 },
               s.button({ icon: "add", onClick: Message.StartedAgain() }, "Make another payment"),
-              s.text("body", s.link({ href: BankRoute.Account.href({ params: { id: draft.from } }) }, "See it in the account"))
+              ...Option.match(from, {
+                onNone: () => [],
+                onSome: (entry) => [s.text("body", s.link({ href: BankRoute.Account.href({ params: { id: entry.id } }) }, "See it in the account"))]
+              })
             )
           )
         )

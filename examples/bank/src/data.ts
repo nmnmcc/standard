@@ -5,8 +5,16 @@ import { Array, DateTime, Option, pipe, Schema } from "effect"
 export const Rappen = Schema.Int
 export type Rappen = typeof Rappen.Type
 
+/** The accounts there are, in the order they are listed. The route table has them in it, so a change of account moves the window down that list or up it. */
+export const AccountId = Schema.Literals(["everyday", "savings", "household"])
+export type AccountId = typeof AccountId.Type
+
+/** And the cards. */
+export const CardId = Schema.Literals(["debit", "credit", "joint"])
+export type CardId = typeof CardId.Type
+
 export const Account = Schema.Struct({
-  id: Schema.String,
+  id: AccountId,
   name: Schema.String,
   kind: Schema.Literals(["Current account", "Savings account", "Joint account"]),
   iban: Schema.String,
@@ -59,7 +67,7 @@ export const Order = Schema.Struct({
 export type Order = typeof Order.Type
 
 export const Card = Schema.Struct({
-  id: Schema.String,
+  id: CardId,
   name: Schema.String,
   kind: Schema.Literals(["Debit", "Credit"]),
   account: Schema.String,

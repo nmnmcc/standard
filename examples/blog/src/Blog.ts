@@ -93,20 +93,30 @@ const hrefOf = (route: BlogRoute): Option.Option<string> =>
     NotFound: () => Option.none()
   })
 
-/** Where a page is on the canvas: as far down it as its place is down the navigator, and a page under another is one step along from it. */
-const placeAt = (model: Model, route: BlogRoute): Standard.Place => ({
-  x: route._tag === "Post" || route._tag === "Topic" || route._tag === "Author" ? 1 : 0,
-  y: pipe(
-    hrefOf(route),
-    Option.flatMap((href) => Array.findFirstIndex(groups(model).flatMap((group) => group.links), (link) => link.href === href)),
-    Option.getOrElse(() => 0)
-  )
-})
+/**
+ * The canvas, drawn the way the navigator is: its groups along the line,
+ * and the places of each from the top down. An article is a step along
+ * from the latest, a topic from the topics and an author from the authors,
+ * each in the order its list has it. The addresses are the ones people
+ * expect, and say none of this, so it is said here: in `update`, because
+ * the articles there are is the Model's to say.
+ */
+const canvasOf = (model: Model) =>
+  Standard.canvas(BlogRoute, [
+    [
+      { at: "Latest", under: [...all(model).map((post) => BlogRoute.Post({ params: { id: post.id } })), "Post"] },
+      "Archive",
+      { at: "Topics", under: [...Data.Topic.literals.map((id) => BlogRoute.Topic({ params: { id } })), "Topic"] }
+    ],
+    ["Saved", "Write"],
+    [{ at: "Authors", under: [...Data.authors.map((author) => BlogRoute.Author({ params: { id: author.id } })), "Author"] }, "Newsletter"],
+    ["Display"]
+  ])
 
 /** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
 const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
   const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Standard.travel(placeAt(model, model.route), placeAt(model, before))
+  return before === undefined ? [] : canvasOf(model).travel(model.route, before)
 }
 
 const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: Schema.String } }, ({ text, what }) =>
@@ -207,7 +217,7 @@ const BlogLogic = Component.define({
         // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
         ? arrived.evolve({ pane: null })
         // The navigator stays, and the window moves over the canvas: down and up between places, along to a page under one and back.
-        : arrived.viewTransition(Standard.travel(placeAt($.model, $.model.route), placeAt($.model, route)))
+        : arrived.viewTransition(canvasOf($.model).travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

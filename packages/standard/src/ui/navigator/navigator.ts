@@ -184,7 +184,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         readonly disabled?: boolean
         /**
          * The way the window will move when it is pressed: what
-         * `Standard.travel` makes of this place and the one it goes back
+         * `Standard.travel` makes of this route and the one it goes back
          * to. The arrow points that way, and turns to it, the short way
          * round, when it changes. Without one, or with no way at all, it
          * points back along the line of reading.

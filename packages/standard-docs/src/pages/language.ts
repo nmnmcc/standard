@@ -188,10 +188,24 @@ export const Unread = Ui.component(Logic, (s, on) =>
       example(
         s,
         "The window moves",
-        `// in update: the way from where the window was to where it is going
+        `// the route table is the map: /section/page, and under a page what is under it
+const AppRoute = Route.union({
+  Inbox: Route.make("/mail/inbox"),
+  Message: Route.make("/mail/inbox/:id", { params: { id: Schema.String } }),
+  Sent: Route.make("/mail/sent"),
+  Display: Route.make("/settings/display")
+})
+
+// in update: the way from the route the window was at to the one it is going to
 Navigated: ($, { route }) =>
   $.evolve({ route })
-    .viewTransition(Standard.travel(placeOf($.model.route), placeOf(route)))
+    .viewTransition(Standard.travel(AppRoute, $.model.route, route))
+
+// or keep the addresses people expect, and draw the canvas by hand
+const Canvas = Standard.canvas(AppRoute, [
+  [{ at: "Inbox", under: ["Message"] }, "Sent"],  // a section: its pages, top to bottom
+  ["Display"]
+])
 
 // in the view: nothing to mark. What is in the window moves, and the navigator stays
 s.page({},
@@ -439,10 +453,10 @@ s.page({},
       example(
         s,
         "A change of view travels",
-        `// in update: say which way the new view lies
+        `// in update: the canvas says which way the new view lies
 Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Standard.travel(placeOf($.model.route), placeOf(route)))`,
-        s.text("body", "Press a page at the foot of this one. What is in the window leaves as it is, wherever it was scrolled to, and the next page arrives edge to edge with it: from below for a later page, from above for an earlier one. The navigator stays where it is, and so does a toast. ", s.code("Standard.travel"), " works out the direction from two places.")
+  $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))`,
+        s.text("body", "Press a page at the foot of this one. What is in the window leaves as it is, wherever it was scrolled to, and the next page arrives edge to edge with it: from below for a later page of this group, from above for an earlier one, and from the side as well for a page of another group. The navigator stays where it is, and so does a toast. ", s.code("Standard.canvas"), " draws the canvas this site moves over: its groups along the line, and the pages of each from the top down. So a page of another group arrives at 45 degrees, unless the two are as far down their groups as each other. The addresses stay the ones people expect. Where an app writes its addresses as its canvas is drawn, section and then page, ", s.code("Standard.travel"), " reads the canvas off the route table, and nothing has to be drawn.")
       ),
       example(
         s,
