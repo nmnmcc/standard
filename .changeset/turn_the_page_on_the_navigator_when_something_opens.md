@@ -18,7 +18,7 @@ The stylesheet now has gradients in one place only: the shade on a page that has
 
 A navigator along the top now turns the page when its menu is open.
 
-While Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. `s.page` does this.
+While Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. A link of the app that is pressed with Shift down is followed in this window, and is not opened in a new one. A link that goes somewhere else is left to the browser. `s.page` does this.
 
 ## A change of view
 

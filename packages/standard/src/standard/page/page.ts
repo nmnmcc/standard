@@ -22,6 +22,12 @@ const slowness = 10
  * is, and one that starts while the key is down is slowed from its start.
  * When the key comes up, or the window is left, they all go on at their own
  * speed.
+ *
+ * A browser opens a link in a new window when it is pressed with Shift
+ * down. Then nothing would move in this one. So a link of the app pressed
+ * with only Shift down is followed here, as it is without Shift. A link
+ * that goes somewhere else is left to the browser, and so is one pressed
+ * with another of the keys that change what a press does.
  */
 const SlowWithShift = Mount.make("SlowWithShift", { args: {} }, () =>
   Stream.callback<void>((queue) =>
@@ -52,11 +58,25 @@ const SlowWithShift = Mount.make("SlowWithShift", { args: {} }, () =>
         const up = (event: KeyboardEvent) => {
           if (event.key === "Shift") release()
         }
+        const follow = (event: MouseEvent) => {
+          if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.button !== 0) return
+          const link = event.target instanceof Element ? event.target.closest("a[href]") : null
+          if (!(link instanceof HTMLAnchorElement)) return
+          // One of the app's: at this origin, opened in this window, and not a file to keep.
+          if (link.origin !== location.origin || link.hasAttribute("download")) return
+          if (link.target !== "" && link.target !== "_self") return
+          event.preventDefault()
+          event.stopImmediatePropagation()
+          // Pressed again by the script, which has no Shift down: the router takes it as any other press.
+          link.click()
+        }
+        window.addEventListener("click", follow, { capture: true })
         window.addEventListener("keydown", down, { capture: true, passive: true })
         window.addEventListener("keyup", up, { capture: true, passive: true })
         window.addEventListener("blur", release, { passive: true })
         return () => {
           release()
+          window.removeEventListener("click", follow, { capture: true })
           window.removeEventListener("keydown", down, { capture: true })
           window.removeEventListener("keyup", up, { capture: true })
           window.removeEventListener("blur", release)
@@ -73,7 +93,8 @@ export const page = <Msg>(h: Html.H<Msg>) => ({
    * its width is what the columns collapse against. `scheme` sets the light
    * or the dark scheme; left out, it follows the reader's system. While
    * Shift is held down, every movement in the window takes ten times as
-   * long, so that it can be looked at.
+   * long, so that it can be looked at, and a link of the app is followed
+   * in this window, not opened in a new one.
    */
   page: <R = never>(
     options: { readonly accent?: Colour; readonly scheme?: Scheme },
