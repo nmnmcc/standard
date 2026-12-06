@@ -86,6 +86,43 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
   ).pipe(Stream.runDrain, Effect.as(Component.noop))
 )
 
+/**
+ * Keeps the toasts over everything, whatever else is in the window. A sheet
+ * and a dialog are in the browser's top layer, which is over the whole
+ * page, and in that layer the last thing to come in is over the others.
+ * So the toasts are put in the top layer too, and put in again, last,
+ * every time something else comes into it or the window. Nothing is seen
+ * of that: they are taken out and put back before the window is drawn.
+ */
+const StayOverEverything = Mount.make("StayOverEverything", { args: {} }, (corner: HTMLElement) =>
+  Stream.callback<void>(() =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const rise = () => {
+          if (!corner.isConnected) return
+          if (corner.matches(":popover-open")) corner.hidePopover()
+          corner.showPopover()
+        }
+        // What opens says so, a dialog by its `open` and a popover by its own event. The toasts' own coming and going is not news.
+        const opened = (event: Event) => {
+          if (event.target !== corner) rise()
+        }
+        const dialogs = new MutationObserver((records) => {
+          if (records.some((record) => record.target !== corner)) rise()
+        })
+        dialogs.observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true })
+        window.addEventListener("toggle", opened, { capture: true })
+        rise()
+        return () => {
+          dialogs.disconnect()
+          window.removeEventListener("toggle", opened, { capture: true })
+        }
+      }),
+      (stop) => Effect.sync(stop)
+    )
+  ).pipe(Stream.runDrain, Effect.as(Component.noop))
+)
+
 export const toasts = <Msg>(h: Html.H<Msg>) => ({
   /**
    * What just happened, said in the top corner of the window, at the end
@@ -93,7 +130,9 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
    * Its children are `s.notice`s the Model holds, one under another with
    * only a hairline between them. A toast turns in on the window's edge, as
    * a small door does, and turns out the same way when the Model takes it
-   * away. Make it the last child of the page.
+   * away. They are over everything else in the window, always: over a
+   * sheet, over a dialog, and over whatever is turning. Make it the last
+   * child of the page.
    */
   toasts: <R = never>(
     options: { readonly label: string },
@@ -104,6 +143,9 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
         .class(styles.toasts)
         .attr("role", "region")
         .attr("aria-label", options.label)
+        // In the browser's top layer, which is the only place that is over a modal dialog. It is never closed by a press outside it.
+        .attr("popover", "manual")
+        .onMount(StayOverEverything({}))
         .children(h.div.class(styles["toasts-list"]).onMount(TurnOutWhatGoes({})).children(inner(children)))
     )
 })
