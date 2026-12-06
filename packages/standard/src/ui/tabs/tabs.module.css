@@ -31,6 +31,8 @@
       color: var(--s-on-mark);
     }
 
-    &:has(:disabled) { color: var(--s-muted); }
+    &:has(:disabled) {
+      color: var(--s-muted);
+    }
   }
 }

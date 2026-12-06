@@ -24,11 +24,15 @@
       /* Up from under the bottom of the window. */
       transition: translate var(--s-move) var(--s-ease);
 
-      @starting-style { translate: 0 calc(100% + 6 * var(--s-unit)); }
+      @starting-style {
+        translate: 0 calc(100% + 6 * var(--s-unit));
+      }
     }
   }
 }
 
 @media print {
-  .toasts { display: none; }
+  .toasts {
+    display: none;
+  }
 }

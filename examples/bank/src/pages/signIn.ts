@@ -44,7 +44,10 @@ export const signIn = (s: S, model: Model): ReadonlyArray<Block> => [
         { span: 5, start: 7, gap: 4 },
         s.notice(
           { title: "This is a demo" },
-          s.text("body", "There is no bank behind it. Any customer number and any six digits will sign you in, and nothing you do here moves real money.")
+          s.text(
+            "body",
+            "There is no bank behind it. Any customer number and any six digits will sign you in, and nothing you do here moves real money."
+          )
         ),
         s.text("caption", "Quartier Bank never asks for your PIN by phone or by email.")
       )

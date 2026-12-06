@@ -50,7 +50,8 @@ const ShowCurrentPlace = Mount.make(
         if (row.left < room.left || row.right > room.right) {
           list.scrollLeft += row.left - room.left - (room.width - row.width) / 2
         }
-      })).pipe(Effect.as(Component.noop))
+      })
+    ).pipe(Effect.as(Component.noop))
 )
 
 /**
@@ -74,16 +75,14 @@ const turnOf = (travel: ReadonlyArray<Travel>): 0 | 45 | 90 | 135 | 180 | -45 | 
  * forward is three quarters of a turn, by way of back. This turns it on from
  * wherever it is by whatever is least: never more than half a turn.
  */
-const PointTheWay = Mount.make(
-  "PointTheWay",
-  { args: { turn: Schema.Number } },
-  (arrow: HTMLElement, _args, changes) =>
-    Stream.runForEach(changes, ({ turn }) =>
-      Effect.sync(() => {
-        const now = Number.parseFloat(arrow.style.rotate)
-        // The first time it is where its class has it already, and nothing moves.
-        arrow.style.rotate = `${Number.isNaN(now) ? turn : now + ((((turn - now) % 360) + 540) % 360) - 180}deg`
-      })).pipe(Effect.as(Component.noop))
+const PointTheWay = Mount.make("PointTheWay", { args: { turn: Schema.Number } }, (arrow: HTMLElement, _args, changes) =>
+  Stream.runForEach(changes, ({ turn }) =>
+    Effect.sync(() => {
+      const now = Number.parseFloat(arrow.style.rotate)
+      // The first time it is where its class has it already, and nothing moves.
+      arrow.style.rotate = `${Number.isNaN(now) ? turn : now + ((((turn - now) % 360) + 540) % 360) - 180}deg`
+    })
+  ).pipe(Effect.as(Component.noop))
 )
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
@@ -204,7 +203,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     // The button that goes back: in the bar of a wide window, and in the bar along the top of a narrow one.
     const turn = turnOf(back?.travel ?? [])
     const goBack = () =>
-      back !== undefined && h.button
+      back !== undefined &&
+      h.button
         .class(control.control, styles["nav-back"])
         .attr("type", "button")
         .attr("aria-label", back.label)
@@ -217,16 +217,17 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         )
     // The app's mark and its name.
     const sign = (of: NonNullable<typeof brand>) => [
-      h.span.class(styles["nav-mark"], line(of.colour)).attr("aria-hidden", "true").children(
-        of.src !== undefined
-          ? h.img.attr("src", of.src).attr("alt", "")
-          : of.icon !== undefined && iconOf(h, of.icon)
-      ),
+      h.span
+        .class(styles["nav-mark"], line(of.colour))
+        .attr("aria-hidden", "true")
+        .children(
+          of.src !== undefined ? h.img.attr("src", of.src).attr("alt", "") : of.icon !== undefined && iconOf(h, of.icon)
+        ),
       h.span.class(styles["nav-name"]).children(of.name)
     ]
     const place = options.place ?? "side"
     // Only at the side can it be docked: along the bottom it is a sheet, and along the top it hangs over the page.
-    const hold: Hold = place === "side" ? options.mode ?? "docked" : place === "top" ? "menu" : "sheet"
+    const hold: Hold = place === "side" ? (options.mode ?? "docked") : place === "top" ? "menu" : "sheet"
     // A group, in the bar of a wide window or among the tabs along the bottom. Each says how the window it is in holds the navigator.
     const cells = (as: Hold) =>
       options.groups.map((group, index) =>
@@ -239,7 +240,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           .on("click", open && index === options.shown ? options.toggle.onToggle(false, as) : options.onShow(index, as))
           // Along the top, once it is open, a mouse that comes onto another group shows it, the way a menu bar does. A finger has to press.
           .on("pointerenter", ({ pointerType }) =>
-            as === "menu" && open && index !== options.shown && pointerType === "mouse" ? options.onShow(index, as) : undefined)
+            as === "menu" && open && index !== options.shown && pointerType === "mouse"
+              ? options.onShow(index, as)
+              : undefined
+          )
           .children(iconOf(h, group.icon), h.span.class(styles["nav-name"]).children(group.label))
       )
     return node(
@@ -255,10 +259,12 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           h.nav
             .class(styles.navigator, options.tone !== undefined && tone(options.tone))
             .attr("aria-label", options.label)
-            .onMount(ShowCurrentPlace({
-              // Looked for again whenever the place changes, and whenever the pane is opened or shows another group.
-              at: `${options.groups.flatMap((group) => group.links).find((link) => link.current === true)?.href ?? ""} ${open} ${options.shown}`
-            }))
+            .onMount(
+              ShowCurrentPlace({
+                // Looked for again whenever the place changes, and whenever the pane is opened or shows another group.
+                at: `${options.groups.flatMap((group) => group.links).find((link) => link.current === true)?.href ?? ""} ${open} ${options.shown}`
+              })
+            )
             .children(
               h.div.class(styles["nav-bar"]).children(
                 goBack(),
@@ -269,55 +275,61 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   .attr("aria-controls", id)
                   .attr("aria-expanded", open ? "true" : "false")
                   .on("click", options.toggle.onToggle(!open, hold))
-                  .children(
-                    brand === undefined ? iconOf(h, "menu") : sign(brand)
-                  ),
+                  .children(brand === undefined ? iconOf(h, "menu") : sign(brand)),
                 // The app's mark is not one of the places to go: a rule sets it apart from them.
                 brand !== undefined && h.div.class(styles["nav-rule"]).attr("aria-hidden", "true"),
                 cells(hold)
               ),
               h.div.class(styles["nav-tabs"]).children(cells("sheet")),
-              h.div.class(styles["nav-pane"]).attr("id", id).children(
-                options.groups.map((group, index) => {
-                  const name = (link: { readonly label: string; readonly icon?: Icon }) =>
-                    link.icon === undefined ? link.label : h.span.children(leading(h, link.icon), link.label)
-                  const at = group.links.findIndex((link) => link.current === true)
-                  return h.div
-                    .class(
-                      styles["nav-list"],
-                      index < options.shown && styles["is-before"],
-                      index > options.shown && styles["is-after"],
-                      line(group.colour)
-                    )
-                    .children(
-                      h.div.class(styles["nav-rows"]).children(
-                        // The group is named once, in the bar. Here its name is only for anyone who can't see that.
-                        h.ul.class(styles["nav-places"]).attr("aria-label", group.label).children(
-                          group.links.map((link) =>
-                            h.li.children(
-                              h.a
-                                .class(control.control, styles["nav-place"])
-                                .attr("href", link.href)
-                                .attr("aria-current", link.current === true ? "page" : undefined)
-                                .children(name(link))
-                            )
-                          )
-                        ),
-                        // The block that marks the current place: every name again, seen through a window on the row it says.
-                        at >= 0 && h.div.class(styles["nav-here"]).attr("aria-hidden", "true").attr("data-at", String(at)).children(
-                          group.links.map((link) => h.div.class(styles["nav-lit"]).children(name(link)))
+              h.div
+                .class(styles["nav-pane"])
+                .attr("id", id)
+                .children(
+                  options.groups.map((group, index) => {
+                    const name = (link: { readonly label: string; readonly icon?: Icon }) =>
+                      link.icon === undefined ? link.label : h.span.children(leading(h, link.icon), link.label)
+                    const at = group.links.findIndex((link) => link.current === true)
+                    return h.div
+                      .class(
+                        styles["nav-list"],
+                        index < options.shown && styles["is-before"],
+                        index > options.shown && styles["is-after"],
+                        line(group.colour)
+                      )
+                      .children(
+                        h.div.class(styles["nav-rows"]).children(
+                          // The group is named once, in the bar. Here its name is only for anyone who can't see that.
+                          h.ul
+                            .class(styles["nav-places"])
+                            .attr("aria-label", group.label)
+                            .children(
+                              group.links.map((link) =>
+                                h.li.children(
+                                  h.a
+                                    .class(control.control, styles["nav-place"])
+                                    .attr("href", link.href)
+                                    .attr("aria-current", link.current === true ? "page" : undefined)
+                                    .children(name(link))
+                                )
+                              )
+                            ),
+                          // The block that marks the current place: every name again, seen through a window on the row it says.
+                          at >= 0 &&
+                            h.div
+                              .class(styles["nav-here"])
+                              .attr("aria-hidden", "true")
+                              .attr("data-at", String(at))
+                              .children(group.links.map((link) => h.div.class(styles["nav-lit"]).children(name(link))))
                         )
                       )
-                    )
-                })
-              )
+                  })
+                )
             ),
           // The bar along the top of a narrow window. A wide one has what is in it in its own bar.
           (back !== undefined || brand !== undefined) &&
-            h.div.class(styles["nav-top"], options.tone !== undefined && tone(options.tone)).children(
-              goBack(),
-              brand !== undefined && h.div.class(styles["nav-sign"]).children(sign(brand))
-            ),
+            h.div
+              .class(styles["nav-top"], options.tone !== undefined && tone(options.tone))
+              .children(goBack(), brand !== undefined && h.div.class(styles["nav-sign"]).children(sign(brand))),
           h.div.class(styles["shell-body"]).children(inner(children))
         )
     )

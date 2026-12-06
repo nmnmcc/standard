@@ -13,8 +13,12 @@
         content-visibility var(--s-move) allow-discrete;
     }
 
-    &[open]::details-content { block-size: auto; }
-    &[open] > .summary > :global(.s-ui-arrow) { rotate: 0deg; }
+    &[open]::details-content {
+      block-size: auto;
+    }
+    &[open] > .summary > :global(.s-ui-arrow) {
+      rotate: 0deg;
+    }
 
     /* Open, its heading is a block of the text's colour. */
     &[open] > .summary {
@@ -35,9 +39,13 @@
     line-height: 1.5rem;
     list-style: none;
 
-    &::-webkit-details-marker { display: none; }
+    &::-webkit-details-marker {
+      display: none;
+    }
     /* The arrow points to where the content will go, and turns to point back. */
-    & > :global(.s-ui-arrow) { transition: rotate var(--s-move) var(--s-ease); }
+    & > :global(.s-ui-arrow) {
+      transition: rotate var(--s-move) var(--s-ease);
+    }
   }
 
   .disclosure-body {

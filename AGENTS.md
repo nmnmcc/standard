@@ -10,14 +10,15 @@ This file is for AI coding agents working on Standard. `CLAUDE.md` is a link to 
 
 The devenv shell (`direnv allow`, or `devenv shell -- <command>`) has every tool.
 
-| Command                                 | What it does                                               |
-| --------------------------------------- | ---------------------------------------------------------- |
-| `pnpm check`                            | Types, with the cases that must fail to compile.           |
-| `pnpm test`                             | The tests.                                                 |
-| `pnpm build`                            | The library, the documentation site and the examples.      |
-| `pnpm dev`                              | Shows the documentation site.                              |
-| `pnpm --filter @nmnmcc/standard test`   | Tests for the library only, while working.                 |
-| `knope document-change`                 | Makes a change file in `.changeset/`.                      |
+| Command                               | What it does                                          |
+| ------------------------------------- | ----------------------------------------------------- |
+| `treefmt`                             | Formats every file. Run it before every commit.       |
+| `pnpm check`                          | Types, with the cases that must fail to compile.      |
+| `pnpm test`                           | The tests.                                            |
+| `pnpm build`                          | The library, the documentation site and the examples. |
+| `pnpm dev`                            | Shows the documentation site.                         |
+| `pnpm --filter @nmnmcc/standard test` | Tests for the library only, while working.            |
+| `knope document-change`               | Makes a change file in `.changeset/`.                 |
 
 `knope document-change` asks questions. When there is no terminal to answer them, write the file by hand: `.changeset/<summary_in_snake_case>.md`, with `default: major`, `minor` or `patch` between two `---` lines, then `# <Summary>`, then the text for users.
 

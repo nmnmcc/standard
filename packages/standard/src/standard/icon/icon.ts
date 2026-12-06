@@ -133,7 +133,8 @@ export const iconOf = <Msg>(h: Html.H<Msg>, name: Icon, label?: string, leads = 
     .attr("aria-hidden", label === undefined ? "true" : undefined)
 
 /** A pictogram before words, with the space that separates it from them: half an em, with what the stylesheet adds. Nothing when there is none. */
-export const leading = <Msg>(h: Html.H<Msg>, name: Icon | undefined) => name === undefined ? [] : [iconOf(h, name, undefined, true), " "]
+export const leading = <Msg>(h: Html.H<Msg>, name: Icon | undefined) =>
+  name === undefined ? [] : [iconOf(h, name, undefined, true), " "]
 
 export const icon = <Msg>(h: Html.H<Msg>) => ({
   /**

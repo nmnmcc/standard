@@ -17,8 +17,10 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
     ...children: ReadonlyArray<Child<"block", Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
-      h.div.class(styles.toasts).attr("role", "region").attr("aria-label", options.label).children(
-        h.div.class(styles["toasts-list"]).children(inner(children))
-      )
+      h.div
+        .class(styles.toasts)
+        .attr("role", "region")
+        .attr("aria-label", options.label)
+        .children(h.div.class(styles["toasts-list"]).children(inner(children)))
     )
 })

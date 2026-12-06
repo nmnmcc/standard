@@ -101,7 +101,12 @@ export const Model = Schema.Struct({
   checkout: Checkout,
   /** The code that has been taken, if one has. */
   promo: Schema.NullOr(Schema.String),
-  errors: Schema.Struct({ name: Schema.NullOr(Schema.String), table: Schema.NullOr(Schema.String), code: Schema.NullOr(Schema.String), shop: Schema.NullOr(Schema.String) }),
+  errors: Schema.Struct({
+    name: Schema.NullOr(Schema.String),
+    table: Schema.NullOr(Schema.String),
+    code: Schema.NullOr(Schema.String),
+    shop: Schema.NullOr(Schema.String)
+  }),
   sending: Schema.Boolean,
 
   orders: Schema.Array(Order),
@@ -205,7 +210,10 @@ const adds = (all: ReadonlyArray<Data.Choice>, ids: ReadonlyArray<string>): numb
 
 /** What one of a thing costs as it was asked for, in Rappen. */
 export const each = (product: Data.Product, custom: Pick<Custom, "size" | "milk" | "extras">): number =>
-  product.price + (product.sized ? Data.sizes[custom.size].add : 0) + adds(Data.milks, [custom.milk]) + adds(Data.extras, custom.extras)
+  product.price +
+  (product.sized ? Data.sizes[custom.size].add : 0) +
+  adds(Data.milks, [custom.milk]) +
+  adds(Data.extras, custom.extras)
 
 /** How a thing was asked for, in words: `Medium · Oat drink · Extra shot`. Empty if it is as it comes. */
 export const asked = (product: Data.Product, custom: Pick<Custom, "size" | "milk" | "extras" | "note">): string =>
@@ -239,7 +247,7 @@ export const totals = (model: Pick<Model, "basket" | "checkout" | "promo" | "fre
   // A free drink is the dearest one in the basket.
   const drinks = lines.filter(({ product }) => product.drink).map((line) => line.each)
   const free = model.checkout.free && model.free > 0 && drinks.length > 0 ? Math.max(...drinks) : 0
-  const percent = model.promo === null ? 0 : Data.codes[model.promo] ?? 0
+  const percent = model.promo === null ? 0 : (Data.codes[model.promo] ?? 0)
   const discount = Data.fives(((subtotal - free) * percent) / 100)
   const goods = subtotal - free - discount
   const tip = Data.fives((goods * model.checkout.tip) / 100)
@@ -253,7 +261,10 @@ export const totals = (model: Pick<Model, "basket" | "checkout" | "promo" | "fre
 export const open = (orders: ReadonlyArray<Order>): ReadonlyArray<Order> =>
   orders.filter((order) => order.status === "received" || order.status === "making" || order.status === "ready")
 
-export const statuses: Record<Status, { readonly label: string; readonly colour: Standard.Colour; readonly icon: Standard.Icon }> = {
+export const statuses: Record<
+  Status,
+  { readonly label: string; readonly colour: Standard.Colour; readonly icon: Standard.Icon }
+> = {
   received: { label: "Received", colour: "blue", icon: "receipt-long" },
   making: { label: "Being made", colour: "orange", icon: "local-cafe" },
   ready: { label: "Ready", colour: "green", icon: "check" },

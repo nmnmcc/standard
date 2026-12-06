@@ -24,7 +24,9 @@
       color: var(--s-on-mark);
     }
 
-    &:disabled { color: var(--s-muted); }
+    &:disabled {
+      color: var(--s-muted);
+    }
   }
 
   .gap {

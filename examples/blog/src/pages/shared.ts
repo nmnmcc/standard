@@ -25,10 +25,13 @@ const safe = (href: string): boolean => /^(https?:\/\/|mailto:|#\/)/.test(href)
 
 const inline = (s: S, pieces: ReadonlyArray<Inline>): ReadonlyArray<Standard.Child<"inline", Message>> =>
   pieces.map((piece) =>
-    piece._tag === "Strong" ? s.em("strong", piece.text)
-      : piece._tag === "Code" ? s.code(piece.text)
-      : piece._tag === "Link" && safe(piece.href) ? s.link({ href: piece.href, external: piece.href.startsWith("http") }, piece.text)
-      : piece.text
+    piece._tag === "Strong"
+      ? s.em("strong", piece.text)
+      : piece._tag === "Code"
+        ? s.code(piece.text)
+        : piece._tag === "Link" && safe(piece.href)
+          ? s.link({ href: piece.href, external: piece.href.startsWith("http") }, piece.text)
+          : piece.text
   )
 
 /** The parts of an article, each set with the builder that is made for it. */
@@ -41,15 +44,36 @@ export const article = (s: S, parts: ReadonlyArray<Part>): ReadonlyArray<Block> 
       case "Heading":
         return s.text("heading", part.text)
       case "Quote":
-        return s.quote({ ...(part.by._tag === "Some" ? { by: part.by.value } : {}), ...(part.from._tag === "Some" ? { from: part.from.value } : {}) }, ...inline(s, part.text))
+        return s.quote(
+          {
+            ...(part.by._tag === "Some" ? { by: part.by.value } : {}),
+            ...(part.from._tag === "Some" ? { from: part.from.value } : {})
+          },
+          ...inline(s, part.text)
+        )
       case "Listing":
         return s.listing({ label: part.label, select: true }, part.text)
       case "List":
-        return s.list({ marker: part.numbered ? "number" : "dash" }, ...part.items.map((item) => s.text("body", ...inline(s, item))))
+        return s.list(
+          { marker: part.numbered ? "number" : "dash" },
+          ...part.items.map((item) => s.text("body", ...inline(s, item)))
+        )
       case "Table":
-        return s.table({ columns: part.head.map((title) => ({ title, numeric: part.rows.length > 0 && part.rows.every((row) => /^[\d.,]+$/.test(row[part.head.indexOf(title)] ?? "")) })), rows: part.rows })
+        return s.table({
+          columns: part.head.map((title) => ({
+            title,
+            numeric:
+              part.rows.length > 0 && part.rows.every((row) => /^[\d.,]+$/.test(row[part.head.indexOf(title)] ?? ""))
+          })),
+          rows: part.rows
+        })
       case "Figure":
-        return s.image({ src: drawn(part.shape, part.colour), alt: part.alt, ratio: "3/2", ...(part.caption === "" ? {} : { caption: part.caption }) })
+        return s.image({
+          src: drawn(part.shape, part.colour),
+          alt: part.alt,
+          ratio: "3/2",
+          ...(part.caption === "" ? {} : { caption: part.caption })
+        })
     }
   })
 
@@ -60,7 +84,15 @@ export const rows = (s: S, model: Model, posts: ReadonlyArray<Data.Post>): Block
     ...posts.map((post) => {
       const kept = model.saved.includes(post.id)
       return s.item(
-        { actions: [{ label: kept ? "Saved" : "Save", icon: kept ? "check" : "bookmark", onPress: Message.ToggledSaved({ id: post.id, on: !kept }) }] },
+        {
+          actions: [
+            {
+              label: kept ? "Saved" : "Save",
+              icon: kept ? "check" : "bookmark",
+              onPress: Message.ToggledSaved({ id: post.id, on: !kept })
+            }
+          ]
+        },
         s.grid(
           { align: "start" },
           s.col(
@@ -70,7 +102,15 @@ export const rows = (s: S, model: Model, posts: ReadonlyArray<Data.Post>): Block
           ),
           s.col(
             { span: 4, gap: 0 },
-            s.text("body", s.tag({ colour: Data.topics[post.topic].colour, icon: Data.topics[post.topic].icon }, Data.topics[post.topic].label), model.read.includes(post.id) && " ", model.read.includes(post.id) && s.tag({ icon: "check" }, "Read")),
+            s.text(
+              "body",
+              s.tag(
+                { colour: Data.topics[post.topic].colour, icon: Data.topics[post.topic].icon },
+                Data.topics[post.topic].label
+              ),
+              model.read.includes(post.id) && " ",
+              model.read.includes(post.id) && s.tag({ icon: "check" }, "Read")
+            ),
             s.text("caption", `${authorOf(model, post.author).name} · ${Data.short(post.date)} · ${reading(post)}`)
           )
         )

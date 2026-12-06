@@ -19,7 +19,8 @@ export const check = <Msg>(h: Html.H<Msg>) => ({
     readonly error?: string | null
     readonly disabled?: boolean
   }): Node<"block", Msg> => {
-    const error = options.error === undefined || options.error === null || options.error === "" ? undefined : options.error
+    const error =
+      options.error === undefined || options.error === null || options.error === "" ? undefined : options.error
     const id = h.id(`s-ui-check-${options.name}-error`)
     const check = h.label.class(control.control, styles.check).children(
       h.input
@@ -37,7 +38,9 @@ export const check = <Msg>(h: Html.H<Msg>) => ({
     return node(
       error === undefined
         ? check
-        : h.div.class(styles["check-field"]).children(check, h.p.class(styles["check-error"]).attr("id", id).attr("role", "alert").children(error))
+        : h.div
+            .class(styles["check-field"])
+            .children(check, h.p.class(styles["check-error"]).attr("id", id).attr("role", "alert").children(error))
     )
   }
 })

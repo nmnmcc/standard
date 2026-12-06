@@ -40,7 +40,10 @@ const href = (page: Page): string => DocsRoute.print(routeOf(page))
  * and the pages of each from the top down. The addresses say none of this,
  * every page being `/docs/` and its name, so it is said here.
  */
-const Canvas = Standard.canvas(DocsRoute, Group.literals.map((group) => pages.filter((page) => page.group === group).map(routeOf)))
+const Canvas = Standard.canvas(
+  DocsRoute,
+  Group.literals.map((group) => pages.filter((page) => page.group === group).map(routeOf))
+)
 
 const indexOf = (route: DocsRoute): Option.Option<number> =>
   pipe(
@@ -65,8 +68,11 @@ const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
  */
 const place = Subscription.make(
   "docs/place",
-  Stream.unwrap(Effect.map(Router.Router, (router) =>
-    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+  Stream.unwrap(
+    Effect.map(Router.Router, (router) =>
+      router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))
+    )
+  )
 )
 
 const DocsLogic = Component.define({
@@ -75,23 +81,37 @@ const DocsLogic = Component.define({
   model: Model,
   message: Message
 }).logic({
-  init: ($) => ({ route: $.props.route, pane: null, behind: 0, seen: {}, group: null, flags: {}, texts: {}, numbers: {}, toasts: [], toasted: 0 }),
+  init: ($) => ({
+    route: $.props.route,
+    pane: null,
+    behind: 0,
+    seen: {},
+    group: null,
+    flags: {},
+    texts: {},
+    numbers: {},
+    toasts: [],
+    toasted: 0
+  }),
   update: {
     Navigated: ($, { at, route }) =>
       $.model.pane === "sheet"
-        // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
-        ? $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
-        // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is; a menu closes, which moves nothing.
-        : $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: (pane) => (pane === "menu" ? null : pane) })
-          .viewTransition(Canvas.travel($.model.route, route)),
+        ? // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
+          $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
+        : // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is; a menu closes, which moves nothing.
+          $.evolve({
+            route,
+            seen: { ...$.model.seen, [at]: route },
+            group: null,
+            pane: (pane) => (pane === "menu" ? null : pane)
+          }).viewTransition(Canvas.travel($.model.route, route)),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.
     WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     // Pressing a group opens the navigator: closed, it has no room to show the group's places.
-    ShowedGroup: ($, { as, index }) =>
-      $.evolve({ group: index, pane: (pane) => pane ?? as }),
+    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
     SetFlag: ($, { key, on }) =>
       $.evolve({
         flags: (flags) => ({ ...flags, [key]: on }),
@@ -113,7 +133,12 @@ const DocsLogic = Component.define({
       }),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(DocsRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
+  subscriptions: ($) => [
+    Router.subscription(DocsRoute, $.model.route, (route, location) =>
+      Message.Navigated({ route, at: location.index })
+    ),
+    place
+  ],
   head: () => [Head.title("Standard — a design language for interfaces")]
 })
 
@@ -160,15 +185,29 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
       s.pager({
         label: "Previous and next page",
         axis: "vertical",
-        ...pipe(neighbour(-1), Option.map((to) => ({ previous: { label: "Previous", title: to.title, href: href(to) } })), Option.getOrElse(() => ({}))),
-        ...pipe(neighbour(1), Option.map((to) => ({ next: { label: "Next", title: to.title, href: href(to) } })), Option.getOrElse(() => ({})))
+        ...pipe(
+          neighbour(-1),
+          Option.map((to) => ({ previous: { label: "Previous", title: to.title, href: href(to) } })),
+          Option.getOrElse(() => ({}))
+        ),
+        ...pipe(
+          neighbour(1),
+          Option.map((to) => ({ next: { label: "Next", title: to.title, href: href(to) } })),
+          Option.getOrElse(() => ({}))
+        )
       })
     ]
   })
 
   return s.page(
     // The Colour page has a control for the scheme. Until it is used, the reader's system decides.
-    { accent, scheme: Option.getOrElse(Schema.decodeUnknownOption(Standard.Scheme)(model.texts["scheme"]), () => "auto" as const) },
+    {
+      accent,
+      scheme: Option.getOrElse(
+        Schema.decodeUnknownOption(Standard.Scheme)(model.texts["scheme"]),
+        () => "auto" as const
+      )
+    },
     s.navigator(
       {
         label: "Contents",
@@ -179,7 +218,10 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         shown: model.group ?? here,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         // The Navigator page has a control for this, so each place can be tried.
-        place: Option.getOrElse(Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]), () => "top" as const),
+        place: Option.getOrElse(
+          Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]),
+          () => "top" as const
+        ),
         // The Navigator page has a switch for this, so both modes can be tried.
         mode: model.flags["navigator-sheet"] === true ? "sheet" : "docked",
         open: model.pane !== null,
@@ -188,11 +230,13 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
           label,
           icon: iconOf(label),
           colour: colourOf(label),
-          links: pages.filter((entry) => entry.group === label).map((entry) => ({
-            label: entry.title,
-            href: href(entry),
-            current: Option.contains(page, entry)
-          }))
+          links: pages
+            .filter((entry) => entry.group === label)
+            .map((entry) => ({
+              label: entry.title,
+              href: href(entry),
+              current: Option.contains(page, entry)
+            }))
         }))
       },
       // On a change of page all of this moves, and the navigator stays.
@@ -200,7 +244,10 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
       s.toasts(
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
-          s.notice({ title: toast.text, dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) } })
+          s.notice({
+            title: toast.text,
+            dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
+          })
         )
       )
     )

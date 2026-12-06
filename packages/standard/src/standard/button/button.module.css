@@ -34,6 +34,10 @@
   }
 
   /* A state changes at once: no colour fades into another. What gives under a press is the button itself. */
-  .button { transition: scale var(--s-quick) var(--s-ease); }
-  .button:active:not(:disabled) { scale: 0.97; }
+  .button {
+    transition: scale var(--s-quick) var(--s-ease);
+  }
+  .button:active:not(:disabled) {
+    scale: 0.97;
+  }
 }

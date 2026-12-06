@@ -40,5 +40,7 @@
     }
   }
 
-  .track::after { transition: inset-inline-start var(--s-move) var(--s-ease); }
+  .track::after {
+    transition: inset-inline-start var(--s-move) var(--s-ease);
+  }
 }

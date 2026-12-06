@@ -2,7 +2,12 @@ import type { Block, Demo, Page, S } from "./model.ts"
 
 /** A live demo, on a card, above the code that makes it. */
 export const example = (s: S, title: string, code: string, ...shown: ReadonlyArray<Block>): Block =>
-  s.stack({ gap: 2 }, s.text("label", title), s.card({ gap: 3 }, ...shown), s.listing({ label: `${title}, as code` }, code))
+  s.stack(
+    { gap: 2 },
+    s.text("label", title),
+    s.card({ gap: 3 }, ...shown),
+    s.listing({ label: `${title}, as code` }, code)
+  )
 
 /** A part of a page, under its heading. */
 export const part = (s: S, title: string, ...children: ReadonlyArray<Block>): Block =>

@@ -22,8 +22,22 @@ export const latest = (s: S, model: Model): Page => {
               s.text("label", `Latest · ${Data.day(first.date)}`),
               s.text("title", s.link({ href: hrefOf(first) }, first.title)),
               s.text("lead", first.summary),
-              s.text("body", s.avatar({ name: authorOf(model, first.author).name }), " ", s.em("strong", authorOf(model, first.author).name), s.em("muted", ` · ${reading(first)}`)),
-              s.text("body", s.tag({ colour: Data.topics[first.topic].colour, icon: Data.topics[first.topic].icon }, Data.topics[first.topic].label), model.read.includes(first.id) && " ", model.read.includes(first.id) && s.tag({ icon: "check" }, "Read"))
+              s.text(
+                "body",
+                s.avatar({ name: authorOf(model, first.author).name }),
+                " ",
+                s.em("strong", authorOf(model, first.author).name),
+                s.em("muted", ` · ${reading(first)}`)
+              ),
+              s.text(
+                "body",
+                s.tag(
+                  { colour: Data.topics[first.topic].colour, icon: Data.topics[first.topic].icon },
+                  Data.topics[first.topic].label
+                ),
+                model.read.includes(first.id) && " ",
+                model.read.includes(first.id) && s.tag({ icon: "check" }, "Read")
+              )
             )
           )
         ),

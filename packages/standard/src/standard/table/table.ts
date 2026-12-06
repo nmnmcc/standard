@@ -15,20 +15,22 @@ export const table = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> => {
     const numeric = (index: number) => options.columns[index]?.numeric === true && styles.numeric
     return node(
-      h.table.class(styles.table).children(
-        h.thead.children(
-          h.tr.children(
-            options.columns.map((column, index) =>
-              h.th.attr("scope", "col").class(numeric(index)).children(column.title)
+      h.table
+        .class(styles.table)
+        .children(
+          h.thead.children(
+            h.tr.children(
+              options.columns.map((column, index) =>
+                h.th.attr("scope", "col").class(numeric(index)).children(column.title)
+              )
+            )
+          ),
+          h.tbody.children(
+            options.rows.map((row) =>
+              h.tr.children(row.map((cell, index) => h.td.class(numeric(index)).children(cell)))
             )
           )
-        ),
-        h.tbody.children(
-          options.rows.map((row) =>
-            h.tr.children(row.map((cell, index) => h.td.class(numeric(index)).children(cell)))
-          )
         )
-      )
     )
   }
 })

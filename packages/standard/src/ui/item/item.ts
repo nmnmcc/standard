@@ -22,10 +22,12 @@ export const item = <Msg>(h: Html.H<Msg>) => ({
   ): Node<"block", Msg, R> => {
     const list = options.actions ?? []
     return node(
-      h.div.class(styles.item).children(
-        h.div.class(styles["item-body"]).children(inner(children)),
-        list.length > 0 && actions(h, styles["item-actions"], list)
-      )
+      h.div
+        .class(styles.item)
+        .children(
+          h.div.class(styles["item-body"]).children(inner(children)),
+          list.length > 0 && actions(h, styles["item-actions"], list)
+        )
     )
   }
 })

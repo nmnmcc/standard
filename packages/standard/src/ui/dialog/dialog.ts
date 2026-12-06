@@ -30,6 +30,15 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> => {
     const list = options.actions ?? []
-    return node(modal(h, "dialog", [styles.dialog], options, children, list.length > 0 && actions(h, styles["dialog-actions"], list)))
+    return node(
+      modal(
+        h,
+        "dialog",
+        [styles.dialog],
+        options,
+        children,
+        list.length > 0 && actions(h, styles["dialog-actions"], list)
+      )
+    )
   }
 })

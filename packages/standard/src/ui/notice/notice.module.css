@@ -44,7 +44,9 @@
   }
 
   /* An info notice is a tint of its text, so what is pressed in it steps on towards the text; a caution is a block of colour, and leaves it to step away. */
-  .notice:not(.level-caution) > :is(.notice-dismiss, .notice-actions) { --s-ui-step: var(--s-fg); }
+  .notice:not(.level-caution) > :is(.notice-dismiss, .notice-actions) {
+    --s-ui-step: var(--s-fg);
+  }
 
   /* The button that dismisses it: at its end, as high as the notice, and out to its edge. */
   .notice-dismiss {
@@ -59,7 +61,9 @@
   }
 
   /* What can be done about it, across its foot, edge to edge: at the foot however high the notice is made. */
-  .notice:has(> .notice-actions) { grid-template-rows: 1fr auto; }
+  .notice:has(> .notice-actions) {
+    grid-template-rows: 1fr auto;
+  }
 
   .notice-actions {
     grid-column: 1 / -1;
@@ -70,5 +74,7 @@
     }
   }
 
-  .notice-title { font-weight: 700; }
+  .notice-title {
+    font-weight: 700;
+  }
 }

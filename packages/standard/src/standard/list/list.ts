@@ -22,7 +22,9 @@ export const list = <Msg>(h: Html.H<Msg>) => ({
           options.ruled === true && styles.ruled
         )
         .children(
-          inner(items).flatMap((item) => item === false || item === null || item === undefined ? [] : [h.li.children(item)])
+          inner(items).flatMap((item) =>
+            item === false || item === null || item === undefined ? [] : [h.li.children(item)]
+          )
         )
     ),
 
@@ -33,15 +35,19 @@ export const list = <Msg>(h: Html.H<Msg>) => ({
    */
   facts: <R = never>(
     options: { readonly beside?: boolean },
-    ...items: ReadonlyArray<{ readonly name: string; readonly value: Child<"inline", Msg, R> } | false | null | undefined>
+    ...items: ReadonlyArray<
+      { readonly name: string; readonly value: Child<"inline", Msg, R> } | false | null | undefined
+    >
   ): Node<"block", Msg, R> =>
     node(
-      h.dl.class(styles.facts, options.beside === true && styles.beside).children(
-        items.flatMap((item) =>
-          item === false || item === null || item === undefined
-            ? []
-            : [h.div.children(h.dt.children(item.name), h.dd.children(inner([item.value])))]
+      h.dl
+        .class(styles.facts, options.beside === true && styles.beside)
+        .children(
+          items.flatMap((item) =>
+            item === false || item === null || item === undefined
+              ? []
+              : [h.div.children(h.dt.children(item.name), h.dd.children(inner([item.value])))]
+          )
         )
-      )
     )
 })

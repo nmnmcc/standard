@@ -10,21 +10,73 @@
 @layer standard.reset, standard.tokens, standard.layout, standard.type, standard.controls, standard.ui;
 
 /* Registered so that they do not inherit: a column's span or gap is the column's own, not its children's. */
-@property --s-span { syntax: "<integer>"; inherits: false; initial-value: 12; }
-@property --s-start { syntax: "<integer>"; inherits: false; initial-value: 1; }
-@property --s-gap { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --s-pad { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --s-align { syntax: "start | end | baseline | stretch"; inherits: false; initial-value: stretch; }
+@property --s-span {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 12;
+}
+@property --s-start {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s-gap {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --s-pad {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --s-align {
+  syntax: "start | end | baseline | stretch";
+  inherits: false;
+  initial-value: stretch;
+}
 /* A colour of the palette: a block of it, what is written on the block, and the colour as text on the white and on the black. */
-@property --s-accent { syntax: "<color>"; inherits: true; initial-value: #e02421; }
-@property --s-on-accent { syntax: "<color>"; inherits: true; initial-value: #fbfaf8; }
-@property --s-accent-soft { syntax: "<color>"; inherits: true; initial-value: #fbfaf8; }
-@property --s-accent-on-white { syntax: "<color>"; inherits: true; initial-value: #c2000c; }
-@property --s-accent-on-black { syntax: "<color>"; inherits: true; initial-value: #fc463c; }
+@property --s-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e02421;
+}
+@property --s-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbfaf8;
+}
+@property --s-accent-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbfaf8;
+}
+@property --s-accent-on-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c2000c;
+}
+@property --s-accent-on-black {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fc463c;
+}
 /* What the ground is: 1 where it is dark, and 1 where it is a block of colour. What can be read on a ground is worked out from these. And 1 in the dark scheme. */
-@property --s-night { syntax: "<number>"; inherits: true; initial-value: 0; }
-@property --s-dark { syntax: "<number>"; inherits: true; initial-value: 0; }
-@property --s-flat { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --s-night {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --s-dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --s-flat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 
 @layer standard.tokens {
   /*
@@ -36,14 +88,62 @@
    * and on the black, which are paper and ink in the light scheme and swap
    * places in the dark.
    */
-  .accent-red { --s-accent: #e02421; --s-on-accent: var(--s-white); --s-accent-soft: #fbfaf8; --s-accent-on-white: #c2000c; --s-accent-on-black: #fc463c; }
-  .accent-orange { --s-accent: #fe8400; --s-on-accent: var(--s-black); --s-accent-soft: #3a2517; --s-accent-on-white: #954b00; --s-accent-on-black: #fe8400; }
-  .accent-yellow { --s-accent: #fedd00; --s-on-accent: var(--s-black); --s-accent-soft: #584f20; --s-accent-on-white: #6e5f00; --s-accent-on-black: #fedd00; }
-  .accent-green { --s-accent: #00e26a; --s-on-accent: var(--s-black); --s-accent-soft: #1f482a; --s-accent-on-white: #006f30; --s-accent-on-black: #00e26a; }
-  .accent-teal { --s-accent: #00f4fe; --s-on-accent: var(--s-black); --s-accent-soft: #235658; --s-accent-on-white: #006a6f; --s-accent-on-black: #00f3fd; }
-  .accent-blue { --s-accent: #236af5; --s-on-accent: var(--s-white); --s-accent-soft: #fbfaf8; --s-accent-on-white: #0953dc; --s-accent-on-black: #4785ff; }
-  .accent-purple { --s-accent: #9a4ae0; --s-on-accent: var(--s-white); --s-accent-soft: #fbfaf8; --s-accent-on-white: #8531c9; --s-accent-on-black: #b264fb; }
-  .accent-grey { --s-accent: #747474; --s-on-accent: var(--s-white); --s-accent-soft: #fbfaf8; --s-accent-on-white: #5f5f5f; --s-accent-on-black: #8a8a8a; }
+  .accent-red {
+    --s-accent: #e02421;
+    --s-on-accent: var(--s-white);
+    --s-accent-soft: #fbfaf8;
+    --s-accent-on-white: #c2000c;
+    --s-accent-on-black: #fc463c;
+  }
+  .accent-orange {
+    --s-accent: #fe8400;
+    --s-on-accent: var(--s-black);
+    --s-accent-soft: #3a2517;
+    --s-accent-on-white: #954b00;
+    --s-accent-on-black: #fe8400;
+  }
+  .accent-yellow {
+    --s-accent: #fedd00;
+    --s-on-accent: var(--s-black);
+    --s-accent-soft: #584f20;
+    --s-accent-on-white: #6e5f00;
+    --s-accent-on-black: #fedd00;
+  }
+  .accent-green {
+    --s-accent: #00e26a;
+    --s-on-accent: var(--s-black);
+    --s-accent-soft: #1f482a;
+    --s-accent-on-white: #006f30;
+    --s-accent-on-black: #00e26a;
+  }
+  .accent-teal {
+    --s-accent: #00f4fe;
+    --s-on-accent: var(--s-black);
+    --s-accent-soft: #235658;
+    --s-accent-on-white: #006a6f;
+    --s-accent-on-black: #00f3fd;
+  }
+  .accent-blue {
+    --s-accent: #236af5;
+    --s-on-accent: var(--s-white);
+    --s-accent-soft: #fbfaf8;
+    --s-accent-on-white: #0953dc;
+    --s-accent-on-black: #4785ff;
+  }
+  .accent-purple {
+    --s-accent: #9a4ae0;
+    --s-on-accent: var(--s-white);
+    --s-accent-soft: #fbfaf8;
+    --s-accent-on-white: #8531c9;
+    --s-accent-on-black: #b264fb;
+  }
+  .accent-grey {
+    --s-accent: #747474;
+    --s-on-accent: var(--s-white);
+    --s-accent-soft: #fbfaf8;
+    --s-accent-on-white: #5f5f5f;
+    --s-accent-on-black: #8a8a8a;
+  }
 
   /*
    * The grounds. Paper is what the page is printed on and ink what it is
@@ -52,9 +152,29 @@
    * block and what is written on that (`--s-mark`, `--s-on-mark`), and
    * whether it is dark, and whether it is a block of colour.
    */
-  .tone-paper { --s-bg: var(--s-paper); --s-fg: var(--s-ink); --s-mark: var(--s-accent); --s-on-mark: var(--s-on-accent); --s-dark: var(--s-night); --s-flat: 0; }
-  .tone-ink { --s-bg: var(--s-ink); --s-fg: var(--s-paper); --s-mark: var(--s-accent); --s-on-mark: var(--s-on-accent); --s-dark: calc(1 - var(--s-night)); --s-flat: 0; }
-  .tone-accent { --s-bg: var(--s-accent); --s-fg: var(--s-on-accent); --s-mark: var(--s-on-accent); --s-on-mark: var(--s-accent); --s-flat: 1; }
+  .tone-paper {
+    --s-bg: var(--s-paper);
+    --s-fg: var(--s-ink);
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-dark: var(--s-night);
+    --s-flat: 0;
+  }
+  .tone-ink {
+    --s-bg: var(--s-ink);
+    --s-fg: var(--s-paper);
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-dark: calc(1 - var(--s-night));
+    --s-flat: 0;
+  }
+  .tone-accent {
+    --s-bg: var(--s-accent);
+    --s-fg: var(--s-on-accent);
+    --s-mark: var(--s-on-accent);
+    --s-on-mark: var(--s-accent);
+    --s-flat: 1;
+  }
 
   /*
    * What can be read on a ground, wherever one is set: the colour as text
@@ -74,9 +194,21 @@
   :global(.s-section)[class*="accent-"],
   :global(.s-ui-notice),
   :global(.s-ui-sheet) {
-    --s-read: color-mix(in srgb, var(--s-fg) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white)));
-    --s-muted: color-mix(in srgb, var(--s-accent-soft) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-soft-on-black) calc(var(--s-dark) * 100%), var(--s-soft-on-white)));
-    --s-wrong: color-mix(in srgb, var(--s-fg) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-wrong-on-black) calc(var(--s-dark) * 100%), var(--s-wrong-on-white)));
+    --s-read: color-mix(
+      in srgb,
+      var(--s-fg) calc(var(--s-flat) * 100%),
+      color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white))
+    );
+    --s-muted: color-mix(
+      in srgb,
+      var(--s-accent-soft) calc(var(--s-flat) * 100%),
+      color-mix(in srgb, var(--s-soft-on-black) calc(var(--s-dark) * 100%), var(--s-soft-on-white))
+    );
+    --s-wrong: color-mix(
+      in srgb,
+      var(--s-fg) calc(var(--s-flat) * 100%),
+      color-mix(in srgb, var(--s-wrong-on-black) calc(var(--s-dark) * 100%), var(--s-wrong-on-white))
+    );
   }
 
   /* A region whose text is there to be taken: read closely, quoted, copied. What is pressed in it still isn't. */
@@ -85,30 +217,78 @@
     -webkit-user-select: text;
   }
 
-  .gap-0 { --s-gap: 0px; }
-  .gap-1 { --s-gap: calc(1 * var(--s-unit)); }
-  .gap-2 { --s-gap: calc(2 * var(--s-unit)); }
-  .gap-3 { --s-gap: calc(3 * var(--s-unit)); }
-  .gap-4 { --s-gap: calc(4 * var(--s-unit)); }
-  .gap-6 { --s-gap: calc(6 * var(--s-unit)); }
-  .gap-8 { --s-gap: calc(8 * var(--s-unit)); }
-  .gap-12 { --s-gap: calc(12 * var(--s-unit)); }
-  .gap-16 { --s-gap: calc(16 * var(--s-unit)); }
-  .gap-24 { --s-gap: calc(24 * var(--s-unit)); }
+  .gap-0 {
+    --s-gap: 0px;
+  }
+  .gap-1 {
+    --s-gap: calc(1 * var(--s-unit));
+  }
+  .gap-2 {
+    --s-gap: calc(2 * var(--s-unit));
+  }
+  .gap-3 {
+    --s-gap: calc(3 * var(--s-unit));
+  }
+  .gap-4 {
+    --s-gap: calc(4 * var(--s-unit));
+  }
+  .gap-6 {
+    --s-gap: calc(6 * var(--s-unit));
+  }
+  .gap-8 {
+    --s-gap: calc(8 * var(--s-unit));
+  }
+  .gap-12 {
+    --s-gap: calc(12 * var(--s-unit));
+  }
+  .gap-16 {
+    --s-gap: calc(16 * var(--s-unit));
+  }
+  .gap-24 {
+    --s-gap: calc(24 * var(--s-unit));
+  }
 
-  .pad-0 { --s-pad: 0px; }
-  .pad-1 { --s-pad: calc(1 * var(--s-unit)); }
-  .pad-2 { --s-pad: calc(2 * var(--s-unit)); }
-  .pad-3 { --s-pad: calc(3 * var(--s-unit)); }
-  .pad-4 { --s-pad: calc(4 * var(--s-unit)); }
-  .pad-6 { --s-pad: calc(6 * var(--s-unit)); }
-  .pad-8 { --s-pad: calc(8 * var(--s-unit)); }
-  .pad-12 { --s-pad: calc(12 * var(--s-unit)); }
-  .pad-16 { --s-pad: calc(16 * var(--s-unit)); }
-  .pad-24 { --s-pad: calc(24 * var(--s-unit)); }
+  .pad-0 {
+    --s-pad: 0px;
+  }
+  .pad-1 {
+    --s-pad: calc(1 * var(--s-unit));
+  }
+  .pad-2 {
+    --s-pad: calc(2 * var(--s-unit));
+  }
+  .pad-3 {
+    --s-pad: calc(3 * var(--s-unit));
+  }
+  .pad-4 {
+    --s-pad: calc(4 * var(--s-unit));
+  }
+  .pad-6 {
+    --s-pad: calc(6 * var(--s-unit));
+  }
+  .pad-8 {
+    --s-pad: calc(8 * var(--s-unit));
+  }
+  .pad-12 {
+    --s-pad: calc(12 * var(--s-unit));
+  }
+  .pad-16 {
+    --s-pad: calc(16 * var(--s-unit));
+  }
+  .pad-24 {
+    --s-pad: calc(24 * var(--s-unit));
+  }
 
-  .align-start { --s-align: start; }
-  .align-end { --s-align: end; }
-  .align-baseline { --s-align: baseline; }
-  .align-stretch { --s-align: stretch; }
+  .align-start {
+    --s-align: start;
+  }
+  .align-end {
+    --s-align: end;
+  }
+  .align-baseline {
+    --s-align: baseline;
+  }
+  .align-stretch {
+    --s-align: stretch;
+  }
 }

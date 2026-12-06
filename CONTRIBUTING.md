@@ -39,10 +39,13 @@ The source layout of the library and the rules between its stylesheets are in [`
 CI runs every step in Nix, with the same `devenv.nix`. So what passes in the devenv shell passes in CI:
 
 ```sh
+treefmt      # format every file (TypeScript, CSS, Markdown, JSON, YAML, TOML, Nix)
 pnpm check   # types, with the cases that must fail to compile
 pnpm test    # the tests
 pnpm build   # the library, the documentation site and the examples
 ```
+
+The formatters are in `devenv.nix` (through treefmt-nix), and the settings of Prettier are in `.prettierrc.json`. Going into the shell does not change files; run `treefmt` yourself. Without Nix, run Prettier with those settings; CI does the formatting check.
 
 A change that users will see is also shown on the documentation site (`packages/standard-docs`). Every new dependency needs a reason in the pull request. The library itself has `effect` as its only peer dependency and no other dependency at run time.
 
@@ -57,7 +60,7 @@ A change that users will see is also shown on the documentation site (`packages/
 
 The title of a pull request is a short order that says what the change does, for example "Remove the hover state from Button".
 
-The `ci` check is green when `check` passes in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). A pull request that changes the packages or the examples also makes the documentation site as a test. After a merge into `main`, the site goes to <https://nmnmcc.github.io/standard/>.
+The `ci` check is green when `check` (formatting, types, tests, build and pack) passes in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). A pull request that changes the packages or the examples also makes the documentation site as a test. After a merge into `main`, the site goes to <https://nmnmcc.github.io/standard/>.
 
 Dependabot opens pull requests for dependency updates: every week for GitHub Actions, and every month for npm. They go through the same checks.
 

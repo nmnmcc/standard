@@ -1,16 +1,22 @@
 /* popover: more about something, next to the button that asked for it. */
 
 @layer standard.ui {
-  .popover-root { justify-self: start; }
+  .popover-root {
+    justify-self: start;
+  }
 
-  .trigger > :global(.s-ui-arrow) { margin-inline-start: 0.5em; }
+  .trigger > :global(.s-ui-arrow) {
+    margin-inline-start: 0.5em;
+  }
 
   /*
    * A button gives a little under a press. This one doesn't: what it opens
    * is placed against it and is at least as wide as it, so a button that
    * shrank would take its popover with it.
    */
-  .trigger:active:not(:disabled) { scale: none; }
+  .trigger:active:not(:disabled) {
+    scale: none;
+  }
 
   /*
    * Placed against its button by the browser: under it, or over it when
@@ -43,7 +49,9 @@
     }
 
     @starting-style {
-      &:popover-open { clip-path: inset(0 0 100% 0); }
+      &:popover-open {
+        clip-path: inset(0 0 100% 0);
+      }
     }
   }
 
@@ -57,16 +65,22 @@
 
   /* Up: over the button, drawn up out of it, and the arrow says so. */
   .popover-root[data-face="up"] {
-    & > .trigger > :global(.s-ui-arrow) { rotate: 0deg; }
+    & > .trigger > :global(.s-ui-arrow) {
+      rotate: 0deg;
+    }
 
     & > .popover {
       position-area: block-start span-inline-end;
       clip-path: inset(100% 0 0 0);
 
-      &:popover-open { clip-path: inset(0); }
+      &:popover-open {
+        clip-path: inset(0);
+      }
 
       @starting-style {
-        &:popover-open { clip-path: inset(100% 0 0 0); }
+        &:popover-open {
+          clip-path: inset(100% 0 0 0);
+        }
       }
     }
   }

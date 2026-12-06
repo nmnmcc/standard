@@ -16,12 +16,24 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
    * An image, cropped to a ratio. With a `caption`, it is a figure: the
    * caption is set small under it, and belongs to it for a screen reader.
    */
-  image: (options: { readonly src: string; readonly alt: string; readonly ratio?: Ratio; readonly caption?: string }): Node<"block", Msg> => {
+  image: (options: {
+    readonly src: string
+    readonly alt: string
+    readonly ratio?: Ratio
+    readonly caption?: string
+  }): Node<"block", Msg> => {
     const img = h.img
-      .class(styles.image, on(options.ratio, (ratio) => styles[`ratio-${ratios[ratio]}`]))
+      .class(
+        styles.image,
+        on(options.ratio, (ratio) => styles[`ratio-${ratios[ratio]}`])
+      )
       .attr("src", options.src)
       .attr("alt", options.alt)
       .attr("loading", "lazy")
-    return node(options.caption === undefined ? img : h.figure.class(styles.figure).children(img, h.figcaption.children(options.caption)))
+    return node(
+      options.caption === undefined
+        ? img
+        : h.figure.class(styles.figure).children(img, h.figcaption.children(options.caption))
+    )
   }
 })

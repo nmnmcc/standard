@@ -19,7 +19,9 @@
     background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
 
-    & > span { display: block; }
+    & > span {
+      display: block;
+    }
 
     &.pager-next {
       grid-column: 2;

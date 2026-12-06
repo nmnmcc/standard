@@ -32,7 +32,7 @@ export const content = <K extends Kind, Msg, R>(self: Node<K, Msg, R>): View.Con
 
 /** What children hold, to pass to `.children(...)`. */
 export const contents = <K extends Kind, Msg, R>(children: ReadonlyArray<Child<K, Msg, R>>) =>
-  children.map((child) => typeof child === "object" && child !== null ? child[TypeId] : child)
+  children.map((child) => (typeof child === "object" && child !== null ? child[TypeId] : child))
 
 /**
  * A component whose view returns a node. A layer wraps this with its own

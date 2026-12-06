@@ -56,7 +56,10 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
         { align: "end" },
         s.col(
           { span: 5, start: 4 },
-          s.text("lead", "A page built here follows the International Typographic Style: the builders have no other values to give.")
+          s.text(
+            "lead",
+            "A page built here follows the International Typographic Style: the builders have no other values to give."
+          )
         ),
         s.col({ span: 2, start: 11 }, s.text("caption", "Zürich", s.br, "Basel", s.br, "1958 – today"))
       )
@@ -68,7 +71,10 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
         s.col({ span: 3 }, s.text("label", "01"), s.text("title", "Rules")),
         s.col(
           { span: 9 },
-          s.text("lead", "Five rules. The tokens are the only vocabulary, and the stylesheet is the only place they mean anything."),
+          s.text(
+            "lead",
+            "Five rules. The tokens are the only vocabulary, and the stylesheet is the only place they mean anything."
+          ),
           // A grid in a column continues the twelve columns of the grid above it.
           s.grid(
             {},
@@ -76,7 +82,9 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
               { span: 5 },
               s.list(
                 { marker: "number", ruled: true },
-                ...principles.map(([name, rule]) => s.stack({ gap: 0 }, s.text("body", s.em("strong", name)), s.text("body", rule)))
+                ...principles.map(([name, rule]) =>
+                  s.stack({ gap: 0 }, s.text("body", s.em("strong", name)), s.text("body", rule))
+                )
               )
             ),
             s.col(
@@ -98,7 +106,12 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
         s.col(
           { span: 9 },
           s.table({
-            columns: [{ title: "Role" }, { title: "Element" }, { title: "Size", numeric: true }, { title: "Leading", numeric: true }],
+            columns: [
+              { title: "Role" },
+              { title: "Element" },
+              { title: "Size", numeric: true },
+              { title: "Leading", numeric: true }
+            ],
             rows: [
               ["Display", "h1", "48 – 160 px", "0.92"],
               ["Title", "h2", "32 – 64 px", "1"],
@@ -134,7 +147,11 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
                 {},
                 ...Standard.Colour.literals.map((accent) =>
                   s.button(
-                    { kind: "secondary", disabled: accent === model.accent, onClick: PosterMessage.ChoseAccent({ accent }) },
+                    {
+                      kind: "secondary",
+                      disabled: accent === model.accent,
+                      onClick: PosterMessage.ChoseAccent({ accent })
+                    },
                     accent
                   )
                 )
@@ -155,8 +172,16 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
       { as: "footer", tone: "ink" },
       s.grid(
         {},
-        s.col({ span: 6 }, s.text("heading", "Standard"), s.text("caption", "Swiss Style on effect/ui, by construction.")),
-        s.col({ span: 3, start: 10 }, s.text("body", s.link({ href: "https://effect.website", external: true }, "effect.website")))
+        s.col(
+          { span: 6 },
+          s.text("heading", "Standard"),
+          s.text("caption", "Swiss Style on effect/ui, by construction.")
+        ),
+        s.col(
+          { span: 3, start: 10 },
+          s.text("body", s.link({ href: "https://effect.website", external: true }, "effect.website"))
+        )
       )
     )
-  ))
+  )
+)

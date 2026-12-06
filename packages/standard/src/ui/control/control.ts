@@ -34,21 +34,24 @@ export const radios = <Msg, A extends string>(
   }
 ) => {
   const name = h.id(`s-ui-${options.name}`)
-  return h.div.class(look.group).attr("role", "radiogroup").children(
-    options.items.map((item) =>
-      h.label.class(styles.control, look.item).children(
-        h.input
-          .class(styles.native)
-          .attr("type", "radio")
-          .attr("name", name)
-          .attr("value", item.value)
-          .checked(item.value === options.value)
-          .disabled(item.disabled === true)
-          .on("change", () => options.onChange(item.value)),
-        h.span.children(leading(h, item.icon), item.label)
+  return h.div
+    .class(look.group)
+    .attr("role", "radiogroup")
+    .children(
+      options.items.map((item) =>
+        h.label.class(styles.control, look.item).children(
+          h.input
+            .class(styles.native)
+            .attr("type", "radio")
+            .attr("name", name)
+            .attr("value", item.value)
+            .checked(item.value === options.value)
+            .disabled(item.disabled === true)
+            .on("change", () => options.onChange(item.value)),
+          h.span.children(leading(h, item.icon), item.label)
+        )
       )
     )
-  )
 }
 
 /** One thing to do to what a surface shows or asks: an answer to a `dialog`, or what is done to the thing a `tile` shows. */
@@ -86,6 +89,9 @@ export const actions = <Msg>(h: Html.H<Msg>, place: string, list: Actions<Msg>) 
         .class(styles.control, styles.action, action.primary === true && styles["action-primary"])
         .attr("type", action.onPress === undefined ? "submit" : "button")
         .disabled(action.disabled === true)
-      return (action.onPress === undefined ? button : button.on("click", action.onPress)).children(leading(h, action.icon), action.label)
+      return (action.onPress === undefined ? button : button.on("click", action.onPress)).children(
+        leading(h, action.icon),
+        action.label
+      )
     })
   )

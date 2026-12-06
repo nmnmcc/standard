@@ -33,7 +33,8 @@ export const sheet = <Msg>(h: Html.H<Msg>) => ({
       readonly actions?: Actions<Msg>
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
-  ): Node<"block", Msg, R> => node(
+  ): Node<"block", Msg, R> =>
+    node(
       modal(
         h,
         "sheet",

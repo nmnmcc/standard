@@ -34,6 +34,9 @@ export const card = <Msg>(h: Html.H<Msg>) => ({
           options.gap === undefined ? undefined : gap(options.gap),
           line(options.colour)
         )
-        .children(inner(children), (options.actions ?? []).length > 0 && actions(h, styles["card-actions"], options.actions ?? []))
+        .children(
+          inner(children),
+          (options.actions ?? []).length > 0 && actions(h, styles["card-actions"], options.actions ?? [])
+        )
     )
 })

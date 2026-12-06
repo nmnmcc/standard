@@ -58,9 +58,15 @@
     text-transform: uppercase;
   }
 
-  .em-strong { font-weight: 700; }
-  .em-muted { color: var(--s-muted); }
-  .em-accent { color: var(--s-read); }
+  .em-strong {
+    font-weight: 700;
+  }
+  .em-muted {
+    color: var(--s-muted);
+  }
+  .em-accent {
+    color: var(--s-read);
+  }
 
   .code,
   .listing {
@@ -122,7 +128,9 @@
       text-transform: uppercase;
     }
 
-    & cite { font-style: normal; }
+    & cite {
+      font-style: normal;
+    }
   }
 
   .link {

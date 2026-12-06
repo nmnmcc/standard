@@ -46,10 +46,10 @@ export const route = <Msg>(h: Html.H<Msg>) => ({
                 onSelect === undefined
                   ? h.div.class(styles["stop-body"]).children(body)
                   : h.button
-                    .class(control.control, styles["stop-body"])
-                    .attr("type", "button")
-                    .on("click", onSelect(index))
-                    .children(body)
+                      .class(control.control, styles["stop-body"])
+                      .attr("type", "button")
+                      .on("click", onSelect(index))
+                      .children(body)
               )
           })
         )

@@ -10,14 +10,18 @@
     color: var(--s-mark);
     overflow: clip;
 
-    &::-webkit-progress-bar { background: transparent; }
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
 
     &::-webkit-progress-value {
       background: var(--s-mark);
       transition: inline-size var(--s-move) var(--s-ease);
     }
 
-    &::-moz-progress-bar { background: var(--s-mark); }
+    &::-moz-progress-bar {
+      background: var(--s-mark);
+    }
 
     /* Not yet known how far: a block runs the length of the track. */
     &:indeterminate {
@@ -32,19 +36,34 @@
         animation: progress-run 0.6s var(--s-ease) infinite;
       }
 
-      &::-webkit-progress-value { background: transparent; }
-      &::-moz-progress-bar { background: transparent; }
+      &::-webkit-progress-value {
+        background: transparent;
+      }
+      &::-moz-progress-bar {
+        background: transparent;
+      }
     }
   }
 }
 
 @layer standard.ui {
   /* Given a colour, what is done is a block of it. */
-  .progress:global(.s-ui-lined) { --s-mark: var(--s-line); }
+  .progress:global(.s-ui-lined) {
+    --s-mark: var(--s-line);
+  }
 }
 
-@keyframes progress-run { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+@keyframes progress-run {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .progress:indeterminate::after { animation: none; }
+  .progress:indeterminate::after {
+    animation: none;
+  }
 }

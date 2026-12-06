@@ -33,27 +33,30 @@ export interface Action<Msg> {
 
 const parts = <Msg>(h: Html.H<Msg>, options: Frame & { readonly value?: string; readonly maxLength?: number }) => {
   const id = h.id(`s-field-${options.name}`)
-  const error = options.error === undefined || options.error === null || options.error === "" ? undefined : options.error
-  const described = [
-    options.hint === undefined ? [] : [`${id}-hint`],
-    error === undefined ? [] : [`${id}-error`]
-  ].flat().join(" ")
+  const error =
+    options.error === undefined || options.error === null || options.error === "" ? undefined : options.error
+  const described = [options.hint === undefined ? [] : [`${id}-hint`], error === undefined ? [] : [`${id}-error`]]
+    .flat()
+    .join(" ")
   const used = options.value?.length ?? 0
   return {
     id,
-    invalid: error === undefined ? undefined : "true" as const,
+    invalid: error === undefined ? undefined : ("true" as const),
     described: described === "" ? undefined : described,
-    required: options.required === true ? "true" as const : undefined,
+    required: options.required === true ? ("true" as const) : undefined,
     /** The label, and across from it how much of the room is used. */
     head: [
-      h.label.attr("for", id).children(
-        options.label,
-        options.required === true && h.span.class(styles.must).attr("aria-hidden", "true").children(" *")
-      ),
-      options.maxLength !== undefined && h.span
-        .class(styles.count, used >= options.maxLength && styles.full)
-        .attr("aria-hidden", "true")
-        .children(`${used} / ${options.maxLength}`)
+      h.label
+        .attr("for", id)
+        .children(
+          options.label,
+          options.required === true && h.span.class(styles.must).attr("aria-hidden", "true").children(" *")
+        ),
+      options.maxLength !== undefined &&
+        h.span
+          .class(styles.count, used >= options.maxLength && styles.full)
+          .attr("aria-hidden", "true")
+          .children(`${used} / ${options.maxLength}`)
     ],
     /** What is said under the box. */
     foot: [
@@ -66,11 +69,14 @@ const parts = <Msg>(h: Html.H<Msg>, options: Frame & { readonly value?: string; 
 export const field = <Msg>(h: Html.H<Msg>) => {
   /** A pictogram or a unit in the box. It is a label, so a press on it puts the caret in the input. */
   const affix = (id: string, content: Icon | string | undefined, icon: boolean) =>
-    content !== undefined && h.label.class(styles.affix).attr("for", id).children(
-      icon ? iconOf(h, content as Icon) : content
-    )
+    content !== undefined &&
+    h.label
+      .class(styles.affix)
+      .attr("for", id)
+      .children(icon ? iconOf(h, content as Icon) : content)
   const act = (action: Action<Msg> | undefined, disabled: boolean | undefined) =>
-    action !== undefined && h.button
+    action !== undefined &&
+    h.button
       .class(styles.act)
       .attr("type", "button")
       .attr("aria-label", action.label)
@@ -80,48 +86,50 @@ export const field = <Msg>(h: Html.H<Msg>) => {
 
   return {
     /** A labelled text input, a filled block that is framed only while it is written in, with the error the Model holds for it. */
-    field: (options: Omit<Frame, "onBlur"> & {
-      readonly value: string
-      readonly onInput: (value: string) => Msg
-      readonly onBlur?: Msg
-      readonly type?:
-        | "text"
-        | "email"
-        | "password"
-        | "search"
-        | "tel"
-        | "url"
-        | "number"
-        | "date"
-        | "time"
-        | "datetime-local"
-        | "month"
-      readonly placeholder?: string
-      /** A pictogram at the start of the box that says what goes in it: a magnifier for a search, a lock for a password. */
-      readonly icon?: Icon
-      /** Words before what is typed, such as a currency or a country code. They are read out with the label. */
-      readonly prefix?: string
-      /** Words after what is typed, such as a unit. They are read out with the label. */
-      readonly suffix?: string
-      /** A button at the end of the box. */
-      readonly action?: Action<Msg>
-      /** The keyboard a touch screen offers: the digits for a code, the digits and a point for an amount. */
-      readonly inputMode?: "text" | "numeric" | "decimal" | "tel" | "email" | "url" | "search"
-      /** What the browser may fill in, by the names of HTML's `autocomplete`: `"email"`, `"current-password"`, `"one-time-code"`, or `"off"`. */
-      readonly autoComplete?: string
-      /** The field the keyboard is in when the page, or the sheet or dialog it is in, opens. One at most. */
-      readonly autoFocus?: boolean
-      /** The most characters it takes. The count is shown across from the label. */
-      readonly maxLength?: number
-      /** The least, the most and the step of a number, a date or a time. */
-      readonly min?: number | string
-      readonly max?: number | string
-      readonly step?: number | string
-      /** It shows a value that can be copied but not changed, and is drawn as a block, not as a box. */
-      readonly readOnly?: boolean
-      /** Values the browser suggests as the person types. */
-      readonly suggestions?: ReadonlyArray<string>
-    }): Node<"block", Msg> => {
+    field: (
+      options: Omit<Frame, "onBlur"> & {
+        readonly value: string
+        readonly onInput: (value: string) => Msg
+        readonly onBlur?: Msg
+        readonly type?:
+          | "text"
+          | "email"
+          | "password"
+          | "search"
+          | "tel"
+          | "url"
+          | "number"
+          | "date"
+          | "time"
+          | "datetime-local"
+          | "month"
+        readonly placeholder?: string
+        /** A pictogram at the start of the box that says what goes in it: a magnifier for a search, a lock for a password. */
+        readonly icon?: Icon
+        /** Words before what is typed, such as a currency or a country code. They are read out with the label. */
+        readonly prefix?: string
+        /** Words after what is typed, such as a unit. They are read out with the label. */
+        readonly suffix?: string
+        /** A button at the end of the box. */
+        readonly action?: Action<Msg>
+        /** The keyboard a touch screen offers: the digits for a code, the digits and a point for an amount. */
+        readonly inputMode?: "text" | "numeric" | "decimal" | "tel" | "email" | "url" | "search"
+        /** What the browser may fill in, by the names of HTML's `autocomplete`: `"email"`, `"current-password"`, `"one-time-code"`, or `"off"`. */
+        readonly autoComplete?: string
+        /** The field the keyboard is in when the page, or the sheet or dialog it is in, opens. One at most. */
+        readonly autoFocus?: boolean
+        /** The most characters it takes. The count is shown across from the label. */
+        readonly maxLength?: number
+        /** The least, the most and the step of a number, a date or a time. */
+        readonly min?: number | string
+        readonly max?: number | string
+        readonly step?: number | string
+        /** It shows a value that can be copied but not changed, and is drawn as a block, not as a box. */
+        readonly readOnly?: boolean
+        /** Values the browser suggests as the person types. */
+        readonly suggestions?: ReadonlyArray<string>
+      }
+    ): Node<"block", Msg> => {
       const { described, foot, head, id, invalid, required } = parts(h, options)
       const input = h.input
         .attr("id", id)
@@ -144,36 +152,43 @@ export const field = <Msg>(h: Html.H<Msg>) => {
         .value(options.value)
         .on("input", ({ value }) => options.onInput(value))
       return node(
-        h.div.class(styles.field).children(
-          head,
-          h.div.class(styles.box).children(
-            affix(id, options.icon, true),
-            affix(id, options.prefix, false),
-            options.onBlur === undefined ? input : input.on("blur", options.onBlur),
-            affix(id, options.suffix, false),
-            act(options.action, options.disabled)
-          ),
-          options.suggestions !== undefined && h.datalist.attr("id", `${id}-list`).children(
-            options.suggestions.map((value) => h.option.attr("value", value))
-          ),
-          foot
-        )
+        h.div
+          .class(styles.field)
+          .children(
+            head,
+            h.div
+              .class(styles.box)
+              .children(
+                affix(id, options.icon, true),
+                affix(id, options.prefix, false),
+                options.onBlur === undefined ? input : input.on("blur", options.onBlur),
+                affix(id, options.suffix, false),
+                act(options.action, options.disabled)
+              ),
+            options.suggestions !== undefined &&
+              h.datalist
+                .attr("id", `${id}-list`)
+                .children(options.suggestions.map((value) => h.option.attr("value", value))),
+            foot
+          )
       )
     },
 
     /** A labelled text input of several lines. It grows with what is typed. */
-    textarea: (options: Omit<Frame, "onBlur"> & {
-      readonly value: string
-      readonly onInput: (value: string) => Msg
-      readonly onBlur?: Msg
-      readonly placeholder?: string
-      /** How many lines it is high while it is empty. Three, unless said. */
-      readonly rows?: number
-      /** The most characters it takes. The count is shown across from the label. */
-      readonly maxLength?: number
-      /** It shows a value that can be copied but not changed, and is drawn as a block, not as a box. */
-      readonly readOnly?: boolean
-    }): Node<"block", Msg> => {
+    textarea: (
+      options: Omit<Frame, "onBlur"> & {
+        readonly value: string
+        readonly onInput: (value: string) => Msg
+        readonly onBlur?: Msg
+        readonly placeholder?: string
+        /** How many lines it is high while it is empty. Three, unless said. */
+        readonly rows?: number
+        /** The most characters it takes. The count is shown across from the label. */
+        readonly maxLength?: number
+        /** It shows a value that can be copied but not changed, and is drawn as a block, not as a box. */
+        readonly readOnly?: boolean
+      }
+    ): Node<"block", Msg> => {
       const { described, foot, head, id, invalid, required } = parts(h, options)
       const input = h.textarea
         .attr("id", id)
@@ -189,24 +204,28 @@ export const field = <Msg>(h: Html.H<Msg>) => {
         .value(options.value)
         .on("input", ({ value }) => options.onInput(value))
       return node(
-        h.div.class(styles.field).children(
-          head,
-          h.div.class(styles.box).children(options.onBlur === undefined ? input : input.on("blur", options.onBlur)),
-          foot
-        )
+        h.div
+          .class(styles.field)
+          .children(
+            head,
+            h.div.class(styles.box).children(options.onBlur === undefined ? input : input.on("blur", options.onBlur)),
+            foot
+          )
       )
     },
 
     /** A labelled choice from a list, using the browser's own picker: a wheel under a finger, a dropdown under a mouse. */
-    select: <A extends string>(options: Omit<Frame, "onBlur"> & {
-      readonly value: A
-      readonly onChange: (value: string) => Msg
-      readonly options: ReadonlyArray<{ readonly value: A; readonly label: string; readonly disabled?: boolean }>
-      /** What is shown while nothing is chosen: while the value is none of the options. It cannot be chosen itself. */
-      readonly placeholder?: string
-      /** A pictogram at the start of the box that says what is chosen in it. */
-      readonly icon?: Icon
-    }): Node<"block", Msg> => {
+    select: <A extends string>(
+      options: Omit<Frame, "onBlur"> & {
+        readonly value: A
+        readonly onChange: (value: string) => Msg
+        readonly options: ReadonlyArray<{ readonly value: A; readonly label: string; readonly disabled?: boolean }>
+        /** What is shown while nothing is chosen: while the value is none of the options. It cannot be chosen itself. */
+        readonly placeholder?: string
+        /** A pictogram at the start of the box that says what is chosen in it. */
+        readonly icon?: Icon
+      }
+    ): Node<"block", Msg> => {
       const { described, foot, head, id, invalid, required } = parts(h, options)
       const chosen = options.options.some((option) => option.value === options.value)
       return node(
@@ -224,7 +243,12 @@ export const field = <Msg>(h: Html.H<Msg>) => {
               .on("change", ({ value }) => options.onChange(value))
               .children(
                 options.placeholder !== undefined &&
-                  h.option.attr("value", "").attr("hidden", "").selected(!chosen).disabled(true).children(options.placeholder),
+                  h.option
+                    .attr("value", "")
+                    .attr("hidden", "")
+                    .selected(!chosen)
+                    .disabled(true)
+                    .children(options.placeholder),
                 options.options.map((option) =>
                   h.option
                     .attr("value", option.value)

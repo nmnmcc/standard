@@ -17,7 +17,9 @@
     color: var(--s-fg);
     line-height: 1.5rem;
 
-    &:has(:disabled) { color: var(--s-muted); }
+    &:has(:disabled) {
+      color: var(--s-muted);
+    }
 
     &:has(:checked) {
       background: var(--s-mark);
