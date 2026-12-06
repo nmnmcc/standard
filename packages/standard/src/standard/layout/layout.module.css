@@ -2,9 +2,9 @@
 
 @layer standard.tokens {
   /*
-   * A region that picks a colour without a ground keeps the ground it is on,
-   * and its colour as text is the one that can be read there: on paper, on
-   * ink, or, on a block of another colour, what that block carries.
+   * A region that picks a colour but no ground keeps the ground it is on, and
+   * its colour as text is the one that can be read there: on paper, on ink,
+   * or, on a block of another colour, what that block carries.
    */
   .section[class*="accent-"]:not([class*="tone-"]) {
     --s-mark: var(--s-accent);
@@ -81,7 +81,7 @@
       grid-column: var(--s-start) / span min(var(--s-span), 13 - var(--s-start));
     }
 
-    /* In a grid, a column hands the tracks it covers down, so a grid inside it stays on the same twelve. */
+    /* In a grid, a column passes the tracks it covers down to its children, so a grid inside it stays on the same twelve. */
     .grid > & {
       grid-template-columns: subgrid;
 
@@ -106,7 +106,7 @@
     &.rule-accent { background: var(--s-read); }
   }
 
-  /* Its first child takes what height is left over, so columns side by side end on one line, and so does what is in them. */
+  /* Its first child takes the height that is left over, so columns side by side end on one line, and so does what is in them. */
   .col.fill {
     align-content: stretch;
     grid-template-rows: 1fr;

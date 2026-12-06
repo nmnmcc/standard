@@ -11,9 +11,9 @@ import styles from "./pager.module.css"
 
 export const pager = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * Where one can go next: the page before and the page after, each by its
-   * name, with an arrow the way it lies. `vertical` when the pages are
-   * listed down the page rather than along it.
+   * Where you can go next: the page before and the page after, each by
+   * its name, with an arrow pointing its way. `vertical` when the pages
+   * are listed down the page, not across it.
    */
   pager: (options: {
     readonly label: string

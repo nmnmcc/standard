@@ -1,5 +1,5 @@
 /**
- * `button`: the plainest thing to press.
+ * `button`: the simplest thing to press.
  *
  * @since 0.4.0
  */
@@ -8,7 +8,7 @@ import { node, type Node } from "../../Node.ts"
 import { type Icon, leading } from "../icon/icon.ts"
 import styles from "./button.module.css"
 
-/** The classes of a button, for an element that looks like one and does something else, such as open a menu. */
+/** The classes of a button, for an element that looks like one and does something else, such as opening a menu. */
 export const look = (kind: "primary" | "secondary"): string =>
   kind === "secondary" ? `${styles.button} ${styles["kind-secondary"]}` : styles.button
 

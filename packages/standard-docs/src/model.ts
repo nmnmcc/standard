@@ -5,12 +5,12 @@ import { DocsRoute } from "./routes.ts"
 
 export const Toast = Schema.Struct({ id: Schema.Number, text: Schema.String })
 
-/** The route, and the state of every demonstration on the site, by name. */
+/** The route, and the state of every demo on the site, by name. */
 export const Model = Schema.Struct({
   route: DocsRoute,
   /** How the navigator is open, if it is: docked beside the page, or as a sheet the window has moved over to. */
   pane: Schema.NullOr(Schema.Literals(["docked", "sheet"])),
-  /** The group whose name in the navigator was pressed, until the next change of page. Without one, the navigator shows the group this page is in. */
+  /** The group whose name in the navigator was pressed, until the next change of page. If there is none, the navigator shows the group this page is in. */
   group: Schema.NullOr(Schema.Number),
   flags: Schema.Record(Schema.String, Schema.Boolean),
   texts: Schema.Record(Schema.String, Schema.String),
@@ -35,7 +35,7 @@ export type Message = typeof Message.Type
 export type S = Ui.S<Message, { readonly route: DocsRoute }>
 export type Block = Standard.Child<"block", Message>
 
-/** What a demonstration reads and sends: named values the site's Model keeps for it. */
+/** What a demo reads and sends: named values the site's Model keeps for it. */
 export interface Demo {
   readonly flag: (key: string, initial?: boolean) => boolean
   readonly text: (key: string, initial?: string) => string

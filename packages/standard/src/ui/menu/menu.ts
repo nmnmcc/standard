@@ -13,8 +13,8 @@ import { anchored } from "../popover/popover.ts"
 export const menu = <Msg>(h: Html.H<Msg>) => ({
   /**
    * A few things to do, behind one button. It opens against the button,
-   * closes on Escape, on a press elsewhere and on a choice, and hands the
-   * focus back.
+   * closes on Escape, on a press anywhere else and on a choice, and gives
+   * the focus back.
    */
   menu: (options: {
     readonly name: string

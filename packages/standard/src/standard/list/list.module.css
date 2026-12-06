@@ -17,7 +17,7 @@
       padding-inline-start: 0;
     }
 
-    /* Each item a block of its own, a hair apart. */
+    /* Each item is a block of its own, with a hairline gap between it and the next. */
     &.ruled {
       row-gap: calc(var(--s-unit) / 4);
 

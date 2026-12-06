@@ -4,7 +4,7 @@
   /*
    * A split-flap readout, as on a departure board. Each cell holds a reel of
    * every glyph and shows one of them; a new value rolls the reel past all
-   * the glyphs between, so a number is seen to count rather than to change.
+   * the glyphs between, so a number is seen to count, not just to change.
    */
   .flap {
     display: inline-flex;

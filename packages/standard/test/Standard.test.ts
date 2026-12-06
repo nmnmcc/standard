@@ -9,7 +9,7 @@ import styles from "../src/standard/layout/layout.module.css"
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
 const css = Object.values(sheets).join("\n")
 
-/** The classes a stylesheet defines, as they are published. A class of another stylesheet is named through `:global`. */
+/** The classes a stylesheet defines, by their published names. A class from another stylesheet is named through `:global`. */
 const classesOf = (sheet: string): ReadonlyArray<string> =>
   Array.dedupe((sheet.replaceAll(/:global\([^)]*\)|@layer [^{;]*/g, "").match(/\.[a-z][\w-]*(?=[^;]*\{)/g) ?? []).map((name) => `s-${name.slice(1)}`))
 const defined = Array.flatMap(Object.values(sheets), classesOf)
@@ -108,7 +108,7 @@ describe("Standard", () => {
       assert.include(rendered.html, `class="s-image s-ratio-3x4"`)
     }))
 
-  it.effect("places a child component, with its props and the Model's error", () =>
+  it.effect("renders a child component, with its props and the Model's error", () =>
     Effect.gen(function*() {
       const { html } = yield* render
       assert.include(html, `class="s-col s-span-4 s-placed s-start-9"`)
@@ -118,25 +118,25 @@ describe("Standard", () => {
       assert.include(html, `<button class="s-button" type="button">Add one</button>`)
     }))
 
-  it("draws every pictogram from one family, in one cut", () => {
+  it("takes every pictogram from one family, in one cut", () => {
     for (const name of Standard.Icon.literals) {
       assert.include(css, `.icon-${name} { --s-icon: url("@material-symbols/svg-700/sharp/${name.replaceAll("-", "_")}-fill.svg"); }`)
     }
     assert.strictEqual(css.match(/url\(/g)?.length, Standard.Icon.literals.length)
   })
 
-  it("lets nothing be selected unless a region says its text is there to be taken", () => {
+  it("makes text selectable only where a region says so", () => {
     assert.match(css, /user-select: none;\s+-webkit-user-select: none;\s+\/\* A press is answered/)
     assert.match(css, /\.selectable \{\s+user-select: text;/)
-    // What is being written can always be selected.
+    // Text being typed can always be selected.
     assert.match(css, /appearance: none;\s+\/\*[^*]*\*\/\s+user-select: text;/)
   })
 
-  it("defines each class in one stylesheet, the one of its component", () => {
+  it("defines each class in one stylesheet, its component's own", () => {
     assert.deepStrictEqual(Array.filter(defined, (name, index) => defined.indexOf(name) !== index), [])
   })
 
-  it.effect("writes no inline style, and only classes of the stylesheet", () =>
+  it.effect("writes no inline style, and only classes from the stylesheet", () =>
     Effect.gen(function*() {
       const { html } = yield* render
       assert.deepStrictEqual(attributes(html, "style"), [])
@@ -155,34 +155,34 @@ describe("Standard", () => {
       assert.include(html, `<pre class="s-listing" aria-label="Install" tabindex="0"><code>pnpm add x</code></pre>`)
       assert.match(html, /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/)
       assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
-      // The four ways a view travels each have a rule, and reduced motion stops them all.
+      // Each of the four ways a view travels has a rule, and reduced motion stops them all.
       for (const travel of Standard.Travel.literals) {
         assert.include(css, `:root:active-view-transition-type(${travel})`)
       }
       // Nothing cross-fades or morphs, in any transition.
       assert.include(css, "::view-transition-old(*) { display: none; }")
       assert.include(css, "::view-transition-new(*) { animation: none; mix-blend-mode: normal; }")
-      // A named thing that changes place moves in the window's own time, and not at all for whoever asks.
+      // A named element that changes place moves in the same time as the window, and not at all under reduced motion.
       assert.match(css, /::view-transition-group\(\*\) \{\s+animation-duration: 260ms;\s+animation-timing-function: cubic-bezier\(0\.6, 0, 0\.2, 1\);/)
       assert.match(css, /prefers-reduced-motion: reduce\) \{\s+::view-transition-group\(\*\) \{ animation: none; \}/)
       assert.match(css, /prefers-reduced-motion: reduce\) \{\s+--s-quick: 0s;\s+--s-move: 0s;\s+--s-travel: 0s;/)
     }))
 
-  it("works out the way from one place on the canvas to another", () => {
+  it("works out the route from one place on the canvas to another", () => {
     assert.deepStrictEqual(Standard.travel({ x: 0, y: 0 }, { x: 0, y: 3 }), ["down"])
     assert.deepStrictEqual(Standard.travel({ x: 2, y: 5 }, { x: 0, y: 5 }), ["back"])
     assert.deepStrictEqual(Standard.travel({ x: 0, y: 4 }, { x: 1, y: 0 }), ["forward", "up"])
     assert.deepStrictEqual(Standard.travel({ x: 1, y: 1 }, { x: 1, y: 1 }), [])
-    // A pointer resting on a thing changes nothing: there is no hover anywhere.
+    // Resting the pointer on something changes nothing: there is no hover anywhere.
     assert.notInclude(css, ":hover")
     // What leaves and what arrives move together, rigidly: one window, one movement, and no fade.
     assert.include(css, "@keyframes enter { from { translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px)); } }")
     assert.notMatch(css, /var\(--s-travel-[xy], 0\)/)
     assert.match(css, /view-transition-old\(root\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
     assert.match(css, /view-transition-new\(root\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
-    // The only opacity there is undoes the browser's own dimming of a placeholder.
+    // The only `opacity` undoes the browser's own dimming of a `::placeholder`.
     assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
-    // Nothing eases from one colour into another.
+    // Nothing fades from one colour into another.
     for (const rule of css.match(/transition:[^;]+;/g) ?? []) {
       assert.notMatch(rule, /color|background|opacity/)
     }
@@ -247,13 +247,13 @@ const Parent = Standard.component(
 
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
 
-// The requirements of a child surface in the component that places it, and nothing else does.
+// A child's requirements show up in the component that renders it, and nothing else does.
 export const requiresTheCommand: Equals<Component.Requirements<typeof Parent>, Tick> = true
 export const requiresNothing: Equals<Component.Requirements<typeof Home>, never> = true
 export const sendsItsMessages: Equals<Component.Message<typeof Counter>, typeof Message.Type> = true
 
 export const refused = (s: Standard.S<"Clicked">) => [
-  // @ts-expect-error a class the stylesheet doesn't define isn't there to use
+  // @ts-expect-error a class the stylesheet doesn't define can't be used
   styles["span-13"],
   // @ts-expect-error a span is one of the twelve columns
   s.col({ span: 13 }),
@@ -271,6 +271,6 @@ export const refused = (s: Standard.S<"Clicked">) => [
   s.button({ onClick: "Other" }, "Go"),
   // @ts-expect-error a view node isn't a Standard node
   s.stack({}, Html.tags.div),
-  // @ts-expect-error a node can't be written by hand
+  // @ts-expect-error a node can't be built by hand
   s.stack({}, { content: "x" })
 ]

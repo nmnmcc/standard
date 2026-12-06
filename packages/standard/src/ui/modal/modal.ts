@@ -1,6 +1,6 @@
 /**
- * What a `sheet` and a `dialog` share: a modal `dialog` element with a title
- * and the button that closes it.
+ * What a `sheet` and a `dialog` share: a modal `dialog` element with a
+ * title and the button that closes it.
  *
  * @since 0.4.0
  */
@@ -22,7 +22,7 @@ export const modal = <Msg, R>(
     readonly alert?: boolean
   },
   children: ReadonlyArray<Child<Kind, Msg, R>>,
-  /** What comes after its children, at its foot. */
+  /** What comes after its children, at its bottom. */
   foot?: View.Input<Msg>
 ) => {
   const id = h.id(`s-ui-${name}-title`)
@@ -30,7 +30,7 @@ export const modal = <Msg, R>(
     .class(styles.modal, ...look)
     .attr("role", options.alert === true ? "alertdialog" : undefined)
     .attr("aria-labelledby", id)
-    // A question that must be answered isn't dismissed by a press beside it.
+    // A question that must be answered isn't dismissed by a press outside it.
     .attr("closedby", options.alert === true ? "closerequest" : "any")
     .modal(options.open)
     .on("cancel", options.close.onPress)

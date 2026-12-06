@@ -1,7 +1,7 @@
-/* toasts: what just happened, at the foot of the window. */
+/* toasts: what just happened, at the bottom of the window. */
 
 @layer standard.ui {
-  /* The last child of the page: it holds no room, and rides the bottom of the window. */
+  /* The last child of the page: it takes up no room, and stays at the bottom of the window. */
   .toasts {
     position: sticky;
     inset-block-end: 0;
@@ -21,7 +21,7 @@
     inline-size: min(26rem, 100% - 2 * var(--s-margin));
 
     & > :global(.s-ui-notice) {
-      /* Up from under the foot of the window. */
+      /* Up from under the bottom of the window. */
       transition: translate var(--s-move) var(--s-ease);
 
       @starting-style { translate: 0 calc(100% + 6 * var(--s-unit)); }

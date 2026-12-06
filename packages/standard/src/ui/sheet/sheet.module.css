@@ -6,7 +6,7 @@
     inset-inline: auto 0;
     inline-size: min(28rem, 100vi);
     block-size: 100dvb;
-    /* It is set on the page's own ground, a step towards its text: light in the light, dark in the dark. */
+    /* It is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
     --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
     --s-fg: var(--s-ink);
     --s-mark: var(--s-accent);
@@ -19,7 +19,7 @@
       &[open] { translate: 100% 0; }
     }
 
-    /* Where a thumb is: on a narrow screen the place lies below, and the window moves down to it. */
+    /* Where a thumb is: on a narrow screen the place is below the page, and the window moves down to it. */
     @media (width < 48rem) {
       inset-block: auto 0;
       inset-inline: 0;
@@ -34,11 +34,11 @@
     }
   }
 
-  /* The page, seen through a window that has moved over to the sheet. The sheet itself and what belongs to the window stay put. */
+  /* The page, seen through a window that has moved over to the sheet. The sheet itself and what belongs to the window stay where they are. */
   :global(.s-page) > * { transition: translate var(--s-travel) var(--s-glide); }
   :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: calc(-1 * min(28rem, 100vi)) 0; }
 
-  /* A sheet can lie on the other side: where a page begins, which is where its contents belong. */
+  /* A sheet can be on the other side: where a page starts, which is the right place for its table of contents. */
   @media (width >= 48rem) {
     .sheet.side-start {
       inset-inline: 0 auto;

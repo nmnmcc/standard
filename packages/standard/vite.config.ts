@@ -11,6 +11,6 @@ export default defineConfig({
     },
     rollupOptions: { external: [/^effect(\/|$)/] }
   },
-  // The tests see the published names: the stylesheets are processed, not stubbed.
+  // The tests see the published class names: the stylesheets are processed, not replaced with empty stubs.
   test: { css: { include: /.+/, modules: { classNameStrategy: "scoped" } } }
 })

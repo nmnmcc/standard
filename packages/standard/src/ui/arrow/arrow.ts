@@ -8,7 +8,7 @@ import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import styles from "./arrow.module.css"
 
-/** Where an arrow points. */
+/** The direction an arrow points in. */
 export const Direction = Schema.Literals([
   "up",
   "up-right",
@@ -21,7 +21,7 @@ export const Direction = Schema.Literals([
 ])
 export type Direction = typeof Direction.Type
 
-/** The arrow itself, for a component that has one in it. It is read out only when given a label. */
+/** The arrow itself, for a component that has one in it. A screen reader reads it only when it has a label. */
 export const arrowOf = <Msg>(h: Html.H<Msg>, direction: Direction, label?: string) =>
   h.span
     .class(styles.arrow, styles[`dir-${direction}`])
@@ -30,6 +30,6 @@ export const arrowOf = <Msg>(h: Html.H<Msg>, direction: Direction, label?: strin
     .attr("aria-hidden", label === undefined ? "true" : undefined)
 
 export const arrow = <Msg>(h: Html.H<Msg>) => ({
-  /** The arrow of a direction sign. It is read out only when given a label. */
+  /** The arrow of a direction sign. A screen reader reads it only when it has a label. */
   arrow: (direction: Direction, label?: string): Node<"inline", Msg> => node(arrowOf(h, direction, label))
 })

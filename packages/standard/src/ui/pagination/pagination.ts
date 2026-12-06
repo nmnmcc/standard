@@ -11,7 +11,7 @@ import control from "../control/control.module.css"
 import styles from "./pagination.module.css"
 
 export const pagination = <Msg>(h: Html.H<Msg>) => ({
-  /** Which page of several, by number, with the pages beside the current one and both ends. */
+  /** Which page of several, by number, with the pages next to the current one, and both ends. */
   pagination: (options: {
     readonly label: string
     readonly page: number
@@ -38,7 +38,7 @@ export const pagination = <Msg>(h: Html.H<Msg>) => ({
         h.ol.class(styles.pagination).children(
           h.li.children(button(page - 1, arrowOf(h, "left"), options.previous)),
           shown.flatMap((n, index) => [
-            // A run of pages left out is said once, between the ones on either side of it.
+            // A run of pages left out is said once, between the pages on either side of it.
             ...(index > 0 && n - (shown[index - 1] ?? n) > 1
               ? [h.li.class(styles.gap).attr("aria-hidden", "true").children("…")]
               : []),

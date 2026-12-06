@@ -2,14 +2,14 @@
  * The tokens: the colours, the grounds and the distances, each a class that sets a custom property.
  *
  * Every stylesheet of the package is a CSS Module: the builders import its class
- * names, typed, and emit nothing else. A class of the language is published as
- * `s-<name>`, one of the components as `s-ui-<name>`.
+ * names, typed, and emit nothing else. A class of the language is published
+ * as `s-<name>`, one of the components as `s-ui-<name>`.
  */
 
 /* The order of the layers, said once, before any of them. */
 @layer standard.reset, standard.tokens, standard.layout, standard.type, standard.controls, standard.ui;
 
-/* Registered so they don't inherit: a column's span or gap is its own, not its children's. */
+/* Registered so that they do not inherit: a column's span or gap is the column's own, not its children's. */
 @property --s-span { syntax: "<integer>"; inherits: false; initial-value: 12; }
 @property --s-start { syntax: "<integer>"; inherits: false; initial-value: 1; }
 @property --s-gap { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -21,7 +21,7 @@
 @property --s-accent-soft { syntax: "<color>"; inherits: true; initial-value: #fbfaf8; }
 @property --s-accent-on-white { syntax: "<color>"; inherits: true; initial-value: #c2000c; }
 @property --s-accent-on-black { syntax: "<color>"; inherits: true; initial-value: #fc463c; }
-/* What the ground is: 1 where it is dark, and 1 where it is a block of colour. What can be read on a ground is worked out from these. And 1 in the dark. */
+/* What the ground is: 1 where it is dark, and 1 where it is a block of colour. What can be read on a ground is worked out from these. And 1 in the dark scheme. */
 @property --s-night { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --s-dark { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --s-flat { syntax: "<number>"; inherits: true; initial-value: 0; }
@@ -29,11 +29,12 @@
 @layer standard.tokens {
   /*
    * The palette. No value here was picked by eye: each line is what
-   * `colour.ts` works out from a hue, and the tests hold the two together.
-   * A block (`--s-accent`) has all the chroma its lightness allows; what is
-   * written on it (`--s-on-accent`, and `--s-accent-soft` for what matters
-   * less) can be read; and so can the colour as text on the white and on the
-   * black, which are paper and ink in the light and change places in the dark.
+   * `colour.ts` works out from a hue, and the tests keep the two in step.
+   * A block (`--s-accent`) has all the chroma its lightness allows; what
+   * is written on it (`--s-on-accent`, and `--s-accent-soft` for muted
+   * text) can be read; and so can the colour as text on the white
+   * and on the black, which are paper and ink in the light scheme and swap
+   * places in the dark.
    */
   .accent-red { --s-accent: #e02421; --s-on-accent: var(--s-white); --s-accent-soft: #fbfaf8; --s-accent-on-white: #c2000c; --s-accent-on-black: #fc463c; }
   .accent-orange { --s-accent: #fe8400; --s-on-accent: var(--s-black); --s-accent-soft: #3a2517; --s-accent-on-white: #954b00; --s-accent-on-black: #fe8400; }
@@ -49,7 +50,7 @@
    * printed in: light and dark in the light, dark and light in the dark.
    * Each ground says what is printed on it (`--s-fg`), the colour as a
    * block and what is written on that (`--s-mark`, `--s-on-mark`), and
-   * whether it is dark, or a block of colour.
+   * whether it is dark, and whether it is a block of colour.
    */
   .tone-paper { --s-bg: var(--s-paper); --s-fg: var(--s-ink); --s-mark: var(--s-accent); --s-on-mark: var(--s-on-accent); --s-dark: var(--s-night); --s-flat: 0; }
   .tone-ink { --s-bg: var(--s-ink); --s-fg: var(--s-paper); --s-mark: var(--s-accent); --s-on-mark: var(--s-on-accent); --s-dark: calc(1 - var(--s-night)); --s-flat: 0; }
@@ -57,10 +58,10 @@
 
   /*
    * What can be read on a ground, wherever one is set: the colour as text
-   * (`--s-read`) and what matters less (`--s-muted`). On a dark ground, the
-   * ones for the black; on a light one, the ones for the white; on a block
-   * of colour, what the block carries. A mix at nought or at all picks one
-   * of two colours whole: nothing here is a mixture.
+   * (`--s-read`) and muted text (`--s-muted`). On a dark ground,
+   * the ones for the black; on a light one, the ones for the white; on a
+   * block of colour, what the block carries. A `color-mix` at 0% or at
+   * 100% picks one of two colours whole: nothing here is a blend.
    */
   :global(.s-page),
   .tone-paper,

@@ -1,5 +1,5 @@
 /**
- * `board`: a list scanned for one row.
+ * `board`: a list you scan for one row.
  *
  * @since 0.4.0
  */
@@ -12,10 +12,11 @@ import styles from "./board.module.css"
 
 export const board = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * A list scanned for one row: short text, in tabular figures. A row with
-   * `onSelect` takes a press anywhere along it, and the keyboard reaches
-   * it by its first cell. A cell is text with nothing to load: giving the
-   * cells no requirements keeps rows built in a `map` inferring cleanly.
+   * A list you scan for one row: short text, in tabular figures. A row
+   * with `onSelect` takes a press anywhere on it, and the keyboard reaches
+   * it by its first cell. A cell is text with nothing to load: because the
+   * cells have no requirements, the types of rows built in a `map` are
+   * inferred cleanly.
    */
   board: (options: {
     readonly label: string
@@ -48,7 +49,7 @@ export const board = <Msg>(h: Html.H<Msg>) => ({
                   )
                 )
               )
-              // The button has no handler of its own: its click reaches the row's.
+              // The button has no handler of its own: its click bubbles up to the row's.
               return onSelect === undefined
                 ? row
                 : row.class(control.control, styles["board-row"]).on("click", onSelect)

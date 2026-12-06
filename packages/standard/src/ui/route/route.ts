@@ -13,8 +13,8 @@ import styles from "./route.module.css"
 export const route = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The steps of something with an order, and the one it has reached: the
-   * steps of a task, the stages of an order, the events of a day. With
-   * `onSelect` each step can be pressed.
+   * steps of a task, the stages of an order, the events of a day.
+   * With `onSelect` each step can be pressed.
    */
   route: (options: {
     readonly label: string

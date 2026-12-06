@@ -11,7 +11,7 @@ import { look } from "../../standard/button/button.ts"
 import { arrowOf } from "../arrow/arrow.ts"
 import styles from "./popover.module.css"
 
-/** Every time the size of one of some elements changes: the page growing as a typeface arrives, a pane opening beside it. */
+/** Every time the size of one of some elements changes: the page growing as a typeface loads, a pane opening beside it. */
 const resized = (...elements: ReadonlyArray<Element>): Stream.Stream<void> =>
   Stream.callback<void>((queue) =>
     Effect.acquireRelease(
@@ -38,8 +38,8 @@ const restated = (within: Element): Stream.Stream<void> =>
   )
 
 /**
- * How high a popover is, open or shut. Shut, it is not laid out at all, so
- * for the length of this call the root says it is being measured, and the
+ * How high a popover is, open or closed. Closed, it is not laid out at all,
+ * so while this function runs the root says it is being measured, and the
  * stylesheet lays it out unseen. Nothing is painted in between.
  */
 const heightOf = (root: HTMLElement, popover: HTMLElement): number => {
@@ -51,37 +51,37 @@ const heightOf = (root: HTMLElement, popover: HTMLElement): number => {
 }
 
 /**
- * Says which way a popover will open, before it does: `down`, unless there is
- * no room for it under its button and more above. The stylesheet reads what
- * it says, and by it places the popover, points the arrow and draws the
- * popover out of its button the way it goes.
+ * Says which way a popover will open, before it does: `down`, unless there
+ * is no room for it under its button and more room over it. The stylesheet
+ * reads what it says, and by it places the popover, points the arrow and
+ * draws the popover out of its button the way it goes.
  *
- * It measures the popover itself, shut as it is: a guess at its height would
- * point the arrow one way and open it the other. And where its button is can
- * change without anyone touching the page, so it looks again whenever
- * anything could have moved it or changed what is in it: the page or the
- * button changing size, the typefaces arriving, the page scrolling, the
- * window changing size, the page being slid aside by a navigator or a sheet
- * and coming back; when a pointer or the focus reaches the button; and
- * when the popover opens or shuts.
+ * It measures the popover itself, closed as it is: a guess at its height
+ * could point the arrow one way and open the popover the other. And where
+ * its button is can change without anyone touching the page, so it looks
+ * again whenever anything could have moved it or changed what is in it:
+ * the page or the button changing size, the typefaces loading, the page
+ * scrolling, the window changing size, the page being slid aside by a
+ * navigator or a sheet and coming back; when a pointer or the focus
+ * reaches the button; and when the popover opens or closes.
  */
 const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) =>
   Stream.mergeAll(
     [
       Stream.succeed(undefined),
-      // The page is rarely at rest when this starts: its typefaces and its pictures are still to come.
+      // The page is rarely at rest when this starts: its typefaces and its pictures are still loading.
       resized(document.documentElement, document.body, root),
       Stream.fromEffect(Effect.promise(() => document.fonts.ready)),
       Stream.fromEventListener(window, "load", { once: true }),
       Stream.fromEventListener(window, "scroll", { capture: true, passive: true }),
       Stream.fromEventListener(window, "resize", { passive: true }),
-      // The page can be moved without scrolling: a navigator or a sheet opening slides it away, and shutting brings it back.
-      // Looked at when that begins, and again when it has come to rest.
+      // The page can move without scrolling: a navigator or a sheet opening slides it aside, and closing brings it back.
+      // It looks when that starts, and again when the page has come to rest.
       restated(document.body),
       Stream.fromEventListener(window, "transitionend", { capture: true, passive: true }),
       Stream.fromEventListener(window, "transitioncancel", { capture: true, passive: true }),
       Stream.fromEventListener(window, "animationend", { capture: true, passive: true }),
-      // And at the last moment, in case all else missed it.
+      // And at the last moment, in case all the others missed it.
       Stream.fromEventListener(root, "pointerenter", { capture: true, passive: true }),
       Stream.fromEventListener(root, "focusin", { passive: true }),
       // It doesn't bubble, so it is caught on the way down.

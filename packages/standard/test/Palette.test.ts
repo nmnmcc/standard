@@ -6,7 +6,7 @@ import { Palette, Standard } from "../src/index.ts"
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
 const css = Object.values(sheets).join("\n")
 
-/** Every hue there is, a degree apart. */
+/** Every hue, one degree apart. */
 const hues = Array.makeBy(360, (hue) => hue)
 
 const carried = (swatch: Palette.Swatch): string => (swatch.on === Palette.white ? "var(--s-white)" : "var(--s-black)")
@@ -15,21 +15,21 @@ describe("Palette", () => {
   it("makes a block vivid, whatever the hue", () => {
     for (const hue of hues) {
       const { fill } = Palette.swatch(hue)
-      // Never a muddy colour: the least any hue gets is well clear of grey.
+      // Never a muddy colour: even the weakest hue stays well clear of grey.
       assert.isAtLeast(fill.c, 0.14, `hue ${hue}`)
       assert.isAtMost(fill.c, Palette.strongest + 0.0001, `hue ${hue}`)
     }
   })
 
-  it("makes what is written on a block readable, whatever the hue", () => {
+  it("keeps the text on a block readable, whatever the hue", () => {
     for (const hue of hues) {
       const { fill, on, soft } = Palette.swatch(hue)
       assert.isAtLeast(Palette.contrast(on, fill), Palette.readable, `hue ${hue}`)
-      assert.isAtLeast(Palette.contrast(soft, fill), Palette.readable, `hue ${hue}, what matters less`)
+      assert.isAtLeast(Palette.contrast(soft, fill), Palette.readable, `hue ${hue}, muted text`)
     }
   })
 
-  it("makes the colour readable as text on paper and on ink, tinted or not, whatever the hue", () => {
+  it("keeps the colour readable as text on paper and on ink, tinted or not, whatever the hue", () => {
     const tint = (ground: Palette.Oklch, text: Palette.Oklch) => Palette.between(ground, text, Palette.tinted)
     for (const hue of hues) {
       const { onBlack, onWhite } = Palette.swatch(hue)
@@ -40,17 +40,17 @@ describe("Palette", () => {
     }
   })
 
-  it("keeps the same promises for a grey, and for what matters less on paper and on ink", () => {
+  it("keeps the same promise for grey, and for muted text on paper and on ink", () => {
     const grey = Palette.swatch(0, 0)
     assert.strictEqual(grey.fill.c, 0)
     assert.isAtLeast(Palette.contrast(grey.on, grey.fill), Palette.readable)
     assert.isAtLeast(Palette.contrast(Palette.muted(Palette.black, Palette.white), Palette.white), Palette.readable)
     assert.isAtLeast(Palette.contrast(Palette.muted(Palette.white, Palette.black), Palette.black), Palette.readable)
-    // And it is less: not the text's own colour.
+    // And it is muted: not the colour of the text itself.
     assert.notStrictEqual(Palette.hex(Palette.muted(Palette.black, Palette.white)), Palette.hex(Palette.black))
   })
 
-  it("is where every colour in the stylesheet comes from", () => {
+  it("is the source of every colour in the stylesheet", () => {
     const line = (name: string, swatch: Palette.Swatch) =>
       `.accent-${name} { --s-accent: ${Palette.hex(swatch.fill)}; --s-on-accent: ${carried(swatch)}; --s-accent-soft: ${
         Palette.hex(swatch.soft)
@@ -62,19 +62,19 @@ describe("Palette", () => {
     assert.include(css, `--s-soft-on-black: ${Palette.hex(Palette.muted(Palette.white, Palette.black))};`)
     assert.include(css, `--s-black: oklch(${Palette.black.l} ${Palette.black.c} ${Palette.black.h});`)
     assert.include(css, `--s-white: oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h});`)
-    // What is read is never a mixture: a mix at nought or at all picks one of two colours whole, by the ground.
+    // The colour for reading is never a blend: a `color-mix` at 0% or 100% takes one of the two colours whole, depending on the ground.
     for (const mix of css.match(/--s-(?:read|muted): [^;]+;/g) ?? []) {
       assert.deepStrictEqual(mix.match(/calc\(var\(--s-\w+\) \* [^)]*\)/g), ["calc(var(--s-flat) * 100%)", "calc(var(--s-dark) * 100%)"])
     }
   })
 
-  it("puts a page in the light or the dark, or lets whoever is reading say", () => {
-    // In the dark, ink and paper change places, and every ground follows.
+  it("sets a page to the light or the dark scheme, or follows the reader's preference", () => {
+    // In the dark scheme, ink and paper swap places, and every ground follows them.
     assert.match(css, /\.page\.scheme-dark \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;\s+color-scheme: dark;/)
     assert.match(css, /prefers-color-scheme: dark\) \{\s+\.page:not\(\.scheme-light\) \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;/)
     assert.include(css, ".tone-paper { --s-bg: var(--s-paper); --s-fg: var(--s-ink);")
     assert.include(css, "--s-dark: calc(1 - var(--s-night));")
-    // The colours of the palette do not: a block of red carries the same white in the dark.
+    // The palette's colours do not: a block of red carries the same white in the dark scheme.
     assert.notMatch(css, /--s-on-accent: var\(--s-(?:ink|paper)\)/)
   })
 })

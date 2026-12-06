@@ -36,7 +36,7 @@
     list-style: none;
 
     &::-webkit-details-marker { display: none; }
-    /* The arrow points at where the content will go, and turns to point back. */
+    /* The arrow points to where the content will go, and turns to point back. */
     & > :global(.s-ui-arrow) { transition: rotate var(--s-move) var(--s-ease); }
   }
 

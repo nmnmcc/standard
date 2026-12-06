@@ -68,8 +68,8 @@ export const Poster = Standard.component(PosterLogic, (s, model) =>
         s.col({ span: 3 }, s.text("label", "01"), s.text("title", "Rules")),
         s.col(
           { span: 9 },
-          s.text("lead", "Five rules. The tokens are the only vocabulary, and the stylesheet the only place they mean anything."),
-          // A grid in a column continues the twelve columns of the grid above.
+          s.text("lead", "Five rules. The tokens are the only vocabulary, and the stylesheet is the only place they mean anything."),
+          // A grid in a column continues the twelve columns of the grid above it.
           s.grid(
             {},
             s.col(

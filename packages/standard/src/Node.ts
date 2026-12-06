@@ -8,7 +8,7 @@ import { Html } from "effect/ui/html"
 
 /**
  * The key a node keeps its content under. The package doesn't export it from
- * its main entry, so a page can't make a node or open one.
+ * its main entry point, so a page can't make a node or open one.
  */
 export const TypeId: unique symbol = Symbol("@nmnmcc/standard/Node")
 
@@ -27,10 +27,10 @@ export type Child<K extends Kind, Msg, R = never> = Node<K, Msg, R> | string | f
 /** Wraps what `h` built as a node. */
 export const node = <K extends Kind, Msg, R>(content: View.Content<Msg, R>): Node<K, Msg, R> => ({ [TypeId]: content })
 
-/** What a node holds, to hand to `h`. */
+/** What a node holds, to pass to `h`. */
 export const content = <K extends Kind, Msg, R>(self: Node<K, Msg, R>): View.Content<Msg, R> => self[TypeId]
 
-/** What children hold, to hand to `.children(...)`. */
+/** What children hold, to pass to `.children(...)`. */
 export const contents = <K extends Kind, Msg, R>(children: ReadonlyArray<Child<K, Msg, R>>) =>
   children.map((child) => typeof child === "object" && child !== null ? child[TypeId] : child)
 

@@ -1,6 +1,6 @@
 import type { Block, Demo, Page, S } from "./model.ts"
 
-/** A demonstration that works, on a card, over the code that makes it. */
+/** A live demo, on a card, above the code that makes it. */
 export const example = (s: S, title: string, code: string, ...shown: ReadonlyArray<Block>): Block =>
   s.stack({ gap: 2 }, s.text("label", title), s.card({ gap: 3 }, ...shown), s.listing({ label: `${title}, as code` }, code))
 
@@ -14,9 +14,9 @@ export const points = (s: S, items: ReadonlyArray<string>): Block =>
 
 /** The options of a builder. */
 export const options = (s: S, rows: ReadonlyArray<readonly [name: string, type: string, meaning: string]>): Block =>
-  s.table({ columns: [{ title: "Option" }, { title: "Type" }, { title: "What it is" }], rows })
+  s.table({ columns: [{ title: "Option" }, { title: "Type" }, { title: "Description" }], rows })
 
-/** A component's page: when to use it, a demonstration, its options, and how each kind of input reaches it. */
+/** A component's page: when to use it, a live demo, its options, and how each kind of input reaches it. */
 export const component = (spec: {
   readonly slug: string
   readonly title: string

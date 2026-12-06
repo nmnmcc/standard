@@ -1,4 +1,4 @@
-/* board: a list scanned for one row, and a row to press for more. */
+/* board: a list you scan for one row, and a row to press for more. */
 
 @layer standard.ui {
   .board {
@@ -25,7 +25,7 @@
 
     & th { color: var(--s-muted); }
 
-    /* Rows are told apart by a tint on every other one. */
+    /* A tint on every other row tells the rows apart. */
     & tbody tr:nth-child(even) { background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press, 0%)), transparent); }
 
     & td {

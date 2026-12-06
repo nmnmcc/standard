@@ -3,12 +3,13 @@
 @layer standard.ui {
   /*
    * Neither is a layer over the page. A sheet is the place next to this one
-   * on the canvas: the window moves over to it, so the page slides away by
-   * exactly as much as the sheet slides in, and back again on closing. A
-   * dialog comes down into the window from above. Behind a sheet nothing is dimmed: the page has gone aside. Behind a
-   * dialog the page steps back, under a veil of its own ground. And
-   * nothing fades: where things are says what is going on. Each is told
-   * from the page by its ground: a sheet is a step from the page's, a dialog is the accent.
+   * on the canvas: the window moves over to it, so the page slides out by
+   * exactly as much as the sheet slides in, and back again when the sheet
+   * closes. A dialog comes down into the window from above. Behind a sheet
+   * nothing is dimmed: the page has moved aside. Behind a dialog the page
+   * steps back, under a veil of its own ground. And nothing fades: where
+   * things are says what is going on. Each is told apart from the page by
+   * its ground: a sheet is a step from the page's, a dialog is the accent.
    */
 
   .modal {

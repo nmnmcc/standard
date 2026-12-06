@@ -12,7 +12,7 @@ import styles from "./disclosure.module.css"
 export const disclosure = <Msg>(h: Html.H<Msg>) => ({
   /**
    * More, on request: a heading that opens what is under it. Disclosures
-   * with the same `name` are an accordion, where opening one closes the
+   * with the same `name` are an accordion: opening one closes the
    * others.
    */
   disclosure: <R = never>(

@@ -3,8 +3,8 @@
 @layer standard.type {
   /*
    * A glyph in the line: it is as high as the text it is in, takes the
-   * text's colour, and is one flat shape. The square-cut, filled cut of the
-   * family is the one that sits with a bold grotesque.
+   * text's colour, and is one flat shape. The sharp, filled style of the
+   * family is the one that sits well with a bold grotesque.
    */
   .icon {
     display: inline-block;

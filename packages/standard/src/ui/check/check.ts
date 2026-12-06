@@ -1,5 +1,5 @@
 /**
- * `check`: something that is agreed to or not.
+ * `check`: something you agree to or not.
  *
  * @since 0.4.0
  */
@@ -9,7 +9,7 @@ import control from "../control/control.module.css"
 import styles from "./check.module.css"
 
 export const check = <Msg>(h: Html.H<Msg>) => ({
-  /** Something that is agreed to or not, as part of a form. */
+  /** Something you agree to or not, as part of a form. */
   check: (options: {
     readonly name: string
     readonly label: string

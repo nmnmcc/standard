@@ -4,12 +4,12 @@
  * A colour of the palette is not picked by eye: it is worked out from a hue,
  * so that whatever the hue, a block of it is vivid and whatever is written
  * on it or in it can be read. The stylesheet holds what this module gives
- * for the hues of the palette, and the tests hold it to that, and hold the
- * promises below for every hue there is.
+ * for the hues of the palette, and the tests check that it does, and check
+ * the guarantees below for every hue there is.
  *
- * It works in OKLCH, where lightness, chroma and hue can each be moved
- * without the others following, and it measures reading by the contrast
- * ratio of WCAG 2: 4.5 to 1, the ratio asked of body text.
+ * It works in OKLCH, where lightness, chroma and hue can each be changed
+ * without changing the others, and it measures readability by the contrast
+ * ratio of WCAG 2: 4.5 to 1, the ratio required for body text.
  *
  * @since 0.4.0
  */
@@ -25,27 +25,28 @@ export interface Oklch {
 export const readable = 4.5
 
 /**
- * The most chroma a colour is given. Past it a screen's primaries glare:
- * a flat colour should look printed, not lit.
+ * The most chroma a colour is given. Past it the primaries of a screen
+ * glare: a flat colour should look printed, not lit.
  */
 export const strongest = 0.22
 
-/** How much more chroma a block must gain by carrying ink for it to give up carrying paper. */
+/** How much more chroma a block must gain by carrying ink before it gives up carrying paper. */
 export const gain = 0.02
 
 /** How far a surface on a ground may be tinted towards the text, as a card or a pressed control is. Text is readable on that too. */
 export const tinted = 0.12
 
 /**
- * The two neutrals. In the light they are what is printed and what it is
- * printed on, ink and paper; in the dark they change places.
+ * The two neutrals, black and white. In the light scheme they are what is
+ * printed and what it is printed on, ink and paper; in the dark scheme they
+ * swap places.
  */
 export const black: Oklch = { l: 0.16, c: 0, h: 0 }
 export const white: Oklch = { l: 0.985, c: 0.003, h: 95 }
 
 type Rgb = readonly [number, number, number]
 
-/** Linear-light sRGB, which may lie outside 0 to 1: then the screen can't show the colour. */
+/** Linear-light sRGB, which may be outside 0 to 1: then the screen can't show the colour. */
 const linear = ({ c, h, l }: Oklch): Rgb => {
   const a = c * Math.cos((h * Math.PI) / 180)
   const b = c * Math.sin((h * Math.PI) / 180)
@@ -63,7 +64,7 @@ const shown = (colour: Oklch): boolean => linear(colour).every((channel) => chan
 
 const clamp = (value: number): number => Math.min(1, Math.max(0, value))
 
-/** The colour as a screen is told it: `#rrggbb`. */
+/** The colour as it is written for a screen: `#rrggbb`. */
 export const hex = (colour: Oklch): string =>
   `#${
     linear(colour)
@@ -75,7 +76,7 @@ export const hex = (colour: Oklch): string =>
       .join("")
   }`
 
-/** How light a colour is to the eye, as WCAG reckons it, from the colour a screen actually shows. */
+/** How light a colour is to the eye, as WCAG measures it, from the colour a screen actually shows. */
 const luminance = (colour: Oklch): number => {
   const [red, green, blue] = linear(colour).map(clamp)
   return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
@@ -127,7 +128,7 @@ const vivid = (h: number, limit: number, on: Oklch, prefer: "lighter" | "darker"
 /** What a ground looks like where it is tinted towards its text. */
 const surface = (ground: Oklch, text: Oklch): Oklch => between(ground, text, tinted)
 
-/** Text taken as far towards its ground as it can go and still be read on it, tinted or not: for what matters less. */
+/** Text taken as far towards its ground as it can go and still be readable on it, tinted or not: for muted text. */
 export const muted = (text: Oklch, ground: Oklch): Oklch =>
   Array.from({ length: 101 }, (_, index) => between(text, ground, index / 100))
     .filter((colour) => contrast(colour, ground) >= readable && contrast(colour, surface(ground, text)) >= readable)
@@ -139,7 +140,7 @@ export interface Swatch {
   readonly fill: Oklch
   /** What is written on the block: the black or the white. */
   readonly on: Oklch
-  /** What matters less, written on the block. */
+  /** Muted text, written on the block. */
   readonly soft: Oklch
   /** The colour as text or a thin mark, on the white. */
   readonly onWhite: Oklch
@@ -148,23 +149,25 @@ export interface Swatch {
 }
 
 /**
- * The colours of a hue. `chroma` is the most it may have: leave it out for a
- * colour, give 0 for a grey.
+ * The colours of a hue. `chroma` is the most it may have: leave it out for
+ * a colour, pass 0 for a grey.
  *
  * 1. The block. Of every lightness, at the most chroma a screen can show
  *    there, take the most vivid colour that paper can be read on, and the
  *    most vivid that ink can be read on. The more vivid of the two is the
- *    block, and what can be read on it is what it carries. Where they are
- *    as vivid as each other, it carries paper. So a hue that is only
- *    itself when light, as yellow is, is light and carries black, and one
- *    that is itself when deep, as blue is, is deep and carries paper.
+ *    block, and what can be read on it is what it carries. Where the two
+ *    are equally vivid, it carries paper. So a hue that is only itself
+ *    when light, as yellow is, is light and carries black, and one that is
+ *    itself when deep, as blue is, is deep and carries paper.
  * 2. The colour as text. On paper, the most vivid colour of the hue that
- *    can be read there; on black, the same. Neither need be the block's.
- * 3. What matters less is the text's colour taken towards the ground until
- *    just before it can no longer be read.
+ *    can be read there; on black, the same. Neither has to be the
+ *    block's colour.
+ * 3. Muted text is the text's colour taken towards the ground, as far as
+ *    it can go and still be read.
  *
- * So for any hue: the block has all the chroma its lightness allows, text
- * on it reaches 4.5 to 1, and so does the colour as text on either ground.
+ * So for any hue: the block has all the chroma its lightness allows,
+ * text on it reaches 4.5 to 1, and so does the colour as text on the white
+ * ground and on the black one.
  */
 export const swatch = (h: number, chroma: number = strongest): Swatch => {
   const light = vivid(h, chroma, black, "darker")

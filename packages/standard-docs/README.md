@@ -1,28 +1,28 @@
 # @nmnmcc/standard-docs
 
-Standard 的文档站。它只用 `@nmnmcc/standard` 写成：
-每一页都是用 `s` 构建的视图，自己的 CSS 只有 `src/font.css` 一处：选字体（Geist 和 Geist Mono 可变字体），这是 Standard 唯一留给应用决定的事，因此它本身就是这个库的最佳实践示例。
+The documentation site of Standard. It is built with `@nmnmcc/standard` and nothing else:
+every page is a view built with `s`, and the site's only CSS of its own is `src/font.css`, which sets the typeface (the Geist and Geist Mono variable fonts). That is the one thing Standard leaves to an app. So the site is itself the best example of how to use the library.
 
 ```sh
-pnpm dev     # 在工作区根目录：先构建库，再启动本站
-pnpm build   # 产出 dist/，路由在 URL 片段里，可放在任意目录或直接从磁盘打开
+pnpm dev     # at the root of the workspace: builds the library, then starts this site
+pnpm build   # outputs dist/; routes live in the URL fragment, so it can be served from any folder, or opened from disk
 ```
 
-## 结构
+## Structure
 
-| 文件 | 内容 |
+| File | Contents |
 | --- | --- |
-| `src/routes.ts` | 路由：`/`、`/docs/:slug`、兜底 |
-| `src/model.ts` | Model 与消息：当前页、导航器是否展开和显示哪个分组、所有演示的状态 |
-| `src/Docs.ts` | 页面的组织：导航器在一边，页面的头是本组颜色的色块 |
-| `src/parts.ts` | 页面零件：示例（可操作的演示 + 代码）、选项表、组件页模板 |
-| `src/pages/*.ts` | 页面内容：语言与基础、组件、参考 |
+| `src/routes.ts` | The routes: `/`, `/docs/:slug`, and a catch-all |
+| `src/model.ts` | The Model and the messages: the current page, whether the navigator is open and which group it shows, the state of every demo |
+| `src/Docs.ts` | How a page is laid out: the navigator at one edge, and the page header a block of its group's colour |
+| `src/parts.ts` | Parts of a page: the example (a live demo with its code), the options table, the template for a component page |
+| `src/pages/*.ts` | Page content: the language and its foundations, the components, the reference |
 
-## 它示范了什么
+## What it demonstrates
 
-本站的导航是一个导航器，默认在侧边；Navigator 页上可以把它换到顶部或底部。窄窗口里它总在底部。
+The site's navigation is one navigator. By default it is at the side; on the Navigator page it can be moved to the top or the bottom. In a narrow window it is always along the bottom.
 
-- **导航器**：两层，第一层是四个分组（图标和名字），第二层是选中分组的页面；平时收起，按汉堡按钮或分组展开；选中的分组和它的第二层整块是本组颜色（红、蓝、黄、绿），当前页是反过来的一块。Navigator 页上可以切换位置（侧栏、顶栏、底栏）和停靠、抽屉两种模式。
-- **页面的头是一整块本组颜色**，页面名字是上面最大的字；页尾是写明上一页、下一页名字的 `pager`，两块并排。
-- **换页时页面整屏移动，导航器不动**：`update` 里调用 `$.viewTransition(Standard.travel(from, to))`。页面在导航器里是从上到下排的，所以靠后的页从下面来，靠前的从上面来。没有淡入淡出。
-- **没有悬浮效果**：指针停在任何东西上都不会有变化。
+- **The navigator**: two levels. The first is the four groups (icon and name); the second is the pages of the selected group. Normally it is closed; pressing the hamburger button or a group opens it. The selected group and its second level are one solid block of the group's colour (red, blue, yellow, green), and the current page is a block with those colours inverted. On the Navigator page you can change its place (side, top or bottom) and switch between its two modes, docked and drawer.
+- **The page header is one solid block of its group's colour**, and the name of the page is the largest text on it; at the bottom of the page is a `pager` that names the previous and the next page, two blocks side by side.
+- **On a change of page the whole page moves and the navigator stays**: `update` calls `$.viewTransition(Standard.travel(from, to))`. The navigator lists the pages from top to bottom, so a later page comes in from below and an earlier one from above. Nothing fades.
+- **No hover effect**: a pointer resting on anything changes nothing.

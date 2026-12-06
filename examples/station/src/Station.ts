@@ -66,7 +66,7 @@ const stops = [
   { name: "Hafen", note: "Ferries" }
 ]
 
-// Where things sit is the grid of the language. What a person does is a component.
+// Layout is the grid of the language. What a person does is a component.
 export const Station = Ui.component(StationLogic, (s, model) => {
   const shown = departures.filter((departure) =>
     (model.bound === "all" || departure.bound === model.bound) && (!model.stepFree || departure.stepFree)
@@ -113,7 +113,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
         ]
       }),
       model.notice && model.view === "departures" && s.notice(
-        { title: "Line 7 is running late", level: "caution", dismiss: { label: "Dismiss", onPress: StationMessage.DismissedNotice() } },
+        { title: "Line 7 is delayed", level: "caution", dismiss: { label: "Dismiss", onPress: StationMessage.DismissedNotice() } },
         s.text("body", "A signal fault at Universität adds about five minutes.")
       ),
       model.view === "departures" && s.grid(
@@ -133,7 +133,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
               onSelect: StationMessage.OpenedDeparture({ index })
             }))
           }),
-          s.text("caption", "Press a departure for its stops.")
+          s.text("caption", "Press a departure to see its stops.")
         ),
         s.col(
           { span: 4, gap: 4 },
@@ -181,7 +181,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
           }),
           s.check({
             name: "alerts",
-            label: "Tell me when my line is late",
+            label: "Tell me when my line is delayed",
             checked: model.alerts,
             onChange: (on) => StationMessage.CheckedAlerts({ on })
           }),

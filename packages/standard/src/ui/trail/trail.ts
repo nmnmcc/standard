@@ -9,8 +9,8 @@ import styles from "./trail.module.css"
 
 export const trail = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * Where one came from: the way here from the top, each step a link back,
-   * the last one the page being read.
+   * Where you came from: the way here from the top, each step a link back,
+   * the last one the page you are on.
    */
   trail: (options: {
     readonly label: string

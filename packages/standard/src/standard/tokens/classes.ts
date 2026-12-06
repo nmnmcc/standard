@@ -1,6 +1,7 @@
 /**
- * The classes the tokens stand for. A builder never writes a class name: it
- * asks for the class of a token here, or of its own stylesheet.
+ * The classes the tokens stand for. A builder never writes a class name
+ * itself: it gets the class of a token from here, or a class from its own
+ * stylesheet.
  *
  * @since 0.4.0
  */
@@ -17,7 +18,7 @@ export const tone = (name: Tone): string => styles[`tone-${name}`]
 /** The class that sets `--s-accent` and `--s-on-accent` to a colour. */
 export const accent = (colour: Colour): string => styles[`accent-${colour}`]
 
-/** The class of a region whose text can be selected. Nothing can be, without it. */
+/** The class of a region whose text can be selected. No text can be, without it. */
 export const selectable: string = styles.selectable
 
 /** The class that sets `--s-gap`. */

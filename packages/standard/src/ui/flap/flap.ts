@@ -54,11 +54,11 @@ const reel = [
 
 export const flap = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * A readout of the kind a split-flap board gives: figures and capitals
-   * that roll to a new value through every glyph between. For a value
-   * that changes while it is watched, such as minutes, a count, or where
-   * the window is. Keep the text the same length, so each cell keeps its
-   * place. Anything not on the reel shows as a blank.
+   * A readout of the kind a split-flap board gives: numbers and capital
+   * letters that roll to a new value through every glyph between. For a
+   * value that changes while it is watched, such as minutes, a count, or
+   * where the window is. Keep the text the same length, so each cell keeps
+   * its place. Anything not on the reel shows as a blank.
    */
   flap: (text: string): Node<"inline", Msg> =>
     node(

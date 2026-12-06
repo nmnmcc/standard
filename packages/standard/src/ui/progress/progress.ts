@@ -8,7 +8,7 @@ import { node, type Node } from "../../Node.ts"
 import styles from "./progress.module.css"
 
 export const progress = <Msg>(h: Html.H<Msg>) => ({
-  /** How far along something is, from 0 to 1. Without a value, it isn't known yet. */
+  /** How far along something is, from 0 to 1. With no value, it is not yet known how far. */
   progress: (options: { readonly label: string; readonly value?: number }): Node<"block", Msg> =>
     node(
       h.progress

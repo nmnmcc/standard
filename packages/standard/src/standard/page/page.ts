@@ -12,8 +12,8 @@ import type { Colour, Scheme } from "../tokens/tokens.ts"
 export const page = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The root of a page: sets the type, the ground and the accent colour, and
-   * is what columns collapse against. `scheme` puts it in the light or the
-   * dark; left out, it follows whoever is reading.
+   * its width is what the columns collapse against. `scheme` sets the light
+   * or the dark scheme; left out, it follows the reader's system.
    */
   page: <R = never>(
     options: { readonly accent?: Colour; readonly scheme?: Scheme },

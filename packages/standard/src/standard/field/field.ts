@@ -16,9 +16,9 @@ export const field = <Msg>(h: Html.H<Msg>) => ({
     readonly onInput: (value: string) => Msg
     readonly type?: "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "date" | "time"
     readonly placeholder?: string
-    /** What to enter, said under the field. */
+    /** What to enter, shown under the field. */
     readonly hint?: string
-    /** Values the browser offers as the person types. */
+    /** Values the browser suggests as the person types. */
     readonly suggestions?: ReadonlyArray<string>
     readonly error?: string | null
     readonly disabled?: boolean
@@ -79,7 +79,7 @@ export const field = <Msg>(h: Html.H<Msg>) => ({
     )
   },
 
-  /** A labelled choice from a list, by the browser's own picker: a wheel under a finger, a list under a mouse. */
+  /** A labelled choice from a list, using the browser's own picker: a wheel under a finger, a dropdown under a mouse. */
   select: <A extends string>(options: {
     readonly name: string
     readonly label: string

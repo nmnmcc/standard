@@ -1,18 +1,18 @@
 /**
  * Interactive components in the language of `Standard`.
  *
- * The module is organised around what a person does to a component rather
- * than around the screen: each builder is a thing to press, choose, switch,
+ * The module is organised around what a person does to a component, not
+ * around the screen: each builder is a thing to press, choose, switch,
  * follow or dismiss, and it behaves the same under a mouse, a finger and a
- * keyboard. What is on, chosen or current is a block of colour, never a
+ * keyboard. What is on, selected or current is a block of colour, never a
  * line under or beside a word. An app has a `navigator`: everywhere one can
- * go, at the side of the page, along its head, or along its foot.
+ * go, at the side of the page, along its top, or along its bottom.
  *
- * From the signs of public transport it takes how they work, not how they
- * look: one thing said per sign, at a size read at a glance; direction said
- * by position and by an arrow; colour telling things of a kind apart, and
- * never alone. It doesn't take lines, stations or maps: an app isn't a
- * network.
+ * From the signage of public transport it takes how signs work, not how
+ * they look: one thing said per sign, at a size read at a glance; direction
+ * shown by position and by an arrow; colour telling things of one kind
+ * apart, and never colour alone. It doesn't take lines, stations or maps:
+ * an app isn't a network.
  *
  * `s` here is `Standard`'s `s` with these builders added.
  *

@@ -19,7 +19,7 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
       readonly pad?: Space
       readonly gap?: Space
       readonly label?: string
-      /** Its text can be selected and copied. Nothing can be, unless a region says so. */
+      /** Its text can be selected and copied. No text can be, unless a region says so. */
       readonly select?: boolean
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
@@ -40,8 +40,8 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
 
   /**
    * The twelve columns. Children are `s.col`s, and anything else takes the
-   * full width. A grid directly in a column continues the columns of the
-   * grid above instead of starting its own.
+   * full width. A grid directly inside a column continues the columns of the
+   * grid above it instead of starting its own.
    */
   grid: <R = never>(
     options: { readonly gap?: Space; readonly align?: Align },
@@ -65,7 +65,7 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
       /**
        * Its first child takes whatever height the row leaves over. Columns
        * side by side are as high as the highest of them: with this, what is
-       * in them is too, and whatever comes under it stands on one line.
+       * in them is too, and whatever comes under it sits on one line.
        */
       readonly fill?: boolean
     },
@@ -91,7 +91,7 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
     options: {
       readonly gap?: Space
       readonly only?: Only
-      /** Its text can be selected and copied. Nothing can be, unless a region says so. */
+      /** Its text can be selected and copied. No text can be, unless a region says so. */
       readonly select?: boolean
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>

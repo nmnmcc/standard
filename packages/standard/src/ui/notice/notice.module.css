@@ -8,7 +8,7 @@
     row-gap: var(--s-unit);
     align-items: start;
     padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
-    /* A surface of its own: it is set on the page's own ground, a step towards its text: light in the light, dark in the dark. */
+    /* A surface of its own: it is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
     --s-bg: color-mix(in oklch, var(--s-ink) 10%, var(--s-paper));
     --s-fg: var(--s-ink);
     --s-mark: var(--s-accent);

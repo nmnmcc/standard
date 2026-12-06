@@ -1,28 +1,28 @@
 # standard
 
-Standard 设计语言及其实现。pnpm 工作区。
+The Standard design language and its implementation. A pnpm workspace.
 
-| 路径 | 内容 |
+| Path | Contents |
 | --- | --- |
-| `packages/standard` | `@nmnmcc/standard`：库本身。`Standard` 模块是语言——网格、字体、平涂色、无装饰、视图切换的方向；`Ui` 模块是用它写的交互组件 |
-| `packages/standard-docs` | `@nmnmcc/standard-docs`：文档站，只用上面这个库写成，本身就是最佳实践示例 |
-| `examples/poster` | 只用 `Standard` 模块写的海报页 |
-| `examples/station` | 用 `Ui` 模块写的车站页 |
+| `packages/standard` | `@nmnmcc/standard`: the library itself. The `Standard` module is the language: the grid, typography, flat colour, no ornament, the direction of a view transition. The `Ui` module is the interactive components built with it |
+| `packages/standard-docs` | `@nmnmcc/standard-docs`: the documentation site. It is built with that library and nothing else, and is itself the best example of how to use it |
+| `examples/poster` | A poster page, built with the `Standard` module only |
+| `examples/station` | A station page, built with the `Ui` module |
 
 ```sh
 pnpm install
-pnpm build         # 构建库、文档站与示例
-pnpm check         # 类型检查，含“必须编译失败”的用例
-pnpm test          # 运行测试
-pnpm dev           # 启动文档站
-pnpm dev:station   # 启动 station 示例
-pnpm dev:poster    # 启动 poster 示例
+pnpm build         # build the library, the documentation site and the examples
+pnpm check         # type-check, including the cases that must fail to compile
+pnpm test          # run the tests
+pnpm dev           # start the documentation site
+pnpm dev:station   # start the station example
+pnpm dev:poster    # start the poster example
 ```
 
-设计语言的七条原则写在文档站的 Principles 页（`packages/standard-docs/src/pages/language.ts`）。
+The eight principles of the design language are on the Principles page of the documentation site (`packages/standard-docs/src/pages/language.ts`).
 
-## 许可
+## Licence
 
-[MIT](LICENSE)。
+[MIT](LICENSE).
 
-随包分发的第三方内容各按其许可：`dist/standard.css` 里内联的图标来自 [Material Symbols](https://github.com/google/material-design-icons)（Apache-2.0）；文档站使用的 [Geist](https://github.com/vercel/geist-font) 与 Geist Mono 字体为 SIL Open Font License 1.1。
+Third-party content shipped with the package keeps its own licence: the icons inlined in `dist/standard.css` are from [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0); the [Geist](https://github.com/vercel/geist-font) and Geist Mono fonts used by the documentation site are under the SIL Open Font License 1.1.

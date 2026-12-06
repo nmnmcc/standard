@@ -1,7 +1,7 @@
 {
   "name": "@nmnmcc/standard",
   "version": "0.4.0",
-  "description": "A convenient, deliberately restricted layer over effect/ui in which every page is Swiss Style by construction: the language, and interactive components in it.",
+  "description": "A design language for interfaces on effect/ui: every page built with it is Swiss Style by construction. The language, and interactive components in it.",
   "license": "MIT",
   "author": "NMNM.CC",
   "repository": {

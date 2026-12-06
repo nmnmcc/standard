@@ -17,7 +17,7 @@
     position: relative;
     display: grid;
 
-    /* The line, from this stop's marker to the next one's. */
+    /* The line, from this stop's marker to the next stop's. */
     &::before {
       content: "";
       position: absolute;
@@ -76,7 +76,7 @@
     color: var(--s-muted);
   }
 
-  /* On a page with the room, a journey can run along the line instead of down it. */
+  /* On a page with the room, a journey's line can run across instead of down. */
   @container s-page (inline-size >= 48rem) {
     .route.axis-horizontal {
       grid-template-columns: none;

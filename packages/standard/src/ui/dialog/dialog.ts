@@ -13,12 +13,12 @@ import styles from "./dialog.module.css"
 export const dialog = <Msg>(h: Html.H<Msg>) => ({
   /**
    * A question that needs an answer before anything else. With `alert` a
-   * press beside it doesn't dismiss it: only Escape and its buttons do.
+   * press outside it doesn't dismiss it: only Escape and its buttons do.
    *
-   * With `actions` the answers are two large buttons across its foot, edge
-   * to edge and touching: the one that goes on, at the end, a block of what
-   * the dialog is written in; and before it the one that doesn't. With only
-   * one, it keeps its half, at the end.
+   * With `actions` the answers are two large buttons across its bottom, edge
+   * to edge and touching: the one that goes on, at the end, a block of the
+   * colour the dialog's text is in; and before it the one that doesn't.
+   * With only one, it keeps its half, at the end.
    */
   dialog: <R = never>(
     options: {

@@ -1,4 +1,4 @@
-/* carousel: several of a kind, one after another. */
+/* carousel: several things of a kind, one after another. */
 
 @layer standard.ui {
   .carousel {
@@ -11,7 +11,7 @@
     overscroll-behavior-inline: contain;
     scroll-snap-type: inline mandatory;
     scroll-behavior: smooth;
-    /* A mouse without a sideways wheel has a bar to drag. */
+    /* A mouse with no sideways wheel has a scrollbar to drag. */
     scrollbar-width: thin;
     scrollbar-color: currentColor transparent;
     list-style: none;

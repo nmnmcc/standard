@@ -14,10 +14,10 @@
 
   /*
    * Placed against its button by the browser: under it, or over it when
-   * that is where the room is. Which, is said on the root before it opens,
-   * so the arrow already points the way it will go, and it is drawn out of
-   * the button that way: down and back up, or up and back down. An edge
-   * moves; nothing fades.
+   * that is where the room is. Which of the two is said on the root before
+   * it opens, so the arrow already points the way the popover will go, and
+   * the popover is drawn out of the button that way: down and back up, or
+   * up and back down. An edge moves; nothing fades.
    */
   .popover {
     inset: auto;
@@ -47,7 +47,7 @@
     }
   }
 
-  /* While it is being measured, shut: laid out as it will be, and not seen. Nothing is painted in this state. */
+  /* While it is being measured, closed: laid out as it will be, and not seen. Nothing is painted in this state. */
   .popover-root[data-measuring] > .popover {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -55,7 +55,7 @@
     transition: none;
   }
 
-  /* Upward: over the button, drawn up out of it, and the arrow says so. */
+  /* Up: over the button, drawn up out of it, and the arrow says so. */
   .popover-root[data-face="up"] {
     & > .trigger > :global(.s-ui-arrow) { rotate: 0deg; }
 

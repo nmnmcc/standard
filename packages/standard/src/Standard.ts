@@ -1,15 +1,15 @@
 /**
  * Swiss Style, by construction, over `effect/ui`.
  *
- * A view written with this module gets `s` in place of `h`. `s` has no class,
- * no style and no attribute to reach for: every visual choice is a token, and
- * the stylesheet is the only place a token gets a value. The stylesheet is a
- * typed CSS Module, so a token without a class in it doesn't compile. Inside those limits
- * the builders nest freely.
+ * A view written with this module gets `s` in place of `h`. `s` has no
+ * class, no style and no attribute to reach for: every visual choice is a
+ * token, and the stylesheet is the only place where a token gets a value. The
+ * stylesheet is a typed CSS Module, so a token with no class in it doesn't
+ * compile. Inside those limits the builders nest freely.
  *
  * @since 0.2.0
  */
-// First, before any other stylesheet: it says the order of the cascade layers.
+// First, before any other stylesheet: it sets the order of the cascade layers.
 import "./standard/tokens/tokens.module.css"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
@@ -32,8 +32,8 @@ export type { Child, Kind, Node } from "./Node.ts"
 
 /**
  * The builders, bound to a view's `h`. A view gets them as `s`; a layer built
- * on this one adds its own to them. Each is in `src/standard`, in the file
- * named on its line.
+ * on top of this one adds its own builders to them. Each is in `src/standard`,
+ * in the file named on its line.
  *
  * @since 0.3.0
  */
@@ -41,21 +41,21 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   /** The props of the component being rendered. */
   props: h.props,
 
-  ...page(h), // page
-  ...layout(h), // section, grid, col, stack, row, rule
-  ...text(h), // text, em, code, listing, link, br
-  ...icon(h), // icon
-  ...list(h), // list
-  ...image(h), // image
-  ...table(h), // table
-  ...button(h), // button
-  ...field(h), // field, textarea, select
-  ...form(h), // form
+  ...page(h), // `page`
+  ...layout(h), // `section`, `grid`, `col`, `stack`, `row`, `rule`
+  ...text(h), // `text`, `em`, `code`, `listing`, `link`, `br`
+  ...icon(h), // `icon`
+  ...list(h), // `list`
+  ...image(h), // `image`
+  ...table(h), // `table`
+  ...button(h), // `button`
+  ...field(h), // `field`, `textarea`, `select`
+  ...form(h), // `form`
 
   /**
-   * Another component, placed by calling it with the helper given:
+   * Another component, placed by calling it with the helper passed in:
    * `s.child((h) => Counter(h, { props: { start: 1 } }))`. What it shows is
-   * its own, so this is where a chart or a map comes in.
+   * its own business, so this is where a chart or a map comes in.
    */
   child: <R = never>(place: (h: View.HelperBase<Msg, unknown>) => View.Child<Msg, R>): Node<"block", Msg, R> =>
     node(place(h))

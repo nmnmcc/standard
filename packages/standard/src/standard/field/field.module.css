@@ -25,7 +25,7 @@
       background: color-mix(in oklch, var(--s-fg) 9%, transparent);
       line-height: 1.5rem;
       appearance: none;
-      /* What is being written can always be selected: that is writing, not reading. */
+      /* What is being typed can always be selected: that is writing, not reading. */
       user-select: text;
       -webkit-user-select: text;
 

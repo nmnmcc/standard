@@ -1,4 +1,4 @@
-/* button: the plainest thing to press. */
+/* button: the simplest thing to press. */
 
 @layer standard.controls {
   .button {
@@ -13,7 +13,7 @@
     min-block-size: var(--s-target);
     cursor: pointer;
     user-select: none;
-    /* No wait for a second tap, and no zoom on one. */
+    /* No wait for a second tap, and no zoom on a double tap. */
     touch-action: manipulation;
 
     &.kind-secondary {

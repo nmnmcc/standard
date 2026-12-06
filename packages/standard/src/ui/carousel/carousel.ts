@@ -1,5 +1,5 @@
 /**
- * `carousel`: several of a kind, one after another.
+ * `carousel`: several things of a kind, one after another.
  *
  * @since 0.4.0
  */
@@ -9,8 +9,8 @@ import styles from "./carousel.module.css"
 
 export const carousel = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * Several of a kind, one after another: swiped under a finger, scrolled
-   * by the arrow keys or a wheel, and stopping on each.
+   * Several things of a kind, one after another: swiped under a finger,
+   * scrolled by the arrow keys or a wheel, and stopping on each one.
    */
   carousel: <R = never>(
     options: { readonly label: string },

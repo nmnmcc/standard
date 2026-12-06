@@ -16,9 +16,9 @@ export type Level = typeof Level.Type
 
 export const notice = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * Something a person should know before going on. Its pictogram says how
-   * urgent it is, with the words: `info`, or `warning` for a caution, unless
-   * another is given. With `dismiss` it can be put away.
+   * Something a person should know before going on. Its pictogram says
+   * how urgent it is, together with the words: `info`, or `warning` for a
+   * caution, unless another is given. With `dismiss` it can be dismissed.
    */
   notice: <R = never>(
     options: {

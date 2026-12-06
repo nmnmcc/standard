@@ -21,10 +21,10 @@ export const text = <Msg>(h: Html.H<Msg>) => ({
   em: <R = never>(emphasis: Emphasis, ...children: ReadonlyArray<Child<"inline", Msg, R>>): Node<"inline", Msg, R> =>
     node(h[emphasis === "strong" ? "strong" : "span"].class(styles[`em-${emphasis}`]).children(inner(children))),
 
-  /** A run of code, in the one monospaced face. */
+  /** A run of code, in the one monospaced typeface. */
   code: (text: string): Node<"inline", Msg> => node(h.code.class(styles.code).children(text)),
 
-  /** A listing of code. It scrolls sideways rather than wrap. With `select`, it can be selected and copied. */
+  /** A listing of code. It scrolls sideways instead of wrapping. With `select`, it can be selected and copied. */
   listing: (options: { readonly label?: string; readonly select?: boolean }, text: string): Node<"block", Msg> =>
     node(
       h.pre
@@ -34,7 +34,7 @@ export const text = <Msg>(h: Html.H<Msg>) => ({
         .children(h.code.children(text))
     ),
 
-  /** A link. One that leaves the site says so with a pictogram; the one to the page being read is marked. */
+  /** A link. One that leaves the site says so with a pictogram; the one to the current page is marked. */
   link: <R = never>(
     options: { readonly href: string; readonly external?: boolean; readonly current?: boolean },
     ...children: ReadonlyArray<Child<"inline", Msg, R>>

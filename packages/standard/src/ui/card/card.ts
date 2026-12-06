@@ -11,7 +11,7 @@ import styles from "./card.module.css"
 import { line } from "../control/control.ts"
 
 export const card = <Msg>(h: Html.H<Msg>) => ({
-  /** A surface that sets some content apart: a tint of the page, or with a colour, filled with it. Unlike a tile, it isn't pressed. */
+  /** A surface that sets some content apart: a tint of the page, or with a colour, filled with it. Unlike a tile, it is not pressed. */
   card: <R = never>(
     options: { readonly colour?: Colour; readonly tone?: Tone; readonly gap?: Space },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>

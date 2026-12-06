@@ -94,7 +94,7 @@
     font-weight: 700;
     text-decoration: none;
 
-    /* The one to the page being read, and one under a press, are a block of the colour. */
+    /* The one to the current page, and one under a press, are a block of the colour. */
     &[aria-current="page"],
     &:active {
       background: var(--s-mark);
