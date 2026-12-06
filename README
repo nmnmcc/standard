@@ -1,0 +1,103 @@
+STANDARD
+
+A design language for interfaces, and the library that makes it.
+It is the Swiss Style of graphic design, taken as far as an interface
+needs. A page built with it keeps the rules by the way it is made:
+the builders take nothing but tokens.
+
+
+THE LANGUAGE
+
+1. Everything sits on the grid.
+   A page has twelve columns. A thing takes a whole number of them
+   and starts on one of them. Nothing is placed freely, and nothing
+   is centred.
+
+2. One typeface, two weights, a fixed scale.
+   A neo-grotesque, regular and bold, in seven sizes. Text is flush
+   left and ragged right.
+
+3. Colour is flat, and means something.
+   Black, white, and a palette of eight colours. A colour tells
+   things apart or says what is active. It is never there only to
+   look good.
+
+4. No ornament.
+   No shadows, no rounded corners, no textures. What is selected or
+   current is a whole block of colour, never a line under a word.
+
+5. Around the component, not the screen.
+   A component is the same wherever the grid puts it.
+
+6. The app is a revolving door.
+   The navigator is the post. It stays where it is, along the top,
+   along the bottom, or down the side. Every view is a leaf of the
+   door, and turns on the edge of the window the navigator is at.
+
+   When you go on, the new view turns in from the front and the old
+   one turns on to the back. When you go back, the door turns the
+   other way.
+
+   What opens (a sheet, a dialog, the places of the navigator) turns
+   in the same way, in front of the page. The page behind it turns
+   away by 15 degrees. It is seen in depth: its far edge is smaller,
+   and the further back a part of it is, the more of the page's
+   ground it takes.
+
+7. Nobody gets lost.
+   Where you are is the largest text on the page. Where you can go
+   is in the navigator, two presses away at most. Where you came
+   from is one turn of the door back.
+
+8. Things move. Nothing fades.
+   A state changes at once. A thing that changes place moves there,
+   whole, and the eye can follow it. The shade on a page that turns
+   away is the one thing that comes by degrees, and it comes with the
+   turn. With "reduce motion", nothing moves at all.
+
+   Hold Shift down, and every movement takes ten times as long.
+
+
+TO USE IT
+
+    pnpm add @nmnmcc/standard effect
+
+    import "@nmnmcc/standard/standard.css"
+    import { Standard, Ui } from "@nmnmcc/standard"
+
+The documentation is at https://nmnmcc.github.io/standard/
+It is built with the library and nothing else.
+
+
+WHAT IS HERE
+
+    packages/standard        the library: the language (Standard)
+                             and the components (Ui)
+    packages/standard-docs   the documentation site
+    examples/poster          a poster, with the language only
+    examples/station         a station page, with the components
+    examples/bank            a banking app
+    examples/estate          an estate agency
+    examples/cafe            a cafe to order from
+    examples/blog            a journal to read and to write for
+
+
+TO WORK ON IT
+
+    pnpm install
+    pnpm build    the library, the documentation site, the examples
+    pnpm check    types, with the cases that must not compile
+    pnpm test     the tests
+    pnpm dev      the documentation site
+
+How changes get in is in CONTRIBUTING.md. The changes of every
+version are in CHANGELOG.md. For a security problem, see SECURITY.md.
+
+
+LICENCE
+
+MIT. See LICENSE.
+
+The pictograms in dist/standard.css are from Material Symbols
+(Apache-2.0). The Geist and Geist Mono typefaces of the documentation
+site are under the SIL Open Font License 1.1.
