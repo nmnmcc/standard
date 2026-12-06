@@ -157,7 +157,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    *
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. Whenever something is in front of the page (the pane as
-   * a sheet or a menu, a `sheet`, a `dialog`, a `popover` or a `menu`),
+   * a sheet or a menu, a `sheet` or a `dialog`),
    * the page turns away by 15 degrees on the line along the middle of
    * the navigator's bar, and what comes in turns in on the same line. Its far edge goes back from the window, so it is seen
    * smaller there, and the further back a part of it is, the more of the

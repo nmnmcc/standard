@@ -44,7 +44,7 @@
    *
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. When anything comes in front of the page (the pane as a
-   * sheet or a menu, a sheet, a dialog, a popover), the page turns away on
+   * sheet or a menu, a sheet, a dialog), the page turns away on
    * the line along the middle of the navigator's bar, the way a door
    * turns on its post, and does not slide. What comes in is the next leaf: it does not
    * slide in, it turns in on the same post, from half a turn away,
@@ -135,7 +135,7 @@
 
   /*
    * Something is in front of the page: the navigator's own pane, or a
-   * dialog, a sheet or a popover, which are all over everything else in
+   * dialog or a sheet, which are over everything else in
    * the window. The page turns away from it by 15 degrees on the line
    * along the middle of the navigator's bar. It is seen from in front of the middle of
    * the window, so what is further back is smaller. And what is further
@@ -146,7 +146,7 @@
    * turned: a long page has parts a long way past the edge it turns on,
    * and those would come out in front of the window.
    */
-  .shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {
+  .shell:is(.state-open, :has(:modal)) > .shell-body {
     --s-ui-far: 1;
 
     transform: translateY(calc(50dvb - var(--s-ui-axis))) perspective(var(--s-ui-eye))
@@ -558,14 +558,14 @@
         transform-origin: calc(-1 * var(--s-ui-arm)) calc(var(--s-ui-seen) + 50dvb);
       }
 
-      &:is(.mode-sheet.state-open, :has(:modal, :popover-open)) > .shell-body {
+      &:is(.mode-sheet.state-open, :has(:modal)) > .shell-body {
         transform: translateX(calc(50% + var(--s-ui-arm))) perspective(var(--s-ui-eye))
           translateX(calc(-50% - var(--s-ui-arm))) rotateY(15deg);
         mask-image: linear-gradient(to right, #000, rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))));
       }
 
       /* Docked and open, with nothing else in front of the page: the pane has its own room, and the page stays flat. */
-      &.state-open:not(.mode-sheet, :has(:modal, :popover-open)) > .shell-body {
+      &.state-open:not(.mode-sheet, :has(:modal)) > .shell-body {
         --s-ui-far: 0;
 
         transform: none;
@@ -681,7 +681,7 @@
         transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-row) / 2);
       }
 
-      &:is(.state-open, :has(:modal, :popover-open)) > .shell-body {
+      &:is(.state-open, :has(:modal)) > .shell-body {
         transform: translateY(calc(50dvb - var(--s-ui-row) / 2)) perspective(var(--s-ui-eye))
           translateY(calc(var(--s-ui-row) / 2 - 50dvb)) rotateX(-15deg);
         mask-image: linear-gradient(

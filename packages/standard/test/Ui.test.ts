@@ -607,7 +607,7 @@ describe("Ui", () => {
     )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the line along the middle of the navigator's bar:
     // the middle of the tabs, of the rail, or of the bar along the top. It does not slide.
-    assert.include(css, ".shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {")
+    assert.include(css, ".shell:is(.state-open, :has(:modal)) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
     // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
