@@ -21,6 +21,9 @@ notes=$(awk -v version="$version" '
   inside { print }
 ' CHANGELOG.md)
 
+# Knope does not write the files the way the formatters do.
+treefmt packages/standard/package.json CHANGELOG.md
+
 git switch --create "$branch"
 git add --all packages/standard/package.json CHANGELOG.md .changeset
 git commit --message "$title"
