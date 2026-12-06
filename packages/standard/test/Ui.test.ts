@@ -484,7 +484,12 @@ describe("Ui", () => {
         assert.notInclude(css, "nav-way")
         assert.notInclude(css, "s-ui-navigator-back")
         // The root says where the navigator's post is, for a change of view to turn on.
-        assert.include(css, ":root:has(.shell.place-side) { --s-post-x: 0px; --s-post-y: 50dvb;")
+        // What turns is over the navigator for as long as it turns. The pane in front of a page has no name: it goes with the view it was opened over.
+        assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
+        assert.include(
+          css,
+          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 3.75rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+        )
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
         assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
@@ -494,10 +499,13 @@ describe("Ui", () => {
           "rotateY(-90deg)",
           "rotateX(90deg)",
           "rotateX(90deg)",
-          // And for a change of view, said on the root: along the bottom, at the side, along the top.
+          // And for a change of view, said on the root: in front and behind, along the bottom, at the side, along the top.
           "rotateX(-90deg)",
+          "rotateX(90deg)",
           "rotateY(-90deg)",
-          "rotateX(90deg)"
+          "rotateY(90deg)",
+          "rotateX(90deg)",
+          "rotateX(-90deg)"
         ])
         assert.include(css, "&.state-open .nav-pane { transform: none; }")
         assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
@@ -604,10 +612,10 @@ describe("Ui", () => {
       css,
       ":global(.s-ui-shell) :global(.s-ui-modal-frame):has(> .dialog)::backdrop { background: transparent; }"
     )
-    // The `dialog` element is a frame that keeps clear of the navigator, and cuts off what is in it: a sheet or a dialog is never over the navigator.
+    // The `dialog` element is a frame that keeps clear of the navigator: at rest a sheet or a dialog is never over it. Nothing is cut off what turns in it.
     assert.match(
       css,
-      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
+      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: visible;/
     )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
     // the bottom of the window, the side where the page starts, or the top. It does not slide.

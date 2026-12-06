@@ -169,7 +169,7 @@
    * that comes in is flat from the first, and turns in whole. It does not
    * also turn back from where the last one was.
    */
-  :root:active-view-transition-type(in, out) .shell-body {
+  :root:active-view-transition-type(in, out) .shell.shell :is(.shell-body, .nav-pane) {
     transition: none;
   }
 
@@ -244,7 +244,18 @@
   .navigator {
     grid-row: 3;
     inset-block-end: 0;
-    /* In a change of page it is not part of what turns, and is over it. */
+  }
+
+  /*
+   * In a change of page the bar is not part of what turns, and is over
+   * it. Only one of the two is ever there. The pane has no name of its
+   * own when it is in front of the page: then it belongs to the view it
+   * was opened over, and goes with that view. A place pressed in it turns
+   * the pane out with the page that is left, or leaves it under the page
+   * that turns in.
+   */
+  .nav-bar,
+  .nav-tabs {
     view-transition-name: s-ui-navigator;
   }
 
@@ -628,6 +639,11 @@
         inline-size: var(--s-ui-pane);
       }
 
+      /* Docked, the pane is the navigator's, and stays where it is in a change of page. */
+      &:not(.mode-sheet) .nav-pane {
+        view-transition-name: s-ui-navigator-pane;
+      }
+
       /* Docked and closed: the pane has no width, and the page has the room. */
       &:not(.mode-sheet, .state-open) .nav-pane {
         inline-size: 0;
@@ -774,30 +790,65 @@
  * A change of view turns on the same post: the edge of the window the
  * navigator is at. What turns then is a snapshot of the window, which the
  * page's stylesheet moves, and all it can read is what the root says. So
- * the root says where the post is in the window, and how a view stands a
+ * the root says where the post is in the window, how a view stands a
  * quarter of a turn away from it, seen from in front of the middle of the
- * window.
+ * window, and which part of the window is not the navigator's. The
+ * lengths are those of the shell: `--s-ui-row`, `--s-ui-tabs`, and
+ * `--s-ui-rail` with `--s-ui-pane`.
  */
 :root:has(.shell) {
+  /* The part of the window that is not the navigator's: all of a view that is drawn while one turns. */
+  --s-clear-top: 0px;
+  --s-clear: inset(var(--s-clear-top) 0 calc(3.5rem + env(safe-area-inset-bottom, 0px)) 0);
   --s-post-x: 50vi;
   --s-post-y: 100dvb;
   --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
     rotateX(-90deg);
+  --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
+    translateY(calc(var(--s-post-y) - 50dvb)) rotateX(90deg);
+}
+
+:root:has(.shell > .nav-top) {
+  --s-clear-top: calc(3.75rem + env(safe-area-inset-top, 0px));
 }
 
 @media (width >= 48rem) {
   :root:has(.shell.place-side) {
+    --s-clear: inset(0 0 0 3.75rem);
     --s-post-x: 0px;
     --s-post-y: 50dvb;
     --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
       rotateY(-90deg);
+    --s-turn-away: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax)
+      translateX(calc(var(--s-post-x) - 50vi)) rotateY(90deg);
+  }
+
+  /* Docked and open, the rail and the pane are the navigator's. */
+  :root:has(.shell.place-side.state-open:not(.mode-sheet)) {
+    --s-clear: inset(0 0 0 25.25rem);
   }
 
   :root:has(.shell.place-top) {
+    --s-clear: inset(3.75rem 0 0 0);
     --s-post-y: 0px;
     --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
       rotateX(90deg);
+    --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
+      translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
   }
+}
+
+/*
+ * In a change of view the bar is drawn as it is, at its own size. A rail
+ * that folds as the view changes folds by its own edge: its picture is
+ * not made to fit a box that goes from one size to the other.
+ */
+::view-transition-group(s-ui-navigator) {
+  animation: none;
+}
+::view-transition-new(s-ui-navigator) {
+  inline-size: auto;
+  block-size: auto;
 }
 
 @media print {

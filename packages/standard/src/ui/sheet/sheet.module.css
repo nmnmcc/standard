@@ -164,9 +164,8 @@
   }
 
   /*
-   * With a navigator it does not slide in: it turns in on the navigator,
-   * from under the navigator's bar. This is where the post is, from its
-   * own corner.
+   * With a navigator it does not slide in: it turns in on the navigator.
+   * This is where the post is, from its own corner.
    */
   :global(.s-ui-shell) .sheet.sheet {
     --s-ui-post-x: calc(100% + var(--s-ui-hinge-x) - 100vi);

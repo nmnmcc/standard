@@ -725,7 +725,7 @@ export const components: ReadonlyArray<Page> = [
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
       "At the side, docked, it opens by moving its edges; as a sheet, it turns in round the rail, in front of it and of the page. Along the bottom the pane turns up round the tabs. Along the top the pane turns down round the bar, under the group pressed.",
       "It is the post of a revolving door. Whenever something is in front of the page (its own pane as a sheet or a menu, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
-      "Going to a place is always the same movement: the new page turns in, or the old one turns out. Docked, the navigator stays where it is. As a sheet, or as a menu along the top, it closes in the same movement: its pane turns out as the page changes.",
+      "Going to a place is always the same movement: the new page turns in as the old one turns away. Docked, the navigator stays where it is. As a sheet, or as a menu along the top, it closes in the same movement: its pane was in front of the old page, and goes with it.",
       "A change of group slides the lists the way the groups lie.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
       "A list longer than its pane scrolls by itself, and keeps the place you are at in view."
@@ -983,7 +983,7 @@ export const components: ReadonlyArray<Page> = [
       "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. The sheet is never over the navigator: it comes out from under the navigator's bar. A page with no navigator slides away by exactly as much as the sheet slides in."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns in or out it is over everything. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({

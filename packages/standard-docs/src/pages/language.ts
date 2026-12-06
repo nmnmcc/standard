@@ -192,7 +192,7 @@ export const language: ReadonlyArray<Page> = [
           "body",
           "One thing stays where it is in the window: the navigator, which says where you are and holds everywhere else you can go. It is the post of a revolving door, and every view is a leaf of that door. A change of view is one movement, always the same: the new view turns in on the navigator, over the one you leave, or the one you leave turns out, off the one that was under it. Nothing slides across, up or down. What opens comes in front of the page the same way, and the page turns away from it on the navigator: its far edge goes back, and the further back a part of it is, the smaller it is seen and the more of the page's ground it takes."
         ),
-        s.text("body", s.link({ href: doc("canvas") }, "Canvas"), " sets out what follows from this.")
+        s.text("body", s.link({ href: doc("canvas") }, "Door"), " sets out what follows from this.")
       ),
       part(
         s,
@@ -314,19 +314,19 @@ export const Unread = Ui.component(Logic, (s, on) =>
   {
     slug: "canvas",
     group: "Foundations",
-    title: "Canvas",
+    title: "Door",
     summary: "The app is a revolving door. The navigator is its post, and every view is a leaf of it.",
     body: (s) => [
       s.text(
         "body",
-        "Everything else in Standard follows from where it starts. It does not start with a screen to fill. It starts with a post that stays, the navigator, and the views that turn on it, in a window of any size. The places of an app are in one order, which is still called its canvas."
+        "Everything else in Standard follows from where it starts. It does not start with a screen to fill. It starts with a post that stays, the navigator, and the views that turn on it, in a window of any size. What turned in turns out again when you go back."
       ),
       part(
         s,
         "What follows from it",
         points(s, [
           "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and turns with it. There is no second bar along another edge.",
-          "A change of view is a leaf turning, and turning is all it does. To a place that is after this one the new view turns in over the old one; to a place that is before it the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at, and the view comes out from under the navigator's bar. There is no across, no up or down, and nothing at an angle. Nothing fades.",
+          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns is over the navigator for as long as it turns. There is no across, no up or down, and nothing at an angle. Nothing fades.",
           "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
           "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
           "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it comes out in front of the page, and the page turns away on it.",
@@ -337,24 +337,16 @@ export const Unread = Ui.component(Logic, (s, on) =>
       example(
         s,
         "A view turns",
-        `// the route table is the order: /section/page, and under a page what is under it
-const AppRoute = Route.union({
-  Inbox: Route.make("/mail/inbox"),
-  Message: Route.make("/mail/inbox/:id", { params: { id: Schema.String } }),
-  Sent: Route.make("/mail/sent"),
-  Display: Route.make("/settings/display")
-})
+        `// in the Model: the entry of the history the page is at
+at: Schema.Number
 
-// in update: ["in"] to a route that is after this one, ["out"] to one that is before it
-Navigated: ($, { route }) =>
-  $.evolve({ route })
-    .viewTransition(Standard.travel(AppRoute, $.model.route, route))
+// the router says the entry with every address
+Navigated: { route: AppRoute, at: Schema.Number }
 
-// or keep the addresses people expect, and say the order by hand
-const Canvas = Standard.canvas(AppRoute, [
-  [{ at: "Inbox", under: ["Message"] }, "Sent"],  // a section: its pages, in order
-  ["Display"]
-])
+// in update: in when the history goes on, out when it goes back
+Navigated: ($, { route, at }) =>
+  $.evolve({ route, at })
+    .viewTransition(Standard.turn($.model.at, at))
 
 // in the view: nothing to mark. What is in the window turns, and the navigator stays
 s.page({},
@@ -364,7 +356,7 @@ s.page({},
 )`,
         s.text(
           "body",
-          "Choose another page in the navigator. A later page turns in over this one, and for an earlier one this page turns out, in the order of the list. The navigator stays where it is."
+          "Choose another page in the navigator. It turns in over this one. Then go back: this page turns out again, the way it came. The navigator stays where it is."
         )
       ),
       part(
@@ -812,7 +804,7 @@ s.page({},
           "A group has one colour, everywhere: its name in the rail when it is shown, its place in the navigator, the head of its pages.",
           "Anything that comes in front of the page — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
           "A link says where it goes before you follow it. One that leaves the site has a pictogram that says so.",
-          "A change of page turns the whole page: in for a later one, out for an earlier one.",
+          "A change of page turns the whole page: in when you go on, out when you go back.",
           "Nothing is shown or changed on hover."
         ])
       )
@@ -848,16 +840,14 @@ s.page({},
       example(
         s,
         "A change of view turns",
-        `// in update: the canvas says whether the new view is after this one or before it
-Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))`,
+        `// in update: the history says whether the view turns in or out
+Navigated: ($, { route, at }) =>
+  $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))`,
         s.text(
           "body",
-          "Press a page at the foot of this one. A later page turns in on the navigator, over this one as it is, wherever it was scrolled to; for an earlier page this one turns out, off it. The navigator stays where it is, and so does a toast. ",
-          s.code("Standard.canvas"),
-          " says the order of this site's pages: its groups, and in each its pages. The addresses stay the ones people expect. Where an app writes its addresses in that order, section and then page, ",
-          s.code("Standard.travel"),
-          " reads the order off the route table, and nothing has to be said."
+          "Press a page at the foot of this one. It turns in on the navigator, over this one as it is, wherever it was scrolled to. Go back, and it turns out again. The navigator stays where it is, and so does a toast. ",
+          s.code("Standard.turn"),
+          " says which, from the entry of the history the page was at and the one it is going to."
         )
       ),
       example(

@@ -27,7 +27,7 @@ const place = Subscription.make(
   )
 )
 
-/** Everywhere there is to go: the groups of the navigator and their places, top to bottom. The canvas runs the same way. */
+/** Everywhere there is to go: the groups of the navigator and their places, top to bottom. */
 const groups = (model: Model) =>
   [
     {
@@ -106,20 +106,6 @@ const hrefOf = (route: BankRoute): Option.Option<string> =>
     Help: () => Option.some(BankRoute.Help.href()),
     NotFound: () => Option.none()
   })
-
-/**
- * The canvas, drawn the way the navigator is: its groups along the line,
- * and the places of each from the top down. The addresses are the ones
- * people expect, and say none of this, so it is said here. The accounts
- * and the cards are in the order the route table has their ids in.
- */
-const Canvas = Standard.canvas(BankRoute, [
-  ["Overview", "Insights"],
-  ["Account", "Goals"],
-  ["Transfer", "Payees", "Scheduled"],
-  ["Card"],
-  ["Profile", "Security", "Display", "Help"]
-])
 
 const blankDraft = { from: "everyday", to: "", amount: "", reference: "", date: Data.today, repeat: false }
 
@@ -225,10 +211,10 @@ const BankLogic = Component.define({
         flow: "all",
         tab: "transactions"
       })
-      // The new page turns in over this one, or for an earlier page this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
       return arrived
         .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Canvas.travel($.model.route, route))
+        .viewTransition(Standard.turn($.model.behind, at))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

@@ -35,16 +35,6 @@ const routeOf = (page: Page): DocsRoute =>
 
 const href = (page: Page): string => DocsRoute.print(routeOf(page))
 
-/**
- * The canvas: the order of the pages, which is the navigator's: the groups,
- * and in each its pages. The addresses say none of this,
- * every page being `/docs/` and its name, so it is said here.
- */
-const Canvas = Standard.canvas(
-  DocsRoute,
-  Group.literals.map((group) => pages.filter((page) => page.group === group).map(routeOf))
-)
-
 const indexOf = (route: DocsRoute): Option.Option<number> =>
   pipe(
     DocsRoute.match(route, {
@@ -88,14 +78,14 @@ const DocsLogic = Component.define({
     toasted: 0
   }),
   update: {
-    // The new page turns in over this one, or for an earlier page this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+    // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
     Navigated: ($, { at, route }) =>
       $.evolve({
         route,
         seen: { ...$.model.seen, [at]: route },
         group: null,
         pane: (pane) => (pane === "docked" ? pane : null)
-      }).viewTransition(Canvas.travel($.model.route, route)),
+      }).viewTransition(Standard.turn($.model.behind, at)),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.

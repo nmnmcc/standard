@@ -50,284 +50,37 @@ export const Ratio = Schema.Literals(["1/1", "4/3", "3/2", "16/9", "3/4", "2/3"]
 export type Ratio = typeof Ratio.Type
 
 /**
- * The way a view changes, for `$.viewTransition(travel)` in `update`. `in`:
+ * The way a view changes, for `$.viewTransition(...)` in `update`. `in`:
  * the new view turns in on the navigator, over the one that is left, as
  * the next leaf of a revolving door. `out`: the view that is left turns
- * out the same way, off the one that was under it. `Standard.travel` works
- * out which from the route table: `in` to a place that is after this one,
- * `out` to one that is before it.
+ * out the same way, off the one that was under it. `Standard.turn` says
+ * which, from where the two are in the history.
  */
 export const Travel = Schema.Literals(["in", "out"])
 export type Travel = typeof Travel.Type
 
-/** Which way a view turns: in to a place that is after, out to one that is before, and not at all between a place and itself. */
-const turning = (across: -1 | 0 | 1, down: () => -1 | 0 | 1): ReadonlyArray<Travel> => {
-  const way = across || down()
-  return way > 0 ? ["in"] : way < 0 ? ["out"] : []
-}
-
-/** A route table, as `Route.union` of `effect/ui` makes it: all that `travel` and `canvas` read of one. */
-export interface Routes {
-  readonly routes: {
-    readonly [tag: string]: { readonly path: string; readonly params: { readonly [name: string]: unknown } }
-  }
-  readonly catchAll: string | undefined
-  readonly Type: { readonly _tag: string }
-}
-
-/** The segments of a route's path: `"/read/topics/:id"` is `["read", "topics", ":id"]`, and `"/"` is none. */
-const segmentsOf = (path: string): ReadonlyArray<string> => path.split("/").filter((segment) => segment !== "")
-
-const signOf = (n: number): -1 | 0 | 1 => (n > 0 ? 1 : n < 0 ? -1 : 0)
-
-/** The order a list of them would be read in: `"B9"` before `"B10"`, and `"2026-11-24"` before `"2026-12-02"`. */
-const reading = new Intl.Collator("en", { numeric: true })
-
-/** Which of two values of a param comes first: numbers as numbers, anything else as it would be listed. */
-const inOrder = (from: unknown, to: unknown): -1 | 0 | 1 =>
-  typeof from === "number" && typeof to === "number"
-    ? signOf(to - from)
-    : signOf(reading.compare(String(to), String(from)))
-
 /**
- * The way from one route to another, for `$.viewTransition(...)`: `in` to a
- * place that is after this one, `out` to one that is before it. Every
- * route has a place in one order, and a change of route is a leaf of a
- * revolving door turning on the navigator: the new view turns in over the
- * old one, or the old one turns out off the new. Whatever has its own
- * view-transition name, such as the navigator, stays where it is.
+ * The way a view changes when the history goes from one entry to another,
+ * for `$.viewTransition(...)`: `in` when it goes on to a later entry, as it
+ * does for a link that is pressed, and `out` when it goes back to an
+ * earlier one, as it does for the button that goes back. So what turned in
+ * turns out again the way it came. No way at all when the entry is the
+ * same one, as it is when an address is replaced.
  *
- * The place of a route is not for the app to say. The route table says it,
- * and so the addresses of an app have to be written the way its canvas is
- * drawn: `/section/page`, and under a page whatever is under it.
- *
- * - The first segment is the section, and sections are in the order the
- *   table first names them: from `/read/…` to `/settings/…` is `in`,
- *   whatever the pages are.
- * - The second segment is the page, and the pages of a section are in the
- *   order the table declares them: from `/read/latest` to `/read/archive`
- *   is `in`, and back is `out`.
- * - Each segment after that is a step on from the page it is under: from
- *   `/read/topics` to `/read/topics/:id` is `in`. Params that follow one
- *   another are one step between them.
- * - A param takes as many places as its `Schema.Literals` has literals, in
- *   the order they are given. A param of any other Schema takes one place,
- *   and two of its values are in the order a list of them would be read
- *   in: numbers as numbers, `"B9"` before `"B10"`, `"2026-11-24"` before
- *   `"2026-12-02"`. So an address that should lie in the order of its date
- *   has the date in it.
- *
- * No way at all when the places are the same.
+ * The entries are counted as the router of `effect/ui` counts them: the
+ * `index` of a `Location`. Keep the index of the entry the Model is at,
+ * and give it with the index of the one it is going to.
  *
  * **Example** (Turning the view in `update`)
  *
  * ```ts
- * Navigated: ($, { route }) =>
- *   $.evolve({ route }).viewTransition(Standard.travel(AppRoute, $.model.route, route))
+ * Navigated: ($, { route, at }) =>
+ *   $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))
  * ```
  *
- * @since 0.4.0
+ * @since 0.5.0
  */
-export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type"]): ReadonlyArray<Travel> => {
-  const table = Object.keys(routes.routes).map((tag, order) => ({
-    tag,
-    order,
-    path: segmentsOf(routes.routes[tag]!.path)
-  }))
-  const a = table.find((route) => route.tag === from._tag)
-  const b = table.find((route) => route.tag === to._tag)
-  if (a === undefined || b === undefined) return []
-
-  /** The literals of a param, if its Schema has them, and its value in an address. */
-  const literalsOf = (tag: string, segment: string) =>
-    (routes.routes[tag]?.params[segment.slice(1)] as { readonly literals?: ReadonlyArray<unknown> } | undefined)
-      ?.literals
-  const valueOf = (route: R["Type"], segment: string) =>
-    (route as { readonly params?: Record<string, unknown> }).params?.[segment === "*" ? "*" : segment.slice(1)]
-  const isParam = (segment: string | undefined): segment is string =>
-    segment !== undefined && (segment.startsWith(":") || segment === "*")
-
-  /**
-   * How far along a level an address is, counted from the first: among the
-   * routes that are with it down to that level, each new segment takes the
-   * next place, or as many places as it has literals.
-   */
-  const placeAt = (level: number, route: (typeof table)[number], address: R["Type"]): number => {
-    const places = new Map<string, number>()
-    let next = 0
-    for (const other of table) {
-      if (!other.path.slice(0, level).every((segment, index) => segment === route.path[index])) continue
-      if (other.path.length < level) continue
-      const segment = other.path[level] ?? ""
-      if (places.has(segment)) continue
-      places.set(segment, next)
-      next += isParam(segment) ? (literalsOf(other.tag, segment)?.length ?? 1) : 1
-    }
-    const segment = route.path[level] ?? ""
-    const literals = isParam(segment) ? literalsOf(route.tag, segment) : undefined
-    return (
-      (places.get(segment) ?? 0) +
-      (literals === undefined ? 0 : Math.max(0, literals.indexOf(valueOf(address, segment))))
-    )
-  }
-
-  /** How many steps under its page a route is: one for each segment after the page, and params that follow one another are one step between them. */
-  const stepsUnder = (path: ReadonlyArray<string>): number =>
-    path.filter((segment, index) => index >= 2 && !(index > 2 && isParam(segment) && isParam(path[index - 1]))).length
-
-  /** Which way two addresses lie at a level: by their places there, and at one place by the values of its param. */
-  const wayAt = (level: number): -1 | 0 | 1 => {
-    const way = signOf(placeAt(level, b, to) - placeAt(level, a, from))
-    const segment = a.path[level]
-    return way !== 0 ||
-      !isParam(segment) ||
-      segment !== b.path[level] ||
-      !together(level) ||
-      literalsOf(a.tag, segment) !== undefined
-      ? way
-      : inOrder(valueOf(from, segment), valueOf(to, segment))
-  }
-
-  /** Whether the two are the same down to a level: only then are their places at the next one in one list. */
-  const together = (level: number): boolean =>
-    a.path.length >= level &&
-    b.path.length >= level &&
-    a.path.slice(0, level).every((segment, index) => segment === b.path[index])
-
-  // Along the line: by section, and in one section by how far under its page each is.
-  const across = wayAt(0) || signOf(stepsUnder(b.path) - stepsUnder(a.path))
-  // Down the page: by the page, each section counted from its top, and under one page by what is under it.
-  const down = (): -1 | 0 | 1 => {
-    const way = wayAt(1)
-    if (way !== 0 || !together(2)) return way
-    for (let level = 2; level < Math.min(a.path.length, b.path.length); level++) {
-      const under = wayAt(level)
-      if (under !== 0 || !together(level + 1)) return under
-    }
-    return 0
-  }
-
-  return turning(across, down)
-}
-
-/**
- * A place on a canvas that is drawn by hand: one address, as a route, or
- * every address of a route, as its tag.
- */
-export type Spot<R extends Routes> = R["Type"]["_tag"] | R["Type"]
-
-/** A page of a section, and with `under`, what is under it: each of those a step on from it, in the order they are listed. */
-export type Page<R extends Routes> = Spot<R> | { readonly at: Spot<R>; readonly under: ReadonlyArray<Page<R>> }
-
-/** A canvas drawn by hand: it says the way from one route to another, as `travel` does. */
-export interface Canvas<R extends Routes> {
-  readonly travel: (from: R["Type"], to: R["Type"]) => ReadonlyArray<Travel>
-}
-
-/**
- * The canvas of an app whose addresses are not written the way it is drawn.
- * `travel` reads the canvas off the addresses, which is why they have to be
- * `/section/page`. With this the addresses are whatever people expect, `/`
- * and `/posts/:id` and `/settings`, and the canvas is said once, here: the
- * sections in their order, in each its pages in theirs, and under a page
- * whatever is a step on from it.
- *
- * A place is a route, for one address, or the tag of a route, for all its
- * addresses. Those are then in the order of their params: the literals of
- * a `Schema.Literals` as given, any other values as a list of them would
- * be read. An address is at the place that names it, and failing that at
- * the place of its tag.
- *
- * Every route but the catch-all has to be somewhere on it, or this throws:
- * a page can't be left off the map. A canvas is cheap to draw, so one that
- * depends on the Model, such as the posts there are, is drawn in `update`.
- *
- * **Example** (A blog)
- *
- * ```ts
- * const Canvas = Standard.canvas(BlogRoute, [
- *   [{ at: "Latest", under: ["Post"] }, "Archive", { at: "Topics", under: ["Topic"] }],
- *   ["Saved", "Write"],
- *   ["Display"]
- * ])
- *
- * Navigated: ($, { route }) =>
- *   $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))
- * ```
- *
- * @since 0.4.0
- */
-export const canvas = <R extends Routes>(routes: R, sections: ReadonlyArray<ReadonlyArray<Page<R>>>): Canvas<R> => {
-  type Route = { readonly _tag: string; readonly params?: Record<string, unknown> }
-  interface Place {
-    readonly tag: string
-    /** The params of the one address it is, or none when it is every address of the route. */
-    readonly params: Record<string, unknown> | undefined
-    /** The section, the page in it, and then where it is under each thing it is under. */
-    readonly at: ReadonlyArray<number>
-  }
-  const places: Array<Place> = []
-  const draw = (page: Page<R>, at: ReadonlyArray<number>): void => {
-    const spot = (typeof page === "object" && "at" in page ? page.at : page) as string | Route
-    places.push(
-      typeof spot === "string"
-        ? { tag: spot, params: undefined, at }
-        : { tag: spot._tag, params: spot.params ?? {}, at }
-    )
-    if (typeof page === "object" && "under" in page)
-      (page.under as ReadonlyArray<Page<R>>).forEach((under, index) => draw(under, [...at, index]))
-  }
-  sections.forEach((pages, section) => pages.forEach((page, index) => draw(page, [section, index])))
-
-  const missing = Object.keys(routes.routes).filter(
-    (tag) => tag !== routes.catchAll && !places.some((place) => place.tag === tag)
-  )
-  if (missing.length > 0) throw new Error(`Standard.canvas: no place for ${missing.join(", ")}`)
-
-  const same = (params: Record<string, unknown>, route: Route): boolean =>
-    Object.keys(params).every((name) => params[name] === route.params?.[name])
-  const placeOf = (route: Route): Place | undefined =>
-    places.find((place) => place.tag === route._tag && place.params !== undefined && same(place.params, route)) ??
-    places.find((place) => place.tag === route._tag && place.params === undefined)
-
-  /** Which way two addresses of one route lie: by the first of their params that differs. */
-  const byParams = (from: Route, to: Route): -1 | 0 | 1 => {
-    for (const segment of segmentsOf(routes.routes[from._tag]?.path ?? "/")) {
-      const name = segment === "*" ? "*" : segment.startsWith(":") ? segment.slice(1) : undefined
-      if (name === undefined) continue
-      const literals = (
-        routes.routes[from._tag]?.params[name] as { readonly literals?: ReadonlyArray<unknown> } | undefined
-      )?.literals
-      const way =
-        literals === undefined
-          ? inOrder(from.params?.[name], to.params?.[name])
-          : signOf(literals.indexOf(to.params?.[name]) - literals.indexOf(from.params?.[name]))
-      if (way !== 0) return way
-    }
-    return 0
-  }
-
-  return {
-    travel: (from, to) => {
-      const a = placeOf(from)
-      const b = placeOf(to)
-      if (a === undefined || b === undefined) return []
-      // Along the line: by section, and in one section by how far under its page each is.
-      const across = signOf(b.at[0]! - a.at[0]!) || signOf(b.at.length - a.at.length)
-      // Down the page: by the page, each section counted from its top, and under one page by what is under it.
-      const down = (): -1 | 0 | 1 => {
-        const way = signOf(b.at[1]! - a.at[1]!)
-        if (way !== 0 || (across !== 0 && b.at[0] !== a.at[0])) return way
-        for (let level = 2; level < Math.min(a.at.length, b.at.length); level++) {
-          const under = signOf(b.at[level]! - a.at[level]!)
-          if (under !== 0) return under
-        }
-        return a === b ? byParams(from, to) : 0
-      }
-      return turning(across, down)
-    }
-  }
-}
+export const turn = (from: number, to: number): ReadonlyArray<Travel> => (to > from ? ["in"] : to < from ? ["out"] : [])
 
 /** The width of page something is shown at: every column side by side, or all of them collapsed into one. */
 export const Only = Schema.Literals(["wide", "narrow"])

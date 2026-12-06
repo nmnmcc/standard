@@ -27,7 +27,7 @@ const place = Subscription.make(
 
 /**
  * Everywhere there is to go: the groups of the navigator and their places,
- * top to bottom. The canvas runs the same way. It is worked out when asked
+ * top to bottom. It is worked out when asked
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
@@ -89,22 +89,6 @@ const hrefOf = (route: EstateRoute): Option.Option<string> =>
     Display: () => Option.some(EstateRoute.Display.href()),
     NotFound: () => Option.none()
   })
-
-/**
- * The canvas, drawn the way the navigator is: its groups along the line,
- * and the places of each from the top down. A home is a step along from
- * the search, in the order the search lists them. The addresses are the
- * ones people expect, and say none of this, so it is said here.
- */
-const Canvas = Standard.canvas(EstateRoute, [
-  [
-    { at: "Search", under: [...Data.listings.map((home) => EstateRoute.Home({ params: { id: home.id } })), "Home"] },
-    "Saved"
-  ],
-  ["Viewings", "Agents"],
-  ["Valuation", "Mortgage"],
-  ["Alerts", "Display"]
-])
 
 const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: Schema.String } }, ({ text, what }) =>
   Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
@@ -199,10 +183,10 @@ const EstateLogic = Component.define({
         filtering: false,
         booking: false
       })
-      // The new page turns in over this one, or for an earlier page this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
       return arrived
         .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Canvas.travel($.model.route, route))
+        .viewTransition(Standard.turn($.model.behind, at))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

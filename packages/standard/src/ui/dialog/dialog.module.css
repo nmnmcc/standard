@@ -40,7 +40,7 @@
     background: transparent;
   }
 
-  /* With a navigator it is not let down from above: it turns in on the navigator, from under the navigator's bar. This is where the post is, from its own corner. */
+  /* With a navigator it is not let down from above: it turns in on the navigator. This is where the post is, from its own corner. */
   :global(.s-ui-shell) .dialog.dialog {
     --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start) - var(--s-margin));
     --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-clear-top) - 12dvb);
