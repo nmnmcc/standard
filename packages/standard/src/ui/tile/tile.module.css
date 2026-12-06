@@ -4,7 +4,8 @@
   .tile {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: end;
+    /* What is in it starts at its top, however high it is made: tiles in a row start on one line. */
+    align-content: start;
     row-gap: calc(var(--s-unit) / 2);
     inline-size: 100%;
     min-block-size: calc(16 * var(--s-unit));
@@ -43,8 +44,6 @@
     object-fit: cover;
     background: var(--s-muted);
   }
-
-  .tile:has(> .tile-image) { align-content: start; }
 
   .tile-icon {
     font-size: 2rem;

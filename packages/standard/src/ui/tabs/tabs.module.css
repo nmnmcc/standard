@@ -14,7 +14,7 @@
     position: relative;
     flex: none;
     display: grid;
-    align-content: end;
+    align-content: start;
     padding: var(--s-unit) calc(2 * var(--s-unit));
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     /* A view that can be shown is in the text's colour; only one that can't be is muted. */

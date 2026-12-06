@@ -106,7 +106,7 @@ route to it or call `Component.provide`, use the API of `effect/ui` itself.
 | A fixed type scale | The `role` of `s.text(role, …)` is one of seven string literals |
 | The same spacing everywhere | `gap` and `pad` can only be values on the spacing scale |
 | Colour is flat and comes from the palette | There is no limit on the number of colours: `accent` can be any colour of the palette, and the page and every `section` can each choose their own. The colour values are only in the stylesheet, and there are no gradients |
-| Flush left, not centred | `align` has no `center`; nothing in the stylesheet is centred |
+| Flush left, not centred | `align` has no `center`. What is written in a block starts at its top left, however large the block is made: tiles, cards, tabs and segments in a row all start on one line. Only a single glyph in a square of its own (a pictogram in a button, a page number, the letter of a roundel) has the same room on every side |
 | No ornament | There are no rounded corners, shadows or gradients to choose |
 
 There is no `class`, `style` or `attr` on `s`. The key of the node type `Standard.Node` is a `symbol` that is
