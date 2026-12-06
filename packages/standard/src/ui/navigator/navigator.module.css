@@ -45,9 +45,9 @@
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. When anything comes in front of the page (the pane as a
    * sheet or a menu, a sheet, a dialog), the page turns away on
-   * the line along the middle of the navigator's bar, the way a door
+   * the edge of the window the navigator is at, the way a door
    * turns on its post, and does not slide. What comes in is the next leaf: it does not
-   * slide in, it turns in on the same post, from half a turn away,
+   * slide in, it turns in on the same post, from a quarter of a turn away,
    * where none of it is in the window, and goes out the same way. Its far edge goes back from the window, so
    * it is seen smaller there, and the further back a part of it is, the
    * more of the page's ground it takes: paler in the light scheme, darker
@@ -71,23 +71,24 @@
     --s-ui-top: 0px;
     /* How far from the window the eye is that sees the page turn. */
     --s-ui-eye: 150vmax;
-    /* How far down the window the top of the tabs is, and the line along the middle of them, which is what everything turns on when the navigator is along the bottom. */
+    /* How far down the window the top of the tabs is, and the bottom edge of the window, which is what everything turns on when the navigator is along the bottom. */
     --s-ui-post: calc(100dvb - var(--s-ui-tabs) - env(safe-area-inset-bottom, 0px));
-    --s-ui-axis: calc(var(--s-ui-post) + var(--s-ui-tabs) / 2);
+    --s-ui-axis: 100dvb;
     /* How far the page's edge is from the line it turns on, when the navigator is at the side. */
-    --s-ui-arm: calc(var(--s-ui-row) / 2);
+    --s-ui-arm: var(--s-ui-row);
     /*
      * The post of the door: where in the window the line is that everything
-     * turns on. It is along the middle of the bar, not at its edge. And how a thing stands before it comes in front of the
-     * page: half a turn away, flat on the other side of the post, where
-     * none of it is in the window. What comes in turns from that to flat
-     * in the window, by way of whoever looks at it, and is seen from in
-     * front of the middle of the window. It goes out the same way. A dialog and a sheet read
-     * these, each from where it is itself.
+     * turns on. It is the edge of the window the navigator is at. And
+     * how a thing stands before it comes in front of the page: a quarter
+     * of a turn away, standing out of the window towards whoever looks at
+     * it. Seen from in front of the middle of the window, none of it is in
+     * the window there. What comes in turns from that to flat in the
+     * window, and goes out the same way. A dialog and a sheet read these,
+     * each from where it is itself.
      */
     --s-ui-hinge-x: 50vi;
     --s-ui-hinge-y: var(--s-ui-axis);
-    --s-ui-swing: rotateX(-180deg);
+    --s-ui-swing: rotateX(-90deg);
     /*
      * How much of the window is the navigator's, at its top, at its bottom
      * and where the page starts. A sheet and a dialog keep to the rest,
@@ -124,23 +125,52 @@
     display: flex;
     flex-direction: column;
     min-block-size: calc(100dvb - var(--s-ui-tabs) - var(--s-ui-top));
-    /* The line it turns on: the middle of the navigator's bar. Here that is the middle of the tabs, right across the window. */
+    /* The line it turns on: the edge of the window the navigator is at. Here that is the bottom of the window. */
     transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-axis));
-    /* The shade goes with the turn, and is taken off when the page is flat again. */
+    /* The shade goes with the turn: it is worked out from how far the page has turned, so it comes in and goes out in step with it. */
     transition:
       transform var(--s-travel) var(--s-glide),
-      --s-ui-far var(--s-travel) var(--s-glide),
-      mask-image 0s var(--s-travel) allow-discrete;
+      --s-ui-far var(--s-travel) var(--s-glide);
+  }
+
+  /*
+   * The shade: the ground behind the page, drawn over the page, more of it
+   * the further back the page is. How much of it there is at any moment is
+   * how far the page has turned, so it is never there all at once and
+   * never gone all at once. It is over everything in the page, and takes
+   * no press. When the page is flat again it is not there at all.
+   */
+  .shell-body::after {
+    --s-ui-far: inherit;
+    --s-ui-seen: inherit;
+    --s-ui-shade: color-mix(in oklch, var(--s-bg) calc(72% * var(--s-ui-far)), transparent);
+
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2147483647;
+    background: linear-gradient(
+      to bottom,
+      var(--s-ui-shade) var(--s-ui-seen),
+      transparent calc(var(--s-ui-seen) + var(--s-ui-post))
+    );
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s var(--s-travel);
+  }
+
+  .shell:is(.state-open, :has(:modal)) > .shell-body::after {
+    visibility: visible;
+    transition: none;
   }
 
   /*
    * Something is in front of the page: the navigator's own pane, or a
    * dialog or a sheet, which are over everything else in
-   * the window. The page turns away from it by 15 degrees on the line
-   * along the middle of the navigator's bar. It is seen from in front of the middle of
+   * the window. The page turns away from it by 15 degrees on the edge of the window the navigator is at. It is seen from in front of the middle of
    * the window, so what is further back is smaller. And what is further
-   * back takes more of the ground behind the page: the page is cut away
-   * by degrees, up to 72 parts in 100 at the far edge of the window.
+   * back takes more of the ground behind the page: up to 72 parts in 100
+   * at the far edge of the window.
    *
    * Only the part of the page that is near the window is drawn while it is
    * turned: a long page has parts a long way past the edge it turns on,
@@ -151,15 +181,7 @@
 
     transform: translateY(calc(50dvb - var(--s-ui-axis))) perspective(var(--s-ui-eye))
       translateY(calc(var(--s-ui-axis) - 50dvb)) rotateX(15deg);
-    mask-image: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))) var(--s-ui-seen),
-      #000 calc(var(--s-ui-seen) + var(--s-ui-post))
-    );
     clip-path: inset(calc(var(--s-ui-seen) - 50dvb) 0 calc(100% - var(--s-ui-seen) - 150dvb) 0);
-    transition:
-      transform var(--s-travel) var(--s-glide),
-      --s-ui-far var(--s-travel) var(--s-glide);
   }
 
   :where(.nav-list, .nav-cell, .nav-mark) {
@@ -190,7 +212,7 @@
     min-block-size: var(--s-ui-row);
     padding-block-start: env(safe-area-inset-top);
     background: var(--s-ui-bar);
-    /* In a change of page it is not part of what moves. */
+    /* In a change of page it is not part of what turns, and is over it. */
     view-transition-name: s-ui-navigator-top;
   }
 
@@ -213,7 +235,7 @@
   .navigator {
     grid-row: 3;
     inset-block-end: 0;
-    /* In a change of page it is not part of what moves. */
+    /* In a change of page it is not part of what turns, and is over it. */
     view-transition-name: s-ui-navigator;
   }
 
@@ -287,8 +309,6 @@
   /* The button that opens and closes the navigator: three bars, or the app's mark and, where there is room, its name. */
   .nav-back {
     inline-size: var(--s-ui-row);
-    /* In a change of page it is not part of the navigator: its arrow goes with the page, seen through the button. */
-    view-transition-name: s-ui-navigator-back;
   }
 
   /* The button that goes back is set as it is: an arrow, in a square. */
@@ -304,45 +324,6 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     color: inherit;
     font-size: 1.25rem;
-  }
-
-  /*
-   * The arrow of the button that goes back points the way the window will
-   * move: back along the line of reading, as it is drawn, or turned from
-   * that. When the window moves, the arrow leaves with the page that is
-   * left, and the one that comes in with the next page is turned already.
-   * When the page changes and the window does not move, the arrow turns
-   * where it is: the short way round where it can, by a `rotate` of its
-   * own that says the same direction as one of these.
-   */
-  .nav-way {
-    transition: rotate var(--s-travel) var(--s-glide);
-
-    &.turn-45 {
-      rotate: 45deg;
-    }
-    &.turn-90 {
-      rotate: 90deg;
-    }
-    &.turn-135 {
-      rotate: 135deg;
-    }
-    &.turn-180 {
-      rotate: 180deg;
-    }
-    &.turn--45 {
-      rotate: -45deg;
-    }
-    &.turn--90 {
-      rotate: -90deg;
-    }
-    &.turn--135 {
-      rotate: -135deg;
-    }
-  }
-
-  :root:active-view-transition-type(forward, back, down, up) .nav-way {
-    transition: none;
   }
 
   /*
@@ -377,7 +358,7 @@
     }
   }
 
-  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up on the middle of the tabs. As a sheet or a menu it is over the bar, so all of its turn is seen: it comes round in front of the bar. */
+  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up on the bottom edge of the window. As a sheet or a menu it is over the bar, so all of its turn is seen: it comes round in front of the bar. */
   .nav-pane {
     position: absolute;
     inset-inline: 0;
@@ -387,10 +368,10 @@
     block-size: var(--s-ui-drawer);
     background: var(--s-bg);
     overflow: clip;
-    /* Closed, it is half a turn out of the window, on the middle of the tabs. */
-    transform-origin: 50% calc(100% + var(--s-ui-tabs) / 2);
+    /* Closed, it is a quarter of a turn out of the window, on the window's bottom edge. */
+    transform-origin: 50% calc(100% + var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
     transform: translateY(calc(50dvb - var(--s-ui-axis))) perspective(var(--s-ui-eye))
-      translateY(calc(var(--s-ui-axis) - 50dvb)) rotateX(-180deg);
+      translateY(calc(var(--s-ui-axis) - 50dvb)) rotateX(-90deg);
     visibility: hidden;
     transition:
       transform var(--s-travel) var(--s-glide),
@@ -536,22 +517,22 @@
     /* ---- At the side: a rail down the edge where the page starts, and the pane beside it. ---- */
 
     .shell.place-side {
-      --s-ui-hinge-x: calc(var(--s-ui-row) / 2);
+      --s-ui-hinge-x: 0px;
       --s-ui-hinge-y: 50dvb;
-      --s-ui-swing: rotateY(-180deg);
+      --s-ui-swing: rotateY(-90deg);
       --s-ui-clear-top: 0px;
       --s-ui-clear-bottom: 0px;
-      --s-ui-clear-start: calc(var(--s-ui-arm) + var(--s-ui-row) / 2);
+      --s-ui-clear-start: var(--s-ui-arm);
 
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: none;
 
-      /* Docked and open, the page starts after the rail and the pane. The post stays where it is: the middle of the rail as it is closed. */
+      /* Docked and open, the page starts after the rail and the pane. The post stays where it is: the edge of the window. */
       &.state-open:not(.mode-sheet) {
-        --s-ui-arm: calc(var(--s-ui-rail) + var(--s-ui-pane) - var(--s-ui-row) / 2);
+        --s-ui-arm: calc(var(--s-ui-rail) + var(--s-ui-pane));
       }
 
-      /* The page turns on the line down the middle of the rail. */
+      /* The page turns on the edge of the window where the rail is. */
       & > .shell-body {
         grid-row: auto;
         min-block-size: 100dvb;
@@ -561,7 +542,10 @@
       &:is(.mode-sheet.state-open, :has(:modal)) > .shell-body {
         transform: translateX(calc(50% + var(--s-ui-arm))) perspective(var(--s-ui-eye))
           translateX(calc(-50% - var(--s-ui-arm))) rotateY(15deg);
-        mask-image: linear-gradient(to right, #000, rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))));
+      }
+
+      & > .shell-body::after {
+        background: linear-gradient(to right, transparent, var(--s-ui-shade));
       }
 
       /* Docked and open, with nothing else in front of the page: the pane has its own room, and the page stays flat. */
@@ -569,8 +553,11 @@
         --s-ui-far: 0;
 
         transform: none;
-        mask-image: none;
         clip-path: none;
+      }
+
+      &.state-open:not(.mode-sheet, :has(:modal)) > .shell-body::after {
+        visibility: hidden;
       }
 
       & > .nav-top {
@@ -647,14 +634,13 @@
         transition: inline-size var(--s-travel) var(--s-glide);
       }
 
-      /* The pane is beside the open rail and takes no room. Closed, it is half a turn out of the window, on the middle of the rail as it is closed. */
+      /* The pane is beside the open rail and takes no room. Closed, it is a quarter of a turn out of the window, on the edge of the window where the rail is. */
       &.mode-sheet .nav-pane {
         position: absolute;
         inset-block: 0;
         inset-inline: var(--s-ui-rail) auto;
-        transform-origin: calc(var(--s-ui-row) / 2 - var(--s-ui-rail)) 50%;
-        transform: translateX(calc(50vi - var(--s-ui-row) / 2)) perspective(var(--s-ui-eye))
-          translateX(calc(var(--s-ui-row) / 2 - 50vi)) rotateY(-180deg);
+        transform-origin: calc(-1 * var(--s-ui-rail)) 50%;
+        transform: translateX(50vi) perspective(var(--s-ui-eye)) translateX(-50vi) rotateY(-90deg);
         visibility: hidden;
       }
 
@@ -667,27 +653,29 @@
     /* ---- Along the top: a row of groups, and the places of one of them hanging under it. ---- */
 
     .shell.place-top {
-      --s-ui-hinge-y: calc(var(--s-ui-row) / 2);
-      --s-ui-swing: rotateX(180deg);
+      --s-ui-hinge-y: 0px;
+      --s-ui-swing: rotateX(90deg);
       --s-ui-clear-top: var(--s-ui-row);
       --s-ui-clear-bottom: 0px;
 
       grid-template-rows: auto minmax(0, 1fr);
 
-      /* The page turns on the line along the middle of the bar. */
+      /* The page turns on the top edge of the window, where the bar is. */
       & > .shell-body {
         grid-row: 2;
         min-block-size: calc(100dvb - var(--s-ui-row));
-        transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-row) / 2);
+        transform-origin: 50% var(--s-ui-seen);
       }
 
       &:is(.state-open, :has(:modal)) > .shell-body {
-        transform: translateY(calc(50dvb - var(--s-ui-row) / 2)) perspective(var(--s-ui-eye))
-          translateY(calc(var(--s-ui-row) / 2 - 50dvb)) rotateX(-15deg);
-        mask-image: linear-gradient(
+        transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(-15deg);
+      }
+
+      & > .shell-body::after {
+        background: linear-gradient(
           to bottom,
-          #000 calc(var(--s-ui-seen) + var(--s-ui-row)),
-          rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))) calc(var(--s-ui-seen) + 100dvb)
+          transparent calc(var(--s-ui-seen) + var(--s-ui-row)),
+          var(--s-ui-shade) calc(var(--s-ui-seen) + 100dvb)
         );
       }
 
@@ -751,9 +739,8 @@
         inline-size: var(--s-ui-pane);
         block-size: auto;
         max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
-        transform-origin: 50% calc(var(--s-ui-row) / -2);
-        transform: translateY(calc(50dvb - var(--s-ui-row) / 2)) perspective(var(--s-ui-eye))
-          translateY(calc(var(--s-ui-row) / 2 - 50dvb)) rotateX(180deg);
+        transform-origin: 50% calc(-1 * var(--s-ui-row));
+        transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(90deg);
       }
 
       &.state-open .nav-pane {
@@ -771,6 +758,36 @@
         display: none;
       }
     }
+  }
+}
+
+/*
+ * A change of view turns on the same post: the edge of the window the
+ * navigator is at. What turns then is a snapshot of the window, which the
+ * page's stylesheet moves, and all it can read is what the root says. So
+ * the root says where the post is in the window, and how a view stands a
+ * quarter of a turn away from it, seen from in front of the middle of the
+ * window.
+ */
+:root:has(.shell) {
+  --s-post-x: 50vi;
+  --s-post-y: 100dvb;
+  --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
+    rotateX(-90deg);
+}
+
+@media (width >= 48rem) {
+  :root:has(.shell.place-side) {
+    --s-post-x: 0px;
+    --s-post-y: 50dvb;
+    --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
+      rotateY(-90deg);
+  }
+
+  :root:has(.shell.place-top) {
+    --s-post-y: 0px;
+    --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
+      rotateX(90deg);
   }
 }
 

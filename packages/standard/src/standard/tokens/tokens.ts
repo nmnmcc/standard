@@ -50,13 +50,21 @@ export const Ratio = Schema.Literals(["1/1", "4/3", "3/2", "16/9", "3/4", "2/3"]
 export type Ratio = typeof Ratio.Type
 
 /**
- * The way the window moves over the canvas in a change of view, for
- * `$.viewTransition(travel)` in `update`: `forward` and `back` along the
- * line of reading, `down` and `up` along the page, and one of each for a
- * diagonal. `Standard.travel` works it out from the route table.
+ * The way a view changes, for `$.viewTransition(travel)` in `update`. `in`:
+ * the new view turns in on the navigator, over the one that is left, as
+ * the next leaf of a revolving door. `out`: the view that is left turns
+ * out the same way, off the one that was under it. `Standard.travel` works
+ * out which from the route table: `in` to a place that is after this one,
+ * `out` to one that is before it.
  */
-export const Travel = Schema.Literals(["forward", "back", "down", "up"])
+export const Travel = Schema.Literals(["in", "out"])
 export type Travel = typeof Travel.Type
+
+/** Which way a view turns: in to a place that is after, out to one that is before, and not at all between a place and itself. */
+const turning = (across: -1 | 0 | 1, down: () => -1 | 0 | 1): ReadonlyArray<Travel> => {
+  const way = across || down()
+  return way > 0 ? ["in"] : way < 0 ? ["out"] : []
+}
 
 /** A route table, as `Route.union` of `effect/ui` makes it: all that `travel` and `canvas` read of one. */
 export interface Routes {
@@ -82,29 +90,26 @@ const inOrder = (from: unknown, to: unknown): -1 | 0 | 1 =>
     : signOf(reading.compare(String(to), String(from)))
 
 /**
- * The way from one route to another, for `$.viewTransition(...)`. An app is
- * one canvas without edges, and the screen is a window onto it: every route
- * has a place there, and a change of route is the window moving from one
- * place to another. What is in the window then slides the other way, as
- * what is seen through a window does when the window moves, and whatever
- * has its own view-transition name, such as a navigator, stays where it is.
+ * The way from one route to another, for `$.viewTransition(...)`: `in` to a
+ * place that is after this one, `out` to one that is before it. Every
+ * route has a place in one order, and a change of route is a leaf of a
+ * revolving door turning on the navigator: the new view turns in over the
+ * old one, or the old one turns out off the new. Whatever has its own
+ * view-transition name, such as the navigator, stays where it is.
  *
  * The place of a route is not for the app to say. The route table says it,
  * and so the addresses of an app have to be written the way its canvas is
  * drawn: `/section/page`, and under a page whatever is under it.
  *
- * - The first segment is the section, and sections lie along the line of
- *   reading in the order the table first names them: from `/read/…` to
- *   `/settings/…` is `forward`.
- * - The second segment is the page, and the pages of a section lie down
- *   the page in the order the table declares them: from `/read/latest` to
- *   `/read/archive` is `down`. Every section starts at the top, so from the
- *   second page of one to the fifth of another is `forward` and `down`,
- *   and to the first of another `forward` and `up`.
- * - Each segment after that is a step `forward` from the page it is under:
- *   `/read/topics/:id` is straight along from `/read/topics`. Params that
- *   follow one another are one step between them: `/read/latest/:date/:id`
- *   is as far along as `/read/topics/:id`.
+ * - The first segment is the section, and sections are in the order the
+ *   table first names them: from `/read/…` to `/settings/…` is `in`,
+ *   whatever the pages are.
+ * - The second segment is the page, and the pages of a section are in the
+ *   order the table declares them: from `/read/latest` to `/read/archive`
+ *   is `in`, and back is `out`.
+ * - Each segment after that is a step on from the page it is under: from
+ *   `/read/topics` to `/read/topics/:id` is `in`. Params that follow one
+ *   another are one step between them.
  * - A param takes as many places as its `Schema.Literals` has literals, in
  *   the order they are given. A param of any other Schema takes one place,
  *   and two of its values are in the order a list of them would be read
@@ -114,7 +119,7 @@ const inOrder = (from: unknown, to: unknown): -1 | 0 | 1 =>
  *
  * No way at all when the places are the same.
  *
- * **Example** (Moving the window in `update`)
+ * **Example** (Turning the view in `update`)
  *
  * ```ts
  * Navigated: ($, { route }) =>
@@ -202,9 +207,7 @@ export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type
     return 0
   }
 
-  const along: ReadonlyArray<Travel> = across > 0 ? ["forward"] : across < 0 ? ["back"] : []
-  const way = down()
-  return [...along, ...(way > 0 ? ["down" as const] : way < 0 ? ["up" as const] : [])]
+  return turning(across, down)
 }
 
 /**
@@ -213,7 +216,7 @@ export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type
  */
 export type Spot<R extends Routes> = R["Type"]["_tag"] | R["Type"]
 
-/** A page of a section, and with `under`, what is under it: each of those a step forward from it, and listed downwards. */
+/** A page of a section, and with `under`, what is under it: each of those a step on from it, in the order they are listed. */
 export type Page<R extends Routes> = Spot<R> | { readonly at: Spot<R>; readonly under: ReadonlyArray<Page<R>> }
 
 /** A canvas drawn by hand: it says the way from one route to another, as `travel` does. */
@@ -226,8 +229,8 @@ export interface Canvas<R extends Routes> {
  * `travel` reads the canvas off the addresses, which is why they have to be
  * `/section/page`. With this the addresses are whatever people expect, `/`
  * and `/posts/:id` and `/settings`, and the canvas is said once, here: the
- * sections along the line of reading, in each its pages from the top down,
- * and under a page whatever is a step forward from it.
+ * sections in their order, in each its pages in theirs, and under a page
+ * whatever is a step on from it.
  *
  * A place is a route, for one address, or the tag of a route, for all its
  * addresses. Those are then in the order of their params: the literals of
@@ -321,11 +324,7 @@ export const canvas = <R extends Routes>(routes: R, sections: ReadonlyArray<Read
         }
         return a === b ? byParams(from, to) : 0
       }
-      const way = down()
-      return [
-        ...(across > 0 ? ["forward" as const] : across < 0 ? ["back" as const] : []),
-        ...(way > 0 ? ["down" as const] : way < 0 ? ["up" as const] : [])
-      ]
+      return turning(across, down)
     }
   }
 }

@@ -35,7 +35,7 @@ src/
   Node.ts           the nodes that builders take and return
   standard/         the language
     tokens/         tokens.ts: the Schemas of the tokens, and travel; classes.ts: the classes for the tokens; tokens.module.css
-    page/           page, plus the reset, the fonts, and how the window moves on a page change
+    page/           page, plus the reset, the fonts, and how a view turns on a page change
     layout/         section, grid, col, stack, row, rule
     text/           text, em, code, listing, link, br
     colour/         the colour algorithm: it computes the palette from hues
@@ -195,36 +195,36 @@ Anyone who imports this entry point is responsible for keeping the result in Swi
 There are no hover styles: when the pointer rests on a control, nothing changes. A press gives the `:active` feedback, the same for a mouse and a finger.
 The smallest touch target of a control is `--s-target` (44px for a fine pointer, 48px for a coarse one, `pointer: coarse`). `touch-action: manipulation` removes the tap delay.
 
-### The canvas
+### A change of view
 
-The app is one whole canvas with no edges, and the screen is only a window onto it. Every route has a place on the canvas,
-and a view change is the window moving from one to another:
+The navigator is the post of a revolving door, and every view is a leaf of that door. Every route has a place in one order,
+and a change of view is one movement, always the same: to a place that is after this one the new view turns in on the navigator, over the one that is left,
+and to a place that is before it the view that is left turns out, off the one that was under it. Nothing slides across, up or down, and nothing moves at an angle.
 
 ```ts
 Navigated: ($, { route }) => $.evolve({ route }).viewTransition(Standard.travel(AppRoute, $.model.route, route))
 ```
 
-`Standard.travel` takes the route table (a `Route.union` of `effect/ui`) and two of its routes, and returns `forward` / `back` combined with `down` / `up`
-(for the same place it returns an empty array). The app does not say where a route is; the table does, so the addresses have to be written the way the canvas is drawn:
+`Standard.travel` takes the route table (a `Route.union` of `effect/ui`) and two of its routes, and returns `["in"]` or `["out"]`
+(for the same place it returns an empty array). The app does not say where a route is; the table does, so the addresses have to be written in the order of the places:
 
 An address is `/section/page`, and under a page whatever is under it:
 
-- **The section, along the line of reading**: the first segment. Sections lie in the order the table first names them: from `/read/…` to `/settings/…` is forward.
-- **The page, down the page**: the second segment. The pages of a section lie in the order the table declares them, and every section starts at the top.
-  So from the second page of one section to the fifth of another is forward and down, at 45 degrees, and to the first of another forward and up.
-- **Under a page, forward again**: each segment after the second is a step forward from its page: `/read/topics/:id` is straight along from `/read/topics`,
+- **The section**: the first segment. Sections are in the order the table first names them: from `/read/…` to `/settings/…` is `in`, whatever the pages are.
+- **The page**: the second segment. The pages of a section are in the order the table declares them: to a later one is `in`, to an earlier one `out`.
+- **Under a page**: each segment after the second is a step on from its page: from `/read/topics` to `/read/topics/:id` is `in`,
   and a checkout that follows the basket is `/order/basket/checkout`. Params that follow one another are one step between them.
 - **Params in order**: a `Schema.Literals` param takes a place for each literal, in the order they are given. A param of any other Schema takes one place, and two of its values
   are in the order a list of them would be read in: numbers as numbers, `B9` before `B10`, `2026-11-24` before `2026-12-02`.
   So a post that should lie in the order of its date is `/read/latest/:date/:id`.
 - **`/` is not a place**: redirect it to the first page, with `Route.redirect("/", …)`.
 
-Addresses written like that are not always the ones people expect: `/`, `/posts/:id`, `/settings`. For those, draw the canvas by hand, once, with `Standard.canvas`,
+Addresses written like that are not always the ones people expect: `/`, `/posts/:id`, `/settings`. For those, say the order by hand, once, with `Standard.canvas`,
 and leave the addresses as they are:
 
 ```ts
 const Canvas = Standard.canvas(BlogRoute, [
-  // A section: its pages from the top down, and under a page what is a step forward from it.
+  // A section: its pages in order, and under a page what is a step on from it.
   [{ at: "Latest", under: ["Post"] }, "Archive", { at: "Topics", under: ["Topic"] }],
   ["Saved", "Write"],
   ["Display"]
@@ -233,14 +233,14 @@ const Canvas = Standard.canvas(BlogRoute, [
 Navigated: ($, { route }) => $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))
 ```
 
-The sections lie along the line of reading, the pages of each down the page from its top, and what is `under` a page a step forward from it, listed downwards.
+The sections are in the order given, the pages of each in theirs, and what is `under` a page is a step on from it.
 A place is the tag of a route, for all its addresses (in the order of their params, as above), or a route, for one address: `BlogRoute.Post({ params: { id } })`.
 An address is at the place that names it, and failing that at the place of its tag. Every route but the catch-all has to be on the canvas, or `canvas` throws.
 A canvas that depends on the Model, such as the posts there are, is drawn in `update`.
 
-You do not need to mark which part will move: what moves is the screen seen in the window. The old screen and the new one slide past end to end, over a distance of one window,
-wherever the page is scrolled to. Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`.
-**Nothing fades**: state changes instantly, and position really moves.
+You do not need to mark which part will turn: what turns is the screen seen in the window, wherever the page is scrolled to. It turns by a quarter of a turn on the edge of the window the navigator is at,
+or with no navigator on the edge of the window where the page starts. Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`, and are over what turns.
+**Nothing fades**: state changes instantly, and what changes place really moves.
 The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the system's “reduce motion” setting, all of them are 0.
 
 ### New builders and options in this version
@@ -471,12 +471,12 @@ s.page({ accent },
 ```
 
 - **The brand mark**: when `brand: { name, icon?, src?, colour? }` is given, the mark and the name of the app come first in the first level. They replace the hamburger button (the `menu` icon), and the brand itself is the button that opens and closes the navigator. The mark can be an image or an icon; when neither is given it is a block of colour (in `colour` if that is given, otherwise in the accent). A divider separates it from the groups after it. When the sidebar is closed, only the mark is left. The bottom bar (and so every narrow window) has no brand mark and no divider.
-- **The back button**: with `back: { label, onPress, disabled?, travel? }`, an arrow sits in the corner where the page starts, before the brand mark. Give it as `travel` what `Standard.travel(Routes, here, before)` or `Canvas.travel(here, before)` returns for this page and the one that back goes to, and the arrow points the way the window will move: up, down, back along the line, or diagonally. In a change of page that moves the window, the arrow leaves with the old page, clipped by its button, and the new page's arrow comes in from the opposite edge already turned (the button has the view-transition name `s-ui-navigator-back`). When the page changes without the window moving, the arrow turns where it is, the short way round. Without `travel` it points back along the line.
+- **The back button**: with `back: { label, onPress, disabled? }`, an arrow sits in the corner where the page starts, before the brand mark. It points back, always.
 - **Closing and opening**: normally only the first level shows. Pressing the hamburger button (sidebar, top bar) or any group opens it; pressing the selected group closes it, and this is how the bottom bar is closed. Pressing a group only changes what the second level shows. It does not navigate to a page, and it is the Model that opens the pane in the same `onShow`.
-- **Docked (`docked`)**: when open it takes up space in the page, and its edge moves as it opens and closes. On a page change it stays open, and the page moves as a whole screen.
+- **Docked (`docked`)**: when open it takes up space in the page, and its edge moves as it opens and closes. On a page change it stays open, and the new page turns in as a whole screen.
 - **Sheet (`sheet`)**: when open it takes up no space. It comes out in front of the page: the sidebar goes sideways, the bottom bar goes up. The bottom bar is always a sheet.
-- **A revolving door**: the navigator is the post, and the page is a leaf of the door. Whenever something is in front of the page (the pane as a sheet or a menu, a `sheet`, a `dialog`), the page turns away by 15 degrees on the line along the middle of the navigator's bar. It is seen in depth, so its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. It turns back when nothing is in front of it. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from half a turn out of the window. That is how a `sheet`, a `dialog` and the pane of the navigator come in. A `sheet` and a `dialog` are never over the navigator: they come out from under its bar, and the pane comes round in front of it; a `menu` and a `popover` are drawn out of their button, and the page does not turn for them. A small script tells the stylesheet where the window is on the page (`--s-ui-seen`), so the turn is right wherever the page is scrolled to.
-- **The top bar** has no docked and sheet modes: the list is pulled down out of the bar and hangs over the page. It takes up no space and does not move the page; for the Model it counts as a `"sheet"`. After a page is chosen it closes, and the window moving back to the page is the animation of this page change.
+- **A revolving door**: the navigator is the post, and the page is a leaf of the door. Whenever something is in front of the page (the pane as a sheet or a menu, a `sheet`, a `dialog`), the page turns away by 15 degrees on the edge of the window the navigator is at. It is seen in depth, so its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. It turns back when nothing is in front of it. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window. That is how a `sheet`, a `dialog` and the pane of the navigator come in. A `sheet` and a `dialog` are never over the navigator: they come out from under its bar, and the pane comes round in front of it; a `menu` and a `popover` are drawn out of their button, and the page does not turn for them. A small script tells the stylesheet where the window is on the page (`--s-ui-seen`), so the turn is right wherever the page is scrolled to.
+- **The top bar** has no docked and sheet modes: the list is pulled down out of the bar and hangs over the page. It takes up no space and does not move the page; for the Model it counts as a `"sheet"`. After a page is chosen it closes, and the page turning back to the window is the animation of this page change.
 - **`as`**: the last argument of `onShow` and of `onToggle` tells the Model whether, in the window where the press happened, the navigator is docked or a sheet (in a narrow window it is always `"sheet"`). From this the Model decides whether to close it on a page change.
 - **A page change and a close do not happen at the same time**: two animations on top of one another would pull against each other. So when docked only the page moves, and when a sheet only the navigator is pulled back.
 - **Colour**: the selected group and all of its second level are one block of the group's colour. That is the colour of the group if one is given, otherwise the accent. The text on it is the ink or the paper that goes with this colour. The current page is the other way round: its ground is the colour of the text, and its text is the group's colour. In all three positions the list runs vertically, and the block of colour sweeps from the old row to the new one, in step with the page; the names do not move.
@@ -486,20 +486,20 @@ s.page({ accent },
 
 - **Where you are**: the name of the page is the largest text on the page; in the `header`, the current page and the tab it is in are marked.
 - **Where to go**: the `pager` at the foot of the page gives the names of the previous page and the next page. All the others are in the `header`, two taps away at most: the tab, then the page.
-- **Where you came from**: you see the page you are leaving slide away, and on going back the window moves in the opposite direction. When there really are levels, there is `trail`.
+- **Where you came from**: the page you go to turns in over the one you leave, and on going back it turns out again, the way it came. When there really are levels, there is `trail`.
 
 ### Motion
 
 **Nothing fades.** State changes instantly; a thing whose position changes moves over as a whole block, so that the eye can follow it.
 
-- **A view change is the window moving on the canvas**: every route has a place, and `Standard.travel(Routes, from, to)` computes the direction from the route table alone, or `Standard.canvas(Routes, sections).travel(from, to)` from a canvas drawn by hand (it may be diagonal). What moves is the screen seen in the window (wherever the page is scrolled to); the old one and the new one slide past end to end, over a distance of one window; `navigator` and `toasts` stay in place.
+- **A view change is a leaf of the door turning**: every route has a place in one order, and `Standard.travel(Routes, from, to)` says from the route table alone whether the new one is after (`in`) or before (`out`), or `Standard.canvas(Routes, sections).travel(from, to)` from an order said by hand. What turns is the screen seen in the window (wherever the page is scrolled to): the new one in over the old, or the old one out off the new; `navigator` and `toasts` stay in place.
 - **The page turns away from what opens**: a `sheet`, a `dialog` and the pane of the navigator come in front of the page. The page does not slide: it turns by 15 degrees on the navigator, and the shade on it comes and goes with the turn. A page with no navigator has nothing to turn on: it slides away from a sheet by as much as the sheet slides in.
 - **The large buttons at the bottom of a dialog**: when `dialog` is given `actions` (a list; `tile` takes the same one), the answers are large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The others come before it, and are one step darker or lighter than the ground of the dialog. When there is only one button, it fills the bottom from edge to edge.
 - **A dialog on a page with no navigator**: a thin backdrop in the colour of the page's ground is laid over the page. In the light scheme this makes what is behind lighter (whiter), and in the dark scheme darker. The backdrop and the dialog appear and disappear together, and they do not fade.
 - **State changes instantly**: in `tabs` and `options`, the selected item becomes a block of colour at once, with no colour transition.
 - **Readouts flip**: when the value of `flap` changes, it rolls through all the characters in between.
 - `menu` / `popover` are “pulled” out of the button (what moves is the edge); `dialog` turns in on the navigator, or with no navigator is lowered from above the window; `toasts` rise from below the window.
-- Duration tokens: `--s-quick` (parts of a control), `--s-move` (things on the page), `--s-travel` (the window itself); with the system's “reduce motion” setting, all of them are 0.
+- Duration tokens: `--s-quick` (parts of a control), `--s-move` (things on the page), `--s-travel` (a leaf of the door turning); with the system's “reduce motion” setting, all of them are 0.
 
 ### One interaction model
 

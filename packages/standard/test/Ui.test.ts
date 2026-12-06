@@ -378,11 +378,12 @@ describe("Ui", () => {
     for (const banned of ["shadow", "text-align: center", "text-align: justify", "filter:"]) {
       assert.notInclude(css, banned)
     }
-    // No colour is a gradient. The only gradients are the shade on a page that has turned away: one for each place a navigator can be.
+    // The only gradients are the shade on a page that has turned away: one for each place a navigator can be.
     assert.deepStrictEqual(
       (css.match(/[a-z-]+: linear-gradient\(/g) ?? []).map((rule) => rule.split(":")[0]),
-      ["mask-image", "mask-image", "mask-image"]
+      ["background", "background", "background"]
     )
+    assert.strictEqual((css.match(/\.shell-body::after \{[^}]*linear-gradient\(/g) ?? []).length, 3)
     assert.strictEqual((css.match(/gradient\(/g) ?? []).length, 3)
     // The roundel and the stop marker are the only curves.
     const curves = (css.match(/border-radius: [^;]+/g) ?? []).filter((rule) => rule !== "border-radius: 0")
@@ -475,25 +476,28 @@ describe("Ui", () => {
         const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
         assert.match(foot.html, /<div class="s-ui-shell s-ui-mode-sheet"><nav class="s-ui-navigator"/)
         assert.notInclude(css, ".place-bottom")
-        // The arrow that goes back points the way the window will move: here up the page, a quarter turn from how it is drawn. In step with the window.
+        // The arrow that goes back points back, always: it does not turn.
         assert.include(
           foot.html,
-          `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span aria-hidden="true" class="s-icon s-icon-arrow-back s-ui-nav-way s-ui-turn-90"></span></button>`
+          `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span class="s-icon s-icon-arrow-back" aria-hidden="true"></span></button>`
         )
-        assert.match(css, /\.nav-way \{\s+transition: rotate var\(--s-travel\) var\(--s-glide\);/)
-        assert.include(css, "&.turn--135 { rotate: -135deg; }")
-        // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
-        assert.include(css, "view-transition-name: s-ui-navigator-back;")
-        assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
-        // The pane does not slide in and the page does not slide out: the pane turns in on the middle of the bar, half a turn, in the time the page takes to turn away.
+        assert.notInclude(css, "nav-way")
+        assert.notInclude(css, "s-ui-navigator-back")
+        // The root says where the navigator's post is, for a change of view to turn on.
+        assert.include(css, ":root:has(.shell.place-side) { --s-post-x: 0px; --s-post-y: 50dvb;")
+        // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
-        assert.deepStrictEqual(css.match(/rotate[XY]\(-?180deg\)/g), [
-          "rotateX(-180deg)",
-          "rotateX(-180deg)",
-          "rotateY(-180deg)",
-          "rotateY(-180deg)",
-          "rotateX(180deg)",
-          "rotateX(180deg)"
+        assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
+          "rotateX(-90deg)",
+          "rotateX(-90deg)",
+          "rotateY(-90deg)",
+          "rotateY(-90deg)",
+          "rotateX(90deg)",
+          "rotateX(90deg)",
+          // And for a change of view, said on the root: along the bottom, at the side, along the top.
+          "rotateX(-90deg)",
+          "rotateY(-90deg)",
+          "rotateX(90deg)"
         ])
         assert.include(css, "&.state-open .nav-pane { transform: none; }")
         assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
@@ -605,8 +609,8 @@ describe("Ui", () => {
       css,
       /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
     )
-    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the line along the middle of the navigator's bar:
-    // the middle of the tabs, of the rail, or of the bar along the top. It does not slide.
+    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
+    // the bottom of the window, the side where the page starts, or the top. It does not slide.
     assert.include(css, ".shell:is(.state-open, :has(:modal)) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
@@ -682,7 +686,7 @@ const Underfoot = Ui.component(
       s.navigator(
         {
           label: "Menu",
-          back: { label: "Back", onPress: "Pressed", travel: ["up"] },
+          back: { label: "Back", onPress: "Pressed" },
           place: "bottom",
           shown: 0,
           onShow: () => "Pressed",

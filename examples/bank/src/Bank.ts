@@ -121,12 +121,6 @@ const Canvas = Standard.canvas(BankRoute, [
   ["Profile", "Security", "Display", "Help"]
 ])
 
-/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
-const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
-  const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Canvas.travel(model.route, before)
-}
-
 const blankDraft = { from: "everyday", to: "", amount: "", reference: "", date: Data.today, repeat: false }
 
 /** The clipboard isn't always there to write to: a page opened from disk has none. Either way, it says what happened. */
@@ -234,7 +228,7 @@ const BankLogic = Component.define({
       return $.model.pane !== null && $.model.pane !== "docked"
         ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition: the page has changed by then.
           arrived.evolve({ pane: null })
-        : // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
+        : // The navigator stays as it is. A later page turns in over this one, and for an earlier one this page turns out.
           arrived.viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
@@ -248,11 +242,11 @@ const BankLogic = Component.define({
     TypedSignIn: ($, { field, value }) => $.evolve({ [field]: value, signInError: null }),
     SubmittedSignIn: ($) =>
       $.model.customer.trim() !== "" && /^\d{6}$/.test($.model.pin)
-        ? $.evolve({ signedIn: true, pin: "", signInError: null }).viewTransition(["forward"])
+        ? $.evolve({ signedIn: true, pin: "", signInError: null }).viewTransition(["in"])
         : $.evolve({ signInError: "Enter your customer number and your six-digit PIN." }),
     SignedOut: ($) =>
       $.evolve({ signedIn: false, pane: null, group: null, toasts: [] })
-        .viewTransition(["back"])
+        .viewTransition(["out"])
         .run(Navigation.Overview.push().pipe(Command.asNoop)),
 
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
@@ -558,8 +552,8 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       {
         label: "Quartier Bank",
         brand: { name: "Quartier", icon: "account-balance", colour: "red" },
-        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the app.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: wayBack(model) },
+        // Back goes to the page before this one.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? at,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,

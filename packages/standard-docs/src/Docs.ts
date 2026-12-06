@@ -36,8 +36,8 @@ const routeOf = (page: Page): DocsRoute =>
 const href = (page: Page): string => DocsRoute.print(routeOf(page))
 
 /**
- * The canvas, drawn the way the navigator is: the groups along the line,
- * and the pages of each from the top down. The addresses say none of this,
+ * The canvas: the order of the pages, which is the navigator's: the groups,
+ * and in each its pages. The addresses say none of this,
  * every page being `/docs/` and its name, so it is said here.
  */
 const Canvas = Standard.canvas(
@@ -54,12 +54,6 @@ const indexOf = (route: DocsRoute): Option.Option<number> =>
     }),
     Option.flatMap((slug) => Array.findFirstIndex(pages, (page) => page.slug === slug))
   )
-
-/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
-const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
-  const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Canvas.travel(model.route, before)
-}
 
 /**
  * Where the tab's history is, counted from the entry the site was opened
@@ -98,7 +92,7 @@ const DocsLogic = Component.define({
       $.model.pane !== null && $.model.pane !== "docked"
         ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition: it has changed by then.
           $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
-        : // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is.
+        : // A later page turns in over this one, and for an earlier one this page turns out. A docked navigator stays as it is.
           $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null }).viewTransition(
             Canvas.travel($.model.route, route)
           ),
@@ -210,8 +204,8 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         label: "Contents",
         // The mark of the site: a square of its red, whatever group is shown.
         brand: { name: "Standard", colour: "red" },
-        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the site.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: wayBack(model) },
+        // Back goes to the page before this one.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? here,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         // The Navigator page has a control for this, so each place can be tried.

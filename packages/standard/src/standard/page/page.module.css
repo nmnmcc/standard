@@ -1,4 +1,4 @@
-/* page: the root of a page. The reset, the type, the ground, and how the window moves in a change of view. */
+/* page: the root of a page. The reset, the type, the ground, and how a view turns in a change of view. */
 
 @layer standard.reset {
   :where(html):has(.page) {
@@ -143,28 +143,31 @@
 }
 
 /*
- * The app is one canvas, and the screen a window onto it. In a change of view
- * the window moves, and that is all that happens: what was in the window
- * and what is in it now are one rigid surface, edge to edge, that slides
- * the other way by one whole window. Along both axes at once when the new
- * place is diagonal from the old one.
+ * A change of view is a leaf of a revolving door turning. The view that
+ * comes in turns in over the one that is left, from a quarter of a turn
+ * away, on the edge of the window the navigator is at; or the view that is
+ * left turns out the same way, off the one that was under it. The other of the two stays
+ * still. It is one movement, the same for every change of view: there is
+ * no across, no up or down, and nothing at an angle.
  *
- * What moves is a snapshot of the window itself, so it is right wherever
+ * What turns is a snapshot of the window itself, so it is right wherever
  * the page was scrolled to. A thing with its own view-transition name is
- * not in that snapshot: it stays where it is, as a navigator does. If its
- * place is not the same after the change, it moves there in the same time
- * and on the same curve as the window, so everything that moves, moves
- * together.
+ * not in that snapshot: it stays where it is, and is over what turns, as
+ * a navigator is: a view comes out from under the navigator's bar. If the
+ * place of a named thing is not the same after the change, it moves there
+ * in the same time and on the same curve.
+ *
+ * The navigator says where its post is. A page with no navigator turns on
+ * the edge of the window where it starts.
  */
-/* The fallbacks are lengths: a bare 0 inside `calc()` is a number, and would make the whole declaration invalid. */
-@keyframes leave {
-  to {
-    translate: var(--s-travel-x, 0px) var(--s-travel-y, 0px);
+@keyframes turn-in {
+  from {
+    transform: var(--s-turn, perspective(150vmax) rotateY(-90deg));
   }
 }
-@keyframes enter {
-  from {
-    translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px));
+@keyframes turn-out {
+  to {
+    transform: var(--s-turn, perspective(150vmax) rotateY(-90deg));
   }
 }
 
@@ -177,7 +180,7 @@
   display: none;
 }
 
-/* A named thing whose place changes moves there with the window: `--s-travel` and `--s-glide`. */
+/* A named thing whose place changes moves there in the time a view takes to turn: `--s-travel` and `--s-glide`. */
 ::view-transition-group(*) {
   animation-duration: 260ms;
   animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -191,49 +194,27 @@
 
 /* The durations and the curve are `--s-travel` and `--s-glide`, which do not reach the `::view-transition` pseudo-elements. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-old(root) {
+  /* Both views are there for as long as one of them turns, each as it is. */
+  :root:active-view-transition-type(in, out)::view-transition-old(root) {
     display: block;
     mix-blend-mode: normal;
-    animation: leave 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation: none;
   }
 
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-new(root) {
-    animation: enter 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  :root:active-view-transition-type(in, out)::view-transition-old(root),
+  :root:active-view-transition-type(in, out)::view-transition-new(root) {
+    transform-origin: var(--s-post-x, 0px) var(--s-post-y, 50%);
   }
 
-  /*
-   * The arrow of a navigator's button that goes back says where on the
-   * canvas the page before this one is, so it belongs to the page and not
-   * to the window: it leaves with the page that is left, and the next
-   * page's arrow comes in with that page, the same way and edge to edge.
-   * Its button is the window it is seen through, and is one whole step.
-   */
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-group(s-ui-navigator-back) {
-    overflow: clip;
+  /* In: the new view turns in, over the old one. */
+  :root:active-view-transition-type(in)::view-transition-new(root) {
+    animation: turn-in 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-old(s-ui-navigator-back) {
-    display: block;
-    mix-blend-mode: normal;
-    animation: leave 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
-  }
-
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-new(s-ui-navigator-back) {
-    animation: enter 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
-  }
-
-  /* One whole window, across or down. */
-  :root:active-view-transition-type(forward) {
-    --s-travel-x: -100%;
-  }
-  :root:active-view-transition-type(back) {
-    --s-travel-x: 100%;
-  }
-  :root:active-view-transition-type(down) {
-    --s-travel-y: -100%;
-  }
-  :root:active-view-transition-type(up) {
-    --s-travel-y: 100%;
+  /* Out: the old view turns out, off the new one. */
+  :root:active-view-transition-type(out)::view-transition-old(root) {
+    z-index: 1;
+    animation: turn-out 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 }
 

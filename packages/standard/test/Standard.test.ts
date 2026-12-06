@@ -194,14 +194,14 @@ describe("Standard", () => {
         /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/
       )
       assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
-      // Each of the four ways a view travels has a rule, and reduced motion stops them all.
+      // Each of the two ways a view turns has a rule, and reduced motion stops them both.
       for (const travel of Standard.Travel.literals) {
         assert.include(css, `:root:active-view-transition-type(${travel})`)
       }
       // Nothing cross-fades or morphs, in any transition.
       assert.include(css, "::view-transition-old(*) { display: none; }")
       assert.include(css, "::view-transition-new(*) { animation: none; mix-blend-mode: normal; }")
-      // A named element that changes place moves in the same time as the window, and not at all under reduced motion.
+      // A named element that changes place moves in the time a view takes to turn, and not at all under reduced motion.
       assert.match(
         css,
         /::view-transition-group\(\*\) \{\s+animation-duration: 260ms;\s+animation-timing-function: cubic-bezier\(0\.6, 0, 0\.2, 1\);/
@@ -228,64 +228,62 @@ describe("Standard", () => {
     const way = (from: typeof Routes.Type, to: typeof Routes.Type) => Standard.travel(Routes, from, to)
     const topic = (id: "type" | "grid" | "colour") => Routes.Topic({ params: { id } })
     const post = (id: string) => Routes.Post({ params: { id } })
-    // The pages of a section lie down the page, in the order the table declares them.
-    assert.deepStrictEqual(way(Routes.Latest(), Routes.Topics()), ["down"])
-    assert.deepStrictEqual(way(Routes.Topics(), Routes.Archive()), ["up"])
-    // Sections lie along the line, and each starts at the top.
-    assert.deepStrictEqual(way(Routes.Latest(), Routes.Saved()), ["forward"])
-    assert.deepStrictEqual(way(Routes.Display(), Routes.Latest()), ["back"])
-    assert.deepStrictEqual(way(Routes.Archive(), Routes.Write()), ["forward", "down"])
-    assert.deepStrictEqual(way(Routes.Topics(), Routes.Display()), ["forward", "up"])
-    assert.deepStrictEqual(way(Routes.Write(), Routes.Latest()), ["back", "up"])
+    // The pages of a section are in the order the table declares them: in to a later one, out to an earlier one.
+    assert.deepStrictEqual(way(Routes.Latest(), Routes.Topics()), ["in"])
+    assert.deepStrictEqual(way(Routes.Topics(), Routes.Archive()), ["out"])
+    // Sections are in the order the table names them, and that comes before the order of their pages.
+    assert.deepStrictEqual(way(Routes.Latest(), Routes.Saved()), ["in"])
+    assert.deepStrictEqual(way(Routes.Display(), Routes.Latest()), ["out"])
+    assert.deepStrictEqual(way(Routes.Archive(), Routes.Write()), ["in"])
+    assert.deepStrictEqual(way(Routes.Topics(), Routes.Display()), ["in"])
+    assert.deepStrictEqual(way(Routes.Write(), Routes.Latest()), ["out"])
     // A param takes a place for each of its literals: Saved, then the two authors, then Write.
-    assert.deepStrictEqual(way(Routes.Archive(), Routes.Author({ params: { id: "lena" } })), ["forward"])
-    assert.deepStrictEqual(way(Routes.Topics(), Routes.Author({ params: { id: "jonas" } })), ["forward"])
+    assert.deepStrictEqual(way(Routes.Archive(), Routes.Author({ params: { id: "lena" } })), ["in"])
+    assert.deepStrictEqual(way(Routes.Topics(), Routes.Author({ params: { id: "jonas" } })), ["in"])
     assert.deepStrictEqual(way(Routes.Author({ params: { id: "jonas" } }), Routes.Author({ params: { id: "lena" } })), [
-      "up"
+      "out"
     ])
-    // What is under a page is straight along from it.
-    assert.deepStrictEqual(way(Routes.Topics(), topic("grid")), ["forward"])
-    assert.deepStrictEqual(way(topic("grid"), Routes.Topics()), ["back"])
-    assert.deepStrictEqual(way(Routes.Latest(), post("a")), ["forward"])
-    assert.deepStrictEqual(way(post("a"), Routes.Archive()), ["back", "down"])
-    assert.deepStrictEqual(way(post("a"), topic("type")), ["down"])
-    assert.deepStrictEqual(way(topic("type"), Routes.Saved()), ["forward", "up"])
+    // What is under a page is a step on from it.
+    assert.deepStrictEqual(way(Routes.Topics(), topic("grid")), ["in"])
+    assert.deepStrictEqual(way(topic("grid"), Routes.Topics()), ["out"])
+    assert.deepStrictEqual(way(Routes.Latest(), post("a")), ["in"])
+    assert.deepStrictEqual(way(post("a"), Routes.Archive()), ["out"])
+    assert.deepStrictEqual(way(post("a"), topic("type")), ["in"])
+    assert.deepStrictEqual(way(topic("type"), Routes.Saved()), ["in"])
     // Params that follow one another are one step between them.
-    assert.deepStrictEqual(way(topic("type"), Routes.Dated({ params: { year: 2026, id: "a" } })), ["up"])
+    assert.deepStrictEqual(way(topic("type"), Routes.Dated({ params: { year: 2026, id: "a" } })), ["out"])
     assert.deepStrictEqual(
       way(Routes.Dated({ params: { year: 2026, id: "a" } }), Routes.Dated({ params: { year: 2025, id: "b" } })),
-      ["up"]
+      ["out"]
     )
     // Under one page, the literals of a param are in the order given, and any other param in the order its values are read in.
-    assert.deepStrictEqual(way(topic("type"), topic("colour")), ["down"])
-    assert.deepStrictEqual(way(topic("colour"), topic("grid")), ["up"])
-    assert.deepStrictEqual(way(post("a"), post("b")), ["down"])
-    assert.deepStrictEqual(way(post("B10"), post("B9")), ["up"])
+    assert.deepStrictEqual(way(topic("type"), topic("colour")), ["in"])
+    assert.deepStrictEqual(way(topic("colour"), topic("grid")), ["out"])
+    assert.deepStrictEqual(way(post("a"), post("b")), ["in"])
+    assert.deepStrictEqual(way(post("B10"), post("B9")), ["out"])
     assert.deepStrictEqual(way(post("a"), post("a")), [])
     assert.deepStrictEqual(way(Routes.Saved(), Routes.Saved()), [])
     // Resting the pointer on something changes nothing: there is no hover anywhere.
     assert.notInclude(css, ":hover")
-    // What leaves and what arrives move together, rigidly: one window, one movement, and no fade.
+    // A change of view is one movement, and no fade: the new view turns in over the old one, or the old one turns out off the new, on the navigator's post.
     assert.include(
       css,
-      "@keyframes enter { from { translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px)); } }"
+      "@keyframes turn-in { from { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
     )
-    assert.notMatch(css, /var\(--s-travel-[xy], 0\)/)
-    assert.match(
+    assert.include(
       css,
-      /view-transition-old\(root\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
-    )
-    assert.match(css, /view-transition-new\(root\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
-    // The arrow of the button that goes back leaves and comes in the same way, cut off by its button.
-    assert.include(css, "::view-transition-group(s-ui-navigator-back) { overflow: clip; }")
-    assert.match(
-      css,
-      /view-transition-old\(s-ui-navigator-back\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      "@keyframes turn-out { to { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
     )
     assert.match(
       css,
-      /view-transition-new\(s-ui-navigator-back\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(in\)::view-transition-new\(root\) \{\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
+    assert.match(
+      css,
+      /type\(out\)::view-transition-old\(root\) \{\s+z-index: 1;\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+    )
+    // Nothing slides: there is no across, no up or down, and nothing at an angle.
+    assert.notMatch(css, /--s-travel-[xy]|view-transition-type\([^)]*(?:forward|back|down|up)/)
     // The only `opacity` undoes the browser's own dimming of a `::placeholder`.
     assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
     // Nothing fades from one colour into another.
@@ -312,17 +310,17 @@ describe("Standard", () => {
       [{ at: "Latest", under: [post("new"), post("old"), "Post"] }, "Archive", { at: "Topics", under: ["Topic"] }],
       ["Saved", "Display"]
     ])
-    assert.deepStrictEqual(travel(Routes.Latest(), Routes.Topics()), ["down"])
-    assert.deepStrictEqual(travel(Routes.Archive(), Routes.Saved()), ["forward", "up"])
-    assert.deepStrictEqual(travel(Routes.Latest(), Routes.Display()), ["forward", "down"])
-    assert.deepStrictEqual(travel(Routes.Display(), Routes.Archive()), ["back"])
-    assert.deepStrictEqual(travel(Routes.Latest(), post("old")), ["forward"])
-    assert.deepStrictEqual(travel(post("old"), post("new")), ["up"])
-    assert.deepStrictEqual(travel(post("old"), post("zzz")), ["down"])
-    assert.deepStrictEqual(travel(post("b"), post("a")), ["up"])
-    assert.deepStrictEqual(travel(post("new"), topic("type")), ["down"])
-    assert.deepStrictEqual(travel(topic("colour"), topic("grid")), ["up"])
-    assert.deepStrictEqual(travel(topic("grid"), Routes.Saved()), ["forward", "up"])
+    assert.deepStrictEqual(travel(Routes.Latest(), Routes.Topics()), ["in"])
+    assert.deepStrictEqual(travel(Routes.Archive(), Routes.Saved()), ["in"])
+    assert.deepStrictEqual(travel(Routes.Latest(), Routes.Display()), ["in"])
+    assert.deepStrictEqual(travel(Routes.Display(), Routes.Archive()), ["out"])
+    assert.deepStrictEqual(travel(Routes.Latest(), post("old")), ["in"])
+    assert.deepStrictEqual(travel(post("old"), post("new")), ["out"])
+    assert.deepStrictEqual(travel(post("old"), post("zzz")), ["in"])
+    assert.deepStrictEqual(travel(post("b"), post("a")), ["out"])
+    assert.deepStrictEqual(travel(post("new"), topic("type")), ["in"])
+    assert.deepStrictEqual(travel(topic("colour"), topic("grid")), ["out"])
+    assert.deepStrictEqual(travel(topic("grid"), Routes.Saved()), ["in"])
     assert.deepStrictEqual(travel(Routes.Saved(), Routes.NotFound({ params: { "*": "nowhere" } })), [])
     // A page can't be left off the map.
     assert.throws(

@@ -106,12 +106,6 @@ const Canvas = Standard.canvas(EstateRoute, [
   ["Alerts", "Display"]
 ])
 
-/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
-const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
-  const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Canvas.travel(model.route, before)
-}
-
 const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: Schema.String } }, ({ text, what }) =>
   Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
     Effect.match({
@@ -208,7 +202,7 @@ const EstateLogic = Component.define({
       return $.model.pane !== null && $.model.pane !== "docked"
         ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition.
           arrived.evolve({ pane: null })
-        : // The navigator stays, and the window moves over the canvas: down and up between places, along to a home and back.
+        : // The navigator stays. A later place turns in over this one, and for an earlier one this page turns out.
           arrived.viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
@@ -331,7 +325,7 @@ const EstateLogic = Component.define({
         valuation: (valuation) => ({ ...valuation, consent: on }),
         valuationErrors: (errors) => ({ ...errors, consent: null })
       }),
-    WentBack: ($) => $.evolve({ step: (step) => Math.max(0, step - 1) }).viewTransition(["back"]),
+    WentBack: ($) => $.evolve({ step: (step) => Math.max(0, step - 1) }).viewTransition(["out"]),
     WentOn: ($) => {
       const { step, valuation } = $.model
       const errors = {
@@ -352,10 +346,10 @@ const EstateLogic = Component.define({
       }
       return Object.values(errors).some((error) => error !== null)
         ? $.evolve({ valuationErrors: errors })
-        : $.evolve({ valuationErrors: errors, step: Math.min(3, step + 1) }).viewTransition(["forward"])
+        : $.evolve({ valuationErrors: errors, step: Math.min(3, step + 1) }).viewTransition(["in"])
     },
     StartedOver: ($) =>
-      $.evolve({ step: 0, valuation: blankValuation, valuationErrors: noValuationErrors }).viewTransition(["back"]),
+      $.evolve({ step: 0, valuation: blankValuation, valuationErrors: noValuationErrors }).viewTransition(["out"]),
 
     OpenedQuestion: ($, { agent }) => $.evolve({ asking: agent, question: "", questionError: null }),
     ClosedQuestion: ($) => $.evolve({ asking: null }),
@@ -428,8 +422,8 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
       {
         label: "Ufer Estates",
         brand: { name: "Ufer", icon: "location-on", colour: "red" },
-        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the app.
-        back: { label: "Back", onPress: Message.WentBackPage(), disabled: model.behind === 0, travel: wayBack(model) },
+        // Back goes to the page before this one.
+        back: { label: "Back", onPress: Message.WentBackPage(), disabled: model.behind === 0 },
         shown: model.group ?? at,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,
