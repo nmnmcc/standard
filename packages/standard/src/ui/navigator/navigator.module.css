@@ -89,16 +89,14 @@
     --s-ui-hinge-y: var(--s-ui-axis);
     --s-ui-swing: rotateX(-180deg);
     /*
-     * Which side of the post the window is on: 1 for the side the post
-     * has the window on, 0 for the others. And how much of the window is
-     * on the other side of the post: half the bar. Half a turn away, the
-     * part of a thing that is across the post, or nearer to it than
-     * that, would still be in the window: it is cut off there.
+     * How much of the window is the navigator's, at its top, at its bottom
+     * and where the page starts. A sheet and a dialog keep to the rest,
+     * and are cut off at its edges: they are never over the navigator.
      */
-    --s-ui-under: 0;
-    --s-ui-over: 1;
-    --s-ui-beside: 0;
-    --s-ui-half: calc(var(--s-ui-tabs) / 2 + env(safe-area-inset-bottom, 0px));
+    --s-ui-clear-top: calc(var(--s-ui-top) + env(safe-area-inset-top, 0px));
+    --s-ui-clear-bottom: calc(var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
+    --s-ui-clear-start: 0px;
+    --s-ui-bare: 0;
     --s-ui-flip: translate(calc(50vi - var(--s-ui-hinge-x)), calc(50dvb - var(--s-ui-hinge-y)))
       perspective(var(--s-ui-eye)) translate(calc(var(--s-ui-hinge-x) - 50vi), calc(var(--s-ui-hinge-y) - 50dvb))
       var(--s-ui-swing);
@@ -541,9 +539,9 @@
       --s-ui-hinge-x: calc(var(--s-ui-row) / 2);
       --s-ui-hinge-y: 50dvb;
       --s-ui-swing: rotateY(-180deg);
-      --s-ui-over: 0;
-      --s-ui-beside: 1;
-      --s-ui-half: calc(var(--s-ui-row) / 2);
+      --s-ui-clear-top: 0px;
+      --s-ui-clear-bottom: 0px;
+      --s-ui-clear-start: calc(var(--s-ui-arm) + var(--s-ui-row) / 2);
 
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: none;
@@ -671,9 +669,8 @@
     .shell.place-top {
       --s-ui-hinge-y: calc(var(--s-ui-row) / 2);
       --s-ui-swing: rotateX(180deg);
-      --s-ui-over: 0;
-      --s-ui-under: 1;
-      --s-ui-half: calc(var(--s-ui-row) / 2);
+      --s-ui-clear-top: var(--s-ui-row);
+      --s-ui-clear-bottom: 0px;
 
       grid-template-rows: auto minmax(0, 1fr);
 

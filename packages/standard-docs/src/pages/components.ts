@@ -983,7 +983,7 @@ export const components: ReadonlyArray<Page> = [
       "On a narrow screen its button is across the bottom, where a thumb is, and stays there whatever the sheet is scrolled to; its actions are over that button.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. A page with no navigator slides away by exactly as much as the sheet slides in."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. The sheet is never over the navigator: it comes out from under the navigator's bar. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({

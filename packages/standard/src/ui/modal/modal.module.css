@@ -14,67 +14,79 @@
    * sheet is a step from the page's, a dialog is the accent.
    */
 
-  .modal {
+  /*
+   * The `dialog` element is a frame, and nothing of it is seen. A modal
+   * `dialog` is over everything else in the window, the navigator too. So
+   * the frame is only the part of the window that is not the navigator's,
+   * and what is in it is cut off at its edges: a sheet or a dialog that
+   * turns in on the navigator comes out from under the navigator's bar,
+   * and is never over it. With no navigator the frame is the whole window.
+   */
+  .modal-frame {
     position: fixed;
+    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) var(--s-ui-clear-start, 0px);
+    inline-size: auto;
+    block-size: auto;
     max-inline-size: none;
     max-block-size: none;
-    padding: calc(3 * var(--s-unit));
-    background: var(--s-bg);
-    color: var(--s-fg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    background: transparent;
+    overflow: clip;
+    /* A press in the frame, outside what is in it, is a press outside: it goes past the frame. */
+    pointer-events: none;
+    /* It stays for as long as what is in it takes to leave. */
     transition:
-      translate var(--s-travel) var(--s-glide),
       display var(--s-travel) allow-discrete,
       overlay var(--s-travel) allow-discrete;
 
     &[open] {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      row-gap: calc(3 * var(--s-unit));
-      translate: 0 0;
+      display: block;
     }
 
-    /* It takes presses meant for the page, and shows nothing. */
+    /* It shows nothing. */
     &::backdrop {
       background: transparent;
     }
   }
 
+  .modal {
+    position: absolute;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: calc(3 * var(--s-unit));
+    padding: calc(3 * var(--s-unit));
+    background: var(--s-bg);
+    color: var(--s-fg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    transition: translate var(--s-travel) var(--s-glide);
+
+    [open] > & {
+      translate: 0 0;
+    }
+  }
+
   /*
    * With a navigator, neither slides in. Each is the next leaf of the
-   * door: it turns in on the navigator, from half a turn away, where none of it is in
-   * the window, and turns out again the same way. The navigator says where
-   * its post is and how a leaf stands before it comes in; a sheet and a
-   * dialog each say where that post is from their own corner.
+   * door: it turns in on the navigator, from half a turn away, where it is
+   * on the other side of the post and none of it is in the frame, and
+   * turns out again the same way. The navigator says where its post is and
+   * how a leaf stands before it comes in; a sheet and a dialog each say
+   * where that post is from their own corner.
    */
   :global(.s-ui-shell) .modal {
-    /* Away: half a turn round the post, and with nothing left of it that would still be in the window there. */
-    --s-ui-gone: inset(
-      calc(var(--s-ui-under) * (var(--s-ui-post-y) + var(--s-ui-half))) 0
-        calc(var(--s-ui-over) * (100% - var(--s-ui-post-y) + var(--s-ui-half)))
-        calc(var(--s-ui-beside) * (var(--s-ui-post-x) + var(--s-ui-half)))
-    );
-
     transform-origin: var(--s-ui-post-x) var(--s-ui-post-y);
     transform: var(--s-ui-flip);
-    clip-path: var(--s-ui-gone);
-    transition:
-      transform var(--s-travel) var(--s-glide),
-      clip-path var(--s-travel) var(--s-glide),
-      display var(--s-travel) allow-discrete,
-      overlay var(--s-travel) allow-discrete;
+    transition: transform var(--s-travel) var(--s-glide);
 
-    &[open] {
+    [open] > & {
       transform: none;
-      clip-path: inset(0);
     }
 
     @starting-style {
-      &[open] {
+      [open] > & {
         transform: var(--s-ui-flip);
-        clip-path: var(--s-ui-gone);
       }
     }
   }
@@ -99,7 +111,7 @@
 }
 
 @media print {
-  .modal {
+  .modal-frame {
     display: none;
   }
 }

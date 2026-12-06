@@ -5,7 +5,7 @@
     inset-block: 0;
     inset-inline: auto 0;
     inline-size: min(28rem, 100vi);
-    block-size: 100dvb;
+    block-size: 100%;
     /* It is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
     --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
     --s-fg: var(--s-ink);
@@ -16,7 +16,7 @@
     translate: 100% 0;
 
     @starting-style {
-      &[open] {
+      [open] > & {
         translate: 100% 0;
       }
     }
@@ -36,7 +36,7 @@
 
     /* They are at the bottom of the sheet however little is in it: what is over them is a column, and they take the room that is left above them. */
     @media (width >= 48rem) {
-      &[open]:has(> .sheet-actions) {
+      [open] > &:has(> .sheet-actions) {
         display: flex;
         flex-direction: column;
 
@@ -61,8 +61,9 @@
      * scrolled to.
      */
     @media (width < 48rem) {
-      inset-block: calc(var(--s-ui-top, 0px) + env(safe-area-inset-top, 0px))
-        calc(var(--s-ui-tabs, 0px) + env(safe-area-inset-bottom, 0px));
+      /* With a navigator, its frame is between the bars already. */
+      inset-block: calc(var(--s-ui-bare, 1) * env(safe-area-inset-top, 0px))
+        calc(var(--s-ui-bare, 1) * env(safe-area-inset-bottom, 0px));
       inset-inline: 0;
       inline-size: 100%;
       block-size: auto;
@@ -77,7 +78,7 @@
         display var(--s-travel) allow-discrete,
         overlay var(--s-travel) allow-discrete;
 
-      &[open] {
+      [open] > & {
         grid-template-rows: auto minmax(0, 1fr) auto auto;
         align-content: stretch;
         row-gap: 0;
@@ -85,7 +86,7 @@
       }
 
       @starting-style {
-        &[open] {
+        [open] > & {
           translate: 0 -100%;
           clip-path: inset(100% 0 0 0);
         }
@@ -147,7 +148,7 @@
   :global(.s-page) > * {
     transition: translate var(--s-travel) var(--s-glide);
   }
-  :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
+  :global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
     translate: calc(-1 * min(28rem, 100vi)) 0;
   }
 
@@ -157,53 +158,54 @@
       inset-inline: 0 auto;
       translate: -100% 0;
 
-      &[open] {
+      [open] > & {
         translate: 0 0;
       }
 
       @starting-style {
-        &[open] {
+        [open] > & {
           translate: -100% 0;
         }
       }
     }
 
-    :global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
+    :global(.s-page):has([open] > .sheet.side-start) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: min(28rem, 100vi) 0;
     }
   }
 
   @media (width < 48rem) {
     /* As far as the sheet is high, rounded up to a whole pixel so that no line of the page shows under it. */
-    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
+    :global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: 0 round(up, 100dvb - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 1px);
     }
 
     /* Where the page has gone to is not somewhere to scroll to. */
-    :global(.s-page):has(.sheet[open]) {
+    :global(.s-page):has([open] > .sheet) {
       overflow: clip;
     }
   }
 
   /*
-   * With a navigator it does not slide in: it turns in on the navigator.
-   * This is where the post is, from its own corner.
+   * With a navigator it does not slide in: it turns in on the navigator,
+   * from under the navigator's bar. This is where the post is, from its
+   * own corner.
    */
   :global(.s-ui-shell) .sheet.sheet {
     --s-ui-post-x: calc(100% + var(--s-ui-hinge-x) - 100vi);
-    --s-ui-post-y: var(--s-ui-hinge-y);
+    --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-clear-top));
 
     translate: none;
+    clip-path: none;
 
     @media (width >= 48rem) {
       &.side-start {
-        --s-ui-post-x: var(--s-ui-hinge-x);
+        --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start));
       }
     }
 
     @media (width < 48rem) {
-      --s-ui-post-x: var(--s-ui-hinge-x);
-      --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-top, 0px) - env(safe-area-inset-top, 0px));
+      --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start));
     }
   }
 }

@@ -231,7 +231,7 @@ describe("Ui", () => {
       )
       assert.match(
         html,
-        /<dialog class="s-ui-modal s-ui-sheet" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-sheet"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
       )
     })
   )
@@ -292,7 +292,7 @@ describe("Ui", () => {
         )
         assert.include(
           html,
-          `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></dialog>`
+          `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></div></dialog>`
         )
         // A check says what is wrong under it, and what is wrong is red whatever the accent is.
         assert.match(
@@ -498,7 +498,10 @@ describe("Ui", () => {
         assert.include(css, "&.state-open .nav-pane { transform: none; }")
         assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
         // A sheet and a dialog turn in on the same post, each from where it is itself.
-        assert.include(css, "transform: var(--s-ui-flip); clip-path: var(--s-ui-gone);")
+        assert.include(
+          css,
+          ":global(.s-ui-shell) .modal { transform-origin: var(--s-ui-post-x) var(--s-ui-post-y); transform: var(--s-ui-flip);"
+        )
       })
   )
 
@@ -517,12 +520,12 @@ describe("Ui", () => {
       assert.deepStrictEqual(failures, [])
       assert.match(
         html,
-        /<dialog class="s-ui-modal s-ui-sheet s-ui-side-start" aria-labelledby="[^"]+" closedby="any">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="[^"]+" closedby="any"><div class="s-ui-modal s-ui-sheet s-ui-side-start">/
       )
       // A page with no navigator slides one way exactly as far as the sheet comes the other, on either side.
       assert.include(
         css,
-        ":global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: min(28rem, 100vi) 0; }"
+        ":global(.s-page):has([open] > .sheet.side-start) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: min(28rem, 100vi) 0; }"
       )
     })
   )
@@ -538,12 +541,12 @@ describe("Ui", () => {
       assert.match(html, /<details class="s-ui-disclosure" name="faq" open(="")?>/)
       assert.match(
         html,
-        /<dialog class="s-ui-modal s-ui-dialog" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest">/
+        /<dialog class="s-ui-modal-frame" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest"><div class="s-ui-modal s-ui-dialog">/
       )
       // Its answers: two large buttons along its bottom, the one that goes ahead last.
       assert.include(
         html,
-        `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></dialog>`
+        `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></div></dialog>`
       )
       // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
       assert.include(css, ".dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }")
@@ -585,12 +588,23 @@ describe("Ui", () => {
     assert.include(css, "inline-size: min(28rem, 100vi);")
     assert.include(
       css,
-      ":global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
+      ":global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
     )
     // Behind a sheet there is no backdrop. Behind a dialog a page with no navigator steps back under a backdrop of its own ground, light or dark.
     assert.include(css, "&::backdrop { background: transparent; }")
-    assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }")
-    assert.include(css, ":global(.s-ui-shell) &::backdrop { background: transparent; }")
+    assert.include(
+      css,
+      ":global(.s-ui-modal-frame):has(> .dialog)::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }"
+    )
+    assert.include(
+      css,
+      ":global(.s-ui-shell) :global(.s-ui-modal-frame):has(> .dialog)::backdrop { background: transparent; }"
+    )
+    // The `dialog` element is a frame that keeps clear of the navigator, and cuts off what is in it: a sheet or a dialog is never over the navigator.
+    assert.match(
+      css,
+      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
+    )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the line along the middle of the navigator's bar:
     // the middle of the tabs, of the rail, or of the bar along the top. It does not slide.
     assert.include(css, ".shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {")
