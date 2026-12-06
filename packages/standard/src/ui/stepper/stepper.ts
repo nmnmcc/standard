@@ -44,12 +44,19 @@ export const stepper = <Msg>(h: Html.H<Msg>) => ({
         .on("click", options.onChange(to))
         .children(iconOf(h, icon))
     return node(
-      h.div.class(styles.stepper).attr("role", "group").attr("aria-label", options.label).children(
-        button(options.value - step, "remove", options.less),
-        // Said when it changes: the press that changed it was on a button that says nothing new.
-        h.output.class(styles["stepper-value"]).attr("aria-live", "polite").children(options.shown ?? String(options.value)),
-        button(options.value + step, "add", options.more)
-      )
+      h.div
+        .class(styles.stepper)
+        .attr("role", "group")
+        .attr("aria-label", options.label)
+        .children(
+          button(options.value - step, "remove", options.less),
+          // Said when it changes: the press that changed it was on a button that says nothing new.
+          h.output
+            .class(styles["stepper-value"])
+            .attr("aria-live", "polite")
+            .children(options.shown ?? String(options.value)),
+          button(options.value + step, "add", options.more)
+        )
     )
   }
 })

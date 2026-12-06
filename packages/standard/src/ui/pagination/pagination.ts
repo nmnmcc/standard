@@ -21,8 +21,8 @@ export const pagination = <Msg>(h: Html.H<Msg>) => ({
     readonly next: string
   }): Node<"block", Msg> => {
     const { count, page } = options
-    const shown = Array.from({ length: count }, (_, index) => index + 1).filter((n) =>
-      n === 1 || n === count || Math.abs(n - page) <= 1
+    const shown = Array.from({ length: count }, (_, index) => index + 1).filter(
+      (n) => n === 1 || n === count || Math.abs(n - page) <= 1
     )
     const button = (to: number, content: View.Input<Msg>, label?: string) =>
       h.button

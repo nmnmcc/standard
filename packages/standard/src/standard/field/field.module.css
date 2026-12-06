@@ -17,11 +17,17 @@
     column-gap: calc(2 * var(--s-unit));
     row-gap: var(--s-unit);
 
-    & > * { grid-column: 1 / -1; }
-    & > label { grid-column: 1; }
+    & > * {
+      grid-column: 1 / -1;
+    }
+    & > label {
+      grid-column: 1;
+    }
 
     /* What has to be filled in says so beside its name, in the colour that is read. */
-    & > label > .must { color: var(--s-read); }
+    & > label > .must {
+      color: var(--s-read);
+    }
 
     /* How much of the room is used, across from the label. */
     & > .count {
@@ -32,7 +38,10 @@
       line-height: 1rem;
       font-variant-numeric: tabular-nums;
 
-      &.full { color: var(--s-wrong); font-weight: 700; }
+      &.full {
+        color: var(--s-wrong);
+        font-weight: 700;
+      }
     }
 
     & > p {
@@ -40,16 +49,24 @@
       line-height: 1.5rem;
     }
 
-    & > .hint { color: var(--s-muted); }
+    & > .hint {
+      color: var(--s-muted);
+    }
 
-    & > [role="alert"] { font-weight: 700; }
+    & > [role="alert"] {
+      font-weight: 700;
+    }
 
     /* The error the Model holds colours the whole field: in red, whatever the accent is. */
     &:has([aria-invalid="true"]) {
       & > label,
-      & > [role="alert"] { color: var(--s-wrong); }
+      & > [role="alert"] {
+        color: var(--s-wrong);
+      }
 
-      & > .box { background: color-mix(in oklch, var(--s-wrong) 24%, transparent); }
+      & > .box {
+        background: color-mix(in oklch, var(--s-wrong) 24%, transparent);
+      }
     }
   }
 
@@ -85,9 +102,14 @@
       user-select: text;
       -webkit-user-select: text;
 
-      &::placeholder { color: var(--s-muted); opacity: 1; }
+      &::placeholder {
+        color: var(--s-muted);
+        opacity: 1;
+      }
       /* The box's frame shows the focus, so the input inside it draws none of its own. */
-      &:focus-visible { outline: none; }
+      &:focus-visible {
+        outline: none;
+      }
     }
 
     & > textarea {
@@ -96,7 +118,9 @@
       resize: none;
     }
 
-    & > select { cursor: pointer; }
+    & > select {
+      cursor: pointer;
+    }
 
     /* With the caret in it, the box is framed, twice over, in the colour that is read. */
     &:has(> :is(input, textarea, select):focus) {
@@ -116,7 +140,9 @@
       color: var(--s-muted);
       cursor: not-allowed;
 
-      & > :disabled { cursor: not-allowed; }
+      & > :disabled {
+        cursor: not-allowed;
+      }
     }
   }
 
@@ -129,10 +155,18 @@
     cursor: inherit;
     user-select: none;
 
-    &:first-child { padding-inline-start: calc(1.5 * var(--s-unit)); }
-    &:not(:first-child) { padding-inline-end: calc(1.5 * var(--s-unit)); }
-    & + :is(input, textarea, select) { padding-inline-start: var(--s-unit); }
-    :is(input, textarea, select):has(+ &) { padding-inline-end: var(--s-unit); }
+    &:first-child {
+      padding-inline-start: calc(1.5 * var(--s-unit));
+    }
+    &:not(:first-child) {
+      padding-inline-end: calc(1.5 * var(--s-unit));
+    }
+    & + :is(input, textarea, select) {
+      padding-inline-start: var(--s-unit);
+    }
+    :is(input, textarea, select):has(+ &) {
+      padding-inline-end: var(--s-unit);
+    }
   }
 
   /* Something to do with what is typed, such as clearing it or showing it: a button at the end of the box. */
@@ -157,14 +191,21 @@
       cursor: not-allowed;
     }
 
-    &:focus-visible { outline-offset: calc(var(--s-unit) / -2); outline-color: var(--s-bg); }
+    &:focus-visible {
+      outline-offset: calc(var(--s-unit) / -2);
+      outline-color: var(--s-bg);
+    }
   }
 
   /* The arrow that says a field opens a list. */
   .select {
-    & > select { padding-inline-end: calc(5 * var(--s-unit)); }
+    & > select {
+      padding-inline-end: calc(5 * var(--s-unit));
+    }
     /* While nothing is chosen, what it shows is a prompt, in the colour of one. */
-    & > select:has(> option[hidden]:checked) { color: var(--s-muted); }
+    & > select:has(> option[hidden]:checked) {
+      color: var(--s-muted);
+    }
 
     &::after {
       content: "";

@@ -28,8 +28,12 @@
 
   /* Where there is room they are at the end of the row instead: as high as it, each as wide as its label needs, and the last out to the row's edge. */
   @container s-page (inline-size >= 48rem) {
-    .item { grid-template-columns: minmax(0, 1fr) auto; }
+    .item {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
 
-    .item > .item-actions { grid-auto-columns: minmax(calc(14 * var(--s-unit)), auto); }
+    .item > .item-actions {
+      grid-auto-columns: minmax(calc(14 * var(--s-unit)), auto);
+    }
   }
 }

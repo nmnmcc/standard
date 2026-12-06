@@ -157,12 +157,25 @@
  * together.
  */
 /* The fallbacks are lengths: a bare 0 inside `calc()` is a number, and would make the whole declaration invalid. */
-@keyframes leave { to { translate: var(--s-travel-x, 0px) var(--s-travel-y, 0px); } }
-@keyframes enter { from { translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px)); } }
+@keyframes leave {
+  to {
+    translate: var(--s-travel-x, 0px) var(--s-travel-y, 0px);
+  }
+}
+@keyframes enter {
+  from {
+    translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px));
+  }
+}
 
 /* Nothing fades: for a thing with a name, the new one is what is seen, from the first frame. */
-::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(*) { display: none; }
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(*) {
+  display: none;
+}
 
 /* A named thing whose place changes moves there with the window: `--s-travel` and `--s-glide`. */
 ::view-transition-group(*) {
@@ -171,7 +184,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*) { animation: none; }
+  ::view-transition-group(*) {
+    animation: none;
+  }
 }
 
 /* The durations and the curve are `--s-travel` and `--s-glide`, which do not reach the `::view-transition` pseudo-elements. */
@@ -193,7 +208,9 @@
    * page's arrow comes in with that page, the same way and edge to edge.
    * Its button is the window it is seen through, and is one whole step.
    */
-  :root:active-view-transition-type(forward, back, down, up)::view-transition-group(s-ui-navigator-back) { overflow: clip; }
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-group(s-ui-navigator-back) {
+    overflow: clip;
+  }
 
   :root:active-view-transition-type(forward, back, down, up)::view-transition-old(s-ui-navigator-back) {
     display: block;
@@ -206,12 +223,22 @@
   }
 
   /* One whole window, across or down. */
-  :root:active-view-transition-type(forward) { --s-travel-x: -100%; }
-  :root:active-view-transition-type(back) { --s-travel-x: 100%; }
-  :root:active-view-transition-type(down) { --s-travel-y: -100%; }
-  :root:active-view-transition-type(up) { --s-travel-y: 100%; }
+  :root:active-view-transition-type(forward) {
+    --s-travel-x: -100%;
+  }
+  :root:active-view-transition-type(back) {
+    --s-travel-x: 100%;
+  }
+  :root:active-view-transition-type(down) {
+    --s-travel-y: -100%;
+  }
+  :root:active-view-transition-type(up) {
+    --s-travel-y: 100%;
+  }
 }
 
 @media print {
-  .page { min-block-size: 0; }
+  .page {
+    min-block-size: 0;
+  }
 }

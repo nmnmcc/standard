@@ -5,7 +5,13 @@ export default defineConfig({
   css: { modules: { generateScopedName: (name, file) => (/\/src\/ui\//.test(file) ? `s-ui-${name}` : `s-${name}`) } },
   build: {
     lib: {
-      entry: { index: "src/index.ts", Standard: "src/Standard.ts", Ui: "src/Ui.ts", Extend: "src/Extend.ts", Palette: "src/Palette.ts" },
+      entry: {
+        index: "src/index.ts",
+        Standard: "src/Standard.ts",
+        Ui: "src/Ui.ts",
+        Extend: "src/Extend.ts",
+        Palette: "src/Palette.ts"
+      },
       formats: ["es"],
       cssFileName: "standard"
     },

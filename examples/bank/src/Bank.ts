@@ -20,8 +20,11 @@ const Navigation = Router.navigable(BankRoute)
  */
 const place = Subscription.make(
   "bank/place",
-  Stream.unwrap(Effect.map(Router.Router, (router) =>
-    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+  Stream.unwrap(
+    Effect.map(Router.Router, (router) =>
+      router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))
+    )
+  )
 )
 
 /** Everywhere there is to go: the groups of the navigator and their places, top to bottom. The canvas runs the same way. */
@@ -133,18 +136,22 @@ const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: S
       onFailure: () => Message.Toasted({ text: `Couldn’t copy the ${what}` }),
       onSuccess: () => Message.Toasted({ text: `Copied the ${what}` })
     })
-  ))
+  )
+)
 
 /** The bank takes a moment to answer. This demo has no bank behind it, so it waits instead. */
 const SendPayment = Command.make("SendPayment", {}, () =>
-  Effect.sleep("1500 millis").pipe(Effect.as(Message.CompletedSendPayment())))
+  Effect.sleep("1500 millis").pipe(Effect.as(Message.CompletedSendPayment()))
+)
 
 const LoadMessages = Command.make("LoadMessages", {}, () =>
-  Effect.sleep("1200 millis").pipe(Effect.as(Message.CompletedLoadMessages())))
+  Effect.sleep("1200 millis").pipe(Effect.as(Message.CompletedLoadMessages()))
+)
 
 /** A toast confirms one thing and then leaves. */
 const ExpireToast = Command.make("ExpireToast", { args: { id: Schema.Number } }, ({ id }) =>
-  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id }))))
+  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id })))
+)
 
 /** The Model with one more toast in it. The last three stay: a pile of them confirms nothing. */
 const toasting = (model: Model, text: string) => ({
@@ -152,8 +159,11 @@ const toasting = (model: Model, text: string) => ({
   toasts: Array.takeRight([...model.toasts, { id: model.toasted, text }], 3)
 })
 
-const change = <A extends { readonly id: string }>(items: ReadonlyArray<A>, id: string, f: (item: A) => A): ReadonlyArray<A> =>
-  items.map((item) => (item.id === id ? f(item) : item))
+const change = <A extends { readonly id: string }>(
+  items: ReadonlyArray<A>,
+  id: string,
+  f: (item: A) => A
+): ReadonlyArray<A> => items.map((item) => (item.id === id ? f(item) : item))
 
 const BankLogic = Component.define({
   name: "Bank",
@@ -195,7 +205,12 @@ const BankLogic = Component.define({
     payeeErrors: { name: null, iban: null },
     removing: null,
     reporting: null,
-    profile: { name: "Mia Keller", email: "mia.keller@example.ch", phone: "+41 79 555 01 42", address: "Josefstrasse 84\n8005 Zürich" },
+    profile: {
+      name: "Mia Keller",
+      email: "mia.keller@example.ch",
+      phone: "+41 79 555 01 42",
+      address: "Josefstrasse 84\n8005 Zürich"
+    },
     profileError: null,
     alerts: { payments: true, low: true, news: false },
     biometrics: true,
@@ -206,14 +221,24 @@ const BankLogic = Component.define({
   update: {
     Navigated: ($, { at, route }) => {
       // What was open or typed on the page being left stays there.
-      const arrived = $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, opened: null, search: "", page: 1, flow: "all", tab: "transactions" })
+      const arrived = $.evolve({
+        route,
+        seen: { ...$.model.seen, [at]: route },
+        group: null,
+        opened: null,
+        search: "",
+        page: 1,
+        flow: "all",
+        tab: "transactions"
+      })
       return $.model.pane !== null && $.model.pane !== "docked"
-        // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition: the page has changed by then.
-        ? arrived.evolve({ pane: null })
-        // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
-        // A menu along the top closes, which moves nothing.
-        : arrived.evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
-          .viewTransition(Canvas.travel($.model.route, route))
+        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition: the page has changed by then.
+          arrived.evolve({ pane: null })
+        : // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
+          // A menu along the top closes, which moves nothing.
+          arrived
+            .evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
+            .viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
@@ -263,8 +288,8 @@ const BankLogic = Component.define({
       const to = Option.isNone(target($.model, draft.to))
         ? "Choose who to pay."
         : draft.to === `account:${draft.from}`
-        ? "Choose an account other than the one the money comes from."
-        : null
+          ? "Choose an account other than the one the money comes from."
+          : null
       const amount = pipe(
         Data.parseAmount(draft.amount),
         Option.filter((rappen) => rappen > 0),
@@ -315,7 +340,17 @@ const BankLogic = Component.define({
               ]
             })
             const order: ReadonlyArray<Data.Order> = draft.repeat
-              ? [{ id: `n${serial + 2}`, payee: to.name, from: draft.from, amount, every: "Every month", next: Data.nextMonth(draft.date), active: true }]
+              ? [
+                  {
+                    id: `n${serial + 2}`,
+                    payee: to.name,
+                    from: draft.from,
+                    amount,
+                    every: "Every month",
+                    next: Data.nextMonth(draft.date),
+                    active: true
+                  }
+                ]
               : []
             return $.evolve({
               step: "sent",
@@ -325,8 +360,8 @@ const BankLogic = Component.define({
                   entry.id === draft.from
                     ? { ...entry, balance: entry.balance - amount }
                     : Option.contains(to.own, entry.id)
-                    ? { ...entry, balance: entry.balance + amount }
-                    : entry
+                      ? { ...entry, balance: entry.balance + amount }
+                      : entry
                 ),
               transactions: (transactions) => [out, ...back, ...transactions],
               orders: (orders) => [...orders, ...order],
@@ -336,10 +371,18 @@ const BankLogic = Component.define({
         })
       )
     },
-    StartedAgain: ($) => $.evolve({ step: "details", draft: { ...blankDraft, from: $.model.draft.from }, draftErrors: { to: null, amount: null } }),
+    StartedAgain: ($) =>
+      $.evolve({
+        step: "details",
+        draft: { ...blankDraft, from: $.model.draft.from },
+        draftErrors: { to: null, amount: null }
+      }),
     PaidPayee: ($, { id }) =>
-      $.evolve({ step: "details", draft: { ...blankDraft, to: `payee:${id}` }, draftErrors: { to: null, amount: null } })
-        .run(Navigation.Transfer.push().pipe(Command.asNoop)),
+      $.evolve({
+        step: "details",
+        draft: { ...blankDraft, to: `payee:${id}` },
+        draftErrors: { to: null, amount: null }
+      }).run(Navigation.Transfer.push().pipe(Command.asNoop)),
     RepeatedTransaction: ($, { id }) =>
       pipe(
         Array.findFirst($.model.transactions, (entry) => entry.id === id),
@@ -372,7 +415,8 @@ const BankLogic = Component.define({
         })
       ),
 
-    OpenedAddPayee: ($) => $.evolve({ adding: true, payee: { name: "", iban: "" }, payeeErrors: { name: null, iban: null } }),
+    OpenedAddPayee: ($) =>
+      $.evolve({ adding: true, payee: { name: "", iban: "" }, payeeErrors: { name: null, iban: null } }),
     ClosedAddPayee: ($) => $.evolve({ adding: false }),
     TypedPayee: ($, { field, value }) =>
       $.evolve({
@@ -387,19 +431,22 @@ const BankLogic = Component.define({
         iban: Option.isNone(iban)
           ? "Enter a Swiss IBAN: CH, then 19 more letters and digits."
           : $.model.payees.some((entry) => Option.contains(iban, entry.iban))
-          ? "You already have a payee with this IBAN."
-          : null
+            ? "You already have a payee with this IBAN."
+            : null
       }
-      return Option.match(Option.filter(iban, () => errors.name === null && errors.iban === null), {
-        onNone: () => $.evolve({ payeeErrors: errors }),
-        onSome: (iban) =>
-          $.evolve({
-            adding: false,
-            serial: (serial) => serial + 1,
-            payees: (payees) => [...payees, { id: `n${$.model.serial}`, name, iban }],
-            ...toasting($.model, `${name} added to your payees`)
-          }).run(ExpireToast.make({ id: $.model.toasted }))
-      })
+      return Option.match(
+        Option.filter(iban, () => errors.name === null && errors.iban === null),
+        {
+          onNone: () => $.evolve({ payeeErrors: errors }),
+          onSome: (iban) =>
+            $.evolve({
+              adding: false,
+              serial: (serial) => serial + 1,
+              payees: (payees) => [...payees, { id: `n${$.model.serial}`, name, iban }],
+              ...toasting($.model, `${name} added to your payees`)
+            }).run(ExpireToast.make({ id: $.model.toasted }))
+        }
+      )
     },
     AskedRemovePayee: ($, { id }) => $.evolve({ removing: id }),
     CancelledRemovePayee: ($) => $.evolve({ removing: null }),
@@ -411,7 +458,8 @@ const BankLogic = Component.define({
         draft: (draft) => (draft.to === `payee:${$.model.removing}` ? { ...draft, to: "" } : draft)
       }),
 
-    SwitchedOrder: ($, { id, on }) => $.evolve({ orders: (orders) => change(orders, id, (entry) => ({ ...entry, active: on })) }),
+    SwitchedOrder: ($, { id, on }) =>
+      $.evolve({ orders: (orders) => change(orders, id, (entry) => ({ ...entry, active: on })) }),
 
     SwitchedCard: ($, { id, on, setting }) =>
       $.evolve({ cards: (cards) => change(cards, id, (entry) => ({ ...entry, [setting]: on })) }),
@@ -422,7 +470,8 @@ const BankLogic = Component.define({
     ConfirmedReportCard: ($) =>
       $.evolve({
         reporting: null,
-        cards: (cards) => cards.map((entry) => (entry.id === $.model.reporting ? { ...entry, blocked: true, frozen: true } : entry))
+        cards: (cards) =>
+          cards.map((entry) => (entry.id === $.model.reporting ? { ...entry, blocked: true, frozen: true } : entry))
       }),
 
     AddedToGoal: ($, { amount, id }) =>
@@ -432,24 +481,37 @@ const BankLogic = Component.define({
         Option.filter((entry) => entry.balance - $.model.goals.reduce((sum, goal) => sum + goal.saved, 0) >= amount),
         Option.match({
           onNone: () => $,
-          onSome: () => $.evolve({ goals: (all) => change(all, id, (entry) => ({ ...entry, saved: Math.min(entry.target, entry.saved + amount) })) })
+          onSome: () =>
+            $.evolve({
+              goals: (all) =>
+                change(all, id, (entry) => ({ ...entry, saved: Math.min(entry.target, entry.saved + amount) }))
+            })
         })
       ),
 
-    TypedProfile: ($, { field, value }) => $.evolve({ profile: (fields) => ({ ...fields, [field]: value }), profileError: null }),
+    TypedProfile: ($, { field, value }) =>
+      $.evolve({ profile: (fields) => ({ ...fields, [field]: value }), profileError: null }),
     SubmittedProfile: ($) =>
       /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($.model.profile.email)
-        ? $.evolve({ profileError: null, ...toasting($.model, "Profile saved") }).run(ExpireToast.make({ id: $.model.toasted }))
+        ? $.evolve({ profileError: null, ...toasting($.model, "Profile saved") }).run(
+            ExpireToast.make({ id: $.model.toasted })
+          )
         : $.evolve({ profileError: "Enter an email address, such as name@example.ch." }),
     SwitchedAlert: ($, { alert, on }) => $.evolve({ alerts: (alerts) => ({ ...alerts, [alert]: on }) }),
     SwitchedBiometrics: ($, { on }) => $.evolve({ biometrics: on }),
-    RequestedMessages: ($) => ($.model.messages === "unread" ? $.evolve({ messages: "loading" }).run(LoadMessages.make()) : $),
+    RequestedMessages: ($) =>
+      $.model.messages === "unread" ? $.evolve({ messages: "loading" }).run(LoadMessages.make()) : $,
     CompletedLoadMessages: ($) => $.evolve({ messages: "loaded" }),
 
     Toasted: ($, { text }) => $.evolve(toasting($.model, text)).run(ExpireToast.make({ id: $.model.toasted })),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(BankRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
+  subscriptions: ($) => [
+    Router.subscription(BankRoute, $.model.route, (route, location) =>
+      Message.Navigated({ route, at: location.index })
+    ),
+    place
+  ],
   head: () => [Head.title("Quartier Bank")]
 })
 
@@ -546,7 +608,11 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       s.toasts(
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
-          s.notice({ title: toast.text, icon: "check-circle", dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) } })
+          s.notice({
+            title: toast.text,
+            icon: "check-circle",
+            dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
+          })
         )
       )
     )

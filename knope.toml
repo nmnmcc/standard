@@ -1,0 +1,41 @@
+# Changes and releases with Knope (https://knope.tech). See "Changes and
+# releases" in CONTRIBUTING.md.
+#
+#   knope document-change   make a change file in .changeset/
+#   knope prepare-release   put the change files into CHANGELOG.md, give a new
+#                           version, and open a release pull request
+#
+# When a release pull request is merged, .github/workflows/release.yml puts
+# the package on npm and makes the tag and the GitHub release.
+
+[package]
+versioned_files = ["packages/standard/package.json"]
+changelog = "CHANGELOG.md"
+
+[[workflows]]
+name = "document-change"
+
+[[workflows.steps]]
+type = "CreateChangeFile"
+
+[[workflows]]
+name = "prepare-release"
+
+[[workflows.steps]]
+type = "PrepareRelease"
+
+[[workflows.steps]]
+type = "Command"
+# Make the branch, commit and pull request (scripts/release-pr.sh).
+command = "scripts/release-pr.sh NEW_VERSION"
+variables = { "NEW_VERSION" = "Version" }
+
+[[workflows]]
+name = "release"
+
+[[workflows.steps]]
+type = "Release"
+
+[github]
+owner = "nmnmcc"
+repo = "standard"

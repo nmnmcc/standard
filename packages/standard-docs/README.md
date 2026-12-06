@@ -10,13 +10,13 @@ pnpm build   # outputs dist/; routes live in the URL fragment, so it can be serv
 
 ## Structure
 
-| File | Contents |
-| --- | --- |
-| `src/routes.ts` | The routes: `/`, `/docs/:slug`, and a catch-all |
-| `src/model.ts` | The Model and the messages: the current page, whether the navigator is open and which group it shows, the state of every demo |
-| `src/Docs.ts` | How a page is laid out: the navigator at one edge, and the page header a block of its group's colour |
-| `src/parts.ts` | Parts of a page: the example (a live demo with its code), the options table, the template for a component page |
-| `src/pages/*.ts` | Page content: the language and its foundations, the components, the reference |
+| File             | Contents                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes.ts`  | The routes: `/`, `/docs/:slug`, and a catch-all                                                                               |
+| `src/model.ts`   | The Model and the messages: the current page, whether the navigator is open and which group it shows, the state of every demo |
+| `src/Docs.ts`    | How a page is laid out: the navigator at one edge, and the page header a block of its group's colour                          |
+| `src/parts.ts`   | Parts of a page: the example (a live demo with its code), the options table, the template for a component page                |
+| `src/pages/*.ts` | Page content: the language and its foundations, the components, the reference                                                 |
 
 ## What it demonstrates
 

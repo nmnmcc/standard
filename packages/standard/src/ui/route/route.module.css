@@ -2,7 +2,10 @@
 
 @layer standard.ui {
   /* Without a colour, its line is in the colour of the text. */
-  :where(.route) { --s-line: var(--s-fg); --s-on-line: var(--s-bg); }
+  :where(.route) {
+    --s-line: var(--s-fg);
+    --s-on-line: var(--s-bg);
+  }
 
   .route {
     /* How far down a stop its marker sits: on the first line of its name. */
@@ -27,7 +30,9 @@
       background: var(--s-line);
     }
 
-    &:last-child::before { display: none; }
+    &:last-child::before {
+      display: none;
+    }
 
     /* The marker. */
     &::after {
@@ -46,14 +51,20 @@
     &.state-passed {
       color: var(--s-muted);
 
-      &::before { background: var(--s-muted); }
-      &::after { border-color: var(--s-muted); }
+      &::before {
+        background: var(--s-muted);
+      }
+      &::after {
+        border-color: var(--s-muted);
+      }
     }
 
     &.state-current {
       font-weight: 700;
 
-      &::after { background: var(--s-fg); }
+      &::after {
+        background: var(--s-fg);
+      }
     }
   }
 
@@ -67,7 +78,9 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     line-height: 1.5rem;
 
-    & > span { display: block; }
+    & > span {
+      display: block;
+    }
   }
 
   .stop-note {
@@ -90,7 +103,9 @@
         block-size: calc(var(--s-unit) / 2);
       }
 
-      & .stop::after { inset-block-start: 0; }
+      & .stop::after {
+        inset-block-start: 0;
+      }
 
       & .stop-body {
         padding-block-start: calc(3 * var(--s-unit));

@@ -26,7 +26,15 @@ export const archive = (s: S, model: Model): Page => {
             onInput: (value) => Message.TypedSearch({ value }),
             placeholder: "Clock, contrast, ragged…",
             autoComplete: "off",
-            ...(model.search === "" ? {} : { action: { icon: "close" as const, label: "Clear the search", onPress: Message.TypedSearch({ value: "" }) } })
+            ...(model.search === ""
+              ? {}
+              : {
+                  action: {
+                    icon: "close" as const,
+                    label: "Clear the search",
+                    onPress: Message.TypedSearch({ value: "" })
+                  }
+                })
           })
         ),
         s.col(
@@ -36,7 +44,10 @@ export const archive = (s: S, model: Model): Page => {
             label: "Topic",
             value: model.topic,
             onChange: (value) => Message.ChoseFilter({ key: "topic", value }),
-            options: [{ value: "", label: "Every topic" }, ...Data.Topic.literals.map((id) => ({ value: id, label: Data.topics[id].label }))]
+            options: [
+              { value: "", label: "Every topic" },
+              ...Data.Topic.literals.map((id) => ({ value: id, label: Data.topics[id].label }))
+            ]
           })
         ),
         s.col(
@@ -56,7 +67,11 @@ export const archive = (s: S, model: Model): Page => {
             label: "Order",
             value: model.sort,
             onChange: (value) => Message.ChoseFilter({ key: "sort", value }),
-            options: [{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "liked", label: "Most liked" }]
+            options: [
+              { value: "newest", label: "Newest first" },
+              { value: "oldest", label: "Oldest first" },
+              { value: "liked", label: "Most liked" }
+            ]
           })
         )
       ),
@@ -64,23 +79,33 @@ export const archive = (s: S, model: Model): Page => {
         { gap: 4 },
         s.row(
           { gap: 4, align: "baseline" },
-          s.text("body", s.em("strong", `${hits.length} ${hits.length === 1 ? "article" : "articles"}`), pages > 1 && s.em("muted", ` · page ${page} of ${pages}`)),
-          filtered && hits.length > 0 && s.button({ kind: "secondary", icon: "close", onClick: Message.ClearedFilters() }, "Show everything")
+          s.text(
+            "body",
+            s.em("strong", `${hits.length} ${hits.length === 1 ? "article" : "articles"}`),
+            pages > 1 && s.em("muted", ` · page ${page} of ${pages}`)
+          ),
+          filtered &&
+            hits.length > 0 &&
+            s.button({ kind: "secondary", icon: "close", onClick: Message.ClearedFilters() }, "Show everything")
         ),
         hits.length === 0
           ? s.notice(
-            { title: "No article matches", actions: [{ primary: true, label: "Show everything", icon: "close", onPress: Message.ClearedFilters() }] },
-            s.text("body", "Try one word instead of several, or another topic or year.")
-          )
+              {
+                title: "No article matches",
+                actions: [{ primary: true, label: "Show everything", icon: "close", onPress: Message.ClearedFilters() }]
+              },
+              s.text("body", "Try one word instead of several, or another topic or year.")
+            )
           : rows(s, model, shown),
-        pages > 1 && s.pagination({
-          label: "Pages of the archive",
-          page,
-          count: pages,
-          onChange: (to) => Message.ChosePage({ page: to }),
-          previous: "The page before",
-          next: "The next page"
-        })
+        pages > 1 &&
+          s.pagination({
+            label: "Pages of the archive",
+            page,
+            count: pages,
+            onChange: (to) => Message.ChosePage({ page: to }),
+            previous: "The page before",
+            next: "The next page"
+          })
       )
     ]
   }

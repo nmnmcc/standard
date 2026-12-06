@@ -4,7 +4,8 @@ import { Palette, Standard } from "../src/index.ts"
 
 /** Every stylesheet of the language, by file. */
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
-const css = Object.values(sheets).join("\n")
+// The tests read the rules as one line each, however the formatter sets them.
+const css = Object.values(sheets).join("\n").replace(/\s+/g, " ")
 
 /** Every hue, one degree apart. */
 const hues = Array.makeBy(360, (hue) => hue)
@@ -34,9 +35,17 @@ describe("Palette", () => {
     for (const hue of hues) {
       const { onBlack, onWhite } = Palette.swatch(hue)
       assert.isAtLeast(Palette.contrast(onWhite, Palette.white), Palette.readable, `hue ${hue} on the white`)
-      assert.isAtLeast(Palette.contrast(onWhite, tint(Palette.white, Palette.black)), Palette.readable, `hue ${hue} on the white, tinted`)
+      assert.isAtLeast(
+        Palette.contrast(onWhite, tint(Palette.white, Palette.black)),
+        Palette.readable,
+        `hue ${hue} on the white, tinted`
+      )
       assert.isAtLeast(Palette.contrast(onBlack, Palette.black), Palette.readable, `hue ${hue} on the black`)
-      assert.isAtLeast(Palette.contrast(onBlack, tint(Palette.black, Palette.white)), Palette.readable, `hue ${hue} on the black, tinted`)
+      assert.isAtLeast(
+        Palette.contrast(onBlack, tint(Palette.black, Palette.white)),
+        Palette.readable,
+        `hue ${hue} on the black, tinted`
+      )
     }
   })
 
@@ -52,11 +61,14 @@ describe("Palette", () => {
 
   it("is the source of every colour in the stylesheet", () => {
     const line = (name: string, swatch: Palette.Swatch) =>
-      `.accent-${name} { --s-accent: ${Palette.hex(swatch.fill)}; --s-on-accent: ${carried(swatch)}; --s-accent-soft: ${
-        Palette.hex(swatch.soft)
-      }; --s-accent-on-white: ${Palette.hex(swatch.onWhite)}; --s-accent-on-black: ${Palette.hex(swatch.onBlack)}; }`
+      `.accent-${name} { --s-accent: ${Palette.hex(swatch.fill)}; --s-on-accent: ${carried(swatch)}; --s-accent-soft: ${Palette.hex(
+        swatch.soft
+      )}; --s-accent-on-white: ${Palette.hex(swatch.onWhite)}; --s-accent-on-black: ${Palette.hex(swatch.onBlack)}; }`
     for (const name of Standard.Colour.literals) {
-      assert.include(css, name === "grey" ? line(name, Palette.swatch(0, 0)) : line(name, Palette.swatch(Palette.hues[name])))
+      assert.include(
+        css,
+        name === "grey" ? line(name, Palette.swatch(0, 0)) : line(name, Palette.swatch(Palette.hues[name]))
+      )
     }
     assert.include(css, `--s-soft-on-white: ${Palette.hex(Palette.muted(Palette.black, Palette.white))};`)
     assert.include(css, `--s-soft-on-black: ${Palette.hex(Palette.muted(Palette.white, Palette.black))};`)
@@ -67,14 +79,23 @@ describe("Palette", () => {
     assert.include(css, `--s-white: oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h});`)
     // The colour for reading is never a blend: a `color-mix` at 0% or 100% takes one of the two colours whole, depending on the ground.
     for (const mix of css.match(/--s-(?:read|muted|wrong): [^;]+;/g) ?? []) {
-      assert.deepStrictEqual(mix.match(/calc\(var\(--s-\w+\) \* [^)]*\)/g), ["calc(var(--s-flat) * 100%)", "calc(var(--s-dark) * 100%)"])
+      assert.deepStrictEqual(mix.match(/calc\(var\(--s-\w+\) \* [^)]*\)/g), [
+        "calc(var(--s-flat) * 100%)",
+        "calc(var(--s-dark) * 100%)"
+      ])
     }
   })
 
   it("sets a page to the light or the dark scheme, or follows the reader's preference", () => {
     // In the dark scheme, ink and paper swap places, and every ground follows them.
-    assert.match(css, /\.page\.scheme-dark \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;\s+color-scheme: dark;/)
-    assert.match(css, /prefers-color-scheme: dark\) \{\s+\.page:not\(\.scheme-light\) \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;/)
+    assert.match(
+      css,
+      /\.page\.scheme-dark \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;\s+color-scheme: dark;/
+    )
+    assert.match(
+      css,
+      /prefers-color-scheme: dark\) \{\s+\.page:not\(\.scheme-light\) \{\s+--s-ink: var\(--s-white\);\s+--s-paper: var\(--s-black\);\s+--s-night: 1;/
+    )
     assert.include(css, ".tone-paper { --s-bg: var(--s-paper); --s-fg: var(--s-ink);")
     assert.include(css, "--s-dark: calc(1 - var(--s-night));")
     // The palette's colours do not: a block of red carries the same white in the dark scheme.

@@ -17,8 +17,14 @@ export const carousel = <Msg>(h: Html.H<Msg>) => ({
     ...items: ReadonlyArray<Child<"block", Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
-      h.ul.class(styles.carousel).attr("aria-label", options.label).attr("tabindex", "0").children(
-        inner(items).flatMap((item) => item === false || item === null || item === undefined ? [] : [h.li.children(item)])
-      )
+      h.ul
+        .class(styles.carousel)
+        .attr("aria-label", options.label)
+        .attr("tabindex", "0")
+        .children(
+          inner(items).flatMap((item) =>
+            item === false || item === null || item === undefined ? [] : [h.li.children(item)]
+          )
+        )
     )
 })

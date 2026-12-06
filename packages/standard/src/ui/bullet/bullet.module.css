@@ -2,7 +2,10 @@
 
 @layer standard.ui {
   /* Without a colour, it is in the colour of the text. */
-  :where(.bullet) { --s-line: var(--s-fg); --s-on-line: var(--s-bg); }
+  :where(.bullet) {
+    --s-line: var(--s-fg);
+    --s-on-line: var(--s-bg);
+  }
 
   .bullet {
     display: inline-grid;

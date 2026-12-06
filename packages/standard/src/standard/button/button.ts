@@ -28,6 +28,11 @@ export const button = <Msg>(h: Html.H<Msg>) => ({
       .class(styles.button, options.kind === "secondary" && styles["kind-secondary"])
       .attr("type", options.type ?? "button")
       .disabled(options.disabled === true)
-    return node((options.onClick === undefined ? button : button.on("click", options.onClick)).children(leading(h, options.icon), label))
+    return node(
+      (options.onClick === undefined ? button : button.on("click", options.onClick)).children(
+        leading(h, options.icon),
+        label
+      )
+    )
   }
 })

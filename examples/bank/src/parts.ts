@@ -25,8 +25,15 @@ export const ledger = (s: S, model: Model, label: string, rows: ReadonlyArray<Da
         Data.shortDay(entry.date),
         entry.pending
           ? s.tag({ icon: "schedule" }, "Pending")
-          : s.tag({ colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] }, entry.category),
-        model.hidden ? "•••••" : entry.amount > 0 ? s.em("accent", Data.signed(entry.amount)) : Data.signed(entry.amount)
+          : s.tag(
+              { colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] },
+              entry.category
+            ),
+        model.hidden
+          ? "•••••"
+          : entry.amount > 0
+            ? s.em("accent", Data.signed(entry.amount))
+            : Data.signed(entry.amount)
       ],
       onSelect: Message.OpenedTransaction({ id: entry.id })
     }))
@@ -46,9 +53,23 @@ export const receipt = (s: S, model: Model): Block => {
       actions: Option.match(open, {
         onNone: (): Actions => [],
         onSome: (entry): Actions => {
-          const copy = { label: "Copy reference", icon: "content-copy", onPress: Message.CopiedText({ what: "reference", text: entry.reference }) } as const
-          const again = { primary: true, label: "Pay again", icon: "refresh", onPress: Message.RepeatedTransaction({ id: entry.id }) } as const
-          const repeats = entry.amount < 0 && entry.category !== "Groceries" && entry.category !== "Eating out" && entry.category !== "Shopping" && entry.category !== "Transport"
+          const copy = {
+            label: "Copy reference",
+            icon: "content-copy",
+            onPress: Message.CopiedText({ what: "reference", text: entry.reference })
+          } as const
+          const again = {
+            primary: true,
+            label: "Pay again",
+            icon: "refresh",
+            onPress: Message.RepeatedTransaction({ id: entry.id })
+          } as const
+          const repeats =
+            entry.amount < 0 &&
+            entry.category !== "Groceries" &&
+            entry.category !== "Eating out" &&
+            entry.category !== "Shopping" &&
+            entry.category !== "Transport"
           return entry.reference === "" ? (repeats ? [again] : []) : repeats ? [copy, again] : [copy]
         }
       })
@@ -61,9 +82,21 @@ export const receipt = (s: S, model: Model): Block => {
           s.text("title", shown(model, Data.money(entry.amount))),
           s.facts(
             {},
-            { name: entry.amount > 0 ? "Paid into" : "Paid from", value: Option.match(Array.findFirst(model.accounts, (a) => a.id === entry.account), { onNone: () => "", onSome: (a) => a.name }) },
+            {
+              name: entry.amount > 0 ? "Paid into" : "Paid from",
+              value: Option.match(
+                Array.findFirst(model.accounts, (a) => a.id === entry.account),
+                { onNone: () => "", onSome: (a) => a.name }
+              )
+            },
             { name: "Date", value: Data.day(entry.date) },
-            { name: "Category", value: s.tag({ colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] }, entry.category) },
+            {
+              name: "Category",
+              value: s.tag(
+                { colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] },
+                entry.category
+              )
+            },
             entry.reference !== "" && { name: "Reference", value: entry.reference },
             { name: "Status", value: entry.pending ? "Pending: booked by tomorrow morning" : "Booked" }
           )

@@ -26,5 +26,7 @@ export const page = <Msg>(h: Html.H<Msg>) => ({
           on(options.accent, accent),
           options.scheme === "light" && styles["scheme-light"],
           options.scheme === "dark" && styles["scheme-dark"]
-        ).children(inner(children)))
+        )
+        .children(inner(children))
+    )
 })

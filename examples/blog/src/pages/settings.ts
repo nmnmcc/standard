@@ -16,51 +16,66 @@ export const newsletter = (s: S, model: Model): Page => ({
         { span: 6, gap: 6 },
         model.subscribed === null
           ? s.form(
-            { onSubmit: Message.SubmittedLetter(), gap: 6 },
-            s.field({
-              name: "email",
-              label: "Your address",
-              type: "email",
-              icon: "mail",
-              value: model.letter.email,
-              onInput: (value) => Message.TypedEmail({ value }),
-              placeholder: "noa@example.com",
-              autoComplete: "email",
-              inputMode: "email",
-              error: model.letterError,
-              disabled: model.subscribing
-            }),
-            s.choice({
-              name: "often",
-              label: "How often",
-              value: model.letter.often,
-              onChange: (often) => Message.ChoseOften({ often }),
-              items: [{ value: "weekly", label: "Every Friday" }, { value: "monthly", label: "Once a month" }]
-            }),
-            s.stack(
-              { gap: 0 },
-              s.text("label", "Mostly about"),
-              ...Data.Topic.literals.map((id) =>
-                s.check({
-                  name: `topic-${id}`,
-                  label: Data.topics[id].label,
-                  checked: model.letter.topics.includes(id),
-                  onChange: (on) => Message.CheckedInterest({ topic: id, on })
-                })
+              { onSubmit: Message.SubmittedLetter(), gap: 6 },
+              s.field({
+                name: "email",
+                label: "Your address",
+                type: "email",
+                icon: "mail",
+                value: model.letter.email,
+                onInput: (value) => Message.TypedEmail({ value }),
+                placeholder: "noa@example.com",
+                autoComplete: "email",
+                inputMode: "email",
+                error: model.letterError,
+                disabled: model.subscribing
+              }),
+              s.choice({
+                name: "often",
+                label: "How often",
+                value: model.letter.often,
+                onChange: (often) => Message.ChoseOften({ often }),
+                items: [
+                  { value: "weekly", label: "Every Friday" },
+                  { value: "monthly", label: "Once a month" }
+                ]
+              }),
+              s.stack(
+                { gap: 0 },
+                s.text("label", "Mostly about"),
+                ...Data.Topic.literals.map((id) =>
+                  s.check({
+                    name: `topic-${id}`,
+                    label: Data.topics[id].label,
+                    checked: model.letter.topics.includes(id),
+                    onChange: (on) => Message.CheckedInterest({ topic: id, on })
+                  })
+                ),
+                model.letter.topics.length === 0 && s.text("caption", "With none chosen, you get everything.")
               ),
-              model.letter.topics.length === 0 && s.text("caption", "With none chosen, you get everything.")
-            ),
-            model.subscribing && s.progress({ label: "Putting you on the list" }),
-            s.row({}, s.button({ type: "submit", icon: "send", disabled: model.subscribing }, model.subscribing ? "One moment" : "Send me the letter"))
-          )
-          : s.notice(
-            { title: `The letter goes to ${model.subscribed}`, icon: "check-circle", actions: [{ label: "Stop the letter", icon: "close", onPress: Message.Unsubscribed() }] },
-            s.text(
-              "body",
-              model.letter.often === "weekly" ? "Every Friday morning" : "On the first Friday of the month",
-              model.letter.topics.length === 0 ? ", about everything." : `, mostly about ${listed(model.letter.topics.map((id) => Data.topics[id].label.toLowerCase()))}.`
+              model.subscribing && s.progress({ label: "Putting you on the list" }),
+              s.row(
+                {},
+                s.button(
+                  { type: "submit", icon: "send", disabled: model.subscribing },
+                  model.subscribing ? "One moment" : "Send me the letter"
+                )
+              )
             )
-          )
+          : s.notice(
+              {
+                title: `The letter goes to ${model.subscribed}`,
+                icon: "check-circle",
+                actions: [{ label: "Stop the letter", icon: "close", onPress: Message.Unsubscribed() }]
+              },
+              s.text(
+                "body",
+                model.letter.often === "weekly" ? "Every Friday morning" : "On the first Friday of the month",
+                model.letter.topics.length === 0
+                  ? ", about everything."
+                  : `, mostly about ${listed(model.letter.topics.map((id) => Data.topics[id].label.toLowerCase()))}.`
+              )
+            )
       ),
       s.col(
         { span: 4, start: 8, gap: 4 },
@@ -74,8 +89,19 @@ export const newsletter = (s: S, model: Model): Page => ({
             { name: "Costs", value: "Nothing" }
           )
         ),
-        s.notice({ title: "This is a demo" }, s.text("body", "There is no journal behind it and no list of addresses. Nothing is sent, and what you write is gone when the page is loaded again.")),
-        s.text("caption", "Looking for an older one? ", s.link({ href: BlogRoute.Archive.href() }, "Everything is in the archive"), ".")
+        s.notice(
+          { title: "This is a demo" },
+          s.text(
+            "body",
+            "There is no journal behind it and no list of addresses. Nothing is sent, and what you write is gone when the page is loaded again."
+          )
+        ),
+        s.text(
+          "caption",
+          "Looking for an older one? ",
+          s.link({ href: BlogRoute.Archive.href() }, "Everything is in the archive"),
+          "."
+        )
       )
     )
   ]
@@ -94,7 +120,11 @@ export const display = (s: S, model: Model): Page => ({
           label: "Scheme",
           value: model.scheme,
           onChange: (scheme) => Message.ChoseScheme({ scheme }),
-          items: [{ value: "auto", label: "Same as the system" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]
+          items: [
+            { value: "auto", label: "Same as the system" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" }
+          ]
         })
       ),
       s.col(
@@ -104,7 +134,11 @@ export const display = (s: S, model: Model): Page => ({
           label: "Navigator",
           value: model.place,
           onChange: (place) => Message.ChosePlace({ place }),
-          items: [{ value: "side", label: "At the side" }, { value: "top", label: "Along the top" }, { value: "bottom", label: "Along the bottom" }]
+          items: [
+            { value: "side", label: "At the side" },
+            { value: "top", label: "Along the top" },
+            { value: "bottom", label: "Along the bottom" }
+          ]
         }),
         s.text("caption", "In a narrow window it is always along the bottom.")
       )

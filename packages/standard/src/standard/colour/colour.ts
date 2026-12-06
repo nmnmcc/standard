@@ -66,15 +66,15 @@ const clamp = (value: number): number => Math.min(1, Math.max(0, value))
 
 /** The colour as it is written for a screen: `#rrggbb`. */
 export const hex = (colour: Oklch): string =>
-  `#${
-    linear(colour)
-      .map((channel) => {
-        const value = clamp(channel)
-        const encoded = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
-        return Math.round(encoded * 255).toString(16).padStart(2, "0")
-      })
-      .join("")
-  }`
+  `#${linear(colour)
+    .map((channel) => {
+      const value = clamp(channel)
+      const encoded = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
+      return Math.round(encoded * 255)
+        .toString(16)
+        .padStart(2, "0")
+    })
+    .join("")}`
 
 /** How light a colour is to the eye, as WCAG measures it, from the colour a screen actually shows. */
 const luminance = (colour: Oklch): number => {
@@ -90,11 +90,12 @@ export const contrast = (one: Oklch, other: Oklch): number => {
 
 /** The colour a part of the way from one to another, in a straight line through the colour space. */
 export const between = (from: Oklch, to: Oklch, part: number): Oklch => {
-  const point = (colour: Oklch) => [
-    colour.l,
-    colour.c * Math.cos((colour.h * Math.PI) / 180),
-    colour.c * Math.sin((colour.h * Math.PI) / 180)
-  ] as const
+  const point = (colour: Oklch) =>
+    [
+      colour.l,
+      colour.c * Math.cos((colour.h * Math.PI) / 180),
+      colour.c * Math.sin((colour.h * Math.PI) / 180)
+    ] as const
   const [l1, a1, b1] = point(from)
   const [l2, a2, b2] = point(to)
   const a = a1 + (a2 - a1) * part
@@ -105,7 +106,11 @@ export const between = (from: Oklch, to: Oklch, part: number): Oklch => {
 /** The most chroma a screen can show at a lightness and a hue, up to a limit. */
 const fullest = (l: number, h: number, limit: number): Oklch => {
   const search = (low: number, high: number, steps: number): number =>
-    steps === 0 ? low : shown({ l, c: (low + high) / 2, h }) ? search((low + high) / 2, high, steps - 1) : search(low, (low + high) / 2, steps - 1)
+    steps === 0
+      ? low
+      : shown({ l, c: (low + high) / 2, h })
+        ? search((low + high) / 2, high, steps - 1)
+        : search(low, (low + high) / 2, steps - 1)
   return { l, c: shown({ l, c: limit, h }) ? limit : search(0, limit, 20), h }
 }
 
@@ -113,10 +118,14 @@ const fullest = (l: number, h: number, limit: number): Oklch => {
 const steps: ReadonlyArray<number> = Array.from({ length: 321 }, (_, index) => 0.18 + index * 0.0025)
 
 /** The better of two colours: the one with more chroma, and of two with the same, the one `prefer` says. */
-const better = (prefer: "lighter" | "darker") => (best: Oklch | undefined, next: Oklch): Oklch =>
-  best === undefined || next.c > best.c + 0.0005 || (Math.abs(next.c - best.c) <= 0.0005 && (prefer === "lighter") === (next.l > best.l))
-    ? next
-    : best
+const better =
+  (prefer: "lighter" | "darker") =>
+  (best: Oklch | undefined, next: Oklch): Oklch =>
+    best === undefined ||
+    next.c > best.c + 0.0005 ||
+    (Math.abs(next.c - best.c) <= 0.0005 && (prefer === "lighter") === next.l > best.l)
+      ? next
+      : best
 
 /** The most vivid colour of a hue that `on` can be read on, or that can be read on `on`. */
 const vivid = (h: number, limit: number, on: Oklch, prefer: "lighter" | "darker"): Oklch =>

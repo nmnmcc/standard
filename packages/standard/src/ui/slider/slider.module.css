@@ -36,8 +36,13 @@
       background: var(--s-mark);
     }
 
-    &:active::-webkit-slider-thumb { scale: 1.2; }
-    &:disabled { color: var(--s-muted); cursor: not-allowed; }
+    &:active::-webkit-slider-thumb {
+      scale: 1.2;
+    }
+    &:disabled {
+      color: var(--s-muted);
+      cursor: not-allowed;
+    }
   }
 
   .slider-head {

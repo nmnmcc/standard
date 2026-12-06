@@ -49,7 +49,7 @@ const reel = [
   ["/", styles["g-37"]],
   [":", styles["g-38"]],
   ["-", styles["g-39"]],
-  [".", styles["g-40"]],
+  [".", styles["g-40"]]
 ] as const
 
 export const flap = <Msg>(h: Html.H<Msg>) => ({
@@ -62,13 +62,17 @@ export const flap = <Msg>(h: Html.H<Msg>) => ({
    */
   flap: (text: string): Node<"inline", Msg> =>
     node(
-      h.span.class(styles.flap).attr("role", "img").attr("aria-label", text).children(
-        [...text.toUpperCase().replaceAll(" ", "\u00a0")].map((glyph) =>
-          h.span
-            .class(styles["flap-cell"], reel.find(([on]) => on === glyph)?.[1] ?? reel[0][1])
-            .attr("aria-hidden", "true")
-            .children(h.span.class(styles["flap-reel"]).children(reel.map(([on]) => h.span.children(on))))
+      h.span
+        .class(styles.flap)
+        .attr("role", "img")
+        .attr("aria-label", text)
+        .children(
+          [...text.toUpperCase().replaceAll(" ", "\u00a0")].map((glyph) =>
+            h.span
+              .class(styles["flap-cell"], reel.find(([on]) => on === glyph)?.[1] ?? reel[0][1])
+              .attr("aria-hidden", "true")
+              .children(h.span.class(styles["flap-reel"]).children(reel.map(([on]) => h.span.children(on))))
+          )
         )
-      )
     )
 })

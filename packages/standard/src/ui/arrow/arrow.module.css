@@ -10,13 +10,29 @@
     clip-path: polygon(50% 0, 95% 45%, 83.7% 56.3%, 58% 30.6%, 58% 100%, 42% 100%, 42% 30.6%, 16.3% 56.3%, 5% 45%);
     forced-color-adjust: none;
 
-    &.dir-up { rotate: 0deg; }
-    &.dir-up-right { rotate: 45deg; }
-    &.dir-right { rotate: 90deg; }
-    &.dir-down-right { rotate: 135deg; }
-    &.dir-down { rotate: 180deg; }
-    &.dir-down-left { rotate: 225deg; }
-    &.dir-left { rotate: 270deg; }
-    &.dir-up-left { rotate: 315deg; }
+    &.dir-up {
+      rotate: 0deg;
+    }
+    &.dir-up-right {
+      rotate: 45deg;
+    }
+    &.dir-right {
+      rotate: 90deg;
+    }
+    &.dir-down-right {
+      rotate: 135deg;
+    }
+    &.dir-down {
+      rotate: 180deg;
+    }
+    &.dir-down-left {
+      rotate: 225deg;
+    }
+    &.dir-left {
+      rotate: 270deg;
+    }
+    &.dir-up-left {
+      rotate: 315deg;
+    }
   }
 }

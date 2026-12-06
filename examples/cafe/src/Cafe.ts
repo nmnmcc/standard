@@ -2,7 +2,20 @@ import { Standard, Ui } from "@nmnmcc/standard"
 import { Array, Effect, Option, pipe, Schema, Stream } from "effect"
 import { Command, Component, Head, Router, Subscription } from "effect/ui"
 import * as Data from "./data.ts"
-import { count, earned, type Line, Message, Model, most, type Order, type Page, plain, type S, Status, totals } from "./model.ts"
+import {
+  count,
+  earned,
+  type Line,
+  Message,
+  Model,
+  most,
+  type Order,
+  type Page,
+  plain,
+  type S,
+  Status,
+  totals
+} from "./model.ts"
 import { details, display } from "./pages/account.ts"
 import { basket, checkout } from "./pages/basket.ts"
 import { cafes, rewards } from "./pages/club.ts"
@@ -19,8 +32,11 @@ const Navigation = Router.navigable(CafeRoute)
  */
 const place = Subscription.make(
   "cafe/place",
-  Stream.unwrap(Effect.map(Router.Router, (router) =>
-    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+  Stream.unwrap(
+    Effect.map(Router.Router, (router) =>
+      router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))
+    )
+  )
 )
 
 /**
@@ -29,7 +45,9 @@ const place = Subscription.make(
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
-const groups = (model: Model): ReadonlyArray<{
+const groups = (
+  model: Model
+): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
   readonly colour: Standard.Colour
@@ -42,7 +60,11 @@ const groups = (model: Model): ReadonlyArray<{
     links: [
       { label: "Menu", icon: "menu-book", href: CafeRoute.Menu.href() },
       // How many things are in it is said where you would go to see them.
-      { label: model.basket.length === 0 ? "Basket" : `Basket · ${count(model.basket)}`, icon: "shopping-bag", href: CafeRoute.Basket.href() }
+      {
+        label: model.basket.length === 0 ? "Basket" : `Basket · ${count(model.basket)}`,
+        icon: "shopping-bag",
+        href: CafeRoute.Basket.href()
+      }
     ]
   },
   {
@@ -98,7 +120,10 @@ const hrefOf = (route: CafeRoute): Option.Option<string> =>
 const canvasOf = (model: Model) =>
   Standard.canvas(CafeRoute, [
     [
-      { at: "Menu", under: [...Data.products.map((product) => CafeRoute.Item({ params: { id: product.id } })), "Item"] },
+      {
+        at: "Menu",
+        under: [...Data.products.map((product) => CafeRoute.Item({ params: { id: product.id } })), "Item"]
+      },
       { at: "Basket", under: ["Checkout"] }
     ],
     [{ at: "Orders", under: [...model.orders.map((order) => CafeRoute.Order({ params: { id: order.id } })), "Order"] }],
@@ -118,18 +143,25 @@ const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: S
       onFailure: () => Message.Toasted({ text: `Couldn’t copy the ${what}` }),
       onSuccess: () => Message.Toasted({ text: `Copied the ${what}` })
     })
-  ))
+  )
+)
 
 /** A toast confirms one thing and then leaves. */
 const ExpireToast = Command.make("ExpireToast", { args: { id: Schema.Number } }, ({ id }) =>
-  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id }))))
+  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id })))
+)
 
 /** The till takes a moment to answer. */
-const SendOrder = Command.make("SendOrder", {}, () => Effect.sleep("1200 millis").pipe(Effect.as(Message.CompletedSendOrder())))
+const SendOrder = Command.make("SendOrder", {}, () =>
+  Effect.sleep("1200 millis").pipe(Effect.as(Message.CompletedSendOrder()))
+)
 
 /** There is no café behind this demo, so time stands in for it: an order moves on by itself. */
-const Advance = Command.make("Advance", { args: { id: Schema.String, from: Status, seconds: Schema.Number } }, ({ from, id, seconds }) =>
-  Effect.sleep(`${seconds} seconds`).pipe(Effect.as(Message.AdvancedOrder({ id, from }))))
+const Advance = Command.make(
+  "Advance",
+  { args: { id: Schema.String, from: Status, seconds: Schema.Number } },
+  ({ from, id, seconds }) => Effect.sleep(`${seconds} seconds`).pipe(Effect.as(Message.AdvancedOrder({ id, from })))
+)
 
 /** The Model with one more toast in it. The last three stay. */
 const toasting = (model: Model, text: string) => ({
@@ -140,10 +172,21 @@ const toasting = (model: Model, text: string) => ({
 const noErrors = { name: null, table: null, code: null, shop: null }
 
 const same = (line: Line, product: string, custom: Model["custom"]): boolean =>
-  line.product === product && line.size === custom.size && line.milk === custom.milk && line.note.trim() === custom.note.trim() &&
-  line.extras.length === custom.extras.length && line.extras.every((extra) => custom.extras.includes(extra))
+  line.product === product &&
+  line.size === custom.size &&
+  line.milk === custom.milk &&
+  line.note.trim() === custom.note.trim() &&
+  line.extras.length === custom.extras.length &&
+  line.extras.every((extra) => custom.extras.includes(extra))
 
-const past = (id: string, date: string, time: string, shop: string, total: number, lines: ReadonlyArray<Omit<Line, "key" | "note">>): Order => ({
+const past = (
+  id: string,
+  date: string,
+  time: string,
+  shop: string,
+  total: number,
+  lines: ReadonlyArray<Omit<Line, "key" | "note">>
+): Order => ({
   id,
   date,
   time,
@@ -183,7 +226,17 @@ const CafeLogic = Component.define({
     editing: null,
     basket: [],
     serial: 1,
-    checkout: { how: "away", shop: "viadukt", when: "", name: "Mia", table: "", code: "", tip: 0, pay: "card", free: false },
+    checkout: {
+      how: "away",
+      shop: "viadukt",
+      when: "",
+      name: "Mia",
+      table: "",
+      code: "",
+      tip: 0,
+      pay: "card",
+      free: false
+    },
     promo: null,
     errors: noErrors,
     sending: false,
@@ -210,24 +263,43 @@ const CafeLogic = Component.define({
   update: {
     Navigated: ($, { at, route }) => {
       // A thing opened from the menu starts as it comes. One opened from a line of the basket starts as that line has it.
-      const fresh = route._tag === "Item"
-        ? $.model.editing !== null && $.model.editing.product === route.params.id
-          ? {}
-          : { editing: null, custom: Option.match(Data.product(route.params.id), { onNone: () => $.model.custom, onSome: plain }) }
-        : { editing: null }
-      const arrived = $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, cancelling: null, ...fresh })
+      const fresh =
+        route._tag === "Item"
+          ? $.model.editing !== null && $.model.editing.product === route.params.id
+            ? {}
+            : {
+                editing: null,
+                custom: Option.match(Data.product(route.params.id), { onNone: () => $.model.custom, onSome: plain })
+              }
+          : { editing: null }
+      const arrived = $.evolve({
+        route,
+        seen: { ...$.model.seen, [at]: route },
+        group: null,
+        cancelling: null,
+        ...fresh
+      })
       return $.model.pane !== null && $.model.pane !== "docked"
-        // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
-        ? arrived.evolve({ pane: null })
-        // The navigator stays, and the window moves over the canvas: down and up between places, along to a page under one and back.
-        : arrived.viewTransition(canvasOf($.model).travel($.model.route, route))
+        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
+          arrived.evolve({ pane: null })
+        : // The navigator stays, and the window moves over the canvas: down and up between places, along to a page under one and back.
+          arrived.viewTransition(canvasOf($.model).travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.
     WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     Went: ($, { to }) =>
-      $.run((to === "menu" ? Navigation.Menu.push() : to === "basket" ? Navigation.Basket.push() : to === "checkout" ? Navigation.Checkout.push() : Navigation.Orders.push()).pipe(Command.asNoop)),
+      $.run(
+        (to === "menu"
+          ? Navigation.Menu.push()
+          : to === "basket"
+            ? Navigation.Basket.push()
+            : to === "checkout"
+              ? Navigation.Checkout.push()
+              : Navigation.Orders.push()
+        ).pipe(Command.asNoop)
+      ),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
@@ -240,9 +312,15 @@ const CafeLogic = Component.define({
     ChoseSize: ($, { size }) => $.evolve({ custom: (custom) => ({ ...custom, size }) }),
     ChoseMilk: ($, { milk }) => $.evolve({ custom: (custom) => ({ ...custom, milk }) }),
     CheckedExtra: ($, { extra, on }) =>
-      $.evolve({ custom: (custom) => ({ ...custom, extras: on ? [...custom.extras, extra] : custom.extras.filter((other) => other !== extra) }) }),
+      $.evolve({
+        custom: (custom) => ({
+          ...custom,
+          extras: on ? [...custom.extras, extra] : custom.extras.filter((other) => other !== extra)
+        })
+      }),
     TypedNote: ($, { value }) => $.evolve({ custom: (custom) => ({ ...custom, note: value }) }),
-    CountedCustom: ($, { count: to }) => $.evolve({ custom: (custom) => ({ ...custom, count: Math.min(most, Math.max(1, to)) }) }),
+    CountedCustom: ($, { count: to }) =>
+      $.evolve({ custom: (custom) => ({ ...custom, count: Math.min(most, Math.max(1, to)) }) }),
     AddedToBasket: ($, { product: id }) =>
       pipe(
         Data.product(id),
@@ -255,25 +333,36 @@ const CafeLogic = Component.define({
             if (editing !== null) {
               return $.evolve({
                 editing: null,
-                basket: basket.map((line) => (line.key === editing.key ? { ...made, key: line.key, product: id } : line)),
+                basket: basket.map((line) =>
+                  line.key === editing.key ? { ...made, key: line.key, product: id } : line
+                ),
                 ...toasting($.model, `Changed the ${product.name}`)
-              }).run(ExpireToast.make({ id: $.model.toasted })).run(Navigation.Basket.push().pipe(Command.asNoop))
+              })
+                .run(ExpireToast.make({ id: $.model.toasted }))
+                .run(Navigation.Basket.push().pipe(Command.asNoop))
             }
             // The same thing asked for the same way is one line with more in it.
             const twin = basket.some((line) => same(line, id, custom))
             return $.evolve({
               serial: serial + 1,
               basket: twin
-                ? basket.map((line) => (same(line, id, custom) ? { ...line, count: Math.min(most, line.count + custom.count) } : line))
+                ? basket.map((line) =>
+                    same(line, id, custom) ? { ...line, count: Math.min(most, line.count + custom.count) } : line
+                  )
                 : [...basket, { ...made, key: `l${serial}`, product: id }],
               ...toasting($.model, `${custom.count} × ${product.name} in the basket`)
-            }).run(ExpireToast.make({ id: $.model.toasted })).run(Navigation.Menu.push().pipe(Command.asNoop))
+            })
+              .run(ExpireToast.make({ id: $.model.toasted }))
+              .run(Navigation.Menu.push().pipe(Command.asNoop))
           }
         })
       ),
 
     CountedLine: ($, { count: to, key }) =>
-      $.evolve({ basket: (basket) => basket.map((line) => (line.key === key ? { ...line, count: Math.min(most, Math.max(1, to)) } : line)) }),
+      $.evolve({
+        basket: (basket) =>
+          basket.map((line) => (line.key === key ? { ...line, count: Math.min(most, Math.max(1, to)) } : line))
+      }),
     RemovedLine: ($, { key }) => $.evolve({ basket: (basket) => basket.filter((line) => line.key !== key) }),
     EditedLine: ($, { key }) =>
       pipe(
@@ -281,13 +370,16 @@ const CafeLogic = Component.define({
         Option.match({
           onNone: () => $,
           onSome: (line) =>
-            $.evolve({ editing: { key, product: line.product }, custom: { size: line.size, milk: line.milk, extras: line.extras, note: line.note, count: line.count } })
-              .run(Navigation.Item.push({ params: { id: line.product } }).pipe(Command.asNoop))
+            $.evolve({
+              editing: { key, product: line.product },
+              custom: { size: line.size, milk: line.milk, extras: line.extras, note: line.note, count: line.count }
+            }).run(Navigation.Item.push({ params: { id: line.product } }).pipe(Command.asNoop))
         })
       ),
     EmptiedBasket: ($) => $.evolve({ basket: [], promo: null }),
 
-    ChoseHow: ($, { how }) => $.evolve({ checkout: (checkout) => ({ ...checkout, how }), errors: (errors) => ({ ...errors, table: null }) }),
+    ChoseHow: ($, { how }) =>
+      $.evolve({ checkout: (checkout) => ({ ...checkout, how }), errors: (errors) => ({ ...errors, table: null }) }),
     TypedCheckout: ($, { field, value }) =>
       $.evolve({
         checkout: (checkout) => ({ ...checkout, [field]: value }),
@@ -299,8 +391,17 @@ const CafeLogic = Component.define({
     AppliedCode: ($) => {
       const code = $.model.checkout.code.trim().toUpperCase()
       return code in Data.codes
-        ? $.evolve({ promo: code, checkout: (checkout) => ({ ...checkout, code: "" }), errors: (errors) => ({ ...errors, code: null }) })
-        : $.evolve({ errors: (errors) => ({ ...errors, code: code === "" ? "Enter a code." : `“${code}” is not one of our codes. Check how it is spelt.` }) })
+        ? $.evolve({
+            promo: code,
+            checkout: (checkout) => ({ ...checkout, code: "" }),
+            errors: (errors) => ({ ...errors, code: null })
+          })
+        : $.evolve({
+            errors: (errors) => ({
+              ...errors,
+              code: code === "" ? "Enter a code." : `“${code}” is not one of our codes. Check how it is spelt.`
+            })
+          })
     },
     RemovedCode: ($) => $.evolve({ promo: null }),
     SubmittedOrder: ($) => {
@@ -309,16 +410,19 @@ const CafeLogic = Component.define({
       const errors = {
         ...noErrors,
         name: checkout.name.trim() === "" ? "Enter a name, so we can call it out when the order is ready." : null,
-        table: checkout.how === "in" && !(/^\d{1,2}$/.test(checkout.table.trim()) && table >= 1 && table <= 40)
-          ? "Enter the number on your table: 1 to 40."
-          : null,
-        shop: Option.exists(Data.shop(checkout.shop), (shop) => shop.open) ? null : "This café is closed just now. Choose another."
+        table:
+          checkout.how === "in" && !(/^\d{1,2}$/.test(checkout.table.trim()) && table >= 1 && table <= 40)
+            ? "Enter the number on your table: 1 to 40."
+            : null,
+        shop: Option.exists(Data.shop(checkout.shop), (shop) => shop.open)
+          ? null
+          : "This café is closed just now. Choose another."
       }
       return sending || basket.length === 0
         ? $
         : Object.values(errors).some((error) => error !== null)
-        ? $.evolve({ errors })
-        : $.evolve({ errors, sending: true }).run(SendOrder.make({}))
+          ? $.evolve({ errors })
+          : $.evolve({ errors, sending: true }).run(SendOrder.make({}))
     },
     CompletedSendOrder: ($) => {
       const { basket, checkout, free, orders } = $.model
@@ -361,12 +465,17 @@ const CafeLogic = Component.define({
           onNone: () => $,
           onSome: () =>
             from === "received"
-              ? $.evolve({ orders: (orders) => setStatus(orders, id, "making") }).run(Advance.make({ id, from: "making", seconds: 8 }))
+              ? $.evolve({ orders: (orders) => setStatus(orders, id, "making") }).run(
+                  Advance.make({ id, from: "making", seconds: 8 })
+                )
               : from === "making"
-              ? $.model.alerts.ready
-                ? $.evolve({ orders: (orders) => setStatus(orders, id, "ready"), ...toasting($.model, `Order ${id} is ready`) }).run(ExpireToast.make({ id: $.model.toasted }))
-                : $.evolve({ orders: (orders) => setStatus(orders, id, "ready") })
-              : $
+                ? $.model.alerts.ready
+                  ? $.evolve({
+                      orders: (orders) => setStatus(orders, id, "ready"),
+                      ...toasting($.model, `Order ${id} is ready`)
+                    }).run(ExpireToast.make({ id: $.model.toasted }))
+                  : $.evolve({ orders: (orders) => setStatus(orders, id, "ready") })
+                : $
         })
       ),
     CollectedOrder: ($, { id }) =>
@@ -383,7 +492,14 @@ const CafeLogic = Component.define({
               orders: (orders) => setStatus(orders, id, "collected"),
               stamps: stamps % 10,
               free: (free) => free + won,
-              ...toasting($.model, won > 0 ? "Your card is full: the next drink is free" : stamped === 0 ? "Enjoy" : `${stamped} ${stamped === 1 ? "stamp" : "stamps"} on your card`)
+              ...toasting(
+                $.model,
+                won > 0
+                  ? "Your card is full: the next drink is free"
+                  : stamped === 0
+                    ? "Enjoy"
+                    : `${stamped} ${stamped === 1 ? "stamp" : "stamps"} on your card`
+              )
             }).run(ExpireToast.make({ id: $.model.toasted }))
           }
         })
@@ -401,7 +517,12 @@ const CafeLogic = Component.define({
               cancelling: null,
               orders: (orders) => setStatus(orders, entry.id, "cancelled"),
               free: (free) => (entry.free ? free + 1 : free),
-              ...toasting($.model, entry.pay === "counter" ? `Order ${entry.id} cancelled` : `Order ${entry.id} cancelled. ${Data.francs(entry.total)} is on its way back to you.`)
+              ...toasting(
+                $.model,
+                entry.pay === "counter"
+                  ? `Order ${entry.id} cancelled`
+                  : `Order ${entry.id} cancelled. ${Data.francs(entry.total)} is on its way back to you.`
+              )
             }).run(ExpireToast.make({ id: $.model.toasted }))
         })
       ),
@@ -411,13 +532,22 @@ const CafeLogic = Component.define({
         Option.match({
           onNone: () => $,
           onSome: (entry) => {
-            const there = entry.lines.filter((line) => Option.exists(Data.product(line.product), (product) => product.out !== true))
+            const there = entry.lines.filter((line) =>
+              Option.exists(Data.product(line.product), (product) => product.out !== true)
+            )
             const filled = $.evolve({
               serial: (serial) => serial + there.length,
               basket: there.map((line, index) => ({ ...line, key: `l${$.model.serial + index}` })),
-              ...toasting($.model, there.length < entry.lines.length ? "In the basket, except what has run out today" : `Order ${id} is in the basket again`)
+              ...toasting(
+                $.model,
+                there.length < entry.lines.length
+                  ? "In the basket, except what has run out today"
+                  : `Order ${id} is in the basket again`
+              )
             })
-            return filled.run(ExpireToast.make({ id: $.model.toasted })).run(Navigation.Basket.push().pipe(Command.asNoop))
+            return filled
+              .run(ExpireToast.make({ id: $.model.toasted }))
+              .run(Navigation.Basket.push().pipe(Command.asNoop))
           }
         })
       ),
@@ -437,16 +567,24 @@ const CafeLogic = Component.define({
       ),
 
     TypedProfile: ($, { field, value }) =>
-      $.evolve({ profile: (profile) => ({ ...profile, [field]: value }), profileErrors: (errors) => ({ ...errors, [field]: null }) }),
+      $.evolve({
+        profile: (profile) => ({ ...profile, [field]: value }),
+        profileErrors: (errors) => ({ ...errors, [field]: null })
+      }),
     SubmittedProfile: ($) => {
       const { profile } = $.model
       const errors = {
         name: profile.name.trim() === "" ? "Enter your name." : null,
-        phone: profile.phone.trim() === "" || /^\+?\d[\d ]{8,}$/.test(profile.phone.trim()) ? null : "Enter a phone number, such as 079 555 01 42, or leave it empty."
+        phone:
+          profile.phone.trim() === "" || /^\+?\d[\d ]{8,}$/.test(profile.phone.trim())
+            ? null
+            : "Enter a phone number, such as 079 555 01 42, or leave it empty."
       }
       return errors.name !== null || errors.phone !== null
         ? $.evolve({ profileErrors: errors })
-        : $.evolve({ profileErrors: errors, ...toasting($.model, "Your details are saved") }).run(ExpireToast.make({ id: $.model.toasted }))
+        : $.evolve({ profileErrors: errors, ...toasting($.model, "Your details are saved") }).run(
+            ExpireToast.make({ id: $.model.toasted })
+          )
     },
     SwitchedAlert: ($, { alert, on }) => $.evolve({ alerts: (all) => ({ ...all, [alert]: on }) }),
 
@@ -454,7 +592,12 @@ const CafeLogic = Component.define({
     Toasted: ($, { text }) => $.evolve(toasting($.model, text)).run(ExpireToast.make({ id: $.model.toasted })),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(CafeRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
+  subscriptions: ($) => [
+    Router.subscription(CafeRoute, $.model.route, (route, location) =>
+      Message.Navigated({ route, at: location.index })
+    ),
+    place
+  ],
   head: () => [Head.title("Bohne")]
 })
 
@@ -524,7 +667,11 @@ export const Cafe = Ui.component(CafeLogic, (s, model) => {
       s.toasts(
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
-          s.notice({ title: toast.text, icon: "check-circle", dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) } })
+          s.notice({
+            title: toast.text,
+            icon: "check-circle",
+            dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
+          })
         )
       )
     )

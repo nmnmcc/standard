@@ -50,7 +50,13 @@ export const topic = (s: S, model: Model, id: string): Option.Option<Page> =>
           s.stack(
             { gap: 2 },
             s.text("label", "Other topics"),
-            s.text("body", ...others.flatMap((other, index) => [index > 0 && " · ", s.link({ href: BlogRoute.Topic.href({ params: { id: other } }) }, Data.topics[other].label)]))
+            s.text(
+              "body",
+              ...others.flatMap((other, index) => [
+                index > 0 && " · ",
+                s.link({ href: BlogRoute.Topic.href({ params: { id: other } }) }, Data.topics[other].label)
+              ])
+            )
           )
         ]
       }

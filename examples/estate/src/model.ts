@@ -22,7 +22,12 @@ export const Filters = Schema.Struct({
 })
 export type Filters = typeof Filters.Type
 
-export const Booking = Schema.Struct({ date: Schema.String, slot: Schema.String, name: Schema.String, phone: Schema.String })
+export const Booking = Schema.Struct({
+  date: Schema.String,
+  slot: Schema.String,
+  name: Schema.String,
+  phone: Schema.String
+})
 export const BookingField = Schema.Literals(["date", "slot", "name", "phone"])
 
 export const Condition = Schema.Literals(["new", "good", "work"])
@@ -72,13 +77,24 @@ export const Model = Schema.Struct({
   valuation: Valuation,
   /** 0, 1 and 2 are the questions; 3 is the answer. */
   step: Schema.Number,
-  valuationErrors: Schema.Struct({ area: Schema.NullOr(Schema.String), built: Schema.NullOr(Schema.String), name: Schema.NullOr(Schema.String), email: Schema.NullOr(Schema.String), consent: Schema.NullOr(Schema.String) }),
+  valuationErrors: Schema.Struct({
+    area: Schema.NullOr(Schema.String),
+    built: Schema.NullOr(Schema.String),
+    name: Schema.NullOr(Schema.String),
+    email: Schema.NullOr(Schema.String),
+    consent: Schema.NullOr(Schema.String)
+  }),
 
   asking: Schema.NullOr(Schema.String),
   question: Schema.String,
   questionError: Schema.NullOr(Schema.String),
 
-  alerts: Schema.Struct({ matches: Schema.Boolean, prices: Schema.Boolean, viewings: Schema.Boolean, news: Schema.Boolean }),
+  alerts: Schema.Struct({
+    matches: Schema.Boolean,
+    prices: Schema.Boolean,
+    viewings: Schema.Boolean,
+    news: Schema.Boolean
+  }),
 
   serial: Schema.Number,
   toasts: Schema.Array(Toast),
@@ -168,20 +184,27 @@ const sorts: Record<Sort, Order.Order<Data.Listing>> = {
 export const found = (filters: Filters): ReadonlyArray<Data.Listing> =>
   pipe(
     Data.listings,
-    Array.filter((home) =>
-      home.deal === filters.deal &&
-      (filters.city === "" || home.city === filters.city) &&
-      (filters.kind === "" || home.kind === filters.kind) &&
-      home.price <= limit(filters) &&
-      home.rooms >= filters.rooms &&
-      filters.features.every((feature) => home.features.includes(feature))
+    Array.filter(
+      (home) =>
+        home.deal === filters.deal &&
+        (filters.city === "" || home.city === filters.city) &&
+        (filters.kind === "" || home.kind === filters.kind) &&
+        home.price <= limit(filters) &&
+        home.rooms >= filters.rooms &&
+        filters.features.every((feature) => home.features.includes(feature))
     ),
     Array.sortBy(sorts[filters.sort])
   )
 
 /** How many filters are set, apart from the deal and the order. */
 export const active = (filters: Filters): number =>
-  [filters.city !== "", filters.kind !== "", filters.budget !== 0, filters.rooms > 1, ...filters.features.map(() => true)].filter((set) => set).length
+  [
+    filters.city !== "",
+    filters.kind !== "",
+    filters.budget !== 0,
+    filters.rooms > 1,
+    ...filters.features.map(() => true)
+  ].filter((set) => set).length
 
 /** What a mortgage costs a month, by the rules Swiss banks lend by. */
 export const costs = (mortgage: Model["mortgage"]) => {
@@ -198,7 +221,11 @@ export const costs = (mortgage: Model["mortgage"]) => {
 }
 
 /** What a home is likely to sell for: between these two sums. */
-export const estimate = (valuation: Valuation, area: number, built: number): { readonly low: number; readonly high: number } => {
+export const estimate = (
+  valuation: Valuation,
+  area: number,
+  built: number
+): { readonly low: number; readonly high: number } => {
   const base = pipe(
     Schema.decodeUnknownOption(Data.City)(valuation.city),
     Option.match({ onNone: () => 10000, onSome: (city) => Data.perSquareMetre[city] })
@@ -216,4 +243,5 @@ export const taken = (date: string, slot: string): boolean =>
   [...`${date} ${slot}`].reduce((sum, letter) => sum + (letter.codePointAt(0) ?? 0), 0) % 3 === 0
 
 /** The first time of a day that is still free, if any is. */
-export const firstFree = (date: string): Option.Option<string> => Array.findFirst(Data.slots, (slot) => !taken(date, slot))
+export const firstFree = (date: string): Option.Option<string> =>
+  Array.findFirst(Data.slots, (slot) => !taken(date, slot))

@@ -40,16 +40,29 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
     const ground = [options.tone !== undefined && tone(options.tone), line(options.colour)]
     const look = [control.control, styles.tile, ...(list.length === 0 ? ground : [])]
     const body = [
-      options.image !== undefined && h.img.class(styles["tile-image"]).attr("src", options.image.src).attr("alt", options.image.alt).attr("loading", "lazy"),
+      options.image !== undefined &&
+        h.img
+          .class(styles["tile-image"])
+          .attr("src", options.image.src)
+          .attr("alt", options.image.alt)
+          .attr("loading", "lazy"),
       options.icon !== undefined && h.span.class(styles["tile-icon"]).children(iconOf(h, options.icon)),
-      options.value !== undefined && h.span.class(styles["tile-value"], options.value.length > 8 && styles["tile-long"]).children(options.value),
+      options.value !== undefined &&
+        h.span.class(styles["tile-value"], options.value.length > 8 && styles["tile-long"]).children(options.value),
       h.span.class(styles["tile-label"]).children(options.label),
       options.note !== undefined && h.span.class(styles["tile-note"]).children(options.note)
     ]
-    const button = h.button.class(...look).attr("type", "button").disabled(options.disabled === true)
-    const pressed = options.href !== undefined && options.disabled !== true
-      ? h.a.class(...look).attr("href", options.href).children(body)
-      : (options.onPress === undefined ? button : button.on("click", options.onPress)).children(body)
+    const button = h.button
+      .class(...look)
+      .attr("type", "button")
+      .disabled(options.disabled === true)
+    const pressed =
+      options.href !== undefined && options.disabled !== true
+        ? h.a
+            .class(...look)
+            .attr("href", options.href)
+            .children(body)
+        : (options.onPress === undefined ? button : button.on("click", options.onPress)).children(body)
     if (list.length === 0) return node(pressed)
     return node(h.div.class(styles["tile-set"], ...ground).children(pressed, actions(h, styles["tile-actions"], list)))
   }

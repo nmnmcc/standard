@@ -2,19 +2,25 @@
 
 The Standard design language, built on `effect/ui`. It is one package, organised by module, the same way as `effect`:
 
-| Module | Entry point | Contents |
-| --- | --- | --- |
-| `Standard` | `@nmnmcc/standard`, `@nmnmcc/standard/Standard` | The language itself: the grid, typography, flat colour, text, forms, and the direction of a view change |
-| `Ui` | `@nmnmcc/standard`, `@nmnmcc/standard/Ui` | Interactive components written in this language; its `s` is all the builders of `Standard` plus the components |
-| `Palette` | `@nmnmcc/standard`, `@nmnmcc/standard/Palette` | The colour algorithm: it computes vivid, readable colours from a hue |
-| `Extend` | only `@nmnmcc/standard/Extend` | The door left open for layers built on top. It is not exported from the main entry point: a page that does not import it cannot leave this system |
+| Module     | Entry point                                     | Contents                                                                                                                                          |
+| ---------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Standard` | `@nmnmcc/standard`, `@nmnmcc/standard/Standard` | The language itself: the grid, typography, flat colour, text, forms, and the direction of a view change                                           |
+| `Ui`       | `@nmnmcc/standard`, `@nmnmcc/standard/Ui`       | Interactive components written in this language; its `s` is all the builders of `Standard` plus the components                                    |
+| `Palette`  | `@nmnmcc/standard`, `@nmnmcc/standard/Palette`  | The colour algorithm: it computes vivid, readable colours from a hue                                                                              |
+| `Extend`   | only `@nmnmcc/standard/Extend`                  | The door left open for layers built on top. It is not exported from the main entry point: a page that does not import it cannot leave this system |
 
 There is only one stylesheet: `@nmnmcc/standard/standard.css`. The language and the components are both in it.
+
+```sh
+pnpm add @nmnmcc/standard effect
+```
 
 ```ts
 import "@nmnmcc/standard/standard.css"
 import { Standard, Ui } from "@nmnmcc/standard"
 ```
+
+The documentation, written with the library itself, is at <https://nmnmcc.github.io/standard/>. The changes of every version are in the [changelog](https://github.com/nmnmcc/standard/blob/main/CHANGELOG.md).
 
 ## Source layout
 
@@ -82,14 +88,11 @@ const Logic = Component.define({
 
 // The view gets s, not h
 export const Counter = Standard.component(Logic, (s, count) =>
-  s.page({ accent: "red" },
-    s.section({ as: "main", pad: 8 },
-      s.grid({},
-        s.col({ span: 8 },
-          s.text("display", String(count)),
-          s.button({ onClick: "ClickedAdd" }, "Add one")
-        )
-      )
+  s.page(
+    { accent: "red" },
+    s.section(
+      { as: "main", pad: 8 },
+      s.grid({}, s.col({ span: 8 }, s.text("display", String(count)), s.button({ onClick: "ClickedAdd" }, "Add one")))
     )
   )
 )
@@ -100,14 +103,14 @@ route to it or call `Component.provide`, use the API of `effect/ui` itself.
 
 ### Guarantees
 
-| Rule | How it is guaranteed |
-| --- | --- |
-| A twelve-column grid | `span` and `start` can only be 1–12; when a start is out of range, CSS shortens the span |
-| A fixed type scale | The `role` of `s.text(role, …)` is one of seven string literals |
-| The same spacing everywhere | `gap` and `pad` can only be values on the spacing scale |
-| Colour is flat and comes from the palette | There is no limit on the number of colours: `accent` can be any colour of the palette, and the page and every `section` can each choose their own. The colour values are only in the stylesheet, and there are no gradients |
-| Flush left, not centred | `align` has no `center`. What is written in a block starts at its top left, however large the block is made: tiles, cards, tabs and segments in a row all start on one line. Only a single glyph in a square of its own (a pictogram in a button, a page number, the letter of a roundel) has the same room on every side |
-| No ornament | There are no rounded corners, shadows or gradients to choose |
+| Rule                                      | How it is guaranteed                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A twelve-column grid                      | `span` and `start` can only be 1–12; when a start is out of range, CSS shortens the span                                                                                                                                                                                                                                  |
+| A fixed type scale                        | The `role` of `s.text(role, …)` is one of seven string literals                                                                                                                                                                                                                                                           |
+| The same spacing everywhere               | `gap` and `pad` can only be values on the spacing scale                                                                                                                                                                                                                                                                   |
+| Colour is flat and comes from the palette | There is no limit on the number of colours: `accent` can be any colour of the palette, and the page and every `section` can each choose their own. The colour values are only in the stylesheet, and there are no gradients                                                                                               |
+| Flush left, not centred                   | `align` has no `center`. What is written in a block starts at its top left, however large the block is made: tiles, cards, tabs and segments in a row all start on one line. Only a single glyph in a square of its own (a pictogram in a button, a page number, the letter of a roundel) has the same room on every side |
+| No ornament                               | There are no rounded corners, shadows or gradients to choose                                                                                                                                                                                                                                                              |
 
 There is no `class`, `style` or `attr` on `s`. The key of the node type `Standard.Node` is a `symbol` that is
 not exported, so the builders of `s` are the only way to make a node.
@@ -123,26 +126,26 @@ not exported, so the builders of `s` are the only way to make a node.
 
 ### Builders
 
-| Builder | What it is |
-| --- | --- |
-| `s.page({ accent? }, …)` | The root of a page: the font, the ground, the accent (one of the eight colours of the palette). It is also the container that the folding of the columns is measured against |
-| `s.section({ as?, tone?, pad?, gap?, label? }, …)` | A full-width region; its children are stacked vertically |
-| `s.grid({ gap?, align? }, …)` | Twelve columns; a child that is not a `col` takes the full row |
-| `s.col({ span, start?, gap?, align? }, …)` | Spans a number of columns; its children are stacked vertically |
-| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article` |
-| `s.rule({ weight?, accent? })` | A horizontal rule |
-| `s.text(role, …)` | A block of text: `display` `title` `heading` `lead` `body` `caption` `label` |
-| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br` | Inline |
-| `s.list({ marker?, ruled? }, …)` | A list; every child is one item |
-| `s.facts({ beside? }, { name, value }, …)` | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside` |
-| `s.image({ src, alt, ratio?, caption? })` | An image cropped to a ratio; with a `caption`, a figure |
-| `s.quote({ by?, from? }, …)` | A quotation, with who said it and where |
-| `s.table({ columns, rows })` | A table of text; number columns are aligned right, with tabular figures |
-| `s.button({ onClick?, kind?, type?, disabled? }, label)` | A button |
-| `s.field({ name, label, value, onInput, error?, … })` | An input with a label and an error message |
-| `s.form({ onSubmit, gap? }, …)` | A form |
-| `s.child(place)` | Puts in another component |
-| `s.props` | The props of the current component |
+| Builder                                                            | What it is                                                                                                                                                                   |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `s.page({ accent? }, …)`                                           | The root of a page: the font, the ground, the accent (one of the eight colours of the palette). It is also the container that the folding of the columns is measured against |
+| `s.section({ as?, tone?, pad?, gap?, label? }, …)`                 | A full-width region; its children are stacked vertically                                                                                                                     |
+| `s.grid({ gap?, align? }, …)`                                      | Twelve columns; a child that is not a `col` takes the full row                                                                                                               |
+| `s.col({ span, start?, gap?, align? }, …)`                         | Spans a number of columns; its children are stacked vertically                                                                                                               |
+| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article`                                                          |
+| `s.rule({ weight?, accent? })`                                     | A horizontal rule                                                                                                                                                            |
+| `s.text(role, …)`                                                  | A block of text: `display` `title` `heading` `lead` `body` `caption` `label`                                                                                                 |
+| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br`    | Inline                                                                                                                                                                       |
+| `s.list({ marker?, ruled? }, …)`                                   | A list; every child is one item                                                                                                                                              |
+| `s.facts({ beside? }, { name, value }, …)`                         | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside`                                               |
+| `s.image({ src, alt, ratio?, caption? })`                          | An image cropped to a ratio; with a `caption`, a figure                                                                                                                      |
+| `s.quote({ by?, from? }, …)`                                       | A quotation, with who said it and where                                                                                                                                      |
+| `s.table({ columns, rows })`                                       | A table of text; number columns are aligned right, with tabular figures                                                                                                      |
+| `s.button({ onClick?, kind?, type?, disabled? }, label)`           | A button                                                                                                                                                                     |
+| `s.field({ name, label, value, onInput, error?, … })`              | An input with a label and an error message                                                                                                                                   |
+| `s.form({ onSubmit, gap? }, …)`                                    | A form                                                                                                                                                                       |
+| `s.child(place)`                                                   | Puts in another component                                                                                                                                                    |
+| `s.props`                                                          | The props of the current component                                                                                                                                           |
 
 The tokens are exported as Schemas (`Standard.Span`, `Space`, `Colour`, `Tone`, `Role`, `Emphasis`,
 `Align`, `Ratio`, `Landmark`), so you can use them directly in the Schemas of a Model and of messages.
@@ -198,8 +201,7 @@ The app is one whole canvas with no edges, and the screen is only a window onto 
 and a view change is the window moving from one to another:
 
 ```ts
-Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Standard.travel(AppRoute, $.model.route, route))
+Navigated: ($, { route }) => $.evolve({ route }).viewTransition(Standard.travel(AppRoute, $.model.route, route))
 ```
 
 `Standard.travel` takes the route table (a `Route.union` of `effect/ui`) and two of its routes, and returns `forward` / `back` combined with `down` / `up`
@@ -228,8 +230,7 @@ const Canvas = Standard.canvas(BlogRoute, [
   ["Display"]
 ])
 
-Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))
+Navigated: ($, { route }) => $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))
 ```
 
 The sections lie along the line of reading, the pages of each down the page from its top, and what is `under` a page a step forward from it, listed downwards.
@@ -312,7 +313,7 @@ Standard ships no font and does not force any one typeface on you: there are too
 
 ```css
 :root {
-  --s-font: "Geist Variable";   /* body text and headings */
+  --s-font: "Geist Variable"; /* body text and headings */
   --s-font-mono: "Geist Mono Variable"; /* optional: code */
 }
 ```
@@ -347,12 +348,12 @@ The computation is done in OKLCH. Readability is measured by WCAG contrast ratio
 
 The tests check this for every degree of hue, 0–359:
 
-| Guarantee | Measure |
-| --- | --- |
-| The block of colour is vivid | Chroma is at least 0.14, and is the highest possible at that lightness |
-| The text on a block of colour is readable | Contrast ≥ 4.5 |
+| Guarantee                                             | Measure                                                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| The block of colour is vivid                          | Chroma is at least 0.14, and is the highest possible at that lightness                         |
+| The text on a block of colour is readable             | Contrast ≥ 4.5                                                                                 |
 | A colour used as text is readable on paper and on ink | Contrast ≥ 4.5, and this also holds on surfaces slightly tinted from the ground, such as cards |
-| Muted text is readable on every ground | Contrast ≥ 4.5 |
+| Muted text is readable on every ground                | Contrast ≥ 4.5                                                                                 |
 
 Every value of the eight colours in the stylesheet must equal the output of the algorithm, and the tests compare them line by line. To use a different hue, change `hues` in `colour.ts`, then copy the computed values into `tokens.module.css`.
 
@@ -360,9 +361,9 @@ Every value of the eight colours in the stylesheet must equal the output of the 
 import { Palette } from "@nmnmcc/standard"
 
 const orange = Palette.swatch(55)
-Palette.hex(orange.fill)                  // "#fe8400", the block of colour
-Palette.contrast(orange.on, orange.fill)  // ≥ 4.5
-Palette.hex(orange.onPaper)               // "#954b00", orange used as text on paper
+Palette.hex(orange.fill) // "#fe8400", the block of colour
+Palette.contrast(orange.on, orange.fill) // ≥ 4.5
+Palette.hex(orange.onPaper) // "#954b00", orange used as text on paper
 ```
 
 ### Icons
@@ -374,7 +375,7 @@ Of the others compared, Carbon is too thin; Lucide, Tabler and Phosphor are line
 ```ts
 s.text("body", s.icon("schedule"), " Leaves in 4 minutes")
 s.button({ icon: "download", onClick }, "Download the report")
-s.icon("lock", "Locked")   // when it stands alone, give it a label: that is what a screen reader reads
+s.icon("lock", "Locked") // when it stands alone, give it a label: that is what a screen reader reads
 ```
 
 - **An icon is one glyph in a line**: as high as the text, in the colour of the text, one flat shape. It has no colour, size or weight of its own to choose.
@@ -414,11 +415,7 @@ const Logic = Component.define({
 }).logic({ init: () => false, update: ($) => !$.model })
 
 export const StepFree = Ui.component(Logic, (s, on) =>
-  s.page({},
-    s.section({ as: "main" },
-      s.toggle({ label: "Step-free routes only", on, onChange: () => "Switched" })
-    )
-  )
+  s.page({}, s.section({ as: "main" }, s.toggle({ label: "Step-free routes only", on, onChange: () => "Switched" })))
 )
 ```
 
@@ -426,18 +423,18 @@ export const StepFree = Ui.component(Logic, (s, on) =>
 
 ### Components
 
-| What you do | Builders |
-| --- | --- |
-| Press | `tile`, and `button` from `Standard` |
-| Choose one of several | `tabs` (switch view), `choice` (segmented), `options` (a list), and `select` from `Standard` |
-| Toggle and check | `toggle`, `check` |
-| Input | `slider`, `stepper` (how many of a thing); from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea` |
-| Expand and pop up | `disclosure` (those with the same name form an accordion), `menu`, `popover` |
-| Take over the page | `sheet` (at the side / along the bottom), `dialog` (a question that needs an answer) |
-| Inform | `notice`, `toasts`, `progress`, `skeleton` |
-| Wayfinding | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress) |
-| Grouped content | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it) |
-| Signs | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key` |
+| What you do           | Builders                                                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Press                 | `tile`, and `button` from `Standard`                                                                                                                        |
+| Choose one of several | `tabs` (switch view), `choice` (segmented), `options` (a list), and `select` from `Standard`                                                                |
+| Toggle and check      | `toggle`, `check`                                                                                                                                           |
+| Input                 | `slider`, `stepper` (how many of a thing); from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea`                          |
+| Expand and pop up     | `disclosure` (those with the same name form an accordion), `menu`, `popover`                                                                                |
+| Take over the page    | `sheet` (at the side / along the bottom), `dialog` (a question that needs an answer)                                                                        |
+| Inform                | `notice`, `toasts`, `progress`, `skeleton`                                                                                                                  |
+| Wayfinding            | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress) |
+| Grouped content       | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it)                                                                           |
+| Signs                 | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key`                                                                                    |
 
 For the demo of every component, its options and its behaviour under the three kinds of input, see the docs site. For things that are not provided (tooltips, custom-drawn dropdowns, date pickers,
 context menus and so on) and what to use instead, see the Not provided page of the docs site.
@@ -446,11 +443,11 @@ context menus and so on) and what to use instead, see the Not provided page of t
 
 The navigator (`navigator`) is the old sidebar made general: every place in the app that you can go to is in it, on two levels. The first level is the groups (an icon and a name); the second level is the pages of the selected group. It can be placed in three positions:
 
-| `place` | First level | Second level |
-| --- | --- | --- |
-| `"side"` (the default) | A bar against the starting edge of the page. When closed it is only as wide as an icon; when open, the icon and the name are on the same line | A pane beside it, with the page names listed vertically |
-| `"top"` | A row along the top, with icons and names | A list that drops straight down from under the pressed group and hangs over the page like a menu |
-| `"bottom"` | A row of tabs along the bottom (the icon above the name), within reach of the thumb | A pane that rises from behind the tabs, with the page names listed vertically |
+| `place`                | First level                                                                                                                                   | Second level                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `"side"` (the default) | A bar against the starting edge of the page. When closed it is only as wide as an icon; when open, the icon and the name are on the same line | A pane beside it, with the page names listed vertically                                          |
+| `"top"`                | A row along the top, with icons and names                                                                                                     | A list that drops straight down from under the pressed group and hangs over the page like a menu |
+| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb                                                           | A pane that rises from behind the tabs, with the page names listed vertically                    |
 
 In a narrow window (a mobile device) it is always the bottom bar, whatever `place` says.
 

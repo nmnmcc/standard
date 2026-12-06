@@ -70,7 +70,10 @@ const filters = (s: S, model: Model, where: string) => {
         onChange: (on) => Message.CheckedFeature({ feature, on })
       })
     ),
-    clear: s.button({ kind: "secondary", icon: "close", disabled: active(filters) === 0, onClick: Message.ClearedFilters() }, "Clear filters")
+    clear: s.button(
+      { kind: "secondary", icon: "close", disabled: active(filters) === 0, onClick: Message.ClearedFilters() },
+      "Clear filters"
+    )
   }
 }
 
@@ -92,7 +95,10 @@ export const search = (s: S, model: Model): Page => {
           label: "To buy or to rent",
           value: model.filters.deal,
           onChange: (deal) => Message.ChoseDeal({ deal }),
-          items: [{ value: "buy", label: "Buy", icon: "key" }, { value: "rent", label: "Rent", icon: "calendar-today" }]
+          items: [
+            { value: "buy", label: "Buy", icon: "key" },
+            { value: "rent", label: "Rent", icon: "calendar-today" }
+          ]
         }),
         /*
          * Where there is room, the filters are a bar over the results. They
@@ -124,7 +130,10 @@ export const search = (s: S, model: Model): Page => {
           // And behind a button where there is not.
           s.col(
             { span: 4, only: "narrow" },
-            s.button({ kind: "secondary", icon: "tune", onClick: Message.ToggledFilters({ open: true }) }, set === 0 ? "Filters" : `Filters: ${set} set`)
+            s.button(
+              { kind: "secondary", icon: "tune", onClick: Message.ToggledFilters({ open: true }) },
+              set === 0 ? "Filters" : `Filters: ${set} set`
+            )
           )
         )
       ),
@@ -138,18 +147,27 @@ export const search = (s: S, model: Model): Page => {
         ),
         homes.length === 0
           ? s.notice(
-            { title: "No home matches all of that", actions: [{ primary: true, label: "Clear filters", icon: "close", onPress: Message.ClearedFilters() }] },
-            s.text("body", "Take a filter away, or raise the limit, and there will be more to see.")
-          )
-          : s.grid({}, ...homes.slice((page - 1) * perPage, page * perPage).map((home) => s.col({ span: 3, fill: true }, tile(s, home)))),
-        count > 1 && s.pagination({
-          label: "Pages of homes",
-          page,
-          count,
-          onChange: (to) => Message.ChosePage({ page: to }),
-          previous: "Previous page",
-          next: "Next page"
-        })
+              {
+                title: "No home matches all of that",
+                actions: [{ primary: true, label: "Clear filters", icon: "close", onPress: Message.ClearedFilters() }]
+              },
+              s.text("body", "Take a filter away, or raise the limit, and there will be more to see.")
+            )
+          : s.grid(
+              {},
+              ...homes
+                .slice((page - 1) * perPage, page * perPage)
+                .map((home) => s.col({ span: 3, fill: true }, tile(s, home)))
+            ),
+        count > 1 &&
+          s.pagination({
+            label: "Pages of homes",
+            page,
+            count,
+            onChange: (to) => Message.ChosePage({ page: to }),
+            previous: "Previous page",
+            next: "Next page"
+          })
       ),
       s.sheet(
         {
@@ -157,8 +175,18 @@ export const search = (s: S, model: Model): Page => {
           title: "Filters",
           close: { label: "Close", onPress: Message.ToggledFilters({ open: false }) },
           actions: [
-            { label: "Clear filters", icon: "close", disabled: active(model.filters) === 0, onPress: Message.ClearedFilters() },
-            { primary: true, label: `Show ${homes.length} ${homes.length === 1 ? "home" : "homes"}`, icon: "check", onPress: Message.ToggledFilters({ open: false }) }
+            {
+              label: "Clear filters",
+              icon: "close",
+              disabled: active(model.filters) === 0,
+              onPress: Message.ClearedFilters()
+            },
+            {
+              primary: true,
+              label: `Show ${homes.length} ${homes.length === 1 ? "home" : "homes"}`,
+              icon: "check",
+              onPress: Message.ToggledFilters({ open: false })
+            }
           ]
         },
         sheet.city,
@@ -191,7 +219,11 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
             s.image({ src: street(listing.colour), alt: "The street it stands in", ratio: "3/2" })
           ),
           // On a narrow page the column with the price and the booking comes last, so what most people came to do is offered here too.
-          Option.isNone(viewing) && s.stack({ only: "narrow" }, s.row({}, s.button({ icon: "calendar-today", onClick: Message.OpenedBooking() }, "Book a viewing"))),
+          Option.isNone(viewing) &&
+            s.stack(
+              { only: "narrow" },
+              s.row({}, s.button({ icon: "calendar-today", onClick: Message.OpenedBooking() }, "Book a viewing"))
+            ),
           s.grid(
             {},
             s.col(
@@ -208,7 +240,10 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
                   { name: "Floor", value: listing.floor },
                   { name: "Built", value: String(listing.built) },
                   { name: "Free from", value: listing.available },
-                  listing.deal === "buy" && { name: "A square metre", value: Data.francs(listing.price / listing.area) },
+                  listing.deal === "buy" && {
+                    name: "A square metre",
+                    value: Data.francs(listing.price / listing.area)
+                  },
                   { name: "Address", value: listing.address }
                 )
               ),
@@ -223,7 +258,14 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
                 s.list(
                   { marker: "none", ruled: true },
                   ...listing.stops.map((stop) =>
-                    s.text("body", s.bullet({ colour: stop.colour }, stop.line), " ", s.em("strong", stop.name), " ", s.em("muted", `${stop.minutes} min on foot`))
+                    s.text(
+                      "body",
+                      s.bullet({ colour: stop.colour }, stop.line),
+                      " ",
+                      s.em("strong", stop.name),
+                      " ",
+                      s.em("muted", `${stop.minutes} min on foot`)
+                    )
                   )
                 )
               )
@@ -234,30 +276,63 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
                 {
                   tone: "ink",
                   gap: 2,
-                  actions: Option.isNone(viewing) ? [{ primary: true, label: "Book a viewing", icon: "calendar-today", onPress: Message.OpenedBooking() }] : []
+                  actions: Option.isNone(viewing)
+                    ? [
+                        {
+                          primary: true,
+                          label: "Book a viewing",
+                          icon: "calendar-today",
+                          onPress: Message.OpenedBooking()
+                        }
+                      ]
+                    : []
                 },
                 s.text("label", listing.deal === "buy" ? "To buy" : "To rent"),
                 s.text("title", Data.francs(listing.price)),
-                s.text("caption", listing.deal === "buy" ? `About ${Data.francs(monthly)} a month with a mortgage` : "A month, without heating and water")
+                s.text(
+                  "caption",
+                  listing.deal === "buy"
+                    ? `About ${Data.francs(monthly)} a month with a mortgage`
+                    : "A month, without heating and water"
+                )
               ),
               Option.match(viewing, {
                 onNone: () => false as const,
                 onSome: (booked) =>
                   s.notice(
-                    { title: `You are seeing it on ${Data.day(booked.date)} at ${booked.time}`, icon: "calendar-today" },
-                    s.text("body", booked.confirmed ? "The agent has confirmed. " : "The agent will confirm by tomorrow. ", s.link({ href: EstateRoute.Viewings.href() }, "Your viewings"))
+                    {
+                      title: `You are seeing it on ${Data.day(booked.date)} at ${booked.time}`,
+                      icon: "calendar-today"
+                    },
+                    s.text(
+                      "body",
+                      booked.confirmed ? "The agent has confirmed. " : "The agent will confirm by tomorrow. ",
+                      s.link({ href: EstateRoute.Viewings.href() }, "Your viewings")
+                    )
                   )
               }),
               s.toggle({ label: "Saved", on: isSaved, onChange: (on) => Message.ToggledSaved({ id: listing.id, on }) }),
               s.row(
                 { gap: 2 },
-                listing.deal === "buy" && s.button({ kind: "secondary", icon: "payments", onClick: Message.CalculatedFor({ home: listing.id }) }, "Mortgage"),
+                listing.deal === "buy" &&
+                  s.button(
+                    { kind: "secondary", icon: "payments", onClick: Message.CalculatedFor({ home: listing.id }) },
+                    "Mortgage"
+                  ),
                 s.menu({
                   name: "share",
                   label: "Share",
                   items: [
-                    { label: "Copy the address", icon: "content-copy", onPress: Message.CopiedText({ what: "address", text: listing.address }) },
-                    { label: "Send by email", icon: "mail", onPress: Message.Toasted({ text: "Opened in your mail app" }) },
+                    {
+                      label: "Copy the address",
+                      icon: "content-copy",
+                      onPress: Message.CopiedText({ what: "address", text: listing.address })
+                    },
+                    {
+                      label: "Send by email",
+                      icon: "mail",
+                      onPress: Message.Toasted({ text: "Opened in your mail app" })
+                    },
                     { label: "Print", icon: "print", onPress: Message.Toasted({ text: "Sent to the printer" }) }
                   ]
                 })
@@ -277,10 +352,20 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
             )
           ),
           s.sheet(
-            { open: model.booking, title: "Book a viewing", close: { label: "Close", onPress: Message.ClosedBooking() } },
+            {
+              open: model.booking,
+              title: "Book a viewing",
+              close: { label: "Close", onPress: Message.ClosedBooking() }
+            },
             s.form(
               { onSubmit: Message.SubmittedBooking({ home: listing.id }), gap: 4 },
-              s.field({ name: "date", label: "Day", type: "date", value: model.book.date, onInput: (value) => Message.TypedBooking({ field: "date", value }) }),
+              s.field({
+                name: "date",
+                label: "Day",
+                type: "date",
+                value: model.book.date,
+                onInput: (value) => Message.TypedBooking({ field: "date", value })
+              }),
               s.options({
                 name: "slot",
                 label: "Time",
@@ -319,37 +404,52 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
   )
 
 export const saved = (s: S, model: Model): Page => {
-  const homes = model.saved.flatMap((id) => Array.fromOption(Array.findFirst(Data.listings, (listing) => listing.id === id)))
+  const homes = model.saved.flatMap((id) =>
+    Array.fromOption(Array.findFirst(Data.listings, (listing) => listing.id === id))
+  )
   return {
     title: "Saved",
-    lead: homes.length === 0 ? "Nothing saved yet." : `${homes.length} ${homes.length === 1 ? "home" : "homes"} you want to come back to.`,
+    lead:
+      homes.length === 0
+        ? "Nothing saved yet."
+        : `${homes.length} ${homes.length === 1 ? "home" : "homes"} you want to come back to.`,
     body: [
       homes.length === 0
         ? s.notice(
-          { title: "No saved homes" },
-          s.text("body", "Switch on “Saved” on a home and it is kept here. ", s.link({ href: EstateRoute.Search.href() }, "Find a home"))
-        )
-        : s.grid(
-          {},
-          ...homes.map((listing) =>
-            s.col({ span: 4, fill: true }, tile(s, listing, [{ label: "Remove", icon: "delete", onPress: Message.ToggledSaved({ id: listing.id, on: false }) }]))
+            { title: "No saved homes" },
+            s.text(
+              "body",
+              "Switch on “Saved” on a home and it is kept here. ",
+              s.link({ href: EstateRoute.Search.href() }, "Find a home")
+            )
           )
-        ),
-      homes.length > 1 && s.stack(
-        { gap: 3 },
-        s.text("heading", "Side by side"),
-        s.table({
-          columns: [{ title: "" }, ...homes.map((listing) => ({ title: listing.title }))],
-          rows: [
-            ["Price", ...homes.map(Data.price)],
-            ["Rooms", ...homes.map((listing) => String(listing.rooms))],
-            ["Living area", ...homes.map((listing) => `${listing.area} m²`)],
-            ["Where", ...homes.map((listing) => `${listing.district}, ${listing.city}`)],
-            ["Built", ...homes.map((listing) => String(listing.built))],
-            ["It has", ...homes.map((listing) => listing.features.join(", "))]
-          ]
-        })
-      )
+        : s.grid(
+            {},
+            ...homes.map((listing) =>
+              s.col(
+                { span: 4, fill: true },
+                tile(s, listing, [
+                  { label: "Remove", icon: "delete", onPress: Message.ToggledSaved({ id: listing.id, on: false }) }
+                ])
+              )
+            )
+          ),
+      homes.length > 1 &&
+        s.stack(
+          { gap: 3 },
+          s.text("heading", "Side by side"),
+          s.table({
+            columns: [{ title: "" }, ...homes.map((listing) => ({ title: listing.title }))],
+            rows: [
+              ["Price", ...homes.map(Data.price)],
+              ["Rooms", ...homes.map((listing) => String(listing.rooms))],
+              ["Living area", ...homes.map((listing) => `${listing.area} m²`)],
+              ["Where", ...homes.map((listing) => `${listing.district}, ${listing.city}`)],
+              ["Built", ...homes.map((listing) => String(listing.built))],
+              ["It has", ...homes.map((listing) => listing.features.join(", "))]
+            ]
+          })
+        )
     ]
   }
 }

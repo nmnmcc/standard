@@ -36,10 +36,13 @@ export const pager = <Msg>(h: Html.H<Msg>) => ({
           h.span.class(styles["pager-title"]).children(arrowOf(h, direction), " ", to.title)
         )
     return node(
-      h.nav.class(styles.pager).attr("aria-label", options.label).children(
-        options.previous !== undefined && link("prev", vertical ? "up" : "left", options.previous),
-        options.next !== undefined && link("next", vertical ? "down" : "right", options.next)
-      )
+      h.nav
+        .class(styles.pager)
+        .attr("aria-label", options.label)
+        .children(
+          options.previous !== undefined && link("prev", vertical ? "up" : "left", options.previous),
+          options.next !== undefined && link("next", vertical ? "down" : "right", options.next)
+        )
     )
   }
 })

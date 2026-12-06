@@ -13,7 +13,9 @@
 
     /* Pressed is the same for a finger, a button and the space bar. */
     &:active,
-    &:has(:active) { --s-ui-press: 20%; }
+    &:has(:active) {
+      --s-ui-press: 20%;
+    }
 
     /* The focus ring is drawn inside, so a scrolling or clipping parent can't cut it off. */
     &:focus-visible,
@@ -40,7 +42,9 @@
     cursor: inherit;
     appearance: none;
 
-    &:focus-visible { outline: none; }
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   .legend {
@@ -58,7 +62,10 @@
   }
 
   /* A component given a colour takes it as its line's: `--s-line`, and `--s-on-line` for text on it. */
-  .lined { --s-line: var(--s-accent); --s-on-line: var(--s-on-accent); }
+  .lined {
+    --s-line: var(--s-accent);
+    --s-on-line: var(--s-on-accent);
+  }
 
   /*
    * The actions of a surface, at its foot: large buttons, touching, with no
@@ -113,6 +120,8 @@
       color: var(--s-ui-on-go, var(--s-bg));
     }
 
-    &:disabled { color: var(--s-muted); }
+    &:disabled {
+      color: var(--s-muted);
+    }
   }
 }

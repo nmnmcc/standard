@@ -21,14 +21,20 @@
     }
 
     /* The head is a surface a step darker than any row; the rows are told apart by a tint on every other one. */
-    & th { background: color-mix(in oklch, var(--s-fg) 12%, transparent); }
-    & tbody tr:nth-child(even) td { background: color-mix(in oklch, var(--s-fg) 6%, transparent); }
+    & th {
+      background: color-mix(in oklch, var(--s-fg) 12%, transparent);
+    }
+    & tbody tr:nth-child(even) td {
+      background: color-mix(in oklch, var(--s-fg) 6%, transparent);
+    }
 
     & .numeric {
       text-align: end;
       font-variant-numeric: tabular-nums;
     }
 
-    & :is(th, td):last-child { padding-inline-end: calc(1.5 * var(--s-unit)); }
+    & :is(th, td):last-child {
+      padding-inline-end: calc(1.5 * var(--s-unit));
+    }
   }
 }

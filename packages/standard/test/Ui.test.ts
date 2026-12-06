@@ -7,11 +7,16 @@ import styles from "../src/ui/arrow/arrow.module.css"
 
 /** Every stylesheet of the components, by file. */
 const sheets = import.meta.glob("../src/ui/*/*.module.css", { query: "?raw", import: "default", eager: true })
-const css = Object.values(sheets).join("\n")
+// The tests read the rules as one line each, however the formatter sets them.
+const css = Object.values(sheets).join("\n").replace(/\s+/g, " ")
 
 /** The classes a stylesheet defines, by their published names. A class from another stylesheet is named through `:global`. */
 const classesOf = (sheet: string): ReadonlyArray<string> =>
-  Array.dedupe((sheet.replaceAll(/:global\([^)]*\)|@layer [^{;]*/g, "").match(/\.[a-z][\w-]*(?=[^;]*\{)/g) ?? []).map((name) => `s-ui-${name.slice(1)}`))
+  Array.dedupe(
+    (sheet.replaceAll(/:global\([^)]*\)|@layer [^{;]*/g, "").match(/\.[a-z][\w-]*(?=[^;]*\{)/g) ?? []).map(
+      (name) => `s-ui-${name.slice(1)}`
+    )
+  )
 const defined = Array.flatMap(Object.values(sheets), classesOf)
 
 const View = Schema.Literals(["departures", "journey"])
@@ -47,7 +52,10 @@ const Station = Ui.component(
           label: "View",
           value: model.view,
           onChange: (view) => Message.ChoseView({ view }),
-          items: [{ value: "departures", label: "Departures" }, { value: "journey", label: "Journey" }]
+          items: [
+            { value: "departures", label: "Departures" },
+            { value: "journey", label: "Journey" }
+          ]
         }),
         s.text("body", s.bullet({ colour: "green" }, "4"), " towards the harbour ", s.arrow("up-right")),
         s.toggle({
@@ -66,9 +74,18 @@ const Station = Ui.component(
           label: "When",
           value: "now",
           onChange: () => Message.ClosedSheet(),
-          items: [{ value: "now", label: "Now" }, { value: "later", label: "Later", disabled: true }]
+          items: [
+            { value: "now", label: "Now" },
+            { value: "later", label: "Later", disabled: true }
+          ]
         }),
-        s.tile({ label: "Line 4", value: "3", note: "minutes", colour: "green", onPress: Message.PressedRow({ index: 0 }) }),
+        s.tile({
+          label: "Line 4",
+          value: "3",
+          note: "minutes",
+          colour: "green",
+          onPress: Message.PressedRow({ index: 0 })
+        }),
         s.route({
           label: "Line 4",
           colour: "green",
@@ -87,10 +104,33 @@ const Station = Ui.component(
         }),
         s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
         s.tile({ label: "Depot", image: { src: "depot.svg", alt: "The depot from the street" }, href: "#/depot" }),
-        s.card({ actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] }, s.text("body", "To pay")),
-        s.list({ marker: "none", ruled: true }, s.item({ actions: [{ label: "Cancel", onPress: Message.PressedRow({ index: 4 }) }] }, s.text("body", "A viewing"))),
-        s.tile({ label: "Yard", colour: "red", href: "#/yard", actions: [{ label: "Remove", icon: "delete", onPress: Message.PressedRow({ index: 1 }) }, { label: "Share", primary: true, onPress: Message.PressedRow({ index: 2 }) }] }),
-        s.check({ name: "consent", label: "You may write to me", checked: false, onChange: (on) => Message.SwitchedStepFree({ on }), error: "We need this to answer." }),
+        s.card(
+          { actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] },
+          s.text("body", "To pay")
+        ),
+        s.list(
+          { marker: "none", ruled: true },
+          s.item(
+            { actions: [{ label: "Cancel", onPress: Message.PressedRow({ index: 4 }) }] },
+            s.text("body", "A viewing")
+          )
+        ),
+        s.tile({
+          label: "Yard",
+          colour: "red",
+          href: "#/yard",
+          actions: [
+            { label: "Remove", icon: "delete", onPress: Message.PressedRow({ index: 1 }) },
+            { label: "Share", primary: true, onPress: Message.PressedRow({ index: 2 }) }
+          ]
+        }),
+        s.check({
+          name: "consent",
+          label: "You may write to me",
+          checked: false,
+          onChange: (on) => Message.SwitchedStepFree({ on }),
+          error: "We need this to answer."
+        }),
         s.board({
           label: "Payments",
           dense: true,
@@ -98,15 +138,43 @@ const Station = Ui.component(
           rows: [{ cells: ["Rent", "Housing", "1’640.00"] }]
         }),
         s.progress({ label: "Saved", value: 0.4, colour: "orange" }),
-        s.facts({ beside: true }, { name: "From", value: "Everyday" }, false, { name: "Amount", value: s.em("strong", "CHF 120.50") }),
-        s.select({ name: "to", label: "To", value: "", onChange: () => Message.ClosedSheet(), error: "Choose who to pay.", options: [{ value: "", label: "Choose" }] }),
-        s.field({ name: "amount", label: "Amount", value: "", onInput: () => Message.ClosedSheet(), inputMode: "decimal", autoComplete: "off", autoFocus: true }),
+        s.facts({ beside: true }, { name: "From", value: "Everyday" }, false, {
+          name: "Amount",
+          value: s.em("strong", "CHF 120.50")
+        }),
+        s.select({
+          name: "to",
+          label: "To",
+          value: "",
+          onChange: () => Message.ClosedSheet(),
+          error: "Choose who to pay.",
+          options: [{ value: "", label: "Choose" }]
+        }),
+        s.field({
+          name: "amount",
+          label: "Amount",
+          value: "",
+          onInput: () => Message.ClosedSheet(),
+          inputMode: "decimal",
+          autoComplete: "off",
+          autoFocus: true
+        }),
         s.notice(
-          { title: "No service on Sunday", level: "caution", dismiss: { label: "Dismiss", onPress: Message.ClosedSheet() }, actions: [{ label: "Other ways there", onPress: Message.ClosedSheet() }] },
+          {
+            title: "No service on Sunday",
+            level: "caution",
+            dismiss: { label: "Dismiss", onPress: Message.ClosedSheet() },
+            actions: [{ label: "Other ways there", onPress: Message.ClosedSheet() }]
+          },
           s.text("body", "Engineering works between Market and Harbour.")
         ),
         s.sheet(
-          { open: model.open, title: "Line 4", close: { label: "Close", onPress: Message.ClosedSheet() }, actions: [{ label: "Save", primary: true }] },
+          {
+            open: model.open,
+            title: "Line 4",
+            close: { label: "Close", onPress: Message.ClosedSheet() },
+            actions: [{ label: "Save", primary: true }]
+          },
           s.text("body", "Every six minutes.")
         )
       )
@@ -116,107 +184,195 @@ const Station = Ui.component(
 const render = HtmlServer.renderToHtml(Station, {})
 
 const attributes = (html: string, name: string) =>
-  pipe(html.matchAll(new RegExp(` ${name}="([^"]*)"`, "g")), Array.fromIterable, Array.flatMap((match) => Array.fromNullishOr(match[1])))
+  pipe(
+    html.matchAll(new RegExp(` ${name}="([^"]*)"`, "g")),
+    Array.fromIterable,
+    Array.flatMap((match) => Array.fromNullishOr(match[1]))
+  )
 
 describe("Ui", () => {
   it.effect("renders without failures", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const rendered = yield* render
       assert.deepStrictEqual(rendered.failures, [])
-    }))
+    })
+  )
 
   it.effect("builds a choice of one among several from native radio buttons that share a name", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* render
       assert.include(html, `class="s-ui-tabs" role="radiogroup" aria-label="View"`)
-      assert.match(html, /<label class="s-ui-control s-ui-tab"><input class="s-ui-native" type="radio" name="[^"]+" value="departures" checked/)
+      assert.match(
+        html,
+        /<label class="s-ui-control s-ui-tab"><input class="s-ui-native" type="radio" name="[^"]+" value="departures" checked/
+      )
       assert.match(html, /value="later" disabled/)
-      const names = pipe(html.matchAll(/type="radio" name="([^"]+)"/g), Array.fromIterable, Array.flatMap((m) => Array.fromNullishOr(m[1])), Array.dedupe)
+      const names = pipe(
+        html.matchAll(/type="radio" name="([^"]+)"/g),
+        Array.fromIterable,
+        Array.flatMap((m) => Array.fromNullishOr(m[1])),
+        Array.dedupe
+      )
       assert.strictEqual(names.length, 2)
-    }))
+    })
+  )
 
   it.effect("says what each control is and the state it is in", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* render
       assert.include(html, `role="switch" aria-checked="true"`)
       assert.include(html, `class="s-ui-stop s-ui-state-passed"`)
       assert.include(html, `class="s-ui-stop s-ui-state-current" aria-current="step"`)
       assert.include(html, `role="alert"`)
       assert.include(html, `class="s-ui-arrow s-ui-dir-up-right" aria-hidden="true"`)
-      assert.include(html, `<tr class="s-ui-control s-ui-board-row"><td><button type="button"><span class="s-ui-bullet s-accent-green s-ui-lined">4</span></button></td>`)
-      assert.match(html, /<dialog class="s-ui-modal s-ui-sheet" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/)
-    }))
+      assert.include(
+        html,
+        `<tr class="s-ui-control s-ui-board-row"><td><button type="button"><span class="s-ui-bullet s-accent-green s-ui-lined">4</span></button></td>`
+      )
+      assert.match(
+        html,
+        /<dialog class="s-ui-modal s-ui-sheet" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
+      )
+    })
+  )
 
-  it.effect("has what a product needs: a tile that is a link, a dense board, facts, and fields that say what is wrong", () =>
-    Effect.gen(function*() {
-      const { html } = yield* render
-      // A tile that leads somewhere is a link, and a long figure in it is set a step smaller.
-      assert.include(html, `<a class="s-ui-control s-ui-tile" href="#/lines/4"><span class="s-ui-tile-value s-ui-tile-long">`)
-      assert.include(html, `<span class="s-ui-tile-value">3</span>`)
-      // A column that can be done without is left out of a narrow page.
-      assert.include(html, `<div class="s-ui-board s-ui-board-dense">`)
-      assert.include(html, `<td class="s-ui-board-wide">Housing</td><td class="s-ui-numeric">1’640.00</td>`)
-      assert.match(css, /@container s-page \(inline-size < 48rem\) \{\s*\.board \.board-wide \{ display: none; \}/)
-      assert.include(html, `<progress class="s-ui-progress s-accent-orange s-ui-lined" aria-label="Saved" max="1" value="0.4">`)
-      // Facts are a description list, and a hole among them is no fact.
-      assert.include(html, `<dl class="s-facts s-beside"><div><dt>From</dt><dd>Everyday</dd></div><div><dt>Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`)
-      assert.include(html, `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`)
-      // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
-      assert.include(html, `<div class="s-ui-tile-set s-accent-red s-ui-lined"><a class="s-ui-control s-ui-tile" href="#/yard"><span class="s-ui-tile-label">Yard</span></a><div class="s-ui-actions s-ui-tile-actions"><button class="s-ui-control s-ui-action" type="button">`)
-      assert.include(html, `Remove</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Share</button></div></div>`)
-      // A card and a row of a list take the same actions, from the same code: across the card's foot, and at the end of the row.
-      assert.include(html, `<div class="s-ui-card"><p class="s-text s-role-body">To pay</p><div class="s-ui-actions s-ui-card-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Pay</button></div></div>`)
-      assert.include(html, `<li><div class="s-ui-item"><div class="s-ui-item-body"><p class="s-text s-role-body">A viewing</p></div><div class="s-ui-actions s-ui-item-actions"><button class="s-ui-control s-ui-action" type="button">Cancel</button></div></div></li>`)
-      assert.include(css, ".item { grid-template-columns: minmax(0, 1fr) auto; }")
-      // How wide they are is a rule, not whatever is left: the whole foot of a column, and 16rem each at the end of anything wider.
-      assert.include(css, "grid-auto-columns: minmax(0, min(100%, max(16rem, (36rem - 100%) * 9999)));")
-      // A notice and a sheet take them too. The button that dismisses a notice is one of them, at its end; an action with nothing to send submits the form it is in.
-      assert.include(html, `<div class="s-ui-actions s-ui-notice-dismiss"><button class="s-ui-control s-ui-action" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Dismiss</button></div><div class="s-ui-actions s-ui-notice-actions"><button class="s-ui-control s-ui-action" type="button">Other ways there</button></div></div>`)
-      assert.include(html, `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></dialog>`)
-      // A check says what is wrong under it, and what is wrong is red whatever the accent is.
-      assert.match(html, /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error" id="\1" role="alert">We need this to answer.<\/p><\/div>/)
-      assert.match(css, /\.check-error \{[^}]*color: var\(--s-wrong\);/)
-      // Among options, tabs and pages only what can't be chosen is muted: what is merely not chosen is in the text's colour.
-      assert.match(css, /\.option \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
-      assert.match(css, /\.tab \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:checked\) \{[^}]*\}\s*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
-      assert.match(css, /\.page-item \{[^}]*color: var\(--s-fg\);[^}]*&\[aria-current="page"\] \{[^}]*\}\s*&:disabled \{ color: var\(--s-muted\); \}/)
-      // A select says what is wrong the way a field does.
-      assert.match(html, /<select id="([^"]+)" name="to" aria-invalid="true" aria-describedby="\1-error">/)
-      assert.match(html, /name="amount" type="text" inputmode="decimal" autocomplete="off" autofocus(="")?[ >]/)
-    }))
+  it.effect(
+    "has what a product needs: a tile that is a link, a dense board, facts, and fields that say what is wrong",
+    () =>
+      Effect.gen(function* () {
+        const { html } = yield* render
+        // A tile that leads somewhere is a link, and a long figure in it is set a step smaller.
+        assert.include(
+          html,
+          `<a class="s-ui-control s-ui-tile" href="#/lines/4"><span class="s-ui-tile-value s-ui-tile-long">`
+        )
+        assert.include(html, `<span class="s-ui-tile-value">3</span>`)
+        // A column that can be done without is left out of a narrow page.
+        assert.include(html, `<div class="s-ui-board s-ui-board-dense">`)
+        assert.include(html, `<td class="s-ui-board-wide">Housing</td><td class="s-ui-numeric">1’640.00</td>`)
+        assert.match(css, /@container s-page \(inline-size < 48rem\) \{\s*\.board \.board-wide \{ display: none; \}/)
+        assert.include(
+          html,
+          `<progress class="s-ui-progress s-accent-orange s-ui-lined" aria-label="Saved" max="1" value="0.4">`
+        )
+        // Facts are a description list, and a hole among them is no fact.
+        assert.include(
+          html,
+          `<dl class="s-facts s-beside"><div><dt>From</dt><dd>Everyday</dd></div><div><dt>Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`
+        )
+        assert.include(
+          html,
+          `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`
+        )
+        // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
+        assert.include(
+          html,
+          `<div class="s-ui-tile-set s-accent-red s-ui-lined"><a class="s-ui-control s-ui-tile" href="#/yard"><span class="s-ui-tile-label">Yard</span></a><div class="s-ui-actions s-ui-tile-actions"><button class="s-ui-control s-ui-action" type="button">`
+        )
+        assert.include(
+          html,
+          `Remove</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Share</button></div></div>`
+        )
+        // A card and a row of a list take the same actions, from the same code: across the card's foot, and at the end of the row.
+        assert.include(
+          html,
+          `<div class="s-ui-card"><p class="s-text s-role-body">To pay</p><div class="s-ui-actions s-ui-card-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Pay</button></div></div>`
+        )
+        assert.include(
+          html,
+          `<li><div class="s-ui-item"><div class="s-ui-item-body"><p class="s-text s-role-body">A viewing</p></div><div class="s-ui-actions s-ui-item-actions"><button class="s-ui-control s-ui-action" type="button">Cancel</button></div></div></li>`
+        )
+        assert.include(css, ".item { grid-template-columns: minmax(0, 1fr) auto; }")
+        // How wide they are is a rule, not whatever is left: the whole foot of a column, and 16rem each at the end of anything wider.
+        assert.include(css, "grid-auto-columns: minmax(0, min(100%, max(16rem, (36rem - 100%) * 9999)));")
+        // A notice and a sheet take them too. The button that dismisses a notice is one of them, at its end; an action with nothing to send submits the form it is in.
+        assert.include(
+          html,
+          `<div class="s-ui-actions s-ui-notice-dismiss"><button class="s-ui-control s-ui-action" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Dismiss</button></div><div class="s-ui-actions s-ui-notice-actions"><button class="s-ui-control s-ui-action" type="button">Other ways there</button></div></div>`
+        )
+        assert.include(
+          html,
+          `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></dialog>`
+        )
+        // A check says what is wrong under it, and what is wrong is red whatever the accent is.
+        assert.match(
+          html,
+          /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error" id="\1" role="alert">We need this to answer.<\/p><\/div>/
+        )
+        assert.match(css, /\.check-error \{[^}]*color: var\(--s-wrong\);/)
+        // Among options, tabs and pages only what can't be chosen is muted: what is merely not chosen is in the text's colour.
+        assert.match(css, /\.option \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
+        assert.match(
+          css,
+          /\.tab \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:checked\) \{[^}]*\}\s*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/
+        )
+        assert.match(
+          css,
+          /\.page-item \{[^}]*color: var\(--s-fg\);[^}]*&\[aria-current="page"\] \{[^}]*\}\s*&:disabled \{ color: var\(--s-muted\); \}/
+        )
+        // A select says what is wrong the way a field does.
+        assert.match(html, /<select id="([^"]+)" name="to" aria-invalid="true" aria-describedby="\1-error">/)
+        assert.match(html, /name="amount" type="text" inputmode="decimal" autocomplete="off" autofocus(="")?[ >]/)
+      })
+  )
 
   it.effect("counts a few of a thing with a stepper, and lets no tint stand on another", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
       // Two buttons and the number between them. At the least it can be, the button that takes one off is disabled.
-      assert.include(html, `<div class="s-ui-stepper" role="group" aria-label="How many: Flat white"><button class="s-ui-control s-ui-step" type="button" aria-label="One less" disabled><span class="s-icon s-icon-remove" aria-hidden="true"></span></button><output class="s-ui-stepper-value" aria-live="polite">1</output><button class="s-ui-control s-ui-step" type="button" aria-label="One more"><span class="s-icon s-icon-add" aria-hidden="true"></span></button></div>`)
+      assert.include(
+        html,
+        `<div class="s-ui-stepper" role="group" aria-label="How many: Flat white"><button class="s-ui-control s-ui-step" type="button" aria-label="One less" disabled><span class="s-icon s-icon-remove" aria-hidden="true"></span></button><output class="s-ui-stepper-value" aria-live="polite">1</output><button class="s-ui-control s-ui-step" type="button" aria-label="One more"><span class="s-icon s-icon-add" aria-hidden="true"></span></button></div>`
+      )
       assert.match(css, /\.step \{[^}]*color: var\(--s-fg\);[^}]*&:disabled \{ color: var\(--s-muted\); \}/)
       // A ruled list in a card is cut out of it, so muted text in it keeps its contrast.
-      assert.match(css, /&:not\(\[class\*="tone-"\], :global\(\.s-ui-lined\)\) :global\(\.s-ruled\) > li \{ background: var\(--s-bg\); \}/)
-    }))
+      assert.match(
+        css,
+        /&:not\(\[class\*="tone-"\], :global\(\.s-ui-lined\)\) :global\(\.s-ruled\) > li \{ background: var\(--s-bg\); \}/
+      )
+    })
+  )
 
   it.effect("puts a pictogram beside the word, never in its place", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* render
       // A notice says how urgent it is, and the button that closes it says so twice.
-      assert.include(html, `<p class="s-ui-notice-title"><span class="s-icon s-icon-warning s-leads" aria-hidden="true"></span> No service on Sunday</p>`)
-      assert.include(html, `<button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Close</button>`)
-    }))
+      assert.include(
+        html,
+        `<p class="s-ui-notice-title"><span class="s-icon s-icon-warning s-leads" aria-hidden="true"></span> No service on Sunday</p>`
+      )
+      assert.include(
+        html,
+        `<button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Close</button>`
+      )
+    })
+  )
 
   it("defines each class in one stylesheet, its component's own", () => {
-    assert.deepStrictEqual(Array.filter(defined, (name, index) => defined.indexOf(name) !== index), [])
+    assert.deepStrictEqual(
+      Array.filter(defined, (name, index) => defined.indexOf(name) !== index),
+      []
+    )
   })
 
   it.effect("writes no inline style, and only classes from the two stylesheets", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* render
       assert.deepStrictEqual(attributes(html, "style"), [])
-      const used = pipe(attributes(html, "class"), Array.flatMap((list) => list.split(" ")), Array.dedupe)
+      const used = pipe(
+        attributes(html, "class"),
+        Array.flatMap((list) => list.split(" ")),
+        Array.dedupe
+      )
       const own = Array.filter(used, (name) => name.startsWith("s-ui-"))
       assert.isAbove(own.length, 25)
       assert.deepStrictEqual(Array.difference(own, defined), [])
-      assert.deepStrictEqual(Array.filter(used, (name) => !name.startsWith("s-")), [])
-    }))
+      assert.deepStrictEqual(
+        Array.filter(used, (name) => !name.startsWith("s-")),
+        []
+      )
+    })
+  )
 
   it("keeps the stylesheet as free of ornament and of centred text as the language's", () => {
     for (const banned of ["gradient(", "shadow", "text-align: center", "text-align: justify", "filter:"]) {
@@ -228,67 +384,113 @@ describe("Ui", () => {
   })
 
   it.effect("says where you came from, where you are and where you can go", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
       assert.deepStrictEqual(failures, [])
       // where from: every step a link back, the last one the page itself
-      assert.match(html, /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span aria-current="page">Line 4<\/span>/)
+      assert.match(
+        html,
+        /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span aria-current="page">Line 4<\/span>/
+      )
       // where: one current place in the navigator
-      assert.strictEqual((html.match(/class="s-ui-control s-ui-nav-place" href="[^"]+" aria-current="page"/g) ?? []).length, 1)
+      assert.strictEqual(
+        (html.match(/class="s-ui-control s-ui-nav-place" href="[^"]+" aria-current="page"/g) ?? []).length,
+        1
+      )
       // where to: the previous and next places by name, each with an arrow pointing its way
-      assert.match(html, /rel="prev"><span class="s-ui-legend">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/)
+      assert.match(
+        html,
+        /rel="prev"><span class="s-ui-legend">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
+      )
       assert.match(html, /rel="next">.*s-ui-dir-right.*Oper/)
-    }))
+    })
+  )
 
-  it.effect("guides you around the page with a two-layer navigator: a bar of groups, and a pane with the places of one", () =>
-    Effect.gen(function*() {
-      const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
-      assert.deepStrictEqual(failures, [])
-      // Until it is opened it is closed: only the bar. At the side, unless told otherwise.
-      assert.match(html, /<div class="s-ui-shell s-ui-place-side"><nav class="s-ui-navigator" aria-label="Lines">/)
-      assert.match(html, /<div class="s-ui-nav-bar"><button class="s-ui-control s-ui-nav-fold" type="button" aria-label="Contents" aria-controls="([^"]+)" aria-expanded="false">/)
-      // A group: a pictogram and its name, pressed for the one that is shown. Once in the bar of a wide window, once among the tabs along the bottom.
-      const cell = (look: string, pressed: boolean, icon: string, name: string) =>
-        `<button class="s-ui-control s-ui-nav-cell${look}" type="button" aria-controls="[^"]+" aria-pressed="${pressed}"><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></button>`
-      const groups = cell(" s-accent-green s-ui-lined", false, "map", "Lines") + cell("", true, "description", "Fares")
-      assert.match(html, new RegExp(`aria-expanded="false"><span class="s-icon s-icon-menu" aria-hidden="true"></span></button>${groups}</div><div class="s-ui-nav-tabs">${groups}</div>`))
-      // The pane: every group's list, the ones not shown placed above or below, and the block under the current place.
-      assert.match(html, /<div class="s-ui-nav-list s-ui-is-before s-accent-green s-ui-lined"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/)
-      // The block is every name again, with the row it is on; the names under it stay links.
-      assert.include(html, `<div class="s-ui-nav-here" aria-hidden="true" data-at="1"><div class="s-ui-nav-lit">Ring</div><div class="s-ui-nav-lit">Hafen</div></div>`)
-      assert.match(html, /<div class="s-ui-nav-list"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Fares">/)
-      // A group is named once: in the bar, and not again over its places.
-      assert.notInclude(html, "nav-title")
-      // The page comes after it, in a container of its own.
-      assert.match(html, /<\/nav><div class="s-ui-shell-body"><main/)
-      // Along the top, and open: the Model says. There it hangs over the page, and counts as a sheet.
-      const sheet = yield* HtmlServer.renderToHtml(Beside, {})
-      assert.match(sheet.html, /<div class="s-ui-shell s-ui-place-top s-ui-mode-sheet s-ui-state-open"><nav class="s-ui-navigator s-tone-accent"/)
-      // With a brand, the button that opens it is the app's mark and name, instead of the three bars.
-      assert.match(sheet.html, /<button class="s-ui-control s-ui-nav-fold s-ui-nav-brand" type="button" aria-label="Menu" aria-controls="[^"]+" aria-expanded="true"><span class="s-ui-nav-mark s-accent-blue s-ui-lined" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/button>/)
-      assert.notInclude(sheet.html, "s-icon-menu")
-      // A rule separates the mark from the groups. Among the tabs along the bottom there is neither.
-      assert.match(sheet.html, /<\/span><\/button><div class="s-ui-nav-rule" aria-hidden="true"><\/div><\/div><div class="s-ui-nav-tabs">/)
-      assert.notMatch(sheet.html, /<div class="s-ui-nav-tabs">(?:(?!<\/div>).)*nav-(?:rule|mark)/)
-      // Along the bottom is the stylesheet's default until a wide window is told otherwise, and there it is always a sheet.
-      const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
-      assert.match(foot.html, /<div class="s-ui-shell s-ui-mode-sheet"><nav class="s-ui-navigator"/)
-      assert.notInclude(css, ".place-bottom")
-      // The arrow that goes back points the way the window will move: here up the page, a quarter turn from how it is drawn. In step with the window.
-      assert.include(foot.html, `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span aria-hidden="true" class="s-icon s-icon-arrow-back s-ui-nav-way s-ui-turn-90"></span></button>`)
-      assert.match(css, /\.nav-way \{\s+transition: rotate var\(--s-travel\) var\(--s-glide\);/)
-      assert.include(css, "&.turn--135 { rotate: -135deg; }")
-      // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
-      assert.include(css, "view-transition-name: s-ui-navigator-back;")
-      assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
-      // The page moves as far as the pane comes in, in the time the pane takes: at the side and along the bottom.
-      assert.include(css, "&.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }")
-      // Along the top the pane moves nothing: it hangs under the group shown, and is drawn down out of the bar.
-      assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
-      assert.include(css, "&.state-open .nav-pane { clip-path: inset(0); }")
-      assert.include(css, ".shell.state-open > .shell-body { translate: 0 calc(-1 * var(--s-ui-drawer)); }")
-      assert.include(css, "translate var(--s-travel) var(--s-glide),\n      visibility var(--s-travel);")
-    }))
+  it.effect(
+    "guides you around the page with a two-layer navigator: a bar of groups, and a pane with the places of one",
+    () =>
+      Effect.gen(function* () {
+        const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
+        assert.deepStrictEqual(failures, [])
+        // Until it is opened it is closed: only the bar. At the side, unless told otherwise.
+        assert.match(html, /<div class="s-ui-shell s-ui-place-side"><nav class="s-ui-navigator" aria-label="Lines">/)
+        assert.match(
+          html,
+          /<div class="s-ui-nav-bar"><button class="s-ui-control s-ui-nav-fold" type="button" aria-label="Contents" aria-controls="([^"]+)" aria-expanded="false">/
+        )
+        // A group: a pictogram and its name, pressed for the one that is shown. Once in the bar of a wide window, once among the tabs along the bottom.
+        const cell = (look: string, pressed: boolean, icon: string, name: string) =>
+          `<button class="s-ui-control s-ui-nav-cell${look}" type="button" aria-controls="[^"]+" aria-pressed="${pressed}"><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></button>`
+        const groups =
+          cell(" s-accent-green s-ui-lined", false, "map", "Lines") + cell("", true, "description", "Fares")
+        assert.match(
+          html,
+          new RegExp(
+            `aria-expanded="false"><span class="s-icon s-icon-menu" aria-hidden="true"></span></button>${groups}</div><div class="s-ui-nav-tabs">${groups}</div>`
+          )
+        )
+        // The pane: every group's list, the ones not shown placed above or below, and the block under the current place.
+        assert.match(
+          html,
+          /<div class="s-ui-nav-list s-ui-is-before s-accent-green s-ui-lined"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/
+        )
+        // The block is every name again, with the row it is on; the names under it stay links.
+        assert.include(
+          html,
+          `<div class="s-ui-nav-here" aria-hidden="true" data-at="1"><div class="s-ui-nav-lit">Ring</div><div class="s-ui-nav-lit">Hafen</div></div>`
+        )
+        assert.match(
+          html,
+          /<div class="s-ui-nav-list"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Fares">/
+        )
+        // A group is named once: in the bar, and not again over its places.
+        assert.notInclude(html, "nav-title")
+        // The page comes after it, in a container of its own.
+        assert.match(html, /<\/nav><div class="s-ui-shell-body"><main/)
+        // Along the top, and open: the Model says. There it hangs over the page, and counts as a sheet.
+        const sheet = yield* HtmlServer.renderToHtml(Beside, {})
+        assert.match(
+          sheet.html,
+          /<div class="s-ui-shell s-ui-place-top s-ui-mode-sheet s-ui-state-open"><nav class="s-ui-navigator s-tone-accent"/
+        )
+        // With a brand, the button that opens it is the app's mark and name, instead of the three bars.
+        assert.match(
+          sheet.html,
+          /<button class="s-ui-control s-ui-nav-fold s-ui-nav-brand" type="button" aria-label="Menu" aria-controls="[^"]+" aria-expanded="true"><span class="s-ui-nav-mark s-accent-blue s-ui-lined" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/button>/
+        )
+        assert.notInclude(sheet.html, "s-icon-menu")
+        // A rule separates the mark from the groups. Among the tabs along the bottom there is neither.
+        assert.match(
+          sheet.html,
+          /<\/span><\/button><div class="s-ui-nav-rule" aria-hidden="true"><\/div><\/div><div class="s-ui-nav-tabs">/
+        )
+        assert.notMatch(sheet.html, /<div class="s-ui-nav-tabs">(?:(?!<\/div>).)*nav-(?:rule|mark)/)
+        // Along the bottom is the stylesheet's default until a wide window is told otherwise, and there it is always a sheet.
+        const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
+        assert.match(foot.html, /<div class="s-ui-shell s-ui-mode-sheet"><nav class="s-ui-navigator"/)
+        assert.notInclude(css, ".place-bottom")
+        // The arrow that goes back points the way the window will move: here up the page, a quarter turn from how it is drawn. In step with the window.
+        assert.include(
+          foot.html,
+          `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span aria-hidden="true" class="s-icon s-icon-arrow-back s-ui-nav-way s-ui-turn-90"></span></button>`
+        )
+        assert.match(css, /\.nav-way \{\s+transition: rotate var\(--s-travel\) var\(--s-glide\);/)
+        assert.include(css, "&.turn--135 { rotate: -135deg; }")
+        // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
+        assert.include(css, "view-transition-name: s-ui-navigator-back;")
+        assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
+        // The page moves as far as the pane comes in, in the time the pane takes: at the side and along the bottom.
+        assert.include(
+          css,
+          "&.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }"
+        )
+        // Along the top the pane moves nothing: it hangs under the group shown, and is drawn down out of the bar.
+        assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
+        assert.include(css, "&.state-open .nav-pane { clip-path: inset(0); }")
+        assert.include(css, ".shell.state-open > .shell-body { translate: 0 calc(-1 * var(--s-ui-drawer)); }")
+        assert.include(css, "translate var(--s-travel) var(--s-glide), visibility var(--s-travel);")
+      })
+  )
 
   it("marks what is selected or current with a block of colour, never a line under or beside it", () => {
     assert.notInclude(css, "underline")
@@ -296,36 +498,56 @@ describe("Ui", () => {
     assert.deepStrictEqual(css.match(/border-(?:block|inline)-(?:start|end)[^;]*;/g) ?? [], [])
     // And nothing at rest is drawn as an outline: what was a frame is a block, a step from the ground.
     assert.notInclude(css, "border-width")
-    assert.include(css, "&[aria-current=\"page\"] {\n      background: var(--s-on-line);")
+    assert.include(css, '&[aria-current="page"] { background: var(--s-on-line);')
   })
 
   it.effect("puts a sheet on the side where a page starts, when asked", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { failures, html } = yield* HtmlServer.renderToHtml(Beside, {})
       assert.deepStrictEqual(failures, [])
-      assert.match(html, /<dialog class="s-ui-modal s-ui-sheet s-ui-side-start" aria-labelledby="[^"]+" closedby="any">/)
+      assert.match(
+        html,
+        /<dialog class="s-ui-modal s-ui-sheet s-ui-side-start" aria-labelledby="[^"]+" closedby="any">/
+      )
       // The page slides one way exactly as far as the sheet comes the other, on either side.
-      assert.include(css, ":global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: min(28rem, 100vi) 0; }")
-    }))
+      assert.include(
+        css,
+        ":global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: min(28rem, 100vi) 0; }"
+      )
+    })
+  )
 
   it.effect("builds what opens from native elements that close and return focus by themselves", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
-      assert.match(html, /<button class="s-button s-kind-secondary s-ui-trigger" type="button" popovertarget="([^"]+)" aria-haspopup="menu">.*<div class="s-ui-popover" id="\1" popover="auto" role="menu">/)
+      assert.match(
+        html,
+        /<button class="s-button s-kind-secondary s-ui-trigger" type="button" popovertarget="([^"]+)" aria-haspopup="menu">.*<div class="s-ui-popover" id="\1" popover="auto" role="menu">/
+      )
       assert.match(html, /role="menuitem" popovertarget="[^"]+" popovertargetaction="hide"/)
       assert.match(html, /<details class="s-ui-disclosure" name="faq" open(="")?>/)
-      assert.match(html, /<dialog class="s-ui-modal s-ui-dialog" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest">/)
+      assert.match(
+        html,
+        /<dialog class="s-ui-modal s-ui-dialog" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest">/
+      )
       // Its answers: two large buttons along its bottom, the one that goes ahead last.
-      assert.include(html, `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></dialog>`)
+      assert.include(
+        html,
+        `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></dialog>`
+      )
       // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
       assert.include(css, ".dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }")
       assert.include(css, "--s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);")
       assert.include(html, `<progress class="s-ui-progress" aria-label="Loading" max="1" value="0.5">`)
-      assert.match(html, /<input class="s-ui-slider" id="[^"]+" name="walk" type="range" min="0" max="30" step="5" value="10"/)
+      assert.match(
+        html,
+        /<input class="s-ui-slider" id="[^"]+" name="walk" type="range" min="0" max="30" step="5" value="10"/
+      )
       assert.match(html, /aria-current="page"[^>]*>2<\/button>/)
       assert.include(html, `>…</li>`)
       assert.include(html, `role="img" aria-label="Josef Müller">JM</span>`)
-    }))
+    })
+  )
 
   it("moves things and fades nothing, and respects reduced motion", () => {
     const timed = css.match(/(?:transition|animation):[^;]+;/g) ?? []
@@ -343,25 +565,35 @@ describe("Ui", () => {
     // In a change of page the navigator and the toasts are not part of what moves.
     assert.include(css, "view-transition-name: s-ui-navigator;")
     assert.include(css, "view-transition-name: s-ui-toasts;")
-        // The block that marks the current place is a window that moves over the names, in the page's time and on its easing curve.
-    assert.match(css, /\.nav-here \{[^}]*clip-path: inset\([^;]+;\s+transition: clip-path var\(--s-travel\) var\(--s-glide\);/)
+    // The block that marks the current place is a window that moves over the names, in the page's time and on its easing curve.
+    assert.match(
+      css,
+      /\.nav-here \{[^}]*clip-path: inset\([^;]+;\s+transition: clip-path var\(--s-travel\) var\(--s-glide\);/
+    )
     assert.notInclude(css, "s-ui-here")
     // A sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
     assert.include(css, "inline-size: min(28rem, 100vi);")
-    assert.include(css, ":global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: calc(-1 * min(28rem, 100vi)) 0; }")
+    assert.include(
+      css,
+      ":global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
+    )
     // Behind a sheet there is no backdrop: the page has moved aside. Behind a dialog the page steps back under a backdrop of its own ground, light or dark.
     assert.include(css, "&::backdrop { background: transparent; }")
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }")
   })
 
   it.effect("rolls a readout through a reel of glyphs, and says its value as text", () =>
-    Effect.gen(function*() {
+    Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Beside, {})
-      assert.match(html, /<span class="s-ui-flap" role="img" aria-label="c 07"><span class="s-ui-flap-cell s-ui-g-13" aria-hidden="true"><span class="s-ui-flap-reel">/)
+      assert.match(
+        html,
+        /<span class="s-ui-flap" role="img" aria-label="c 07"><span class="s-ui-flap-cell s-ui-g-13" aria-hidden="true"><span class="s-ui-flap-reel">/
+      )
       assert.include(html, `class="s-ui-flap-cell s-ui-g-0"`)
       assert.include(html, `class="s-ui-flap-cell s-ui-g-8"`)
       assert.strictEqual((html.match(/s-ui-flap-cell/g) ?? []).length, 4)
-    }))
+    })
+  )
 
   it("changes nothing on hover, and sizes every control for a finger", () => {
     // Nothing has a hover state.
@@ -386,7 +618,18 @@ const Beside = Ui.component(
     s.page(
       {},
       s.navigator(
-        { label: "Menu", brand: { name: "App", colour: "blue" }, place: "top", open: true, mode: "sheet", tone: "accent", shown: 0, onShow: () => "Closed", toggle: { label: "Menu", onToggle: () => "Closed" }, groups: [] },
+        {
+          label: "Menu",
+          brand: { name: "App", colour: "blue" },
+          place: "top",
+          open: true,
+          mode: "sheet",
+          tone: "accent",
+          shown: 0,
+          onShow: () => "Closed",
+          toggle: { label: "Menu", onToggle: () => "Closed" },
+          groups: []
+        },
         s.section({ as: "main" }, s.text("body", s.flap("c 07")))
       ),
       s.sheet(
@@ -405,7 +648,15 @@ const Underfoot = Ui.component(
     s.page(
       {},
       s.navigator(
-        { label: "Menu", back: { label: "Back", onPress: "Pressed", travel: ["up"] }, place: "bottom", shown: 0, onShow: () => "Pressed", toggle: { label: "Menu", onToggle: () => "Pressed" }, groups: [] },
+        {
+          label: "Menu",
+          back: { label: "Back", onPress: "Pressed", travel: ["up"] },
+          place: "bottom",
+          shown: 0,
+          onShow: () => "Pressed",
+          toggle: { label: "Menu", onToggle: () => "Pressed" },
+          groups: []
+        },
         s.section({ as: "main" }, s.text("body", "Over the tabs."))
       )
     )
@@ -426,37 +677,85 @@ const Wayfinding = Ui.component(
           onShow: () => "Pressed",
           toggle: { label: "Contents", onToggle: () => "Pressed" },
           groups: [
-            { label: "Lines", icon: "map", colour: "green", links: [{ label: "Ring", href: "/2" }, { label: "Hafen", href: "/4", current: true }] },
-            { label: "Fares", icon: "description", links: [{ label: "Single", href: "/single" }, { label: "Day", href: "/day" }] }
+            {
+              label: "Lines",
+              icon: "map",
+              colour: "green",
+              links: [
+                { label: "Ring", href: "/2" },
+                { label: "Hafen", href: "/4", current: true }
+              ]
+            },
+            {
+              label: "Fares",
+              icon: "description",
+              links: [
+                { label: "Single", href: "/single" },
+                { label: "Day", href: "/day" }
+              ]
+            }
           ]
         },
-      s.section(
-        { as: "main" },
-        s.trail({ label: "You are here", steps: [{ label: "Network", href: "/" }], here: "Line 4" }),
-        s.pager({
-          label: "Stops",
-          previous: { label: "Previous", title: "Bahnhof", href: "/a" },
-          next: { label: "Next", title: "Oper", href: "/b" }
-        }),
-        s.pagination({ label: "Results", page, count: 9, onChange: () => "Pressed", previous: "Previous page", next: "Next page" }),
-        s.menu({ name: "ticket", label: "Ticket", items: [{ label: "Show code", onPress: "Pressed" }] }),
-        s.popover({ name: "zones", label: "About zones" }, s.text("body", "Zones.")),
-        s.disclosure({ name: "faq", title: "Bicycles?", open: true }, s.text("body", "Yes.")),
-        s.dialog({ open: false, alert: true, title: "Cancel?", close: { label: "Keep", onPress: "Pressed" }, actions: [ { label: "Keep it", onPress: "Pressed" }, { primary: true, label: "Cancel it", icon: "delete", onPress: "Pressed" } ] }),
-        s.options({ name: "ticket", label: "Ticket", value: "day", onChange: () => "Pressed", items: [{ value: "day", label: "Day" }] }),
-        s.progress({ label: "Loading", value: 0.5 }),
-        s.slider({ name: "walk", label: "Walk", value: 10, min: 0, max: 30, step: 5, onInput: () => "Pressed" }),
-        s.stepper({ label: "How many: Flat white", value: 1, min: 1, max: 9, onChange: () => "Pressed", less: "One less", more: "One more" }),
-        s.card({ colour: "green" }, s.text("body", s.avatar({ name: "Josef Müller" }), s.tag({ colour: "red" }, "Late"), s.key("Esc"))),
-        s.skeleton({ label: "Loading" }),
-        s.carousel({ label: "Lines" }, s.card({}, "A"), false, s.card({}, "B"))
-      ),
-      s.toasts({ label: "Notifications" }, s.notice({ title: "Saved" }))
+        s.section(
+          { as: "main" },
+          s.trail({ label: "You are here", steps: [{ label: "Network", href: "/" }], here: "Line 4" }),
+          s.pager({
+            label: "Stops",
+            previous: { label: "Previous", title: "Bahnhof", href: "/a" },
+            next: { label: "Next", title: "Oper", href: "/b" }
+          }),
+          s.pagination({
+            label: "Results",
+            page,
+            count: 9,
+            onChange: () => "Pressed",
+            previous: "Previous page",
+            next: "Next page"
+          }),
+          s.menu({ name: "ticket", label: "Ticket", items: [{ label: "Show code", onPress: "Pressed" }] }),
+          s.popover({ name: "zones", label: "About zones" }, s.text("body", "Zones.")),
+          s.disclosure({ name: "faq", title: "Bicycles?", open: true }, s.text("body", "Yes.")),
+          s.dialog({
+            open: false,
+            alert: true,
+            title: "Cancel?",
+            close: { label: "Keep", onPress: "Pressed" },
+            actions: [
+              { label: "Keep it", onPress: "Pressed" },
+              { primary: true, label: "Cancel it", icon: "delete", onPress: "Pressed" }
+            ]
+          }),
+          s.options({
+            name: "ticket",
+            label: "Ticket",
+            value: "day",
+            onChange: () => "Pressed",
+            items: [{ value: "day", label: "Day" }]
+          }),
+          s.progress({ label: "Loading", value: 0.5 }),
+          s.slider({ name: "walk", label: "Walk", value: 10, min: 0, max: 30, step: 5, onInput: () => "Pressed" }),
+          s.stepper({
+            label: "How many: Flat white",
+            value: 1,
+            min: 1,
+            max: 9,
+            onChange: () => "Pressed",
+            less: "One less",
+            more: "One more"
+          }),
+          s.card(
+            { colour: "green" },
+            s.text("body", s.avatar({ name: "Josef Müller" }), s.tag({ colour: "red" }, "Late"), s.key("Esc"))
+          ),
+          s.skeleton({ label: "Loading" }),
+          s.carousel({ label: "Lines" }, s.card({}, "A"), false, s.card({}, "B"))
+        ),
+        s.toasts({ label: "Notifications" }, s.notice({ title: "Saved" }))
       )
     )
 )
 
-type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
+type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 // Rows built in a `map`, with a cell that is text or a node, require nothing.
 const Mapped = Ui.component(
@@ -485,6 +784,7 @@ export const refused = (s: Ui.S<"Pressed">) => [
   s.arrow("north"),
   // @ts-expect-error a message is one of the component's
   s.tile({ label: "Go", onPress: "Other" }),
+  // prettier-ignore
   // @ts-expect-error a value is one of the items'
   s.tabs({ name: "v", label: "V", value: "c", onChange: (_: "a" | "b") => "Pressed", items: [{ value: "a", label: "A" }] }),
   // @ts-expect-error there is no class to pass

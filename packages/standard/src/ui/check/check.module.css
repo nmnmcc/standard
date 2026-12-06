@@ -29,10 +29,14 @@
       background: currentColor;
     }
 
-    :checked + &::after { inset: 0; }
+    :checked + &::after {
+      inset: 0;
+    }
   }
 
-  .box::after { transition: inset var(--s-quick) var(--s-ease); }
+  .box::after {
+    transition: inset var(--s-quick) var(--s-ease);
+  }
 
   /* What is wrong with it is said under it, in the colour that marks an error on a field. */
   .check-field {

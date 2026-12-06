@@ -26,21 +26,30 @@ export const modal = <Msg, R>(
   foot?: View.Input<Msg>
 ) => {
   const id = h.id(`s-ui-${name}-title`)
-  return h.dialog
-    .class(styles.modal, ...look)
-    .attr("role", options.alert === true ? "alertdialog" : undefined)
-    .attr("aria-labelledby", id)
-    // A question that must be answered isn't dismissed by a press outside it.
-    .attr("closedby", options.alert === true ? "closerequest" : "any")
-    .modal(options.open)
-    .on("cancel", options.close.onPress)
-    .children(
-      h.div.class(styles["modal-head"]).children(
-        h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
-        content(button(h).button({ kind: "secondary", icon: "close", onClick: options.close.onPress }, options.close.label))
-      ),
-      // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
-      h.div.class(styles["modal-body"]).children(inner(children)),
-      foot
-    )
+  return (
+    h.dialog
+      .class(styles.modal, ...look)
+      .attr("role", options.alert === true ? "alertdialog" : undefined)
+      .attr("aria-labelledby", id)
+      // A question that must be answered isn't dismissed by a press outside it.
+      .attr("closedby", options.alert === true ? "closerequest" : "any")
+      .modal(options.open)
+      .on("cancel", options.close.onPress)
+      .children(
+        h.div
+          .class(styles["modal-head"])
+          .children(
+            h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
+            content(
+              button(h).button(
+                { kind: "secondary", icon: "close", onClick: options.close.onPress },
+                options.close.label
+              )
+            )
+          ),
+        // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
+        h.div.class(styles["modal-body"]).children(inner(children)),
+        foot
+      )
+  )
 }

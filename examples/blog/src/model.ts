@@ -22,7 +22,12 @@ export const Comment = Schema.Struct({
 })
 export type Comment = typeof Comment.Type
 
-export const Draft = Schema.Struct({ title: Schema.String, summary: Schema.String, topic: Data.Topic, source: Schema.String })
+export const Draft = Schema.Struct({
+  title: Schema.String,
+  summary: Schema.String,
+  topic: Data.Topic,
+  source: Schema.String
+})
 export type Draft = typeof Draft.Type
 export const DraftField = Schema.Literals(["title", "summary", "source"])
 
@@ -66,7 +71,11 @@ export const Model = Schema.Struct({
 
   // The article being written, and the ones that have come out.
   draft: Draft,
-  draftErrors: Schema.Struct({ title: Schema.NullOr(Schema.String), summary: Schema.NullOr(Schema.String), source: Schema.NullOr(Schema.String) }),
+  draftErrors: Schema.Struct({
+    title: Schema.NullOr(Schema.String),
+    summary: Schema.NullOr(Schema.String),
+    source: Schema.NullOr(Schema.String)
+  }),
   draftTab: Schema.Literals(["write", "preview"]),
   publishing: Schema.Boolean,
   discarding: Schema.Boolean,
@@ -151,7 +160,8 @@ export interface Page {
 const newest = Order.flip(Order.mapInput(Order.String, (post: Data.Post) => post.date))
 
 /** Every article there is, the newest first: what has been written here, and what came with the demo. */
-export const all = (model: Pick<Model, "written">): ReadonlyArray<Data.Post> => Array.sort([...model.written, ...Data.posts], newest)
+export const all = (model: Pick<Model, "written">): ReadonlyArray<Data.Post> =>
+  Array.sort([...model.written, ...Data.posts], newest)
 
 export const find = (model: Pick<Model, "written">, id: string): Option.Option<Data.Post> =>
   Array.findFirst(all(model), (post) => post.id === id)
@@ -159,10 +169,17 @@ export const find = (model: Pick<Model, "written">, id: string): Option.Option<D
 /** Who wrote something. An article written here is by you, under the name you gave. */
 export const authorOf = (model: Pick<Model, "name">, id: string): Data.Author =>
   id === Data.you
-    ? { id: Data.you, name: model.name.trim() === "" ? "A reader" : model.name.trim(), role: "Reader and guest writer", city: "", about: "You. What you publish from the page “Write” appears under this name." }
+    ? {
+        id: Data.you,
+        name: model.name.trim() === "" ? "A reader" : model.name.trim(),
+        role: "Reader and guest writer",
+        city: "",
+        about: "You. What you publish from the page “Write” appears under this name."
+      }
     : Option.getOrElse(Data.author(id), () => ({ id, name: "Raster", role: "", city: "", about: "" }))
 
-export const likes = (model: Pick<Model, "liked">, post: Data.Post): number => post.likes + (model.liked.includes(post.id) ? 1 : 0)
+export const likes = (model: Pick<Model, "liked">, post: Data.Post): number =>
+  post.likes + (model.liked.includes(post.id) ? 1 : 0)
 
 /** How many articles the archive shows on a page. */
 export const perPage = 5
@@ -174,15 +191,22 @@ const sorts: Record<Sort, Order.Order<Data.Post>> = {
 }
 
 /** What the archive finds: every word that was typed has to be in the title, the summary or the text. */
-export const found = (model: Pick<Model, "written" | "search" | "topic" | "year" | "sort" | "name">): ReadonlyArray<Data.Post> => {
-  const asked = model.search.toLowerCase().split(/\s+/).filter((word) => word !== "")
+export const found = (
+  model: Pick<Model, "written" | "search" | "topic" | "year" | "sort" | "name">
+): ReadonlyArray<Data.Post> => {
+  const asked = model.search
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word !== "")
   return pipe(
     all(model),
     Array.filter((post) => {
       const text = `${post.title} ${post.summary} ${authorOf(model, post.author).name} ${post.source}`.toLowerCase()
-      return asked.every((word) => text.includes(word)) &&
+      return (
+        asked.every((word) => text.includes(word)) &&
         (model.topic === "" || post.topic === model.topic) &&
         (model.year === "" || Data.year(post.date) === model.year)
+      )
     }),
     Array.sort(sorts[model.sort])
   )
@@ -190,7 +214,11 @@ export const found = (model: Pick<Model, "written" | "search" | "topic" | "year"
 
 /** The years there are articles from, the latest first. */
 export const years = (model: Pick<Model, "written">): ReadonlyArray<string> =>
-  pipe(all(model), Array.map((post) => Data.year(post.date)), Array.dedupe)
+  pipe(
+    all(model),
+    Array.map((post) => Data.year(post.date)),
+    Array.dedupe
+  )
 
 export const commentsOf = (model: Pick<Model, "comments" | "order">, post: string): ReadonlyArray<Comment> => {
   const theirs = model.comments.filter((comment) => comment.post === post)
@@ -199,16 +227,27 @@ export const commentsOf = (model: Pick<Model, "comments" | "order">, post: strin
 }
 
 /** The picture that stands for a topic, for an article that has none of its own. */
-export const shapes: Record<Data.Topic, Shape> = { type: "letters", grids: "grid", colour: "circles", signs: "arrow", craft: "steps" }
+export const shapes: Record<Data.Topic, Shape> = {
+  type: "letters",
+  grids: "grid",
+  colour: "circles",
+  signs: "arrow",
+  craft: "steps"
+}
 
 /** An address made from a title: `The grid is not a cage` is `the-grid-is-not-a-cage`. */
 export const slug = (title: string): string =>
-  title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+  title
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
 
 export const emptyDraft: Draft = { title: "", summary: "", topic: "type", source: "" }
 
 /** Whether anything has been typed into the draft. */
-export const begun = (draft: Draft): boolean => draft.title.trim() !== "" || draft.summary.trim() !== "" || draft.source.trim() !== ""
+export const begun = (draft: Draft): boolean =>
+  draft.title.trim() !== "" || draft.summary.trim() !== "" || draft.source.trim() !== ""
 
 /** An example of everything the marks can do, to start from. */
 export const sample: Draft = {

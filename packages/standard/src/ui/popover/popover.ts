@@ -102,7 +102,8 @@ const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) 
       })
     ),
     Effect.as(Component.noop)
-  ))
+  )
+)
 
 /** A button that opens the popover after it. It opens under the button, or over it when that is where the room is. */
 export const anchored = <Msg, R>(
@@ -113,15 +114,18 @@ export const anchored = <Msg, R>(
   const id = h.id(`s-ui-popover-${options.name}`)
   return {
     id,
-    content: h.div.class(styles["popover-root"]).onMount(FacePopover({})).children(
-      h.button
-        .class(look("secondary"), styles.trigger)
-        .attr("type", "button")
-        .attr("popovertarget", id)
-        .attr("aria-haspopup", options.role)
-        .children(options.label, arrowOf(h, "down")),
-      h.div.class(styles.popover).attr("id", id).attr("popover", "auto").attr("role", options.role).children(body)
-    )
+    content: h.div
+      .class(styles["popover-root"])
+      .onMount(FacePopover({}))
+      .children(
+        h.button
+          .class(look("secondary"), styles.trigger)
+          .attr("type", "button")
+          .attr("popovertarget", id)
+          .attr("aria-haspopup", options.role)
+          .children(options.label, arrowOf(h, "down")),
+        h.div.class(styles.popover).attr("id", id).attr("popover", "auto").attr("role", options.role).children(body)
+      )
   }
 }
 

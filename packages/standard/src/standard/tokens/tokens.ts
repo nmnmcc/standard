@@ -60,7 +60,9 @@ export type Travel = typeof Travel.Type
 
 /** A route table, as `Route.union` of `effect/ui` makes it: all that `travel` and `canvas` read of one. */
 export interface Routes {
-  readonly routes: { readonly [tag: string]: { readonly path: string; readonly params: { readonly [name: string]: unknown } } }
+  readonly routes: {
+    readonly [tag: string]: { readonly path: string; readonly params: { readonly [name: string]: unknown } }
+  }
   readonly catchAll: string | undefined
   readonly Type: { readonly _tag: string }
 }
@@ -75,7 +77,9 @@ const reading = new Intl.Collator("en", { numeric: true })
 
 /** Which of two values of a param comes first: numbers as numbers, anything else as it would be listed. */
 const inOrder = (from: unknown, to: unknown): -1 | 0 | 1 =>
-  typeof from === "number" && typeof to === "number" ? signOf(to - from) : signOf(reading.compare(String(to), String(from)))
+  typeof from === "number" && typeof to === "number"
+    ? signOf(to - from)
+    : signOf(reading.compare(String(to), String(from)))
 
 /**
  * The way from one route to another, for `$.viewTransition(...)`. An app is
@@ -120,24 +124,30 @@ const inOrder = (from: unknown, to: unknown): -1 | 0 | 1 =>
  * @since 0.4.0
  */
 export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type"]): ReadonlyArray<Travel> => {
-  const table = Object.keys(routes.routes).map((tag, order) => ({ tag, order, path: segmentsOf(routes.routes[tag]!.path) }))
+  const table = Object.keys(routes.routes).map((tag, order) => ({
+    tag,
+    order,
+    path: segmentsOf(routes.routes[tag]!.path)
+  }))
   const a = table.find((route) => route.tag === from._tag)
   const b = table.find((route) => route.tag === to._tag)
   if (a === undefined || b === undefined) return []
 
   /** The literals of a param, if its Schema has them, and its value in an address. */
   const literalsOf = (tag: string, segment: string) =>
-    (routes.routes[tag]?.params[segment.slice(1)] as { readonly literals?: ReadonlyArray<unknown> } | undefined)?.literals
+    (routes.routes[tag]?.params[segment.slice(1)] as { readonly literals?: ReadonlyArray<unknown> } | undefined)
+      ?.literals
   const valueOf = (route: R["Type"], segment: string) =>
     (route as { readonly params?: Record<string, unknown> }).params?.[segment === "*" ? "*" : segment.slice(1)]
-  const isParam = (segment: string | undefined): segment is string => segment !== undefined && (segment.startsWith(":") || segment === "*")
+  const isParam = (segment: string | undefined): segment is string =>
+    segment !== undefined && (segment.startsWith(":") || segment === "*")
 
   /**
    * How far along a level an address is, counted from the first: among the
    * routes that are with it down to that level, each new segment takes the
    * next place, or as many places as it has literals.
    */
-  const placeAt = (level: number, route: typeof table[number], address: R["Type"]): number => {
+  const placeAt = (level: number, route: (typeof table)[number], address: R["Type"]): number => {
     const places = new Map<string, number>()
     let next = 0
     for (const other of table) {
@@ -146,11 +156,14 @@ export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type
       const segment = other.path[level] ?? ""
       if (places.has(segment)) continue
       places.set(segment, next)
-      next += isParam(segment) ? literalsOf(other.tag, segment)?.length ?? 1 : 1
+      next += isParam(segment) ? (literalsOf(other.tag, segment)?.length ?? 1) : 1
     }
     const segment = route.path[level] ?? ""
     const literals = isParam(segment) ? literalsOf(route.tag, segment) : undefined
-    return (places.get(segment) ?? 0) + (literals === undefined ? 0 : Math.max(0, literals.indexOf(valueOf(address, segment))))
+    return (
+      (places.get(segment) ?? 0) +
+      (literals === undefined ? 0 : Math.max(0, literals.indexOf(valueOf(address, segment))))
+    )
   }
 
   /** How many steps under its page a route is: one for each segment after the page, and params that follow one another are one step between them. */
@@ -161,14 +174,20 @@ export const travel = <R extends Routes>(routes: R, from: R["Type"], to: R["Type
   const wayAt = (level: number): -1 | 0 | 1 => {
     const way = signOf(placeAt(level, b, to) - placeAt(level, a, from))
     const segment = a.path[level]
-    return way !== 0 || !isParam(segment) || segment !== b.path[level] || !together(level) || literalsOf(a.tag, segment) !== undefined
+    return way !== 0 ||
+      !isParam(segment) ||
+      segment !== b.path[level] ||
+      !together(level) ||
+      literalsOf(a.tag, segment) !== undefined
       ? way
       : inOrder(valueOf(from, segment), valueOf(to, segment))
   }
 
   /** Whether the two are the same down to a level: only then are their places at the next one in one list. */
   const together = (level: number): boolean =>
-    a.path.length >= level && b.path.length >= level && a.path.slice(0, level).every((segment, index) => segment === b.path[index])
+    a.path.length >= level &&
+    b.path.length >= level &&
+    a.path.slice(0, level).every((segment, index) => segment === b.path[index])
 
   // Along the line: by section, and in one section by how far under its page each is.
   const across = wayAt(0) || signOf(stepsUnder(b.path) - stepsUnder(a.path))
@@ -247,29 +266,39 @@ export const canvas = <R extends Routes>(routes: R, sections: ReadonlyArray<Read
   const places: Array<Place> = []
   const draw = (page: Page<R>, at: ReadonlyArray<number>): void => {
     const spot = (typeof page === "object" && "at" in page ? page.at : page) as string | Route
-    places.push(typeof spot === "string" ? { tag: spot, params: undefined, at } : { tag: spot._tag, params: spot.params ?? {}, at })
-    if (typeof page === "object" && "under" in page) (page.under as ReadonlyArray<Page<R>>).forEach((under, index) => draw(under, [...at, index]))
+    places.push(
+      typeof spot === "string"
+        ? { tag: spot, params: undefined, at }
+        : { tag: spot._tag, params: spot.params ?? {}, at }
+    )
+    if (typeof page === "object" && "under" in page)
+      (page.under as ReadonlyArray<Page<R>>).forEach((under, index) => draw(under, [...at, index]))
   }
   sections.forEach((pages, section) => pages.forEach((page, index) => draw(page, [section, index])))
 
-  const missing = Object.keys(routes.routes).filter((tag) => tag !== routes.catchAll && !places.some((place) => place.tag === tag))
+  const missing = Object.keys(routes.routes).filter(
+    (tag) => tag !== routes.catchAll && !places.some((place) => place.tag === tag)
+  )
   if (missing.length > 0) throw new Error(`Standard.canvas: no place for ${missing.join(", ")}`)
 
   const same = (params: Record<string, unknown>, route: Route): boolean =>
     Object.keys(params).every((name) => params[name] === route.params?.[name])
   const placeOf = (route: Route): Place | undefined =>
     places.find((place) => place.tag === route._tag && place.params !== undefined && same(place.params, route)) ??
-      places.find((place) => place.tag === route._tag && place.params === undefined)
+    places.find((place) => place.tag === route._tag && place.params === undefined)
 
   /** Which way two addresses of one route lie: by the first of their params that differs. */
   const byParams = (from: Route, to: Route): -1 | 0 | 1 => {
     for (const segment of segmentsOf(routes.routes[from._tag]?.path ?? "/")) {
       const name = segment === "*" ? "*" : segment.startsWith(":") ? segment.slice(1) : undefined
       if (name === undefined) continue
-      const literals = (routes.routes[from._tag]?.params[name] as { readonly literals?: ReadonlyArray<unknown> } | undefined)?.literals
-      const way = literals === undefined
-        ? inOrder(from.params?.[name], to.params?.[name])
-        : signOf(literals.indexOf(to.params?.[name]) - literals.indexOf(from.params?.[name]))
+      const literals = (
+        routes.routes[from._tag]?.params[name] as { readonly literals?: ReadonlyArray<unknown> } | undefined
+      )?.literals
+      const way =
+        literals === undefined
+          ? inOrder(from.params?.[name], to.params?.[name])
+          : signOf(literals.indexOf(to.params?.[name]) - literals.indexOf(from.params?.[name]))
       if (way !== 0) return way
     }
     return 0
@@ -285,7 +314,7 @@ export const canvas = <R extends Routes>(routes: R, sections: ReadonlyArray<Read
       // Down the page: by the page, each section counted from its top, and under one page by what is under it.
       const down = (): -1 | 0 | 1 => {
         const way = signOf(b.at[1]! - a.at[1]!)
-        if (way !== 0 || across !== 0 && b.at[0] !== a.at[0]) return way
+        if (way !== 0 || (across !== 0 && b.at[0] !== a.at[0])) return way
         for (let level = 2; level < Math.min(a.at.length, b.at.length); level++) {
           const under = signOf(b.at[level]! - a.at[level]!)
           if (under !== 0) return under

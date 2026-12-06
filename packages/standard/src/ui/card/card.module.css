@@ -2,7 +2,9 @@
 
 /* The default is in the layer the token classes are in, at zero specificity, so a `gap` wins. */
 @layer standard.tokens {
-  :where(.card) { --s-gap: calc(2 * var(--s-unit)); }
+  :where(.card) {
+    --s-gap: calc(2 * var(--s-unit));
+  }
 }
 
 @layer standard.ui {
@@ -15,14 +17,18 @@
     background: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
     color: var(--s-fg);
 
-    &:is([class*="tone-"], :global(.s-ui-lined)) { background: var(--s-bg); }
+    &:is([class*="tone-"], :global(.s-ui-lined)) {
+      background: var(--s-bg);
+    }
 
     /*
      * Tints don't stack: a ruled list in a card is cut out of it, down to the
      * ground the card is on. A second tint on the first would take muted text
      * below the contrast it is picked for.
      */
-    &:not([class*="tone-"], :global(.s-ui-lined)) :global(.s-ruled) > li { background: var(--s-bg); }
+    &:not([class*="tone-"], :global(.s-ui-lined)) :global(.s-ruled) > li {
+      background: var(--s-bg);
+    }
   }
 
   /*
@@ -36,20 +42,29 @@
     display: flex;
     flex-direction: column;
 
-    & > * { flex: none; }
+    & > * {
+      flex: none;
+    }
   }
 
-  .card-actions { margin: auto calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }
+  .card-actions {
+    margin: auto calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
+  }
 
   /* A card with no colour is its text's colour or a tint of it, so its actions step towards the text; one filled with a colour leaves them to step away. */
-  .card:not(:global(.s-ui-lined), [class*="tone-accent"]) > .card-actions { --s-ui-step: var(--s-fg); }
+  .card:not(:global(.s-ui-lined), [class*="tone-accent"]) > .card-actions {
+    --s-ui-step: var(--s-fg);
+  }
 
   /*
    * On a ground of its own, the colour of the text may be the very ground the
    * page is on, and a block of it would be a hole in the surface. So there the
    * one that goes on is a block of the mark's colour.
    */
-  .card[class*="tone-"] > .card-actions { --s-ui-go: var(--s-mark); --s-ui-on-go: var(--s-on-mark); }
+  .card[class*="tone-"] > .card-actions {
+    --s-ui-go: var(--s-mark);
+    --s-ui-on-go: var(--s-on-mark);
+  }
 
   /* A surface given a line is filled with it, edge to edge. */
   .card:global(.s-ui-lined) {

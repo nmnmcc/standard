@@ -30,9 +30,13 @@
       color: var(--s-muted);
       text-decoration: none;
 
-      &:active { color: var(--s-read); }
+      &:active {
+        color: var(--s-read);
+      }
     }
 
-    & [aria-current="page"] { font-weight: 700; }
+    & [aria-current="page"] {
+      font-weight: 700;
+    }
   }
 }

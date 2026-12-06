@@ -20,10 +20,12 @@ export const options = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> => {
     const id = h.id(`s-ui-${options.name}-label`)
     return node(
-      h.div.class(control.field).children(
-        h.p.class(control.legend).attr("id", id).children(options.label),
-        radios(h, { group: styles.options, item: styles.option }, options).attr("aria-labelledby", id)
-      )
+      h.div
+        .class(control.field)
+        .children(
+          h.p.class(control.legend).attr("id", id).children(options.label),
+          radios(h, { group: styles.options, item: styles.option }, options).attr("aria-labelledby", id)
+        )
     )
   }
 })

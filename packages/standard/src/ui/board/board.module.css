@@ -23,10 +23,14 @@
       white-space: nowrap;
     }
 
-    & th { color: var(--s-muted); }
+    & th {
+      color: var(--s-muted);
+    }
 
     /* A tint on every other row tells the rows apart. */
-    & tbody tr:nth-child(even) { background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press, 0%)), transparent); }
+    & tbody tr:nth-child(even) {
+      background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press, 0%)), transparent);
+    }
 
     & td {
       font-size: 1.25rem;
@@ -34,8 +38,12 @@
       font-weight: 700;
     }
 
-    & :is(th, td):last-child { padding-inline-end: calc(1.5 * var(--s-unit)); }
-    & .numeric { text-align: end; }
+    & :is(th, td):last-child {
+      padding-inline-end: calc(1.5 * var(--s-unit));
+    }
+    & .numeric {
+      text-align: end;
+    }
   }
 
   /* The whole row takes the press. Its button is what the keyboard reaches. */
@@ -49,7 +57,9 @@
   }
 
   /* Dense: rows of body text. The first cell, which names the row, keeps its weight. */
-  .board-dense :is(th, td) { padding-inline-end: calc(2 * var(--s-unit)); }
+  .board-dense :is(th, td) {
+    padding-inline-end: calc(2 * var(--s-unit));
+  }
 
   .board-dense td {
     font-size: 1rem;
@@ -64,15 +74,21 @@
       white-space: normal;
       overflow-wrap: anywhere;
 
-      & button { text-align: start; }
+      & button {
+        text-align: start;
+      }
     }
   }
 
   @container s-page (inline-size < 48rem) {
-    .board .board-wide { display: none; }
+    .board .board-wide {
+      display: none;
+    }
   }
 
   @container s-page (inline-size >= 48rem) {
-    .board .board-narrow { display: none; }
+    .board .board-narrow {
+      display: none;
+    }
   }
 }

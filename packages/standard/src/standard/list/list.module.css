@@ -27,7 +27,9 @@
       }
 
       /* An `item` of ui brings its own margin, so that its actions reach the row's edges. */
-      & > li:has(> :global(.s-ui-item)) { padding: 0; }
+      & > li:has(> :global(.s-ui-item)) {
+        padding: 0;
+      }
     }
   }
 
@@ -50,7 +52,9 @@
       color: var(--s-muted);
     }
 
-    & dd { font-variant-numeric: tabular-nums; }
+    & dd {
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Beside: the names in one column and the values in the next, each pair on a baseline. */
     &.beside {

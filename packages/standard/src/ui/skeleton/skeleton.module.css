@@ -11,7 +11,9 @@
       background: color-mix(in oklch, var(--s-fg) 14%, transparent);
       overflow: clip;
 
-      &:last-child:not(:first-child) { inline-size: 60%; }
+      &:last-child:not(:first-child) {
+        inline-size: 60%;
+      }
 
       /* Waiting is shown by a block that runs along the line, not by a pulse. */
       &::after {
@@ -26,8 +28,17 @@
   }
 }
 
-@keyframes skeleton-run { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+@keyframes skeleton-run {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton > span::after { animation: none; }
+  .skeleton > span::after {
+    animation: none;
+  }
 }

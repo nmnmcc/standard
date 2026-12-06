@@ -35,7 +35,9 @@
     }
 
     /* It takes presses meant for the page, and shows nothing. */
-    &::backdrop { background: transparent; }
+    &::backdrop {
+      background: transparent;
+    }
   }
 
   .modal-head {
@@ -45,7 +47,9 @@
     align-items: start;
   }
 
-  .modal-body { display: contents; }
+  .modal-body {
+    display: contents;
+  }
 
   .modal-title {
     font-size: 1.5rem;
@@ -56,5 +60,7 @@
 }
 
 @media print {
-  .modal { display: none; }
+  .modal {
+    display: none;
+  }
 }

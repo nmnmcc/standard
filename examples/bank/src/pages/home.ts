@@ -11,7 +11,11 @@ export const overview = (s: S, model: Model): Page => {
     Array.sortBy(Order.mapInput(Order.String, (entry: Data.Order) => entry.next)),
     Array.head
   )
-  const recent = pipe(model.transactions, Array.sortBy(Order.flip(Order.mapInput(Order.String, (entry: Data.Transaction) => entry.date))), Array.take(6))
+  const recent = pipe(
+    model.transactions,
+    Array.sortBy(Order.flip(Order.mapInput(Order.String, (entry: Data.Transaction) => entry.date))),
+    Array.take(6)
+  )
   return {
     title: "Overview",
     lead: `${shown(model, Data.money(total))} in ${model.accounts.length} accounts.`,
@@ -20,8 +24,15 @@ export const overview = (s: S, model: Model): Page => {
         next,
         Option.map((entry) =>
           s.notice(
-            { title: `${Data.money(entry.amount)} to ${entry.payee} leaves on ${Data.day(entry.next)}`, icon: "schedule" },
-            s.text("body", "It is the next of your scheduled payments. ", s.link({ href: BankRoute.Scheduled.href() }, "See them all"))
+            {
+              title: `${Data.money(entry.amount)} to ${entry.payee} leaves on ${Data.day(entry.next)}`,
+              icon: "schedule"
+            },
+            s.text(
+              "body",
+              "It is the next of your scheduled payments. ",
+              s.link({ href: BankRoute.Scheduled.href() }, "See them all")
+            )
           )
         ),
         Option.getOrNull
@@ -51,10 +62,37 @@ export const overview = (s: S, model: Model): Page => {
         s.text("heading", "Do something"),
         s.grid(
           {},
-          s.col({ span: 3, fill: true }, s.tile({ label: "Transfer", note: "Pay someone, or move money", icon: "send", href: BankRoute.Transfer.href() })),
-          s.col({ span: 3, fill: true }, s.tile({ label: "Cards", note: "Freeze, limits, lost card", icon: "credit-card", href: BankRoute.Card.href({ params: { id: "debit" } }) })),
-          s.col({ span: 3, fill: true }, s.tile({ label: "Goals", note: "What you are saving for", icon: "flag", href: BankRoute.Goals.href() })),
-          s.col({ span: 3, fill: true }, s.tile({ label: "Insights", note: "Where the money went", icon: "bar-chart", href: BankRoute.Insights.href() }))
+          s.col(
+            { span: 3, fill: true },
+            s.tile({
+              label: "Transfer",
+              note: "Pay someone, or move money",
+              icon: "send",
+              href: BankRoute.Transfer.href()
+            })
+          ),
+          s.col(
+            { span: 3, fill: true },
+            s.tile({
+              label: "Cards",
+              note: "Freeze, limits, lost card",
+              icon: "credit-card",
+              href: BankRoute.Card.href({ params: { id: "debit" } })
+            })
+          ),
+          s.col(
+            { span: 3, fill: true },
+            s.tile({ label: "Goals", note: "What you are saving for", icon: "flag", href: BankRoute.Goals.href() })
+          ),
+          s.col(
+            { span: 3, fill: true },
+            s.tile({
+              label: "Insights",
+              note: "Where the money went",
+              icon: "bar-chart",
+              href: BankRoute.Insights.href()
+            })
+          )
         )
       ),
       s.stack(
@@ -74,8 +112,8 @@ const periods = [
 ] as const
 
 export const insights = (s: S, model: Model): Page => {
-  const spent = model.transactions.filter((entry) =>
-    entry.date.startsWith(model.period) && entry.amount < 0 && entry.category !== "Transfer"
+  const spent = model.transactions.filter(
+    (entry) => entry.date.startsWith(model.period) && entry.amount < 0 && entry.category !== "Transfer"
   )
   const total = spent.reduce((sum, entry) => sum - entry.amount, 0)
   const income = model.transactions
@@ -127,7 +165,10 @@ export const insights = (s: S, model: Model): Page => {
               { gap: 1 },
               s.text(
                 "body",
-                s.tag({ colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] }, entry.category),
+                s.tag(
+                  { colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] },
+                  entry.category
+                ),
                 " ",
                 s.em("strong", shown(model, Data.money(entry.amount))),
                 " ",

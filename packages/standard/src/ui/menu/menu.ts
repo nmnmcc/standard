@@ -28,7 +28,8 @@ export const menu = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> => {
     const id = h.id(`s-ui-popover-${options.name}`)
     return node(
-      anchored(h, 
+      anchored(
+        h,
         { name: options.name, label: options.label, role: "menu" },
         options.items.map((item) =>
           h.button

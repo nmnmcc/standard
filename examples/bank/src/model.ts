@@ -177,13 +177,16 @@ export interface Page {
 }
 
 /** Who a draft pays: one of your own accounts, or a payee. */
-export const target = (model: Model, to: string): Option.Option<{ readonly name: string; readonly iban: string; readonly own: Option.Option<string> }> =>
+export const target = (
+  model: Model,
+  to: string
+): Option.Option<{ readonly name: string; readonly iban: string; readonly own: Option.Option<string> }> =>
   to.startsWith("account:")
     ? pipe(
-      Array.findFirst(model.accounts, (entry) => `account:${entry.id}` === to),
-      Option.map((entry) => ({ name: entry.name, iban: entry.iban, own: Option.some(entry.id) }))
-    )
+        Array.findFirst(model.accounts, (entry) => `account:${entry.id}` === to),
+        Option.map((entry) => ({ name: entry.name, iban: entry.iban, own: Option.some(entry.id) }))
+      )
     : pipe(
-      Array.findFirst(model.payees, (entry) => `payee:${entry.id}` === to),
-      Option.map((entry) => ({ name: entry.name, iban: entry.iban, own: Option.none() }))
-    )
+        Array.findFirst(model.payees, (entry) => `payee:${entry.id}` === to),
+        Option.map((entry) => ({ name: entry.name, iban: entry.iban, own: Option.none() }))
+      )

@@ -21,7 +21,13 @@ export const authors = (s: S, model: Model): Page => {
               s.text("heading", s.avatar({ name: by.name }), " ", by.name),
               s.text("label", `${by.role} · ${by.city}`),
               s.text("body", by.about),
-              s.text("body", s.link({ href: BlogRoute.Author.href({ params: { id: by.id } }) }, `${count} ${count === 1 ? "article" : "articles"}`))
+              s.text(
+                "body",
+                s.link(
+                  { href: BlogRoute.Author.href({ params: { id: by.id } }) },
+                  `${count} ${count === 1 ? "article" : "articles"}`
+                )
+              )
             )
           )
         })
@@ -32,7 +38,10 @@ export const authors = (s: S, model: Model): Page => {
           { span: 7 },
           s.notice(
             { title: "Write for Raster", icon: "edit-note" },
-            s.text("body", "Readers write here too. An article needs a title, a sentence that says what it is about, and at least thirty words."),
+            s.text(
+              "body",
+              "Readers write here too. An article needs a title, a sentence that says what it is about, and at least thirty words."
+            ),
             s.text("body", s.link({ href: BlogRoute.Write.href() }, "Start an article"))
           )
         )
@@ -62,7 +71,10 @@ export const author = (s: S, model: Model, id: string): Option.Option<Page> =>
                   { beside: true },
                   { name: "Articles", value: String(posts.length) },
                   { name: "Liked", value: `${posts.reduce((sum, post) => sum + likes(model, post), 0)} times` },
-                  { name: "Writes on", value: [...new Set(posts.map((post) => Data.topics[post.topic].label))].join(", ") },
+                  {
+                    name: "Writes on",
+                    value: [...new Set(posts.map((post) => Data.topics[post.topic].label))].join(", ")
+                  },
                   { name: "First article", value: Data.day(posts.at(-1)?.date ?? Data.today) }
                 )
               )

@@ -25,10 +25,12 @@ export const slider = <Msg>(h: Html.H<Msg>) => ({
     const id = h.id(`s-ui-${options.name}`)
     return node(
       h.div.class(control.field).children(
-        h.div.class(styles["slider-head"]).children(
-          h.label.class(control.legend).attr("for", id).children(options.label),
-          h.span.children(options.shown ?? String(options.value))
-        ),
+        h.div
+          .class(styles["slider-head"])
+          .children(
+            h.label.class(control.legend).attr("for", id).children(options.label),
+            h.span.children(options.shown ?? String(options.value))
+          ),
         h.input
           .class(styles.slider)
           .attr("id", id)

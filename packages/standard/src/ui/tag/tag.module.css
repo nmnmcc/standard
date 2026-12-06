@@ -2,7 +2,10 @@
 
 @layer standard.ui {
   /* With no colour it is still a block: a step from the ground towards the text. */
-  :where(.tag) { --s-line: color-mix(in oklch, var(--s-fg) 16%, transparent); --s-on-line: currentColor; }
+  :where(.tag) {
+    --s-line: color-mix(in oklch, var(--s-fg) 16%, transparent);
+    --s-on-line: currentColor;
+  }
 
   .tag {
     display: inline-block;
@@ -16,7 +19,5 @@
     text-transform: uppercase;
     vertical-align: 0.1em;
     white-space: nowrap;
-
-    
   }
 }

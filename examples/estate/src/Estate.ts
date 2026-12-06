@@ -18,8 +18,11 @@ const Navigation = Router.navigable(EstateRoute)
  */
 const place = Subscription.make(
   "estate/place",
-  Stream.unwrap(Effect.map(Router.Router, (router) =>
-    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+  Stream.unwrap(
+    Effect.map(Router.Router, (router) =>
+      router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))
+    )
+  )
 )
 
 /**
@@ -94,7 +97,10 @@ const hrefOf = (route: EstateRoute): Option.Option<string> =>
  * ones people expect, and say none of this, so it is said here.
  */
 const Canvas = Standard.canvas(EstateRoute, [
-  [{ at: "Search", under: [...Data.listings.map((home) => EstateRoute.Home({ params: { id: home.id } })), "Home"] }, "Saved"],
+  [
+    { at: "Search", under: [...Data.listings.map((home) => EstateRoute.Home({ params: { id: home.id } })), "Home"] },
+    "Saved"
+  ],
   ["Viewings", "Agents"],
   ["Valuation", "Mortgage"],
   ["Alerts", "Display"]
@@ -112,11 +118,13 @@ const CopyText = Command.make("CopyText", { args: { what: Schema.String, text: S
       onFailure: () => Message.Toasted({ text: `Couldn’t copy the ${what}` }),
       onSuccess: () => Message.Toasted({ text: `Copied the ${what}` })
     })
-  ))
+  )
+)
 
 /** A toast confirms one thing and then leaves. */
 const ExpireToast = Command.make("ExpireToast", { args: { id: Schema.Number } }, ({ id }) =>
-  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id }))))
+  Effect.sleep("5 seconds").pipe(Effect.as(Message.DismissedToast({ id })))
+)
 
 /** The Model with one more toast in it. The last three stay. */
 const toasting = (model: Model, text: string) => ({
@@ -125,14 +133,33 @@ const toasting = (model: Model, text: string) => ({
 })
 
 const tomorrow = "2026-12-07"
-const blankBooking = { date: tomorrow, slot: Option.getOrElse(firstFree(tomorrow), () => Data.slots[0]), name: "", phone: "" }
-const blankValuation = { kind: "Flat", city: "Zürich", area: "", rooms: 3.5, built: "", condition: "good", features: [], name: "", email: "", consent: false } as const
+const blankBooking = {
+  date: tomorrow,
+  slot: Option.getOrElse(firstFree(tomorrow), () => Data.slots[0]),
+  name: "",
+  phone: ""
+}
+const blankValuation = {
+  kind: "Flat",
+  city: "Zürich",
+  area: "",
+  rooms: 3.5,
+  built: "",
+  condition: "good",
+  features: [],
+  name: "",
+  email: "",
+  consent: false
+} as const
 const noValuationErrors = { area: null, built: null, name: null, email: null, consent: null }
 const blankFilters = { city: "", kind: "", budget: 0, rooms: 1, features: [] } as const
 
 /** A whole number as typed, if it is one and is between two bounds. */
 const between = (typed: string, low: number, high: number): Option.Option<number> =>
-  pipe(Data.parseFrancs(typed), Option.filter((value) => value >= low && value <= high))
+  pipe(
+    Data.parseFrancs(typed),
+    Option.filter((value) => value >= low && value <= high)
+  )
 
 const EstateLogic = Component.define({
   name: "Estate",
@@ -171,12 +198,18 @@ const EstateLogic = Component.define({
   }),
   update: {
     Navigated: ($, { at, route }) => {
-      const arrived = $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, filtering: false, booking: false })
+      const arrived = $.evolve({
+        route,
+        seen: { ...$.model.seen, [at]: route },
+        group: null,
+        filtering: false,
+        booking: false
+      })
       return $.model.pane !== null && $.model.pane !== "docked"
-        // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
-        ? arrived.evolve({ pane: null })
-        // The navigator stays, and the window moves over the canvas: down and up between places, along to a home and back.
-        : arrived.viewTransition(Canvas.travel($.model.route, route))
+        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
+          arrived.evolve({ pane: null })
+        : // The navigator stays, and the window moves over the canvas: down and up between places, along to a home and back.
+          arrived.viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
@@ -211,7 +244,9 @@ const EstateLogic = Component.define({
     ToggledFilters: ($, { open }) => $.evolve({ filtering: open }),
 
     ToggledSaved: ($, { id, on }) =>
-      $.evolve({ saved: (saved) => (on ? [...saved.filter((other) => other !== id), id] : saved.filter((other) => other !== id)) }),
+      $.evolve({
+        saved: (saved) => (on ? [...saved.filter((other) => other !== id), id] : saved.filter((other) => other !== id))
+      }),
 
     OpenedBooking: ($) => $.evolve({ booking: true, bookErrors: { name: null, phone: null } }),
     ClosedBooking: ($) => $.evolve({ booking: false }),
@@ -219,8 +254,12 @@ const EstateLogic = Component.define({
       $.evolve({
         book: (book) =>
           field === "date"
-            // The time already chosen may be taken on the new day: then the first free one is.
-            ? { ...book, date: value, slot: taken(value, book.slot) ? Option.getOrElse(firstFree(value), () => book.slot) : book.slot }
+            ? // The time already chosen may be taken on the new day: then the first free one is.
+              {
+                ...book,
+                date: value,
+                slot: taken(value, book.slot) ? Option.getOrElse(firstFree(value), () => book.slot) : book.slot
+              }
             : { ...book, [field]: value },
         bookErrors: (errors) => (field === "name" || field === "phone" ? { ...errors, [field]: null } : errors)
       }),
@@ -233,12 +272,22 @@ const EstateLogic = Component.define({
       return errors.name !== null || errors.phone !== null || taken(book.date, book.slot)
         ? $.evolve({ bookErrors: errors })
         : $.evolve({
-          booking: false,
-          serial: (serial) => serial + 1,
-          book: blankBooking,
-          viewings: (viewings) => [...viewings, { id: `v${$.model.serial}`, home, date: book.date, time: book.slot, name: book.name.trim(), confirmed: false }],
-          ...toasting($.model, `Viewing asked for on ${Data.day(book.date)} at ${book.slot}`)
-        }).run(ExpireToast.make({ id: $.model.toasted }))
+            booking: false,
+            serial: (serial) => serial + 1,
+            book: blankBooking,
+            viewings: (viewings) => [
+              ...viewings,
+              {
+                id: `v${$.model.serial}`,
+                home,
+                date: book.date,
+                time: book.slot,
+                name: book.name.trim(),
+                confirmed: false
+              }
+            ],
+            ...toasting($.model, `Viewing asked for on ${Data.day(book.date)} at ${book.slot}`)
+          }).run(ExpireToast.make({ id: $.model.toasted }))
     },
     AskedCancel: ($, { id }) => $.evolve({ cancelling: id }),
     KeptViewing: ($) => $.evolve({ cancelling: null }),
@@ -257,8 +306,9 @@ const EstateLogic = Component.define({
         Option.match({
           onNone: () => $,
           onSome: (listing) =>
-            $.evolve({ mortgage: (mortgage) => ({ ...mortgage, price: Math.min(4000000, Math.max(200000, listing.price)) }) })
-              .run(Navigation.Mortgage.push().pipe(Command.asNoop))
+            $.evolve({
+              mortgage: (mortgage) => ({ ...mortgage, price: Math.min(4000000, Math.max(200000, listing.price)) })
+            }).run(Navigation.Mortgage.push().pipe(Command.asNoop))
         })
       ),
 
@@ -277,23 +327,35 @@ const EstateLogic = Component.define({
         })
       }),
     CheckedConsent: ($, { on }) =>
-      $.evolve({ valuation: (valuation) => ({ ...valuation, consent: on }), valuationErrors: (errors) => ({ ...errors, consent: null }) }),
+      $.evolve({
+        valuation: (valuation) => ({ ...valuation, consent: on }),
+        valuationErrors: (errors) => ({ ...errors, consent: null })
+      }),
     WentBack: ($) => $.evolve({ step: (step) => Math.max(0, step - 1) }).viewTransition(["back"]),
     WentOn: ($) => {
       const { step, valuation } = $.model
       const errors = {
         ...noValuationErrors,
-        ...(step === 0 && Option.isNone(between(valuation.area, 15, 1000)) ? { area: "Enter the living area in square metres, such as 96." } : {}),
-        ...(step === 1 && Option.isNone(between(valuation.built, 1500, 2026)) ? { built: "Enter the year it was built, such as 1987." } : {}),
+        ...(step === 0 && Option.isNone(between(valuation.area, 15, 1000))
+          ? { area: "Enter the living area in square metres, such as 96." }
+          : {}),
+        ...(step === 1 && Option.isNone(between(valuation.built, 1500, 2026))
+          ? { built: "Enter the year it was built, such as 1987." }
+          : {}),
         ...(step === 2 && valuation.name.trim() === "" ? { name: "Enter your name." } : {}),
-        ...(step === 2 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valuation.email) ? { email: "Enter an email address, such as name@example.ch." } : {}),
-        ...(step === 2 && !valuation.consent ? { consent: "We can only send the estimate if we may write to you." } : {})
+        ...(step === 2 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valuation.email)
+          ? { email: "Enter an email address, such as name@example.ch." }
+          : {}),
+        ...(step === 2 && !valuation.consent
+          ? { consent: "We can only send the estimate if we may write to you." }
+          : {})
       }
       return Object.values(errors).some((error) => error !== null)
         ? $.evolve({ valuationErrors: errors })
         : $.evolve({ valuationErrors: errors, step: Math.min(3, step + 1) }).viewTransition(["forward"])
     },
-    StartedOver: ($) => $.evolve({ step: 0, valuation: blankValuation, valuationErrors: noValuationErrors }).viewTransition(["back"]),
+    StartedOver: ($) =>
+      $.evolve({ step: 0, valuation: blankValuation, valuationErrors: noValuationErrors }).viewTransition(["back"]),
 
     OpenedQuestion: ($, { agent }) => $.evolve({ asking: agent, question: "", questionError: null }),
     ClosedQuestion: ($) => $.evolve({ asking: null }),
@@ -302,22 +364,27 @@ const EstateLogic = Component.define({
       $.model.question.trim().length < 10
         ? $.evolve({ questionError: "Write a sentence or two, so the agent can answer." })
         : $.evolve({
-          asking: null,
-          ...toasting(
-            $.model,
-            pipe(
-              Array.findFirst(Data.agents, (agent) => agent.id === $.model.asking),
-              Option.match({ onNone: () => "Question sent", onSome: (agent) => `Question sent to ${agent.name}` })
+            asking: null,
+            ...toasting(
+              $.model,
+              pipe(
+                Array.findFirst(Data.agents, (agent) => agent.id === $.model.asking),
+                Option.match({ onNone: () => "Question sent", onSome: (agent) => `Question sent to ${agent.name}` })
+              )
             )
-          )
-        }).run(ExpireToast.make({ id: $.model.toasted })),
+          }).run(ExpireToast.make({ id: $.model.toasted })),
 
     SwitchedAlert: ($, { alert, on }) => $.evolve({ alerts: (all) => ({ ...all, [alert]: on }) }),
     CopiedText: ($, { text, what }) => $.run(CopyText.make({ text, what })),
     Toasted: ($, { text }) => $.evolve(toasting($.model, text)).run(ExpireToast.make({ id: $.model.toasted })),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(EstateRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
+  subscriptions: ($) => [
+    Router.subscription(EstateRoute, $.model.route, (route, location) =>
+      Message.Navigated({ route, at: location.index })
+    ),
+    place
+  ],
   head: () => [Head.title("Ufer Estates")]
 })
 
@@ -386,7 +453,11 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
       s.toasts(
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
-          s.notice({ title: toast.text, icon: "check-circle", dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) } })
+          s.notice({
+            title: toast.text,
+            icon: "check-circle",
+            dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
+          })
         )
       )
     )

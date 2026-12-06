@@ -38,11 +38,19 @@ export const notice = <Msg>(h: Html.H<Msg>) => ({
         .class(styles.notice, options.level === "caution" && styles["level-caution"])
         .attr("role", options.level === "caution" ? "alert" : "status")
         .children(
-          h.div.class(styles["notice-body"]).children(
-            h.p.class(styles["notice-title"]).children(leading(h, options.icon ?? (options.level === "caution" ? "warning" : "info")), options.title),
-            inner(children)
-          ),
-          options.dismiss !== undefined && actions(h, styles["notice-dismiss"], [{ icon: "close", ...options.dismiss }]),
+          h.div
+            .class(styles["notice-body"])
+            .children(
+              h.p
+                .class(styles["notice-title"])
+                .children(
+                  leading(h, options.icon ?? (options.level === "caution" ? "warning" : "info")),
+                  options.title
+                ),
+              inner(children)
+            ),
+          options.dismiss !== undefined &&
+            actions(h, styles["notice-dismiss"], [{ icon: "close", ...options.dismiss }]),
           (options.actions ?? []).length > 0 && actions(h, styles["notice-actions"], options.actions ?? [])
         )
     )
