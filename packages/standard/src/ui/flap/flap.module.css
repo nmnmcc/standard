@@ -2,13 +2,17 @@
 
 @layer standard.ui {
   /*
-   * A split-flap readout, as on a departure board. Each cell holds a reel of
-   * every glyph and shows one of them; a new value rolls the reel past all
-   * the glyphs between, so a number is seen to count, not just to change.
+   * A split-flap readout, as on the departure board of an airport. Each
+   * cell is a drum of flaps, one for every glyph, and shows one of them: a
+   * glyph is on two flaps, its top half on one and its bottom half on the
+   * next, with the hinge they turn on between them. For a new value the
+   * drum turns, and its flaps fall one after another, through every glyph
+   * between, so a number is seen to count and not just to change. The
+   * script of the component turns the drum; this is how a cell is made.
    */
   .flap {
     display: inline-flex;
-    column-gap: 1px;
+    column-gap: var(--s-hair);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
@@ -16,146 +20,198 @@
     vertical-align: bottom;
   }
 
+  /* A cell is seen from in front of its middle, and near: a flap that falls comes out towards whoever looks at it. */
   .flap-cell {
+    position: relative;
     inline-size: 0.82em;
     block-size: 1lh;
-    background: var(--s-fg);
     color: var(--s-bg);
-    overflow: clip;
+    perspective: 4lh;
   }
 
-  .flap-reel {
+  /*
+   * A face: half a glyph, on a block of the text's colour. It is one line
+   * high and cut off at half of that, from the top of the line for a top
+   * half and from its bottom for a bottom half. Between the two halves is
+   * the hinge: a hairline of the ground the readout is on. What it shows
+   * is the glyph of the cell's class, until the script says another.
+   */
+  .flap-face {
+    position: absolute;
+    inset-inline: 0;
     display: grid;
-    justify-items: center;
-    translate: 0 calc(var(--s-ui-glyph, 0) * -1lh);
-    transition: translate calc(2 * var(--s-travel)) var(--s-glide);
+    justify-content: center;
+    block-size: calc(50% - var(--s-hair) / 2);
+    background: var(--s-fg);
+    overflow: clip;
+    backface-visibility: hidden;
+    forced-color-adjust: none;
 
-    & > span {
+    &::before {
+      content: var(--s-ui-face, var(--s-ui-glyph, "\a0 "));
       block-size: 1lh;
     }
   }
 
+  .flap-top,
+  .flap-front {
+    inset-block-start: 0;
+    align-content: start;
+  }
+
+  .flap-bottom,
+  .flap-back {
+    inset-block-end: 0;
+    align-content: end;
+  }
+
+  /*
+   * The flap that falls. It is over the top half, hinged on the line across
+   * the middle of the cell, and turns on that line until it is over the
+   * bottom half. Its front is the top half of the glyph it leaves. Its
+   * back, which is what is seen once it is past the middle, is the bottom
+   * half of the next. It is only there while it falls.
+   */
+  .flap-leaf {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: calc(50% - var(--s-hair) / 2);
+    transform-origin: 50% calc(100% + var(--s-hair) / 2);
+    transform-style: preserve-3d;
+    visibility: hidden;
+
+    & > .flap-face {
+      inset-block: 0;
+      block-size: auto;
+    }
+
+    & > .flap-back {
+      transform: rotateX(180deg);
+    }
+  }
+
   .g-0 {
-    --s-ui-glyph: 0;
+    --s-ui-glyph: "\a0 ";
   }
   .g-1 {
-    --s-ui-glyph: 1;
+    --s-ui-glyph: "0";
   }
   .g-2 {
-    --s-ui-glyph: 2;
+    --s-ui-glyph: "1";
   }
   .g-3 {
-    --s-ui-glyph: 3;
+    --s-ui-glyph: "2";
   }
   .g-4 {
-    --s-ui-glyph: 4;
+    --s-ui-glyph: "3";
   }
   .g-5 {
-    --s-ui-glyph: 5;
+    --s-ui-glyph: "4";
   }
   .g-6 {
-    --s-ui-glyph: 6;
+    --s-ui-glyph: "5";
   }
   .g-7 {
-    --s-ui-glyph: 7;
+    --s-ui-glyph: "6";
   }
   .g-8 {
-    --s-ui-glyph: 8;
+    --s-ui-glyph: "7";
   }
   .g-9 {
-    --s-ui-glyph: 9;
+    --s-ui-glyph: "8";
   }
   .g-10 {
-    --s-ui-glyph: 10;
+    --s-ui-glyph: "9";
   }
   .g-11 {
-    --s-ui-glyph: 11;
+    --s-ui-glyph: "A";
   }
   .g-12 {
-    --s-ui-glyph: 12;
+    --s-ui-glyph: "B";
   }
   .g-13 {
-    --s-ui-glyph: 13;
+    --s-ui-glyph: "C";
   }
   .g-14 {
-    --s-ui-glyph: 14;
+    --s-ui-glyph: "D";
   }
   .g-15 {
-    --s-ui-glyph: 15;
+    --s-ui-glyph: "E";
   }
   .g-16 {
-    --s-ui-glyph: 16;
+    --s-ui-glyph: "F";
   }
   .g-17 {
-    --s-ui-glyph: 17;
+    --s-ui-glyph: "G";
   }
   .g-18 {
-    --s-ui-glyph: 18;
+    --s-ui-glyph: "H";
   }
   .g-19 {
-    --s-ui-glyph: 19;
+    --s-ui-glyph: "I";
   }
   .g-20 {
-    --s-ui-glyph: 20;
+    --s-ui-glyph: "J";
   }
   .g-21 {
-    --s-ui-glyph: 21;
+    --s-ui-glyph: "K";
   }
   .g-22 {
-    --s-ui-glyph: 22;
+    --s-ui-glyph: "L";
   }
   .g-23 {
-    --s-ui-glyph: 23;
+    --s-ui-glyph: "M";
   }
   .g-24 {
-    --s-ui-glyph: 24;
+    --s-ui-glyph: "N";
   }
   .g-25 {
-    --s-ui-glyph: 25;
+    --s-ui-glyph: "O";
   }
   .g-26 {
-    --s-ui-glyph: 26;
+    --s-ui-glyph: "P";
   }
   .g-27 {
-    --s-ui-glyph: 27;
+    --s-ui-glyph: "Q";
   }
   .g-28 {
-    --s-ui-glyph: 28;
+    --s-ui-glyph: "R";
   }
   .g-29 {
-    --s-ui-glyph: 29;
+    --s-ui-glyph: "S";
   }
   .g-30 {
-    --s-ui-glyph: 30;
+    --s-ui-glyph: "T";
   }
   .g-31 {
-    --s-ui-glyph: 31;
+    --s-ui-glyph: "U";
   }
   .g-32 {
-    --s-ui-glyph: 32;
+    --s-ui-glyph: "V";
   }
   .g-33 {
-    --s-ui-glyph: 33;
+    --s-ui-glyph: "W";
   }
   .g-34 {
-    --s-ui-glyph: 34;
+    --s-ui-glyph: "X";
   }
   .g-35 {
-    --s-ui-glyph: 35;
+    --s-ui-glyph: "Y";
   }
   .g-36 {
-    --s-ui-glyph: 36;
+    --s-ui-glyph: "Z";
   }
   .g-37 {
-    --s-ui-glyph: 37;
+    --s-ui-glyph: "/";
   }
   .g-38 {
-    --s-ui-glyph: 38;
+    --s-ui-glyph: ":";
   }
   .g-39 {
-    --s-ui-glyph: 39;
+    --s-ui-glyph: "-";
   }
   .g-40 {
-    --s-ui-glyph: 40;
+    --s-ui-glyph: ".";
   }
 }
