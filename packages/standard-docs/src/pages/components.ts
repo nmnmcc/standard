@@ -1262,7 +1262,7 @@ export const components: ReadonlyArray<Page> = [
       ["children", "notices", "The notices to show, oldest first."]
     ],
     input: [
-      "They sit at the bottom left, clear of the home indicator, and take no room in the page.",
+      "They take no room in the page.",
       "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
       "Each one turns in on the window's edge, as a small door does, and turns out the same way when it is taken away.",
       "The button that dismisses one is reached by Tab like any other."
