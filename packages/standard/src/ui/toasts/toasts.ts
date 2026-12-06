@@ -26,6 +26,10 @@ const millisecondsOf = (time: string): number => {
  * goes, a picture of it is put where it was and turned out of the window
  * the way it came in. The picture says nothing and takes no press, and is
  * gone when it is out.
+ *
+ * The toasts under the one that goes do not come up at once: they stay
+ * where they are for as long as it takes to turn out, and then they move
+ * up into its place.
  */
 const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLElement) =>
   Stream.callback<void>(() =>
@@ -44,12 +48,27 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
             })
           }
         }
-        const leave = (gone: globalThis.Node) => {
+        const leave = (gone: globalThis.Node, under: globalThis.Node | null) => {
           const at = places.get(gone)
           places.delete(gone)
           const corner = list.parentElement
-          const time = millisecondsOf(getComputedStyle(list).getPropertyValue("--s-travel"))
+          const style = getComputedStyle(list)
+          const time = millisecondsOf(style.getPropertyValue("--s-travel"))
+          const move = millisecondsOf(style.getPropertyValue("--s-move"))
           if (at === undefined || corner === null || !(time > 0)) return
+          // Those under it are laid out in its place already. They are drawn where they were until it is out, and then move up.
+          for (let toast = under; toast !== null; toast = toast.nextSibling) {
+            if (!(toast instanceof HTMLElement)) continue
+            const down = `0 ${at.height}px`
+            toast.animate(
+              [
+                { translate: down, easing: "linear" },
+                { translate: down, offset: time / (time + move), easing: "cubic-bezier(0.2, 0, 0, 1)" },
+                { translate: "0 0" }
+              ],
+              { duration: time + move }
+            )
+          }
           const picture = gone.cloneNode(true)
           if (!(picture instanceof HTMLElement)) return
           picture.inert = true
@@ -69,7 +88,7 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
           turn.oncancel = () => picture.remove()
         }
         const changed = new MutationObserver((records) => {
-          for (const record of records) record.removedNodes.forEach(leave)
+          for (const record of records) record.removedNodes.forEach((gone) => leave(gone, record.nextSibling))
           look()
         })
         const resized = new ResizeObserver(look)

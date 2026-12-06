@@ -1265,6 +1265,7 @@ export const components: ReadonlyArray<Page> = [
       "They take no room in the page, and they are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning.",
       "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
       "Each one turns in on the window's edge, as a small door does, and turns out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that turns out.",
+      "The toasts under one that goes stay where they are until it is out, and then move up into its place.",
       "The button that dismisses one is reached by Tab like any other."
     ]
   }),
