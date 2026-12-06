@@ -74,6 +74,12 @@
   .code {
     padding-inline: 0.25em;
     background: color-mix(in oklch, var(--s-fg) 8%, transparent);
+    /*
+     * Always in the text's own colour, even inside muted text: it is on a
+     * tint of its own, and that tint on a surface that is tinted already
+     * would leave muted text with too little contrast.
+     */
+    color: var(--s-fg);
   }
 
   .listing {

@@ -1,6 +1,6 @@
 import { Standard, Ui } from "@nmnmcc/standard"
-import { Array, Match, Option, pipe, Schema } from "effect"
-import { Component, Head, Router } from "effect/ui"
+import { Array, Effect, Match, Option, pipe, Schema, Stream } from "effect"
+import { Command, Component, Head, Router, Subscription } from "effect/ui"
 import { demo, Group, Message, Model, type Page } from "./model.ts"
 import { components } from "./pages/components.ts"
 import { language } from "./pages/language.ts"
@@ -46,20 +46,35 @@ const indexOf = (route: DocsRoute): Option.Option<number> =>
 /** Where a page is on the canvas: as far down it as the page is down the navigator. */
 const placeAt = (route: DocsRoute): Standard.Place => ({ x: 0, y: Option.getOrElse(indexOf(route), () => 0) })
 
+/**
+ * Where the tab's history is, counted from the entry the site was opened
+ * in: the Router numbers its entries from there. It says so at the start
+ * as well, which matters after a reload in the middle of the history.
+ */
+const place = Subscription.make(
+  "docs/place",
+  Stream.unwrap(Effect.map(Router.Router, (router) =>
+    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+)
+
 const DocsLogic = Component.define({
   name: "Docs",
   props: Schema.Struct({ route: DocsRoute }),
   model: Model,
   message: Message
 }).logic({
-  init: ($) => ({ route: $.props.route, pane: null, group: null, flags: {}, texts: {}, numbers: {}, toasts: [], toasted: 0 }),
+  init: ($) => ({ route: $.props.route, pane: null, behind: 0, group: null, flags: {}, texts: {}, numbers: {}, toasts: [], toasted: 0 }),
   update: {
     Navigated: ($, { route }) =>
       $.model.pane === "sheet"
         // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
         ? $.evolve({ route, group: null, pane: null })
-        // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
-        : $.evolve({ route, group: null }).viewTransition(Standard.travel(placeAt($.model.route), placeAt(route))),
+        // The window moves down the canvas to a later page, and up it to an earlier one. A docked navigator stays as it is; a menu closes, which moves nothing.
+        : $.evolve({ route, group: null, pane: (pane) => (pane === "menu" ? null : pane) })
+          .viewTransition(Standard.travel(placeAt($.model.route), placeAt(route))),
+    Placed: ($, { behind }) => $.evolve({ behind }),
+    // The route comes back through the subscription, as it does for the browser's own button.
+    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     // Pressing a group opens the navigator: closed, it has no room to show the group's places.
     ShowedGroup: ($, { as, index }) =>
@@ -68,7 +83,7 @@ const DocsLogic = Component.define({
       $.evolve({
         flags: (flags) => ({ ...flags, [key]: on }),
         // An open navigator switched to the other mode stays open, in the new mode.
-        pane: (pane) => (key !== "navigator-sheet" || pane === null ? pane : on ? "sheet" : "docked")
+        pane: (pane) => (key !== "navigator-sheet" || pane === null || pane === "menu" ? pane : on ? "sheet" : "docked")
       }),
     SetText: ($, { key, value }) =>
       $.evolve({
@@ -85,14 +100,14 @@ const DocsLogic = Component.define({
       }),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(DocsRoute, $.model.route, (route) => Message.Navigated({ route }))],
+  subscriptions: ($) => [Router.subscription(DocsRoute, $.model.route, (route) => Message.Navigated({ route })), place],
   head: () => [Head.title("Standard — a design language for interfaces")]
 })
 
 /*
  * The site is its own best example. Every place you can go is in the
  * navigator: a pane of ink with the four groups in it, each in its colour.
- * Beside it is the page, whose header is a block of its group's colour with
+ * Under it is the page, whose header is a block of its group's colour with
  * the page's name in the largest type there is. A change of page moves the
  * page and leaves the navigator where it is.
  */
@@ -146,10 +161,12 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         label: "Contents",
         // The mark of the site: a square of its red, whatever group is shown.
         brand: { name: "Standard", colour: "red" },
+        // Back goes to the page before this one, if that was a page of the site.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? here,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         // The Navigator page has a control for this, so each place can be tried.
-        place: Option.getOrElse(Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]), () => "side" as const),
+        place: Option.getOrElse(Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]), () => "top" as const),
         // The Navigator page has a switch for this, so both modes can be tried.
         mode: model.flags["navigator-sheet"] === true ? "sheet" : "docked",
         open: model.pane !== null,

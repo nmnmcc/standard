@@ -47,4 +47,32 @@
       cursor: inherit;
     }
   }
+
+  /* Dense: rows of body text. The first cell, which names the row, keeps its weight. */
+  .board-dense :is(th, td) { padding-inline-end: calc(2 * var(--s-unit)); }
+
+  .board-dense td {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 400;
+    /* Every cell starts on the first line of the name, however many lines the name takes. */
+    vertical-align: top;
+
+    /* And it alone may break onto a second line, so that a long name never pushes the last column out of sight. */
+    &:first-child {
+      font-weight: 700;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      & button { text-align: start; }
+    }
+  }
+
+  @container s-page (inline-size < 48rem) {
+    .board .board-wide { display: none; }
+  }
+
+  @container s-page (inline-size >= 48rem) {
+    .board .board-narrow { display: none; }
+  }
 }

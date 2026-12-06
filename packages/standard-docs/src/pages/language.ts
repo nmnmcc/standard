@@ -41,6 +41,17 @@ export const language: ReadonlyArray<Page> = [
       ),
       part(
         s,
+        "Examples",
+        s.text("body", "Three pages built with the package, served beside this site. The bank is a whole product, and was built to find out what the language was missing."),
+        s.list(
+          { marker: "none", ruled: true },
+          s.text("body", s.link({ href: "examples/bank/", external: true }, "Bank"), s.br, s.em("muted", "Sign-in, accounts, transfers, payees, cards, goals and settings. Any customer number and any six digits sign you in.")),
+          s.text("body", s.link({ href: "examples/station/", external: true }, "Station"), s.br, s.em("muted", "Departures, lines and settings of one station, with the Ui module.")),
+          s.text("body", s.link({ href: "examples/poster/", external: true }, "Poster"), s.br, s.em("muted", "A poster page, with the Standard module only."))
+        )
+      ),
+      part(
+        s,
         "One package and this site",
         s.table({
           columns: [{ title: "Package" }, { title: "What it holds" }],
@@ -275,8 +286,9 @@ s.page({},
         "Headings balance their lines; body text avoids a short last line.",
         "A link is in the accent and bold. It is not underlined. One that leaves the site ends in a pictogram that says so, and the one to the current page is a block of the accent."
       ])),
-      example(s, "Lists and tables", `s.list({ marker: "number" }, "Grid", "Type", "Colour")\ns.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"]] })`,
+      example(s, "Lists, facts and tables", `s.list({ marker: "number" }, "Grid", "Type", "Colour")\ns.facts({ beside: true }, { name: "Office", value: "Basel" }, { name: "Opened", value: "1958" })\ns.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"]] })`,
         s.list({ marker: "number" }, "Grid", "Type", "Colour"),
+        s.facts({ beside: true }, { name: "Office", value: "Basel" }, { name: "Opened", value: "1958" }),
         s.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"], ["Bern", "6"], ["Zürich", "8"]] })
       ),
       example(s, "Code", `s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard")`, s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard"))

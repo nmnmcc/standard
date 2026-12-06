@@ -78,7 +78,31 @@ export const Icon = Schema.Literals([
   "flag",
   "bolt",
   "keyboard",
-  "verified"
+  "verified",
+  "account-balance",
+  "credit-card",
+  "payments",
+  "savings",
+  "swap-horiz",
+  "receipt-long",
+  "account-balance-wallet",
+  "logout",
+  "shield",
+  "ac-unit",
+  "bar-chart",
+  "contactless",
+  "shopping-cart",
+  "restaurant",
+  "directions-bus",
+  "storefront",
+  "work",
+  "key",
+  "public",
+  "pause",
+  "play-arrow",
+  "block",
+  "history",
+  "arrow-back"
 ])
 export type Icon = typeof Icon.Type
 

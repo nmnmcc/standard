@@ -36,15 +36,19 @@
   .start-10 { --s-start: 10; }
   .start-11 { --s-start: 11; }
   .start-12 { --s-start: 12; }
-}
 
-@layer standard.layout {
-  /* Defaults at zero specificity, so a token class always wins. */
+  /*
+   * The defaults. They are in the layer the token classes are in, at zero
+   * specificity, so a token class always wins. In a later layer they
+   * would win themselves, whatever their specificity.
+   */
   :where(.section) { --s-gap: calc(4 * var(--s-unit)); --s-pad: calc(6 * var(--s-unit)); }
   :where(.grid) { --s-gap: calc(4 * var(--s-unit)); }
   :where(.col, .stack, .row) { --s-gap: calc(2 * var(--s-unit)); }
   :where(.row) { --s-align: baseline; }
+}
 
+@layer standard.layout {
   .section,
   .stack,
   .col {

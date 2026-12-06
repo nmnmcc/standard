@@ -85,6 +85,17 @@ const Station = Ui.component(
             { cells: [s.bullet({}, "N"), "Depot", s.em("accent", "Delayed")] }
           ]
         }),
+        s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
+        s.board({
+          label: "Payments",
+          dense: true,
+          columns: [{ title: "To" }, { title: "Category", only: "wide" }, { title: "CHF", numeric: true }],
+          rows: [{ cells: ["Rent", "Housing", "1’640.00"] }]
+        }),
+        s.progress({ label: "Saved", value: 0.4, colour: "orange" }),
+        s.facts({ beside: true }, { name: "From", value: "Everyday" }, false, { name: "Amount", value: s.em("strong", "CHF 120.50") }),
+        s.select({ name: "to", label: "To", value: "", onChange: () => Message.ClosedSheet(), error: "Choose who to pay.", options: [{ value: "", label: "Choose" }] }),
+        s.field({ name: "amount", label: "Amount", value: "", onInput: () => Message.ClosedSheet(), inputMode: "decimal", autoComplete: "off", autoFocus: true }),
         s.notice(
           { title: "No service on Sunday", level: "caution", dismiss: { label: "Dismiss", onPress: Message.ClosedSheet() } },
           s.text("body", "Engineering works between Market and Harbour.")
@@ -129,6 +140,24 @@ describe("Ui", () => {
       assert.include(html, `class="s-ui-arrow s-ui-dir-up-right" aria-hidden="true"`)
       assert.include(html, `<tr class="s-ui-control s-ui-board-row"><td><button type="button"><span class="s-ui-bullet s-accent-green s-ui-lined">4</span></button></td>`)
       assert.match(html, /<dialog class="s-ui-modal s-ui-sheet" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/)
+    }))
+
+  it.effect("has what a product needs: a tile that is a link, a dense board, facts, and fields that say what is wrong", () =>
+    Effect.gen(function*() {
+      const { html } = yield* render
+      // A tile that leads somewhere is a link, and a long figure in it is set a step smaller.
+      assert.include(html, `<a class="s-ui-control s-ui-tile" href="#/lines/4"><span class="s-ui-tile-value s-ui-tile-long">`)
+      assert.include(html, `<span class="s-ui-tile-value">3</span>`)
+      // A column that can be done without is left out of a narrow page.
+      assert.include(html, `<div class="s-ui-board s-ui-board-dense">`)
+      assert.include(html, `<td class="s-ui-board-wide">Housing</td><td class="s-ui-numeric">1’640.00</td>`)
+      assert.match(css, /@container s-page \(inline-size < 48rem\) \{\s*\.board \.board-wide \{ display: none; \}/)
+      assert.include(html, `<progress class="s-ui-progress s-accent-orange s-ui-lined" aria-label="Saved" max="1" value="0.4">`)
+      // Facts are a description list, and a hole among them is no fact.
+      assert.include(html, `<dl class="s-facts s-beside"><div><dt>From</dt><dd>Everyday</dd></div><div><dt>Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`)
+      // A select says what is wrong the way a field does.
+      assert.match(html, /<select id="([^"]+)" name="to" aria-invalid="true" aria-describedby="\1-error">/)
+      assert.match(html, /name="amount" type="text" inputmode="decimal" autocomplete="off" autofocus(="")?[ >]/)
     }))
 
   it.effect("puts a pictogram beside the word, never in its place", () =>

@@ -6,7 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, node, type Node } from "../../Node.ts"
 import { tone } from "../../standard/tokens/classes.ts"
-import type { Tone } from "../../standard/tokens/tokens.ts"
+import type { Only, Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import styles from "./board.module.css"
 
@@ -20,21 +20,32 @@ export const board = <Msg>(h: Html.H<Msg>) => ({
    */
   board: (options: {
     readonly label: string
-    readonly columns: ReadonlyArray<{ readonly title: string; readonly numeric?: boolean }>
+    readonly columns: ReadonlyArray<{
+      readonly title: string
+      readonly numeric?: boolean
+      /** The width of page the column is shown at. One that can be done without is left out of a narrow page, so the rows still fit. */
+      readonly only?: Only
+    }>
     readonly rows: ReadonlyArray<{
       readonly cells: ReadonlyArray<Child<"inline", Msg>>
       readonly onSelect?: Msg
     }>
     readonly tone?: Tone
+    /** Rows at the size of body text, for a list that is long or has much in each row. */
+    readonly dense?: boolean
   }): Node<"block", Msg> => {
-    const numeric = (index: number) => options.columns[index]?.numeric === true && styles.numeric
+    const numeric = (index: number) => [
+      options.columns[index]?.numeric === true && styles.numeric,
+      options.columns[index]?.only === "wide" && styles["board-wide"],
+      options.columns[index]?.only === "narrow" && styles["board-narrow"]
+    ]
     return node(
-      h.div.class(styles.board, options.tone !== undefined && tone(options.tone)).children(
+      h.div.class(styles.board, options.dense === true && styles["board-dense"], options.tone !== undefined && tone(options.tone)).children(
         h.table.attr("aria-label", options.label).children(
           h.thead.children(
             h.tr.children(
               options.columns.map((column, index) =>
-                h.th.attr("scope", "col").class(control.legend, numeric(index)).children(column.title)
+                h.th.attr("scope", "col").class(control.legend, ...numeric(index)).children(column.title)
               )
             )
           ),
@@ -42,7 +53,7 @@ export const board = <Msg>(h: Html.H<Msg>) => ({
             options.rows.map(({ cells, onSelect }) => {
               const row = h.tr.children(
                 cells.map((cell, index) =>
-                  h.td.class(numeric(index)).children(
+                  h.td.class(...numeric(index)).children(
                     onSelect !== undefined && index === 0
                       ? h.button.attr("type", "button").children(inner([cell]))
                       : inner([cell])

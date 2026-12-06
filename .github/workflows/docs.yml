@@ -1,8 +1,9 @@
-# Makes the documentation site. For a pull request it only makes the site, as
-# a test. For a push to main it also puts the site on GitHub Pages.
+# Makes the documentation site, with the examples beside it under examples/.
+# For a pull request it only makes them, as a test. For a push to main it also
+# puts them on GitHub Pages.
 #
-# The site is made with a relative base and keeps its routes in the URL
-# fragment, so it needs no base path from Pages.
+# The site and the examples are made with a relative base and keep their
+# routes in the URL fragment, so they need no base path from Pages.
 
 name: Docs
 
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths: &paths
       - packages/**
+      - examples/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -37,7 +39,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/devenv
       - name: Build
-        run: devenv shell -- pnpm --filter @nmnmcc/standard-docs... build
+        run: devenv shell -- pnpm build
+      - name: Put the examples beside the site
+        run: |
+          for example in examples/*/; do
+            mkdir -p "packages/standard-docs/dist/examples/$(basename "$example")"
+            cp -R "$example/dist/." "packages/standard-docs/dist/examples/$(basename "$example")/"
+          done
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

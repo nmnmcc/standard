@@ -24,5 +24,24 @@ export const list = <Msg>(h: Html.H<Msg>) => ({
         .children(
           inner(items).flatMap((item) => item === false || item === null || item === undefined ? [] : [h.li.children(item)])
         )
+    ),
+
+  /**
+   * Facts about one thing: each a name and what it is, such as the number of
+   * an account or the date of a payment. The names are set small above their
+   * values, or beside them with `beside`.
+   */
+  facts: <R = never>(
+    options: { readonly beside?: boolean },
+    ...items: ReadonlyArray<{ readonly name: string; readonly value: Child<"inline", Msg, R> } | false | null | undefined>
+  ): Node<"block", Msg, R> =>
+    node(
+      h.dl.class(styles.facts, options.beside === true && styles.beside).children(
+        items.flatMap((item) =>
+          item === false || item === null || item === undefined
+            ? []
+            : [h.div.children(h.dt.children(item.name), h.dd.children(inner([item.value])))]
+        )
+      )
     )
 })

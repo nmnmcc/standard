@@ -12,6 +12,9 @@
     /* A surface: a step from its ground towards its text, and a step more while pressed. */
     background: color-mix(in oklch, var(--s-fg) calc(var(--s-ui-tint, 8%) + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
+    /* One that leads somewhere is a link, and looks no different. */
+    text-decoration: none;
+    text-align: start;
 
     & > span { display: block; }
   }
@@ -41,6 +44,14 @@
     font-weight: 700;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* A figure too long for that size, such as an amount of money, is set a step smaller, and breaks before it runs out of the tile. */
+  .tile-long {
+    font-size: 2rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
 
   .tile-label {

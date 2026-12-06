@@ -1,8 +1,11 @@
 /* card: a surface that sets some content apart. */
 
-@layer standard.ui {
+/* The default is in the layer the token classes are in, at zero specificity, so a `gap` wins. */
+@layer standard.tokens {
   :where(.card) { --s-gap: calc(2 * var(--s-unit)); }
+}
 
+@layer standard.ui {
   .card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

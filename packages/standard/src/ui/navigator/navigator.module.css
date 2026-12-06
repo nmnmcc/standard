@@ -4,8 +4,9 @@
   /*
    * The navigator, in two layers. First a bar: each group, by a pictogram
    * and its name. Then a pane: the places of the group that is shown. The
-   * group shown and its pane are a block of its colour, and the current
-   * place is the two colours swapped.
+   * group shown and its pane are a block of its colour, a group that is
+   * not shown is written in its colour, and the current place is the two
+   * colours swapped.
    *
    * It takes one of three places. At the side, the bar is a rail down the
    * edge where the page starts and the pane is beside it. Along the top,
@@ -13,6 +14,10 @@
    * Along the bottom, which is where a thumb is, the bar is a row of tabs
    * and the pane rises from behind it. A narrow window always has it along
    * the bottom.
+   *
+   * The button that goes back, and the app's mark, are at the start of the
+   * bar. The tabs along the bottom have no room for them: there they are
+   * in a bar of their own, along the top of the page.
    *
    * Closed, which is how it is until it is opened, there is only the bar.
    * Docked, the open pane takes its room from the page, by moving its
@@ -33,40 +38,78 @@
     --s-ui-place: calc(var(--s-target) - var(--s-unit));
     /* How high the tabs along the bottom are, and the pane that rises from behind them. */
     --s-ui-tabs: 3.5rem;
-    --s-ui-drawer: min(24rem, 60dvb);
+    --s-ui-drawer: min(24rem, round(60dvb, 1px));
+    /* How high the bar along the top is. There is none unless there is something to put in it. */
+    --s-ui-top: 0px;
+
+    &:has(> .nav-top) { --s-ui-top: var(--s-ui-row); }
 
     @media (pointer: coarse) { --s-ui-place: var(--s-target); }
 
     flex: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     /* The page can be moved past the edge of the window without the window scrolling after it. */
     overflow-x: clip;
   }
 
   /* What is beside the navigator is measured against its own width, not the window's. */
   .shell-body {
-    grid-row: 1;
+    grid-row: 2;
     container: s-page / inline-size;
     display: flex;
     flex-direction: column;
-    min-block-size: calc(100dvb - var(--s-ui-tabs));
+    min-block-size: calc(100dvb - var(--s-ui-tabs) - var(--s-ui-top));
     transition: translate var(--s-travel) var(--s-glide);
   }
 
   :where(.nav-list, .nav-cell, .nav-mark) { --s-line: var(--s-mark); --s-on-line: var(--s-on-mark); }
 
   /* Along the bottom, unless a wide window puts it somewhere else. */
-  .navigator {
-    grid-row: 2;
+  .navigator,
+  .nav-top {
     position: sticky;
-    inset-block-end: 0;
     z-index: 2;
     /* The bar is a surface: a step from its ground towards its text. */
     --s-ui-bar: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
 
     color: var(--s-fg);
+  }
+
+  /*
+   * The bar along the top of a page that has its tabs along the bottom:
+   * the button that goes back, and the app's mark and name. A wide window
+   * that has the navigator at its side or along its top has no need of it.
+   */
+  .nav-top {
+    grid-row: 1;
+    inset-block-start: 0;
+    display: flex;
+    min-block-size: var(--s-ui-row);
+    padding-block-start: env(safe-area-inset-top);
+    background: var(--s-ui-bar);
+    /* In a change of page it is not part of what moves. */
+    view-transition-name: s-ui-navigator-top;
+  }
+
+  /* The app's mark and name there. It is not a button: the tabs open the navigator. */
+  .nav-sign {
+    display: flex;
+    align-items: center;
+    column-gap: var(--s-unit);
+    padding-inline: var(--s-ui-inset);
+    white-space: nowrap;
+    overflow: clip;
+    font-size: 1.25rem;
+
+    /* After the button, its pictogram's own margin is all the room it needs. */
+    .nav-back + & { padding-inline-start: 0; }
+  }
+
+  .navigator {
+    grid-row: 3;
+    inset-block-end: 0;
     /* In a change of page it is not part of what moves. */
     view-transition-name: s-ui-navigator;
   }
@@ -91,7 +134,12 @@
     column-gap: var(--s-ui-inset);
     padding-inline: var(--s-ui-inset);
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
-    color: inherit;
+    /*
+     * A group that is not shown is written in its colour: the colour as
+     * text, which can be read on the bar. It is worked out here and not
+     * taken from `--s-read`, because a group may have a colour of its own.
+     */
+    color: color-mix(in srgb, var(--s-fg) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white)));
     /* The size of the pictogram. The name has its own. */
     font-size: 1.25rem;
     white-space: nowrap;
@@ -128,7 +176,11 @@
   }
 
   /* The button that opens and closes the navigator: three bars, or the app's mark and, where there is room, its name. */
-  .nav-fold {
+  .nav-back { inline-size: var(--s-ui-row); }
+
+  /* The button that goes back is set as it is: an arrow, in a square. */
+  .nav-fold,
+  .nav-back {
     flex: none;
     display: flex;
     align-items: center;
@@ -331,6 +383,8 @@
         translate: none;
       }
 
+      & > .nav-top { display: none; }
+
       & > .navigator {
         grid-row: auto;
         inset-block: 0 auto;
@@ -357,7 +411,7 @@
       }
 
       /* Each is as high as the closed rail is wide: closed, a group is a square, and the one shown a square block of its colour. */
-      & :is(.nav-fold, .nav-cell) {
+      & :is(.nav-back, .nav-fold, .nav-cell) {
         inline-size: 100%;
         block-size: var(--s-ui-row);
       }
@@ -420,6 +474,8 @@
         min-block-size: calc(100dvb - var(--s-ui-row));
         translate: none;
       }
+
+      & > .nav-top { display: none; }
 
       & > .navigator {
         grid-row: 1;
@@ -489,5 +545,6 @@
 }
 
 @media print {
-  .navigator { display: none; }
+  .navigator,
+  .nav-top { display: none; }
 }

@@ -1,4 +1,4 @@
-import type { Standard, Ui } from "@nmnmcc/standard"
+import { type Standard, Ui } from "@nmnmcc/standard"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { DocsRoute } from "./routes.ts"
@@ -8,8 +8,10 @@ export const Toast = Schema.Struct({ id: Schema.Number, text: Schema.String })
 /** The route, and the state of every demo on the site, by name. */
 export const Model = Schema.Struct({
   route: DocsRoute,
-  /** How the navigator is open, if it is: docked beside the page, or as a sheet the window has moved over to. */
-  pane: Schema.NullOr(Schema.Literals(["docked", "sheet"])),
+  /** How the navigator is open, if it is: docked beside the page, as a sheet the window has moved over to, or as a menu hanging from the top. */
+  pane: Schema.NullOr(Ui.Hold),
+  /** How many pages of the site are behind this one in the tab's history. With none, there is nowhere of ours to go back to. */
+  behind: Schema.Number,
   /** The group whose name in the navigator was pressed, until the next change of page. If there is none, the navigator shows the group this page is in. */
   group: Schema.NullOr(Schema.Number),
   flags: Schema.Record(Schema.String, Schema.Boolean),
@@ -22,8 +24,10 @@ export type Model = typeof Model.Type
 
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: DocsRoute },
-  ToggledPane: { open: Schema.Boolean, as: Schema.Literals(["docked", "sheet"]) },
-  ShowedGroup: { index: Schema.Number, as: Schema.Literals(["docked", "sheet"]) },
+  Placed: { behind: Schema.Number },
+  WentBack: {},
+  ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
+  ShowedGroup: { index: Schema.Number, as: Ui.Hold },
   SetFlag: { key: Schema.String, on: Schema.Boolean },
   SetText: { key: Schema.String, value: Schema.String },
   SetNumber: { key: Schema.String, value: Schema.Number },

@@ -18,8 +18,13 @@ import styles from "./navigator.module.css"
 export const Place = Schema.Literals(["side", "top", "bottom"])
 export type Place = typeof Place.Type
 
-/** How an open navigator takes its place: with room taken from the page, or with the window moved over to it. */
-export const Hold = Schema.Literals(["docked", "sheet"])
+/**
+ * How an open navigator takes its place: with room taken from the page,
+ * with the window moved over to it, or with neither, hanging over the page
+ * as a menu does. The first two can be asked for, at the side. The third
+ * is what a navigator along the top is.
+ */
+export const Hold = Schema.Literals(["docked", "sheet", "menu"])
 export type Hold = typeof Hold.Type
 
 /**
@@ -54,7 +59,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * First a bar: each group, by its pictogram and its name. Then a pane: the
    * places of the group that is shown. The group shown and its pane are
    * a block of colour: the group's colour if it was given one, the accent if
-   * not. The current place is the two colours swapped.
+   * not. A group that is not shown has its pictogram and name written in
+   * that colour. The current place is the two colours swapped.
    *
    * `place` says where it is. At the `"side"`, the bar is a rail down the
    * edge where the page starts, as wide as its pictograms until it is
@@ -65,7 +71,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * has it along the bottom, whatever is asked for.
    *
    * At the start of the bar is the button that opens and closes it:
-   * three bars, or with a `brand`, the app's mark and name.
+   * three bars, or with a `brand`, the app's mark and name. With a `back`,
+   * the button that goes back is before it, in the corner where the page
+   * starts.
+   *
+   * Along the bottom the tabs have no room for either. There, and so in
+   * every narrow window, a navigator with a `back` or a `brand` has a bar
+   * along the top of the page as well, with the two in it.
    *
    * Closed, which is how it is until `open` is true, there is only the bar.
    * Pressing a group shows its places and goes nowhere: have the Model
@@ -77,14 +89,16 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * room from the page. As a `"sheet"` it takes none: the window moves over
    * to it, so the page slides out by as much as it slides in. That is for
    * the side: along the bottom it is always a sheet, and along the top it
-   * hangs over the page, as a menu does, and counts as one.
-   * `onShow` and `onToggle` are told which of the two the window they were
-   * pressed in has, so the Model knows.
+   * is a `"menu"`: it hangs over the page and moves nothing.
+   * `onShow` and `onToggle` are told which of the three the window they
+   * were pressed in has, so the Model knows.
    *
    * Going to a place and closing the navigator are two movements; don't
    * make both at once. Docked, leave it open and let the window travel. As
    * a sheet, close it and change the page with no transition: the window
-   * coming back from the navigator is the movement.
+   * coming back from the navigator is the movement. As a menu, close it
+   * and let the window travel: a menu closing moves nothing, so the travel
+   * is the only movement there is.
    *
    * The Model keeps which group is `shown`, and whether it is `open`. Its
    * children are the page. Give `toasts` as the last of them.
@@ -119,21 +133,53 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
        * place of the three bars. It is the button that opens and closes the
        * navigator. The mark is a picture, or a pictogram, or, with neither,
        * a square of colour: its colour if it was given one, the accent if
-       * not. Along the bottom there is no room for it.
+       * not. Along the bottom it is in the bar along the top, and opens
+       * nothing: the tabs do that.
        */
       readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string; readonly colour?: Colour }
+      /**
+       * The button that goes back: an arrow, in the corner where the page
+       * starts. Where it goes is the Model's to say; usually to the page
+       * you were on before.
+       */
+      readonly back?: {
+        /** The button's name, for anyone who can't see its pictogram. */
+        readonly label: string
+        readonly onPress: Msg
+        /** True when there is nowhere to go back to: no page before this one, or one that is not the app's. */
+        readonly disabled?: boolean
+      }
       readonly place?: Place
-      readonly mode?: Hold
+      /** At the side, whether it is docked or a sheet. Anywhere else it is not asked. */
+      readonly mode?: Exclude<Hold, "menu">
       readonly tone?: Tone
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> => {
     const id = h.id("s-ui-navigator")
     const open = options.open === true
-    const { brand } = options
+    const { back, brand } = options
+    // The button that goes back: in the bar of a wide window, and in the bar along the top of a narrow one.
+    const goBack = () =>
+      back !== undefined && h.button
+        .class(control.control, styles["nav-back"])
+        .attr("type", "button")
+        .attr("aria-label", back.label)
+        .disabled(back.disabled === true)
+        .on("click", back.onPress)
+        .children(iconOf(h, "arrow-back"))
+    // The app's mark and its name.
+    const sign = (of: NonNullable<typeof brand>) => [
+      h.span.class(styles["nav-mark"], line(of.colour)).attr("aria-hidden", "true").children(
+        of.src !== undefined
+          ? h.img.attr("src", of.src).attr("alt", "")
+          : of.icon !== undefined && iconOf(h, of.icon)
+      ),
+      h.span.class(styles["nav-name"]).children(of.name)
+    ]
     const place = options.place ?? "side"
     // Only at the side can it be docked: along the bottom it is a sheet, and along the top it hangs over the page.
-    const hold: Hold = place === "side" ? options.mode ?? "docked" : "sheet"
+    const hold: Hold = place === "side" ? options.mode ?? "docked" : place === "top" ? "menu" : "sheet"
     // A group, in the bar of a wide window or among the tabs along the bottom. Each says how the window it is in holds the navigator.
     const cells = (as: Hold) =>
       options.groups.map((group, index) =>
@@ -152,7 +198,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           styles.shell,
           // Along the bottom is how the stylesheet has it until told otherwise.
           place !== "bottom" && styles[`place-${place}`],
-          hold === "sheet" && styles["mode-sheet"],
+          hold !== "docked" && styles["mode-sheet"],
           open && styles["state-open"]
         )
         .children(
@@ -165,6 +211,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             }))
             .children(
               h.div.class(styles["nav-bar"]).children(
+                goBack(),
                 h.button
                   .class(control.control, styles["nav-fold"], brand !== undefined && styles["nav-brand"])
                   .attr("type", "button")
@@ -173,16 +220,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   .attr("aria-expanded", open ? "true" : "false")
                   .on("click", options.toggle.onToggle(!open, hold))
                   .children(
-                    brand === undefined
-                      ? iconOf(h, "menu")
-                      : [
-                        h.span.class(styles["nav-mark"], line(brand.colour)).attr("aria-hidden", "true").children(
-                          brand.src !== undefined
-                            ? h.img.attr("src", brand.src).attr("alt", "")
-                            : brand.icon !== undefined && iconOf(h, brand.icon)
-                        ),
-                        h.span.class(styles["nav-name"]).children(brand.name)
-                      ]
+                    brand === undefined ? iconOf(h, "menu") : sign(brand)
                   ),
                 // The app's mark is not one of the places to go: a rule sets it apart from them.
                 brand !== undefined && h.div.class(styles["nav-rule"]).attr("aria-hidden", "true"),
@@ -223,6 +261,12 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     )
                 })
               )
+            ),
+          // The bar along the top of a narrow window. A wide one has what is in it in its own bar.
+          (back !== undefined || brand !== undefined) &&
+            h.div.class(styles["nav-top"], options.tone !== undefined && tone(options.tone)).children(
+              goBack(),
+              brand !== undefined && h.div.class(styles["nav-sign"]).children(sign(brand))
             ),
           h.div.class(styles["shell-body"]).children(inner(children))
         )

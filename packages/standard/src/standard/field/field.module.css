@@ -50,10 +50,12 @@
     & > .hint { color: var(--s-muted); }
 
     /* The error the Model holds colours the whole field. */
-    &:has(> [aria-invalid="true"]) {
+    &:has([aria-invalid="true"]) {
       & > label,
       & > [role="alert"] { color: var(--s-read); }
-      & > input { background: color-mix(in oklch, var(--s-mark) 18%, transparent); }
+      & > input,
+      & > textarea,
+      & select { background: color-mix(in oklch, var(--s-mark) 18%, transparent); }
     }
   }
 

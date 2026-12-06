@@ -30,7 +30,7 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
         /** What goes on: at the end, and the heavier of the two. */
         readonly primary: { readonly label: string; readonly onPress: Msg; readonly icon?: Icon; readonly disabled?: boolean }
         /** What doesn't: before it. */
-        readonly secondary?: { readonly label: string; readonly onPress: Msg; readonly icon?: Icon }
+        readonly secondary?: { readonly label: string; readonly onPress: Msg; readonly icon?: Icon; readonly disabled?: boolean }
       }
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
@@ -47,6 +47,7 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
           actions.secondary !== undefined && h.button
             .class(control.control, styles["dialog-action"])
             .attr("type", "button")
+            .disabled(actions.secondary.disabled === true)
             .on("click", actions.secondary.onPress)
             .children(leading(h, actions.secondary.icon), actions.secondary.label),
           h.button

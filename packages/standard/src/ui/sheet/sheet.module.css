@@ -24,7 +24,8 @@
       inset-block: auto 0;
       inset-inline: 0;
       inline-size: 100%;
-      block-size: 85dvb;
+      /* A whole number of pixels: the page moves up by as much, and a fraction between them would let a line of the page show through. */
+      block-size: round(85dvb, 1px);
       padding-block-end: max(calc(3 * var(--s-unit)), env(safe-area-inset-bottom));
       translate: 0 100%;
 
@@ -55,6 +56,6 @@
   }
 
   @media (width < 48rem) {
-    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: 0 -85dvb; }
+    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: 0 calc(-1 * round(85dvb, 1px)); }
   }
 }

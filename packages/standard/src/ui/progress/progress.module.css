@@ -38,6 +38,11 @@
   }
 }
 
+@layer standard.ui {
+  /* Given a colour, what is done is a block of it. */
+  .progress:global(.s-ui-lined) { --s-mark: var(--s-line); }
+}
+
 @keyframes progress-run { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
 
 @media (prefers-reduced-motion: reduce) {

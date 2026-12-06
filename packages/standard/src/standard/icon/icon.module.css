@@ -81,4 +81,28 @@
   .icon-bolt { --s-icon: url("@material-symbols/svg-700/sharp/bolt-fill.svg"); }
   .icon-keyboard { --s-icon: url("@material-symbols/svg-700/sharp/keyboard-fill.svg"); }
   .icon-verified { --s-icon: url("@material-symbols/svg-700/sharp/verified-fill.svg"); }
+  .icon-account-balance { --s-icon: url("@material-symbols/svg-700/sharp/account_balance-fill.svg"); }
+  .icon-credit-card { --s-icon: url("@material-symbols/svg-700/sharp/credit_card-fill.svg"); }
+  .icon-payments { --s-icon: url("@material-symbols/svg-700/sharp/payments-fill.svg"); }
+  .icon-savings { --s-icon: url("@material-symbols/svg-700/sharp/savings-fill.svg"); }
+  .icon-swap-horiz { --s-icon: url("@material-symbols/svg-700/sharp/swap_horiz-fill.svg"); }
+  .icon-receipt-long { --s-icon: url("@material-symbols/svg-700/sharp/receipt_long-fill.svg"); }
+  .icon-account-balance-wallet { --s-icon: url("@material-symbols/svg-700/sharp/account_balance_wallet-fill.svg"); }
+  .icon-logout { --s-icon: url("@material-symbols/svg-700/sharp/logout-fill.svg"); }
+  .icon-shield { --s-icon: url("@material-symbols/svg-700/sharp/shield-fill.svg"); }
+  .icon-ac-unit { --s-icon: url("@material-symbols/svg-700/sharp/ac_unit-fill.svg"); }
+  .icon-bar-chart { --s-icon: url("@material-symbols/svg-700/sharp/bar_chart-fill.svg"); }
+  .icon-contactless { --s-icon: url("@material-symbols/svg-700/sharp/contactless-fill.svg"); }
+  .icon-shopping-cart { --s-icon: url("@material-symbols/svg-700/sharp/shopping_cart-fill.svg"); }
+  .icon-restaurant { --s-icon: url("@material-symbols/svg-700/sharp/restaurant-fill.svg"); }
+  .icon-directions-bus { --s-icon: url("@material-symbols/svg-700/sharp/directions_bus-fill.svg"); }
+  .icon-storefront { --s-icon: url("@material-symbols/svg-700/sharp/storefront-fill.svg"); }
+  .icon-work { --s-icon: url("@material-symbols/svg-700/sharp/work-fill.svg"); }
+  .icon-key { --s-icon: url("@material-symbols/svg-700/sharp/key-fill.svg"); }
+  .icon-public { --s-icon: url("@material-symbols/svg-700/sharp/public-fill.svg"); }
+  .icon-pause { --s-icon: url("@material-symbols/svg-700/sharp/pause-fill.svg"); }
+  .icon-play-arrow { --s-icon: url("@material-symbols/svg-700/sharp/play_arrow-fill.svg"); }
+  .icon-block { --s-icon: url("@material-symbols/svg-700/sharp/block-fill.svg"); }
+  .icon-history { --s-icon: url("@material-symbols/svg-700/sharp/history-fill.svg"); }
+  .icon-arrow-back { --s-icon: url("@material-symbols/svg-700/sharp/arrow_back-fill.svg"); }
 }

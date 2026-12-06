@@ -8,6 +8,7 @@ The Standard design language and its implementation. A pnpm workspace.
 | `packages/standard-docs` | `@nmnmcc/standard-docs`: the documentation site. It is built with that library and nothing else, and is itself the best example of how to use it |
 | `examples/poster` | A poster page, built with the `Standard` module only |
 | `examples/station` | A station page, built with the `Ui` module |
+| `examples/bank` | Live at <https://nmnmcc.github.io/standard/examples/bank/>. A whole banking app: sign-in, accounts, transfers, payees, cards, goals and settings. It is the test of whether the language is enough for a real product |
 
 ```sh
 pnpm install
@@ -17,6 +18,7 @@ pnpm test          # run the tests
 pnpm dev           # start the documentation site
 pnpm dev:station   # start the station example
 pnpm dev:poster    # start the poster example
+pnpm dev:bank      # start the bank example
 ```
 
 The eight principles of the design language are on the Principles page of the documentation site (`packages/standard-docs/src/pages/language.ts`).

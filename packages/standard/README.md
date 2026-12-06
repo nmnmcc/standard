@@ -134,6 +134,7 @@ not exported, so the builders of `s` are the only way to make a node.
 | `s.text(role, …)` | A block of text: `display` `title` `heading` `lead` `body` `caption` `label` |
 | `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br` | Inline |
 | `s.list({ marker?, ruled? }, …)` | A list; every child is one item |
+| `s.facts({ beside? }, { name, value }, …)` | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside` |
 | `s.image({ src, alt, ratio? })` | An image cropped to a ratio |
 | `s.table({ columns, rows })` | A table of text; number columns are aligned right, with tabular figures |
 | `s.button({ onClick?, kind?, type?, disabled? }, label)` | A button |
@@ -212,6 +213,20 @@ The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the syste
 `s.code`, `s.listing` (code), `s.textarea`, `s.select`; `hint`, `suggestions`, `date` / `time` on `s.field`;
 `current` on `s.link` (an external link gets an arrow automatically); `only`, `sticky`, `fill` on `s.col` (the first child fills the height left in this row, so cards side by side are the same height); `only` on `s.stack`;
 `accent` on `s.section`.
+
+### Added while building the bank example
+
+`examples/bank` is a whole banking app written with this package, built to find out what was missing. What it turned up is now in the library:
+
+- `s.facts`: names and their values, such as the lines of a payment before it is sent.
+- `href` on `s.tile`: a tile that leads to a place is a link, and looks no different.
+- `dense` on `s.board`, and `only` on its columns: rows of body text for a long list, and columns that are left out of a narrow page so that the last one, the amount, is never pushed out of sight.
+- `colour` on `s.progress`, for telling several apart.
+- `inputMode`, `autoComplete` and `autoFocus` on `s.field`; `hint` and `error` on `s.select` and `s.textarea`.
+- `disabled` on the secondary action of `s.dialog`.
+- 23 more icons, among them `account-balance`, `credit-card`, `payments`, `savings` and `swap-horiz`.
+
+And what it found wrong is fixed: a long value no longer breaks out of a tile; a sheet on a narrow screen no longer lets a line of the page show above it; code inside muted text keeps its contrast on a tinted surface.
 
 ### Text selection
 
@@ -300,7 +315,7 @@ s.icon("lock", "Locked")   // when it stands alone, give it a label: that is wha
 
 - **An icon is one glyph in a line**: as high as the text, in the colour of the text, one flat shape. It has no colour, size or weight of its own to choose.
 - **It goes next to a word and does not replace the word.** In one list, either every item has an icon or none has.
-- **The icon set is a token**: `Standard.Icon` is a selection of 64, under Material's own names (`open-in-new`). A name that is not among them does not compile. To add one, add one line to `icon.ts` and one to `icon.module.css`, in `src/standard/icon/`.
+- **The icon set is a token**: `Standard.Icon` is a selection of 87, under Material's own names (`open-in-new`). A name that is not among them does not compile. To add one, add one line to `icon.ts` and one to `icon.module.css`, in `src/standard/icon/`.
 - **How it is built**: in the stylesheet every icon is a `mask`, and the SVG is inlined into `dist/standard.css` at build time. Users of the library do not need to install an icon library.
 - **Where they are used now**: before the title of a `notice` (`info` / `warning`; `icon` replaces it); on the close buttons of `sheet`, `dialog` and `notice`; at the end of external links; on the collapse button of the navigator.
 - **`icon` as an option**: on `button`, `tile`, `tag`, the items of `menu`, the items of `tabs` / `choice` / `options`, and the pages of `navigator` (before the name). The groups of `navigator` must have an icon.
