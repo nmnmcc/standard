@@ -1,0 +1,230 @@
+/**
+ * `navigator`: everywhere one can go, at the side of the page, along its head, or along its foot.
+ *
+ * @since 0.4.0
+ */
+import { Effect, Schema, Stream } from "effect"
+import { Component, Mount } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
+import { type Icon, iconOf, leading } from "../../standard/icon/icon.ts"
+import { tone } from "../../standard/tokens/classes.ts"
+import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
+import control from "../control/control.module.css"
+import { line } from "../control/control.ts"
+import styles from "./navigator.module.css"
+
+/** Where a navigator is: at the side of the page, along its head, or along its foot. */
+export const Place = Schema.Literals(["side", "top", "bottom"])
+export type Place = typeof Place.Type
+
+/** How an open navigator takes its place: with room taken from the page, or with the window moved over to it. */
+export const Hold = Schema.Literals(["docked", "sheet"])
+export type Hold = typeof Hold.Type
+
+/**
+ * Keeps the place one is at in view in a navigator whose list is longer than
+ * its pane: whenever that place changes, or the pane is opened, its list
+ * scrolls just far enough to show it. Only the list scrolls, never the page.
+ */
+const ShowCurrentPlace = Mount.make(
+  "ShowCurrentPlace",
+  { args: { at: Schema.String } },
+  (pane: HTMLElement, _args, changes) =>
+    Stream.runForEach(changes, () =>
+      Effect.sync(() => {
+        const place = pane.querySelector(`[aria-current="page"]`)
+        const list = place?.closest(`.${styles["nav-list"]}`)
+        if (place === null || list === null || list === undefined) return
+        const room = list.getBoundingClientRect()
+        const row = place.getBoundingClientRect()
+        if (row.top < room.top || row.bottom > room.bottom) {
+          list.scrollTop += row.top - room.top - (room.height - row.height) / 2
+        }
+        if (row.left < room.left || row.right > room.right) {
+          list.scrollLeft += row.left - room.left - (room.width - row.width) / 2
+        }
+      })).pipe(Effect.as(Component.noop))
+)
+
+export const navigator = <Msg>(h: Html.H<Msg>) => ({
+  /**
+   * The navigator, and the page it leads around. It has two layers. First
+   * a bar: each group, by its pictogram and its name. Then a pane: the
+   * places of the group that is shown. The group shown and its pane are a
+   * block of colour: the group's own if it was given one, the accent if
+   * not. The place one is at is the two colours turned round.
+   *
+   * `place` says where it is. At the `"side"`, the bar is a rail down the
+   * edge the page begins on, as wide as its pictograms until it is opened,
+   * and the pane is beside it. Along the `"top"`, the bar is a row and the
+   * pane hangs under the group that is shown, its places in a list read
+   * down. Along the `"bottom"`, where a thumb is,
+   * the bar is a row of tabs and the pane rises from behind it. A narrow
+   * window always has it along the bottom, whatever is asked.
+   *
+   * At the head of the bar is the button that opens and shuts it: three
+   * bars, or with a `brand`, the app's mark and name.
+   *
+   * Shut, which is how it is until `open` is true, there is only the bar.
+   * Pressing a group shows its places and goes nowhere: have the Model
+   * open the navigator on `onShow` as well, for shut there is nowhere to
+   * show them. Pressing the group that is shown, while it is open, shuts
+   * it.
+   *
+   * `mode` says how it takes its place when open. `"docked"`, it takes its
+   * room from the page. As a `"sheet"` it takes none: the window moves over
+   * to it, so the page slides away by as much as it comes in. That is for
+   * the side: along the bottom it is always a sheet, and along the top it
+   * hangs over the page, as a menu does, and counts as one. `onShow` and `onToggle` are told which of
+   * the two the window they were pressed in has, so the Model knows.
+   *
+   * Going to a place and shutting the navigator are two movements; don't
+   * make both at once. Docked, leave it open and let the window travel. As
+   * a sheet, shut it and change the page without a transition: the window
+   * coming back from the navigator is the movement.
+   *
+   * The Model keeps which group is `shown`, and whether it is `open`. Its
+   * children are the page. Give `toasts` as the last of them.
+   */
+  navigator: <R = never>(
+    options: {
+      readonly label: string
+      readonly groups: ReadonlyArray<{
+        readonly label: string
+        /** Its pictogram: all there is of it in a rail that is shut. */
+        readonly icon: Icon
+        readonly colour?: Colour
+        readonly links: ReadonlyArray<{
+          readonly label: string
+          readonly href: string
+          readonly icon?: Icon
+          readonly current?: boolean
+        }>
+      }>
+      /** The index of the group whose places are in the pane. */
+      readonly shown: number
+      readonly onShow: (index: number, as: Hold) => Msg
+      readonly open?: boolean
+      readonly toggle: {
+        /** What the button is called, for whoever can't see its pictogram. */
+        readonly label: string
+        /** What it sends: the state to go to, and how the navigator takes its place in the window it was pressed in. */
+        readonly onToggle: (open: boolean, as: Hold) => Msg
+      }
+      /**
+       * Whose app this is: a mark and a name, at the head of the bar, in
+       * place of the three bars. It is the button that opens the navigator
+       * and shuts it. The mark is a picture, or a pictogram, or, with
+       * neither, a square of colour: its own if it
+       * was given one, the accent if not. Along the bottom there is no room
+       * for it.
+       */
+      readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string; readonly colour?: Colour }
+      readonly place?: Place
+      readonly mode?: Hold
+      readonly tone?: Tone
+    },
+    ...children: ReadonlyArray<Child<Kind, Msg, R>>
+  ): Node<"block", Msg, R> => {
+    const id = h.id("s-ui-navigator")
+    const open = options.open === true
+    const { brand } = options
+    const place = options.place ?? "side"
+    // Only at the side can it be docked: along the bottom it is a sheet, and along the top it hangs over the page.
+    const hold: Hold = place === "side" ? options.mode ?? "docked" : "sheet"
+    // A group, in the bar of a wide window or among the tabs along the foot. Each says how the window it is in holds the navigator.
+    const cells = (as: Hold) =>
+      options.groups.map((group, index) =>
+        h.button
+          .class(control.control, styles["nav-cell"], line(group.colour))
+          .attr("type", "button")
+          .attr("aria-controls", id)
+          .attr("aria-pressed", index === options.shown ? "true" : "false")
+          // The group that is shown, pressed while it is open, shuts it.
+          .on("click", open && index === options.shown ? options.toggle.onToggle(false, as) : options.onShow(index, as))
+          .children(iconOf(h, group.icon), h.span.class(styles["nav-name"]).children(group.label))
+      )
+    return node(
+      h.div
+        .class(
+          styles.shell,
+          // Along the bottom is how the stylesheet has it until told otherwise.
+          place !== "bottom" && styles[`place-${place}`],
+          hold === "sheet" && styles["mode-sheet"],
+          open && styles["state-open"]
+        )
+        .children(
+          h.nav
+            .class(styles.navigator, options.tone !== undefined && tone(options.tone))
+            .attr("aria-label", options.label)
+            .onMount(ShowCurrentPlace({
+              // Looked for again whenever the place changes, and whenever the pane is opened or shows another group.
+              at: `${options.groups.flatMap((group) => group.links).find((link) => link.current === true)?.href ?? ""} ${open} ${options.shown}`
+            }))
+            .children(
+              h.div.class(styles["nav-bar"]).children(
+                h.button
+                  .class(control.control, styles["nav-fold"], brand !== undefined && styles["nav-brand"])
+                  .attr("type", "button")
+                  .attr("aria-label", options.toggle.label)
+                  .attr("aria-controls", id)
+                  .attr("aria-expanded", open ? "true" : "false")
+                  .on("click", options.toggle.onToggle(!open, hold))
+                  .children(
+                    brand === undefined
+                      ? iconOf(h, "menu")
+                      : [
+                        h.span.class(styles["nav-mark"], line(brand.colour)).attr("aria-hidden", "true").children(
+                          brand.src !== undefined
+                            ? h.img.attr("src", brand.src).attr("alt", "")
+                            : brand.icon !== undefined && iconOf(h, brand.icon)
+                        ),
+                        h.span.class(styles["nav-name"]).children(brand.name)
+                      ]
+                  ),
+                // The app's mark is not one of the places to go: a rule sets it apart from them.
+                brand !== undefined && h.div.class(styles["nav-rule"]).attr("aria-hidden", "true"),
+                cells(hold)
+              ),
+              h.div.class(styles["nav-tabs"]).children(cells("sheet")),
+              h.div.class(styles["nav-pane"]).attr("id", id).children(
+                options.groups.map((group, index) => {
+                  const name = (link: { readonly label: string; readonly icon?: Icon }) =>
+                    link.icon === undefined ? link.label : h.span.children(leading(h, link.icon), link.label)
+                  const at = group.links.findIndex((link) => link.current === true)
+                  return h.div
+                    .class(
+                      styles["nav-list"],
+                      index < options.shown && styles["is-before"],
+                      index > options.shown && styles["is-after"],
+                      line(group.colour)
+                    )
+                    .children(
+                      h.div.class(styles["nav-rows"]).children(
+                        // The group is named once, in the bar. Here its name is only for whoever can't see that.
+                        h.ul.class(styles["nav-places"]).attr("aria-label", group.label).children(
+                          group.links.map((link) =>
+                            h.li.children(
+                              h.a
+                                .class(control.control, styles["nav-place"])
+                                .attr("href", link.href)
+                                .attr("aria-current", link.current === true ? "page" : undefined)
+                                .children(name(link))
+                            )
+                          )
+                        ),
+                        // The block that marks the place one is at: every name again, seen through a window on the row it says.
+                        at >= 0 && h.div.class(styles["nav-here"]).attr("aria-hidden", "true").attr("data-at", String(at)).children(
+                          group.links.map((link) => h.div.class(styles["nav-lit"]).children(name(link)))
+                        )
+                      )
+                    )
+                })
+              )
+            ),
+          h.div.class(styles["shell-body"]).children(inner(children))
+        )
+    )
+  }
+})

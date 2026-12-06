@@ -1,0 +1,62 @@
+{
+  "name": "@nmnmcc/standard",
+  "version": "0.4.0",
+  "description": "A convenient, deliberately restricted layer over effect/ui in which every page is Swiss Style by construction: the language, and interactive components in it.",
+  "license": "MIT",
+  "author": "NMNM.CC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmnmcc/standard.git",
+    "directory": "packages/standard"
+  },
+  "homepage": "https://github.com/nmnmcc/standard#readme",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./Standard": {
+      "types": "./dist/Standard.d.ts",
+      "default": "./dist/Standard.js"
+    },
+    "./Ui": {
+      "types": "./dist/Ui.d.ts",
+      "default": "./dist/Ui.js"
+    },
+    "./Extend": {
+      "types": "./dist/Extend.d.ts",
+      "default": "./dist/Extend.js"
+    },
+    "./Palette": {
+      "types": "./dist/Palette.d.ts",
+      "default": "./dist/Palette.js"
+    },
+    "./standard.css": "./dist/standard.css"
+  },
+  "scripts": {
+    "types": "tcm --allowArbitraryExtensions --silent src",
+    "build": "pnpm types && vite build && tsc -p tsconfig.build.json",
+    "check": "pnpm types && tsc -p tsconfig.json --noEmit",
+    "test": "pnpm types && vitest run"
+  },
+  "peerDependencies": {
+    "effect": "^4.2.0"
+  },
+  "devDependencies": {
+    "@effect/vitest": "^4.2.0",
+    "@material-symbols/svg-700": "^0.50.0",
+    "effect": "^4.2.0",
+    "typed-css-modules": "^0.9.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

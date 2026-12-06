@@ -1,0 +1,76 @@
+/* field, textarea and select: a labelled input. */
+
+@layer standard.type {
+  .field > label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+@layer standard.controls {
+  .field {
+    display: grid;
+    row-gap: var(--s-unit);
+
+    & > input,
+    & > textarea,
+    & select {
+      inline-size: 100%;
+      padding: var(--s-unit) calc(1.5 * var(--s-unit));
+      min-block-size: var(--s-target);
+      /* A field is a block to write in, not a line to write on. */
+      background: color-mix(in oklch, var(--s-fg) 9%, transparent);
+      line-height: 1.5rem;
+      appearance: none;
+      /* What is being written can always be selected: that is writing, not reading. */
+      user-select: text;
+      -webkit-user-select: text;
+
+      &::placeholder { color: var(--s-muted); opacity: 1; }
+      &:disabled { color: var(--s-muted); }
+      &:focus-visible { outline-offset: 0; }
+    }
+
+    & > textarea {
+      field-sizing: content;
+      min-block-size: calc(9 * var(--s-unit));
+      resize: none;
+    }
+
+    & select { cursor: pointer; }
+
+    & > p {
+      font-size: 0.875rem;
+      line-height: 1.5rem;
+    }
+
+    & > .hint { color: var(--s-muted); }
+
+    /* The error the Model holds colours the whole field. */
+    &:has(> [aria-invalid="true"]) {
+      & > label,
+      & > [role="alert"] { color: var(--s-read); }
+      & > input { background: color-mix(in oklch, var(--s-mark) 18%, transparent); }
+    }
+  }
+
+  /* The arrow that says a field opens a list. */
+  .select {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(50% - 0.4em);
+      inset-inline-end: calc(1.5 * var(--s-unit));
+      inline-size: 0.8em;
+      block-size: 0.8em;
+      background: currentColor;
+      clip-path: polygon(50% 100%, 95% 55%, 83.7% 43.7%, 50% 77.4%, 16.3% 43.7%, 5% 55%);
+      pointer-events: none;
+    }
+  }
+}

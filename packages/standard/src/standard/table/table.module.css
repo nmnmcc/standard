@@ -1,0 +1,34 @@
+/* table: a table of text. */
+
+@layer standard.type {
+  .table th {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+
+    & th,
+    & td {
+      padding-block: calc(1.5 * var(--s-unit));
+      padding-inline: calc(1.5 * var(--s-unit)) var(--s-gutter);
+      vertical-align: baseline;
+    }
+
+    /* The head is a surface a step darker than any row; the rows are told apart by a tint on every other one. */
+    & th { background: color-mix(in oklch, var(--s-fg) 12%, transparent); }
+    & tbody tr:nth-child(even) td { background: color-mix(in oklch, var(--s-fg) 6%, transparent); }
+
+    & .numeric {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & :is(th, td):last-child { padding-inline-end: calc(1.5 * var(--s-unit)); }
+  }
+}

@@ -1,0 +1,104 @@
+/* The text: the type scale, emphasis, code and links. */
+
+@layer standard.type {
+  .text {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    hanging-punctuation: first;
+  }
+
+  .role-display {
+    font-size: clamp(3rem, 12cqi, 10rem);
+    line-height: 0.92;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .role-title {
+    font-size: clamp(2rem, 5.5cqi, 4rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .role-heading {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .role-lead {
+    font-size: 1.25rem;
+    line-height: 2rem;
+    max-inline-size: 60ch;
+  }
+
+  .role-body {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    max-inline-size: 68ch;
+  }
+
+  .role-caption {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--s-muted);
+    max-inline-size: 68ch;
+  }
+
+  .role-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .em-strong { font-weight: 700; }
+  .em-muted { color: var(--s-muted); }
+  .em-accent { color: var(--s-read); }
+
+  .code,
+  .listing {
+    /* The app's, if it names one in `--s-font-mono`. */
+    font-family: var(--s-font-mono, ui-monospace), "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
+  }
+
+  .code {
+    padding-inline: 0.25em;
+    background: color-mix(in oklch, var(--s-fg) 8%, transparent);
+  }
+
+  .listing {
+    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+    /* A surface: a step from its ground towards its text. */
+    background: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
+    color: var(--s-fg);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    tab-size: 2;
+  }
+
+  .link {
+    /* Said by colour and weight, not by a line under it. */
+    color: var(--s-read);
+    font-weight: 700;
+    text-decoration: none;
+
+    /* The one to the page being read, and one under a press, are a block of the colour. */
+    &[aria-current="page"],
+    &:active {
+      background: var(--s-mark);
+      color: var(--s-on-mark);
+    }
+  }
+}

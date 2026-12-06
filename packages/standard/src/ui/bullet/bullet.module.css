@@ -1,0 +1,25 @@
+/* bullet: the roundel of a line. */
+
+@layer standard.ui {
+  /* Without a colour, it is in the colour of the text. */
+  :where(.bullet) { --s-line: var(--s-fg); --s-on-line: var(--s-bg); }
+
+  .bullet {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.75em;
+    block-size: 1.75em;
+    padding-inline: 0.35em;
+    /* A roundel: with the stop marker, the only curve there is. */
+    border-radius: 999px;
+    background: var(--s-line);
+    color: var(--s-on-line);
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    vertical-align: 0.1em;
+    forced-color-adjust: none;
+  }
+}

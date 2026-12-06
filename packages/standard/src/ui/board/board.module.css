@@ -1,0 +1,50 @@
+/* board: a list scanned for one row, and a row to press for more. */
+
+@layer standard.ui {
+  .board {
+    padding: var(--s-unit) calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
+    /* A surface: a step from its ground towards its text. */
+    background: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
+    color: var(--s-fg);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+
+    & table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & th,
+    & td {
+      padding-block: var(--s-unit);
+      padding-inline: calc(1.5 * var(--s-unit)) var(--s-gutter);
+      vertical-align: baseline;
+      white-space: nowrap;
+    }
+
+    & th { color: var(--s-muted); }
+
+    /* Rows are told apart by a tint on every other one. */
+    & tbody tr:nth-child(even) { background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press, 0%)), transparent); }
+
+    & td {
+      font-size: 1.25rem;
+      line-height: 2rem;
+      font-weight: 700;
+    }
+
+    & :is(th, td):last-child { padding-inline-end: calc(1.5 * var(--s-unit)); }
+    & .numeric { text-align: end; }
+  }
+
+  /* The whole row takes the press. Its button is what the keyboard reaches. */
+  .board-row {
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+
+    & button {
+      background: transparent;
+      cursor: inherit;
+    }
+  }
+}

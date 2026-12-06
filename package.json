@@ -1,0 +1,18 @@
+{
+  "name": "standard-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "check": "pnpm --filter @nmnmcc/standard build && pnpm -r check",
+    "test": "pnpm -r test",
+    "dev": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/standard-docs dev",
+    "dev:station": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-station dev",
+    "dev:poster": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-poster dev"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

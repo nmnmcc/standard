@@ -1,0 +1,41 @@
+/* button: the plainest thing to press. */
+
+@layer standard.controls {
+  .button {
+    justify-self: start;
+    align-self: start;
+    padding: calc(1.5 * var(--s-unit)) calc(3 * var(--s-unit));
+    border-width: calc(var(--s-unit) / 4);
+    background: var(--s-fg);
+    color: var(--s-bg);
+    font-weight: 700;
+    line-height: 1.5rem;
+    min-block-size: var(--s-target);
+    cursor: pointer;
+    user-select: none;
+    /* No wait for a second tap, and no zoom on one. */
+    touch-action: manipulation;
+
+    &.kind-secondary {
+      background: transparent;
+      color: var(--s-fg);
+    }
+
+    &:active:not(:disabled) {
+      border-color: var(--s-mark);
+      background: var(--s-mark);
+      color: var(--s-on-mark);
+    }
+
+    &:disabled {
+      border-color: var(--s-muted);
+      background: transparent;
+      color: var(--s-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  /* A state changes at once: no colour fades into another. What gives under a press is the button itself. */
+  .button { transition: scale var(--s-quick) var(--s-ease); }
+  .button:active:not(:disabled) { scale: 0.97; }
+}

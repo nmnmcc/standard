@@ -1,0 +1,492 @@
+/* navigator: everywhere one can go, at the side of the page, along its head, or along its foot. */
+
+@layer standard.ui {
+  /*
+   * The navigator, in two layers. First a bar: each group, by a pictogram
+   * and its name. Then a pane: the places of the group that is shown. The
+   * group shown and its pane are a block of its colour, and the place one
+   * is at is the two colours turned round.
+   *
+   * It takes one of three places. At the side, the bar is a rail down the
+   * edge the page begins on and the pane is beside it. Along the head, the
+   * bar is a row and the pane hangs under the group that is shown. Along the foot, which
+   * is where a thumb is, the bar is a row of tabs and the pane rises from
+   * behind it. A narrow window always has it along the foot.
+   *
+   * Shut, which is how it is until it is opened, there is only the bar.
+   * Docked, the open pane takes its room from the page, by its edge
+   * moving. As a sheet it takes none: the window moves over to it, and the
+   * page slides away by as much as the pane comes in. Along the foot it is
+   * always a sheet. Along the head it is neither: it hangs over the page,
+   * as a menu does.
+   */
+  .shell {
+    /* How high the head of each layer is, and how wide the rail is while it is shut. */
+    --s-ui-row: 3.75rem;
+    /* How wide the rail is, open. */
+    --s-ui-rail: 11rem;
+    --s-ui-pane: 14.25rem;
+    /* What centres a pictogram in the shut rail, and keeps a name out of it. */
+    --s-ui-inset: calc((var(--s-ui-row) - 1.5rem) / 2);
+    /* How high a row of the pane is. A list read down, so a row is lower than a button; a finger still gets the whole target. */
+    --s-ui-place: calc(var(--s-target) - var(--s-unit));
+    /* How high the tabs along the foot are, and the pane that rises from behind them. */
+    --s-ui-tabs: 3.5rem;
+    --s-ui-drawer: min(24rem, 60dvb);
+
+    @media (pointer: coarse) { --s-ui-place: var(--s-target); }
+
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    /* The page can be moved past the edge of the window without the window scrolling after it. */
+    overflow-x: clip;
+  }
+
+  /* What is beside the navigator measures itself against its own width, not the window's. */
+  .shell-body {
+    grid-row: 1;
+    container: s-page / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100dvb - var(--s-ui-tabs));
+    transition: translate var(--s-travel) var(--s-glide);
+  }
+
+  :where(.nav-list, .nav-cell, .nav-mark) { --s-line: var(--s-mark); --s-on-line: var(--s-on-mark); }
+
+  /* Along the foot, unless a wide window puts it elsewhere. */
+  .navigator {
+    grid-row: 2;
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    /* The bar is a surface: a step from its ground towards its text. */
+    --s-ui-bar: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
+
+    color: var(--s-fg);
+    /* In a change of page it is not part of what moves. */
+    view-transition-name: s-ui-navigator;
+  }
+
+  /* The bar of a wide window. */
+  .nav-bar { display: none; }
+
+  /* The bar along the foot: a tab for each group. It is over the pane, so the pane rises from behind it. */
+  .nav-tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--s-ui-bar);
+  }
+
+  /* A group, by a pictogram and its name. */
+  .nav-cell {
+    flex: none;
+    display: flex;
+    align-items: center;
+    column-gap: var(--s-ui-inset);
+    padding-inline: var(--s-ui-inset);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: inherit;
+    /* The size of the pictogram. The name has its own. */
+    font-size: 1.25rem;
+    white-space: nowrap;
+    overflow: clip;
+
+    /* The group that is shown is a block of its colour. */
+    &[aria-pressed="true"] {
+      background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));
+      color: var(--s-on-line);
+      forced-color-adjust: none;
+    }
+  }
+
+  .nav-name {
+    font-size: 1rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+  }
+
+  /* A tab: the pictogram over the name, flush with the edge the page begins on, and each tab as wide as the others. */
+  .nav-tabs > .nav-cell {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    row-gap: calc(var(--s-unit) / 4);
+    min-block-size: var(--s-ui-tabs);
+    padding-inline: calc(1.5 * var(--s-unit));
+
+    & > .nav-name {
+      font-size: 0.75rem;
+      line-height: 1rem;
+    }
+  }
+
+  /* The button that opens the navigator and shuts it: three bars, or the app's mark and, where there is room, its name. */
+  .nav-fold {
+    flex: none;
+    display: flex;
+    align-items: center;
+    column-gap: var(--s-ui-inset);
+    padding-inline: var(--s-ui-inset);
+    white-space: nowrap;
+    overflow: clip;
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: inherit;
+    font-size: 1.25rem;
+  }
+
+  /*
+   * The rule between the app's mark and the groups: a hair across the bar,
+   * whichever way the bar runs. It is the bar's first thing after the mark,
+   * so along the foot, where there is no mark, there is no rule either.
+   */
+  .nav-rule {
+    flex: 0 0 var(--s-hair);
+    align-self: stretch;
+    background: color-mix(in oklch, var(--s-fg) 28%, transparent);
+  }
+
+  /* The mark of the app: a square the size of a pictogram. A picture fills it; a pictogram stands in it; with neither it is a block of the accent. */
+  .nav-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    overflow: clip;
+
+    &:empty {
+      background: var(--s-line);
+      forced-color-adjust: none;
+    }
+
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  /* The second layer. Its lists lie one on another, and only the one shown is in it. Along the foot it rises from behind the tabs. */
+  .nav-pane {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    display: grid;
+    block-size: var(--s-ui-drawer);
+    background: var(--s-bg);
+    overflow: clip;
+    /*
+     * Shut, it is where it will be and none of it is seen: its top edge
+     * is down at the tabs. It is not moved below them to hide it, for
+     * there it would lie past the foot of the page and the page would
+     * scroll on into nothing.
+     */
+    clip-path: inset(100% 0 0 0);
+    visibility: hidden;
+    transition:
+      clip-path var(--s-travel) var(--s-glide),
+      translate var(--s-travel) var(--s-glide),
+      visibility var(--s-travel);
+  }
+
+  /* Open, its edge has gone up as far as the page has. */
+  .shell.state-open .nav-pane {
+    clip-path: inset(0);
+    visibility: visible;
+  }
+
+  /* The window has moved down to the pane: the page is as far up as the pane is high. */
+  .shell.state-open > .shell-body { translate: 0 calc(-1 * var(--s-ui-drawer)); }
+
+  /*
+   * A list is set on its group's colour: the pane is a block of it, as the
+   * group is in the bar. What is written on it is what the colour carries,
+   * and the place one is at is the two turned round.
+   */
+  .nav-list {
+    --s-bg: var(--s-line);
+    --s-fg: var(--s-on-line);
+    /* What matters less on the colour. On a navigator that is itself a block of colour, the pane is that block's other colour, and nothing is taken off. */
+    --s-muted: color-mix(in srgb, var(--s-on-line) calc(var(--s-flat) * 100%), var(--s-accent-soft));
+
+    background: var(--s-bg);
+    color: var(--s-fg);
+    forced-color-adjust: none;
+
+    /* A group with a colour of its own is set on that. */
+    &:global(.s-ui-lined) { --s-muted: var(--s-accent-soft); }
+  }
+
+  .nav-list {
+    grid-area: 1 / 1;
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    /* The group is named in the bar, and not again here. */
+    padding-block: var(--s-unit) calc(3 * var(--s-unit));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    /* A change of group moves the lists the way the groups lie: an earlier group is above, a later one below. */
+    transition:
+      translate var(--s-move) var(--s-ease),
+      visibility var(--s-move);
+
+    &.is-before { translate: 0 -100%; visibility: hidden; }
+    &.is-after { translate: 0 100%; visibility: hidden; }
+  }
+
+  .nav-places { list-style: none; }
+
+  .nav-rows { position: relative; }
+
+  /* A row of the pane: a place, and its name again in the block that marks where one is. Every row is as high as every other. */
+  .nav-place,
+  .nav-lit {
+    display: grid;
+    align-content: center;
+    min-block-size: 0;
+    block-size: var(--s-ui-place);
+    padding-inline: calc(2 * var(--s-unit));
+    line-height: 1.25rem;
+    white-space: nowrap;
+    overflow: clip;
+  }
+
+  .nav-place {
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: var(--s-muted);
+    text-decoration: none;
+
+    /* Where the block can't be drawn, the place one is at is filled itself. */
+    &[aria-current="page"] {
+      background: var(--s-on-line);
+      color: var(--s-line);
+    }
+  }
+
+  /*
+   * The block that marks where one is. It is the whole list over again, in
+   * the block's colours, seen through a window one row high. In a change of
+   * place the window goes from the row left to the row arrived at, in the
+   * time and on the curve the page takes, and no name moves: under the
+   * window a name is in the colour of the pane on the colour of its text,
+   * beside it the other way round, and where the edge of the window crosses a
+   * name, the name is cut there. So the two are set alike, in one weight: only the
+   * colours differ.
+   */
+  .nav-here { display: none; }
+
+  @supports (x: attr(x type(*))) {
+    .nav-here {
+      /* The row it is on, counted from the first. */
+      --s-ui-at: attr(data-at type(<number>), 0);
+
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: var(--s-on-line);
+      color: var(--s-line);
+      clip-path: inset(calc(var(--s-ui-at) * var(--s-ui-place)) 0 calc(100% - (var(--s-ui-at) + 1) * var(--s-ui-place)) 0);
+      transition: clip-path var(--s-travel) var(--s-glide);
+      /* A press goes through it to the place under it. */
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    /* Under the block, the place itself is a row like any other. */
+    .nav-rows:has(> .nav-here) .nav-place[aria-current="page"] {
+      background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+      color: var(--s-muted);
+    }
+
+    /* The ring of the place under the block is drawn on the block, in the colour that reads on it. */
+    .nav-rows:has([aria-current="page"]:focus-visible) > .nav-here::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(var(--s-ui-at) * var(--s-ui-place));
+      block-size: var(--s-ui-place);
+      border: calc(var(--s-unit) / 4) solid currentColor;
+    }
+  }
+
+  @container s-page (inline-size >= 48rem) {
+    /* ---- At the side: a rail down the edge the page begins on, and the pane beside it. ---- */
+
+    .shell.place-side {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: none;
+
+      & > .shell-body {
+        grid-row: auto;
+        min-block-size: 100dvb;
+        translate: none;
+      }
+
+      & > .navigator {
+        grid-row: auto;
+        inset-block: 0 auto;
+        align-self: start;
+        display: flex;
+        block-size: 100dvb;
+      }
+
+      & .nav-tabs { display: none; }
+
+      /* The rail. It is over the pane, so a pane that slides, slides out from under it. Shut, it is as wide as its pictograms. */
+      & .nav-bar {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        inline-size: var(--s-ui-row);
+        background: var(--s-ui-bar);
+        overflow: hidden auto;
+        scrollbar-width: none;
+        /* It opens and shuts by its edge moving, and uncovers the names. */
+        transition: inline-size var(--s-move) var(--s-ease);
+      }
+
+      /* Each is as high as the shut rail is wide: shut, a group is a square, and the one shown a square block of its colour. */
+      & :is(.nav-fold, .nav-cell) {
+        inline-size: 100%;
+        block-size: var(--s-ui-row);
+      }
+
+      /* Open: the rail has room for the names. */
+      &.state-open .nav-bar { inline-size: var(--s-ui-rail); }
+
+      /* The pane is beside the rail. It opens and folds by its edge moving; what is in it keeps its width, and is uncovered. */
+      & .nav-pane {
+        position: static;
+        inline-size: var(--s-ui-pane);
+        block-size: auto;
+        clip-path: none;
+        translate: none;
+        visibility: visible;
+        transition:
+          inline-size var(--s-move) var(--s-ease),
+          translate var(--s-travel) var(--s-glide),
+          visibility var(--s-travel);
+      }
+
+      & .nav-list { inline-size: var(--s-ui-pane); }
+
+      /* Docked and shut: the pane has no width, and the page has the room. */
+      &:not(.mode-sheet, .state-open) .nav-pane {
+        inline-size: 0;
+        visibility: hidden;
+      }
+
+      /* As a sheet it keeps the room of the shut rail, whatever it grows to: the rest lies over where the page was. */
+      &.mode-sheet > .navigator { inline-size: var(--s-ui-row); }
+      /* The rail grows in step with the page going. */
+      &.mode-sheet .nav-bar { transition: inline-size var(--s-travel) var(--s-glide); }
+
+      /* The pane is beside the rail and takes no room. Shut, it is under the rail and off the window. */
+      &.mode-sheet .nav-pane {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: var(--s-ui-row) auto;
+        translate: -100% 0;
+        visibility: hidden;
+      }
+
+      &.mode-sheet.state-open .nav-pane {
+        translate: calc(var(--s-ui-rail) - var(--s-ui-row)) 0;
+        visibility: visible;
+      }
+
+      /* The window has moved over to them: the page is as far along as the rail has grown and the pane is wide. */
+      &.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }
+    }
+
+    /* ---- Along the head: a row of groups, and the places of one of them hanging under it. ---- */
+
+    .shell.place-top {
+      grid-template-rows: auto minmax(0, 1fr);
+
+      & > .shell-body {
+        grid-row: 2;
+        min-block-size: calc(100dvb - var(--s-ui-row));
+        translate: none;
+      }
+
+      & > .navigator {
+        grid-row: 1;
+        inset-block: 0 auto;
+      }
+
+      & .nav-tabs { display: none; }
+
+      /* The row of groups. It is over the pane, so a pane that slides, slides out from under it. */
+      & .nav-bar {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        block-size: var(--s-ui-row);
+        background: var(--s-ui-bar);
+        overflow: auto hidden;
+        scrollbar-width: none;
+      }
+
+      & .nav-fold { inline-size: var(--s-ui-row); }
+      /* With a mark and a name it is as wide as they are, and the name a word's width from the mark, as the groups have theirs. */
+      & .nav-fold.nav-brand {
+        inline-size: auto;
+        column-gap: var(--s-unit);
+        padding-inline: calc(2 * var(--s-unit));
+      }
+      /* A name is a word's width from its pictogram, as in a line of text. */
+      & .nav-cell { column-gap: var(--s-unit); padding-inline: calc(2 * var(--s-unit)); }
+
+      /* The pressed group is what the pane hangs from. */
+      & > .navigator { anchor-scope: --s-ui-group; }
+      & .nav-bar > .nav-cell[aria-pressed="true"] { anchor-name: --s-ui-group; }
+
+      /*
+       * The places of the group shown hang under it, in a list read down.
+       * It is drawn down out of the bar, and back up into it: an edge
+       * moves, and nothing fades. It takes no room and moves nothing, as a
+       * menu does, so it shuts when a place is chosen.
+       */
+      & .nav-pane {
+        inset-block: 100% auto;
+        inset-inline: anchor(--s-ui-group left, 0px) auto;
+        position-try-fallbacks: flip-inline;
+        inline-size: var(--s-ui-pane);
+        block-size: auto;
+        max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
+        translate: none;
+        clip-path: inset(0 0 100% 0);
+        transition:
+          clip-path var(--s-move) var(--s-ease),
+          visibility var(--s-move);
+      }
+
+      &.state-open .nav-pane { clip-path: inset(0); }
+
+      /* Only the list of the group shown is in it: it is as long as that list, up to what the window has room for. */
+      & .nav-list {
+        block-size: auto;
+        max-block-size: inherit;
+        padding-block: var(--s-unit);
+      }
+
+      & .nav-list:is(.is-before, .is-after) { display: none; }
+
+    }
+  }
+}
+
+@media print {
+  .navigator { display: none; }
+}

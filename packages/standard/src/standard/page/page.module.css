@@ -1,0 +1,192 @@
+/* page: the root of a page. The reset, the type, the ground, and how the window moves in a change of view. */
+
+@layer standard.reset {
+  :where(html):has(.page) {
+    text-size-adjust: none;
+    -webkit-text-size-adjust: none;
+  }
+
+  :where(body):has(.page) {
+    margin: 0;
+  }
+
+  :where(.page) {
+    &,
+    & *,
+    & *::before,
+    & *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: 0 solid currentColor;
+      border-radius: 0;
+      box-shadow: none;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      text-align: start;
+      min-inline-size: 0;
+    }
+  }
+}
+
+@layer standard.tokens {
+  .page {
+    --s-unit: 0.5rem;
+    /* The two neutrals. In the light they are ink and paper; in the dark they change places, and everything set in them follows. */
+    --s-black: oklch(0.16 0 0);
+    --s-white: oklch(0.985 0.003 95);
+    --s-ink: var(--s-black);
+    --s-paper: var(--s-white);
+    --s-night: 0;
+    --s-dark: var(--s-night);
+    --s-flat: 0;
+    color-scheme: light;
+    --s-bg: var(--s-paper);
+    --s-fg: var(--s-ink);
+    /* What matters less, on each: text taken as far towards its ground as it can go and still be read. From `colour.ts`. */
+    --s-soft-on-white: #5e5e5d;
+    --s-soft-on-black: #8c8c8a;
+    /* The colour as a block, and what is written on it. */
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-hair: max(1px, 0.0625rem);
+    /* Resolved where they're used, against the page's own width. */
+    --s-gutter: clamp(1rem, 2.5cqi, 2rem);
+    --s-margin: clamp(1rem, 4cqi, 4rem);
+
+    /*
+     * Nothing fades. A state changes at once, and a thing that changes place
+     * moves there: quick for a part of a control, move for a thing on the
+     * page, travel for the window itself. All are nothing for whoever asks.
+     */
+    --s-quick: 60ms;
+    --s-move: 140ms;
+    --s-travel: 260ms;
+    /* Fast out of the gate and slow to settle: it reads as a thing arriving. */
+    --s-ease: cubic-bezier(0.2, 0, 0, 1);
+    /* Pulls away and brakes, as a train does between two stops. */
+    --s-glide: cubic-bezier(0.6, 0, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      --s-quick: 0s;
+      --s-move: 0s;
+      --s-travel: 0s;
+    }
+
+    container: s-page / inline-size;
+    /* A column, so a region can sit at the foot of a short page. */
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvb;
+    background: var(--s-bg);
+    color: var(--s-fg);
+    /*
+     * The family is the app's to choose: it names one in `--s-font`, on the
+     * root or anywhere above the page. The language is drawn for a
+     * neo-grotesque; with none named, it is set in the one the system has.
+     */
+    font-family: var(--s-font, "Helvetica Neue"), Helvetica, "Nimbus Sans", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    font-kerning: normal;
+    /* A family may come in one weight, and bold is still bold. Nothing else is made up: no slanted roman, no shrunken capitals. */
+    font-synthesis: weight;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /*
+     * An interface is pressed, not marked up: a drag across it selects
+     * nothing, unless a region says its text is there to be taken.
+     */
+    user-select: none;
+    -webkit-user-select: none;
+    /* A press is answered by the control's own :active state. */
+    -webkit-tap-highlight-color: transparent;
+
+    /* What a finger needs to hit a control. A mouse or a pen needs less. */
+    --s-target: 2.75rem;
+
+    @media (pointer: coarse) {
+      --s-target: 3rem;
+    }
+  }
+
+  /* The dark: asked for by the page, or, when the page asks for neither, by whoever is reading. */
+  .page.scheme-dark {
+    --s-ink: var(--s-white);
+    --s-paper: var(--s-black);
+    --s-night: 1;
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .page:not(.scheme-light) {
+      --s-ink: var(--s-white);
+      --s-paper: var(--s-black);
+      --s-night: 1;
+      color-scheme: dark;
+    }
+  }
+}
+
+@layer standard.controls {
+  .page :focus-visible {
+    outline: calc(var(--s-unit) / 4) solid var(--s-read);
+    outline-offset: calc(var(--s-unit) / 4);
+  }
+}
+
+/*
+ * The app is one canvas, and the screen a window onto it. In a change of view
+ * the window moves, and moving is all it does: what was in the window and
+ * what is in it now are one rigid surface, edge to edge, that slides a whole
+ * window's length the other way. Along both axes at once when the new place
+ * lies diagonally.
+ *
+ * What moves is the window's own picture, so it is right wherever the page
+ * was scrolled to. A thing with a view-transition name of its own is not in
+ * that picture: it stays where it is, as a navigator does. If its place is not
+ * the same after the change, it moves there in the same time and on the same
+ * curve as the window, so everything that moves, moves together.
+ */
+/* The fallbacks are lengths: a bare 0 inside `calc()` is a number, and would void the whole declaration. */
+@keyframes leave { to { translate: var(--s-travel-x, 0px) var(--s-travel-y, 0px); } }
+@keyframes enter { from { translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px)); } }
+
+/* Nothing fades: of a thing with a name, the new is what is seen, from the first moment. */
+::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(*) { display: none; }
+
+/* A named thing whose place changes goes there with the window: `--s-travel` and `--s-glide`. */
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation: none; }
+}
+
+/* The durations and the curve are `--s-travel` and `--s-glide`, which these pseudo-elements are outside the reach of. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-old(root) {
+    display: block;
+    mix-blend-mode: normal;
+    animation: leave 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-new(root) {
+    animation: enter 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  /* A whole window, along or down. */
+  :root:active-view-transition-type(forward) { --s-travel-x: -100%; }
+  :root:active-view-transition-type(back) { --s-travel-x: 100%; }
+  :root:active-view-transition-type(down) { --s-travel-y: -100%; }
+  :root:active-view-transition-type(up) { --s-travel-y: 100%; }
+}
+
+@media print {
+  .page { min-block-size: 0; }
+}

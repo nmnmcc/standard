@@ -1,0 +1,30 @@
+/* list: items one under the other. */
+
+@layer standard.type {
+  .list {
+    display: grid;
+    row-gap: var(--s-unit);
+    padding-inline-start: 1.5em;
+    list-style-type: "–  ";
+
+    &.marker-number {
+      list-style-type: decimal;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.marker-none {
+      list-style: none;
+      padding-inline-start: 0;
+    }
+
+    /* Each item a block of its own, a hair apart. */
+    &.ruled {
+      row-gap: calc(var(--s-unit) / 4);
+
+      & > li {
+        padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
+        background: color-mix(in oklch, var(--s-fg) 6%, transparent);
+      }
+    }
+  }
+}

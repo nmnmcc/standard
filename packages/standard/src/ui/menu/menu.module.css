@@ -1,0 +1,11 @@
+/* menu: a few things to do, in a popover. */
+
+@layer standard.ui {
+  .menu-item {
+    padding: calc((var(--s-target) - 1.5rem) / 2) calc(2 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    line-height: 1.5rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,52 @@
+/**
+ * What the components share: a line's colour, and native radio buttons.
+ *
+ * @since 0.4.0
+ */
+import type { Html } from "effect/ui/html"
+import { accent } from "../../standard/tokens/classes.ts"
+import type { Colour } from "../../standard/tokens/tokens.ts"
+import { type Icon, leading } from "../../standard/icon/icon.ts"
+import styles from "./control.module.css"
+
+/** A colour of the language's, for telling things of one kind apart. It says which one, and nothing else. */
+export const line = (colour: Colour | undefined): string | undefined =>
+  colour === undefined ? undefined : `${accent(colour)} ${styles.lined}`
+
+/** One of the values a `tabs`, a `choice` or an `options` offers. */
+export interface Item<A extends string> {
+  readonly value: A
+  readonly label: string
+  /** A pictogram before the label. */
+  readonly icon?: Icon
+  readonly disabled?: boolean
+}
+
+/** Native radio buttons under one name: the browser moves between them with the arrow keys. */
+export const radios = <Msg, A extends string>(
+  h: Html.H<Msg>,
+  look: { readonly group: string; readonly item: string },
+  options: {
+    readonly name: string
+    readonly value: A
+    readonly onChange: (value: A) => Msg
+    readonly items: ReadonlyArray<Item<A>>
+  }
+) => {
+  const name = h.id(`s-ui-${options.name}`)
+  return h.div.class(look.group).attr("role", "radiogroup").children(
+    options.items.map((item) =>
+      h.label.class(styles.control, look.item).children(
+        h.input
+          .class(styles.native)
+          .attr("type", "radio")
+          .attr("name", name)
+          .attr("value", item.value)
+          .checked(item.value === options.value)
+          .disabled(item.disabled === true)
+          .on("change", () => options.onChange(item.value)),
+        h.span.children(leading(h, item.icon), item.label)
+      )
+    )
+  )
+}

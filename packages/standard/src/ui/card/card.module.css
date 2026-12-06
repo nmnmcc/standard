@@ -1,0 +1,28 @@
+/* card: a surface that sets some content apart. */
+
+@layer standard.ui {
+  :where(.card) { --s-gap: calc(2 * var(--s-unit)); }
+
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: var(--s-gap);
+    padding: calc(3 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
+    color: var(--s-fg);
+
+    &:is([class*="tone-"], :global(.s-ui-lined)) { background: var(--s-bg); }
+  }
+
+  /* A surface given a line is filled with it, edge to edge. */
+  .card:global(.s-ui-lined) {
+    --s-bg: var(--s-line);
+    --s-fg: var(--s-on-line);
+    --s-mark: var(--s-on-line);
+    --s-on-mark: var(--s-line);
+    --s-read: var(--s-on-line);
+    --s-muted: var(--s-accent-soft);
+    --s-flat: 1;
+  }
+}

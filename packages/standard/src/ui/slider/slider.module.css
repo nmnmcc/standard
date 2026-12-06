@@ -1,0 +1,51 @@
+/* slider: a number picked along a track. */
+
+@layer standard.ui {
+  .slider {
+    inline-size: 100%;
+    block-size: var(--s-target);
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+
+    &::-webkit-slider-runnable-track {
+      block-size: calc(var(--s-unit) / 2);
+      background: currentColor;
+    }
+
+    &::-moz-range-track {
+      block-size: calc(var(--s-unit) / 2);
+      background: currentColor;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: calc(3 * var(--s-unit));
+      block-size: calc(3 * var(--s-unit));
+      margin-block-start: calc(-1.25 * var(--s-unit));
+      background: var(--s-mark);
+      transition: scale var(--s-quick) var(--s-ease);
+    }
+
+    &::-moz-range-thumb {
+      inline-size: calc(3 * var(--s-unit));
+      block-size: calc(3 * var(--s-unit));
+      border: 0;
+      border-radius: 0;
+      background: var(--s-mark);
+    }
+
+    &:active::-webkit-slider-thumb { scale: 1.2; }
+    &:disabled { color: var(--s-muted); cursor: not-allowed; }
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: var(--s-gutter);
+    inline-size: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+}

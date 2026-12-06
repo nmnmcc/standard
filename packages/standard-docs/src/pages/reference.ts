@@ -1,0 +1,56 @@
+import type { Page } from "../model.ts"
+import { part, points } from "../parts.ts"
+
+export const reference: ReadonlyArray<Page> = [
+  {
+    slug: "guarantees",
+    group: "Reference",
+    title: "Guarantees",
+    summary: "What a page built with Standard cannot do, and what holds it to that.",
+    body: (s) => [
+      s.text("body", "Standard is restrictive on purpose. A view gets ", s.code("s"), " in place of the usual ", s.code("h"), ", and ", s.code("s"), " has no class, no style and no attribute to reach for. Every visual choice is a token, and the stylesheet is the only place a token gets a value."),
+      part(s, "Checked by the compiler", points(s, [
+        "A span is one of the twelve columns, a distance is a step of the scale, a colour is one of the palette: anything else does not compile.",
+        "Text holds runs of text, not blocks. A message is one of the component's own.",
+        "The stylesheets are typed CSS Modules: a token with no class in the stylesheet, or a class misspelt, does not compile.",
+        "A node cannot be written by hand. Only a builder makes one.",
+        "Neither library contains a cast, an any or a non-null assertion."
+      ])),
+      part(s, "Checked by the tests", points(s, [
+        "For every hue, a degree apart: a block of the colour is vivid, text on it reaches 4.5 to 1, and so does the colour as text on paper and on ink. The palette in the stylesheet is what the algorithm gives.",
+        "No builder writes an inline style, or a class from outside the stylesheet.",
+        "The stylesheet contains no gradient, no shadow and no centred or justified text. The only curves are the roundel and the stop marker.",
+        "No rule in it answers a pointer at rest: there is no hover style."
+      ])),
+      part(s, "The door", s.text("body", "A layer above the language is built through ", s.code("@nmnmcc/standard/Extend"), ", as the Ui module is", ", which makes nodes out of what ", s.code("h"), " builds. Whoever imports it answers for the result. A page that does not import it cannot leave the system. ", s.code("s.child"), " places any Effect UI component, which is where a chart or a map comes in."))
+    ]
+  },
+  {
+    slug: "not-provided",
+    group: "Reference",
+    title: "Not provided",
+    summary: "What other libraries have and Standard does not, and what to use instead.",
+    body: (s) => [
+      s.table({
+        columns: [{ title: "Elsewhere" }, { title: "Here" }, { title: "Why" }],
+        rows: [
+          ["Tooltip, hover card, hover states", "Popover, or a hint under a field", "A finger cannot hover. Nothing is shown only to a resting pointer, and no control changes under one."],
+          ["Combobox, command palette", "Field with suggestions", "The browser's own list has the right keyboard and the right touch behaviour on every platform."],
+          ["Date picker, calendar", "Field of type date", "The system's picker is the one a person already knows."],
+          ["Select with a custom list", "Select", "The same reason: a wheel under a finger, a list under a mouse."],
+          ["Context menu", "Menu", "A menu behind a button can be found. One behind a right click or a long press cannot."],
+          ["A bar along more than one edge", "Navigator", "One navigator holds everywhere one can go, at one edge: the side, the top or the bottom. A second along another edge would say the same thing twice."],
+          ["Resizable panes", "The grid", "The same reason."],
+          ["Underlines, side bars, top stripes", "A block of colour", "What is chosen, current or set apart is filled, edge to edge. A line beside a word is a decoration of it."],
+          ["Drawer", "Sheet", "It is one: at the side when wide, from the bottom when narrow."],
+          ["Chart", "s.child", "Place a component of your own. Its inside is its own business."]
+        ]
+      }),
+      part(s, "Not yet", points(s, [
+        "Arrow-key movement inside a menu: for now Tab moves through its items.",
+        "Swiping a sheet away. It closes by Escape, a press outside it, or its button.",
+        "Toasts that leave on their own. The Model holds them, so a timer in update can remove one."
+      ]))
+    ]
+  }
+]

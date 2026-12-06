@@ -1,0 +1,33 @@
+/* choice: which value a setting has, by native radio buttons. */
+
+@layer standard.ui {
+  /* Which value a setting has. */
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--s-unit);
+  }
+
+  .segment {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: var(--s-unit) calc(2 * var(--s-unit));
+    border-width: calc(var(--s-unit) / 4);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    font-weight: 700;
+    line-height: 1.5rem;
+
+    /* Neighbours share an edge. */
+    & + & { margin-inline-start: calc(var(--s-unit) / -4); }
+
+    &:has(:checked) {
+      border-color: var(--s-fg);
+      background: var(--s-fg);
+      color: var(--s-bg);
+    }
+
+    &:has(:disabled) { border-color: var(--s-muted); }
+    &:has(:checked:disabled) { background: var(--s-muted); color: var(--s-bg); }
+  }
+}

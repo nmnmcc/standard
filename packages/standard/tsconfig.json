@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Vite bundles the library, CSS Module included, so modules resolve the way a bundler does.
+  "compilerOptions": { "module": "Preserve", "moduleResolution": "Bundler", "noEmit": true },
+  "include": ["src", "test", "vite.config.ts"]
+}

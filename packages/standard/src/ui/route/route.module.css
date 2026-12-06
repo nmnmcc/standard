@@ -1,0 +1,101 @@
+/* route: the steps of something with an order, and the one it has reached. */
+
+@layer standard.ui {
+  /* Without a colour, its line is in the colour of the text. */
+  :where(.route) { --s-line: var(--s-fg); --s-on-line: var(--s-bg); }
+
+  .route {
+    /* How far down a stop its marker sits: on the first line of its name. */
+    --s-ui-at: calc(var(--s-unit) + 0.75rem);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+  }
+
+  .stop {
+    position: relative;
+    display: grid;
+
+    /* The line, from this stop's marker to the next one's. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: var(--s-ui-at) calc(-1 * var(--s-ui-at));
+      inset-inline-start: calc(0.75 * var(--s-unit));
+      inline-size: calc(var(--s-unit) / 2);
+      background: var(--s-line);
+    }
+
+    &:last-child::before { display: none; }
+
+    /* The marker. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(var(--s-ui-at) - var(--s-unit));
+      inset-inline-start: 0;
+      inline-size: calc(2 * var(--s-unit));
+      block-size: calc(2 * var(--s-unit));
+      border: calc(0.375 * var(--s-unit)) solid var(--s-fg);
+      border-radius: 50%;
+      background: var(--s-bg);
+      pointer-events: none;
+    }
+
+    &.state-passed {
+      color: var(--s-muted);
+
+      &::before { background: var(--s-muted); }
+      &::after { border-color: var(--s-muted); }
+    }
+
+    &.state-current {
+      font-weight: 700;
+
+      &::after { background: var(--s-fg); }
+    }
+  }
+
+  .stop-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    inline-size: 100%;
+    padding-block: var(--s-unit);
+    padding-inline: calc(4 * var(--s-unit)) var(--s-unit);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    line-height: 1.5rem;
+
+    & > span { display: block; }
+  }
+
+  .stop-note {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--s-muted);
+  }
+
+  /* On a page with the room, a journey can run along the line instead of down it. */
+  @container s-page (inline-size >= 48rem) {
+    .route.axis-horizontal {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+
+      & .stop::before {
+        inset-block: calc(0.75 * var(--s-unit)) auto;
+        inset-inline: var(--s-unit) calc(-1 * var(--s-unit));
+        inline-size: auto;
+        block-size: calc(var(--s-unit) / 2);
+      }
+
+      & .stop::after { inset-block-start: 0; }
+
+      & .stop-body {
+        padding-block-start: calc(3 * var(--s-unit));
+        padding-inline: 0 var(--s-gutter);
+      }
+    }
+  }
+}

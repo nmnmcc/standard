@@ -1,0 +1,41 @@
+/* notice: something a person should know before going on. */
+
+@layer standard.ui {
+  .notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-gutter);
+    row-gap: var(--s-unit);
+    align-items: start;
+    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+    /* A surface of its own: it is set on the page's own ground, a step towards its text: light in the light, dark in the dark. */
+    --s-bg: color-mix(in oklch, var(--s-ink) 10%, var(--s-paper));
+    --s-fg: var(--s-ink);
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-dark: var(--s-night);
+    --s-flat: 0;
+
+    background: var(--s-bg);
+    color: var(--s-fg);
+
+    /* The yellow and black of a warning sign, whatever the page's accent. */
+    &.level-caution {
+      --s-bg: #fedd00;
+      --s-fg: var(--s-black);
+      --s-mark: var(--s-black);
+      --s-on-mark: #fedd00;
+      --s-read: var(--s-black);
+      --s-muted: #584f20;
+      --s-flat: 1;
+    }
+  }
+
+  .notice-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--s-unit) / 2);
+  }
+
+  .notice-title { font-weight: 700; }
+}

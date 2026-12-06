@@ -1,0 +1,25 @@
+/* options: one of several, as a list. */
+
+@layer standard.ui {
+  .options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: stretch;
+  }
+
+  .option {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: calc((var(--s-target) - 1.5rem) / 2) calc(2 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: var(--s-muted);
+    line-height: 1.5rem;
+
+    &:has(:checked) {
+      background: var(--s-mark);
+      color: var(--s-on-mark);
+      font-weight: 700;
+    }
+  }
+}

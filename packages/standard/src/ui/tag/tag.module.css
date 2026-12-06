@@ -1,0 +1,22 @@
+/* tag: a word that says what state or kind a thing is. */
+
+@layer standard.ui {
+  :where(.tag) { --s-line: transparent; --s-on-line: currentColor; }
+
+  .tag {
+    display: inline-block;
+    padding: 0 0.6em;
+    border: calc(var(--s-unit) / 4) solid currentColor;
+    background: var(--s-line);
+    color: var(--s-on-line);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+
+    &:global(.s-ui-lined) { border-color: var(--s-line); }
+  }
+}

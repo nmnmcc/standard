@@ -1,0 +1,24 @@
+/* carousel: several of a kind, one after another. */
+
+@layer standard.ui {
+  .carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 20rem);
+    column-gap: var(--s-gutter);
+    padding-block-end: var(--s-unit);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scroll-behavior: smooth;
+    /* A mouse without a sideways wheel has a bar to drag. */
+    scrollbar-width: thin;
+    scrollbar-color: currentColor transparent;
+    list-style: none;
+
+    & > li {
+      display: grid;
+      scroll-snap-align: start;
+    }
+  }
+}

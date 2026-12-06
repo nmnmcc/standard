@@ -1,0 +1,46 @@
+/**
+ * `notice`: something a person should know before going on.
+ *
+ * @since 0.4.0
+ */
+import { Schema } from "effect"
+import type { Html } from "effect/ui/html"
+import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
+import { button } from "../../standard/button/button.ts"
+import { type Icon, leading } from "../../standard/icon/icon.ts"
+import styles from "./notice.module.css"
+
+/** How urgent a notice is. */
+export const Level = Schema.Literals(["info", "caution"])
+export type Level = typeof Level.Type
+
+export const notice = <Msg>(h: Html.H<Msg>) => ({
+  /**
+   * Something a person should know before going on. Its pictogram says how
+   * urgent it is, with the words: `info`, or `warning` for a caution, unless
+   * another is given. With `dismiss` it can be put away.
+   */
+  notice: <R = never>(
+    options: {
+      readonly title: string
+      readonly level?: Level
+      readonly icon?: Icon
+      readonly dismiss?: { readonly label: string; readonly onPress: Msg }
+    },
+    ...children: ReadonlyArray<Child<Kind, Msg, R>>
+  ): Node<"block", Msg, R> =>
+    node(
+      h.div
+        .class(styles.notice, options.level === "caution" && styles["level-caution"])
+        .attr("role", options.level === "caution" ? "alert" : "status")
+        .children(
+          h.div.class(styles["notice-body"]).children(
+            h.p.class(styles["notice-title"]).children(leading(h, options.icon ?? (options.level === "caution" ? "warning" : "info")), options.title),
+            inner(children)
+          ),
+          options.dismiss !== undefined && content(
+            button(h).button({ kind: "secondary", icon: "close", onClick: options.dismiss.onPress }, options.dismiss.label)
+          )
+        )
+    )
+})

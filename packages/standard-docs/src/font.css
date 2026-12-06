@@ -1,0 +1,13 @@
+/*
+ * The one thing Standard leaves to an app: its typeface. This site is set in
+ * Geist, a neo-grotesque, with Geist Mono for code. Both are variable fonts:
+ * one file with every weight between thin and black, of which the language
+ * uses two. They are served from the site itself.
+ */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+:root {
+  --s-font: "Geist Variable";
+  --s-font-mono: "Geist Mono Variable";
+}

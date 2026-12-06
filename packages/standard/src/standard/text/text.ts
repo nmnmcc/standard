@@ -1,0 +1,54 @@
+/**
+ * The text: `text`, `em`, `code`, `listing`, `link` and `br`.
+ *
+ * @since 0.4.0
+ */
+import type { Html } from "effect/ui/html"
+import { type Child, contents as inner, node, type Node } from "../../Node.ts"
+import { iconOf } from "../icon/icon.ts"
+import { selectable } from "../tokens/classes.ts"
+import styles from "./text.module.css"
+import type { Emphasis, Role } from "../tokens/tokens.ts"
+
+const tags = { display: "h1", title: "h2", heading: "h3", lead: "p", body: "p", caption: "p", label: "p" } as const
+
+export const text = <Msg>(h: Html.H<Msg>) => ({
+  /** A block of text at one step of the type scale. */
+  text: <R = never>(role: Role, ...children: ReadonlyArray<Child<"inline", Msg, R>>): Node<"block", Msg, R> =>
+    node(h[tags[role]].class(styles.text, styles[`role-${role}`]).children(inner(children))),
+
+  /** A run of text set apart by weight or colour. */
+  em: <R = never>(emphasis: Emphasis, ...children: ReadonlyArray<Child<"inline", Msg, R>>): Node<"inline", Msg, R> =>
+    node(h[emphasis === "strong" ? "strong" : "span"].class(styles[`em-${emphasis}`]).children(inner(children))),
+
+  /** A run of code, in the one monospaced face. */
+  code: (text: string): Node<"inline", Msg> => node(h.code.class(styles.code).children(text)),
+
+  /** A listing of code. It scrolls sideways rather than wrap. With `select`, it can be selected and copied. */
+  listing: (options: { readonly label?: string; readonly select?: boolean }, text: string): Node<"block", Msg> =>
+    node(
+      h.pre
+        .class(styles.listing, options.select === true && selectable)
+        .attr("aria-label", options.label)
+        .attr("tabindex", "0")
+        .children(h.code.children(text))
+    ),
+
+  /** A link. One that leaves the site says so with a pictogram; the one to the page being read is marked. */
+  link: <R = never>(
+    options: { readonly href: string; readonly external?: boolean; readonly current?: boolean },
+    ...children: ReadonlyArray<Child<"inline", Msg, R>>
+  ): Node<"inline", Msg, R> =>
+    node(
+      h.a
+        .class(styles.link)
+        .attr("href", options.href)
+        .attr("target", options.external === true ? "_blank" : undefined)
+        .attr("rel", options.external === true ? "external noopener noreferrer" : undefined)
+        .attr("aria-current", options.current === true ? "page" : undefined)
+        .children(inner(children), options.external === true && ["\u00a0", iconOf(h, "open-in-new")])
+    ),
+
+  /** A line break. */
+  br: node<"inline", Msg, never>(h.br)
+})

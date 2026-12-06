@@ -1,0 +1,57 @@
+/* What a sheet and a dialog share. */
+
+@layer standard.ui {
+  /*
+   * Neither is a layer over the page. A sheet is the place next to this one
+   * on the canvas: the window moves over to it, so the page slides away by
+   * exactly as much as the sheet slides in, and back again on closing. A
+   * dialog comes down into the window from above. Behind a sheet nothing is dimmed: the page has gone aside. Behind a
+   * dialog the page steps back, under a veil of its own ground. And
+   * nothing fades: where things are says what is going on. Each is told
+   * from the page by its ground: a sheet is a step from the page's, a dialog is the accent.
+   */
+
+  .modal {
+    position: fixed;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: calc(3 * var(--s-unit));
+    background: var(--s-bg);
+    color: var(--s-fg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition:
+      translate var(--s-travel) var(--s-glide),
+      display var(--s-travel) allow-discrete,
+      overlay var(--s-travel) allow-discrete;
+
+    &[open] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      row-gap: calc(3 * var(--s-unit));
+      translate: 0 0;
+    }
+
+    /* It takes presses meant for the page, and shows nothing. */
+    &::backdrop { background: transparent; }
+  }
+
+  .modal-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-gutter);
+    align-items: start;
+  }
+
+  .modal-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+}
+
+@media print {
+  .modal { display: none; }
+}

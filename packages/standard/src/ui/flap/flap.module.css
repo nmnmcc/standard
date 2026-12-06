@@ -1,0 +1,77 @@
+/* flap: a split-flap readout. */
+
+@layer standard.ui {
+  /*
+   * A split-flap readout, as on a departure board. Each cell holds a reel of
+   * every glyph and shows one of them; a new value rolls the reel past all
+   * the glyphs between, so a number is seen to count rather than to change.
+   */
+  .flap {
+    display: inline-flex;
+    column-gap: 1px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    line-height: 1.5;
+    vertical-align: bottom;
+  }
+
+  .flap-cell {
+    inline-size: 0.82em;
+    block-size: 1lh;
+    background: var(--s-fg);
+    color: var(--s-bg);
+    overflow: clip;
+  }
+
+  .flap-reel {
+    display: grid;
+    justify-items: center;
+    translate: 0 calc(var(--s-ui-glyph, 0) * -1lh);
+    transition: translate calc(2 * var(--s-travel)) var(--s-glide);
+
+    & > span { block-size: 1lh; }
+  }
+
+  .g-0 { --s-ui-glyph: 0; }
+  .g-1 { --s-ui-glyph: 1; }
+  .g-2 { --s-ui-glyph: 2; }
+  .g-3 { --s-ui-glyph: 3; }
+  .g-4 { --s-ui-glyph: 4; }
+  .g-5 { --s-ui-glyph: 5; }
+  .g-6 { --s-ui-glyph: 6; }
+  .g-7 { --s-ui-glyph: 7; }
+  .g-8 { --s-ui-glyph: 8; }
+  .g-9 { --s-ui-glyph: 9; }
+  .g-10 { --s-ui-glyph: 10; }
+  .g-11 { --s-ui-glyph: 11; }
+  .g-12 { --s-ui-glyph: 12; }
+  .g-13 { --s-ui-glyph: 13; }
+  .g-14 { --s-ui-glyph: 14; }
+  .g-15 { --s-ui-glyph: 15; }
+  .g-16 { --s-ui-glyph: 16; }
+  .g-17 { --s-ui-glyph: 17; }
+  .g-18 { --s-ui-glyph: 18; }
+  .g-19 { --s-ui-glyph: 19; }
+  .g-20 { --s-ui-glyph: 20; }
+  .g-21 { --s-ui-glyph: 21; }
+  .g-22 { --s-ui-glyph: 22; }
+  .g-23 { --s-ui-glyph: 23; }
+  .g-24 { --s-ui-glyph: 24; }
+  .g-25 { --s-ui-glyph: 25; }
+  .g-26 { --s-ui-glyph: 26; }
+  .g-27 { --s-ui-glyph: 27; }
+  .g-28 { --s-ui-glyph: 28; }
+  .g-29 { --s-ui-glyph: 29; }
+  .g-30 { --s-ui-glyph: 30; }
+  .g-31 { --s-ui-glyph: 31; }
+  .g-32 { --s-ui-glyph: 32; }
+  .g-33 { --s-ui-glyph: 33; }
+  .g-34 { --s-ui-glyph: 34; }
+  .g-35 { --s-ui-glyph: 35; }
+  .g-36 { --s-ui-glyph: 36; }
+  .g-37 { --s-ui-glyph: 37; }
+  .g-38 { --s-ui-glyph: 38; }
+  .g-39 { --s-ui-glyph: 39; }
+  .g-40 { --s-ui-glyph: 40; }
+}

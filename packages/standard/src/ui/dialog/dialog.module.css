@@ -1,0 +1,74 @@
+/* dialog: a question that needs an answer. */
+
+@layer standard.ui {
+  /* A question that needs an answer. Flush with the page's margin, a block of the accent, and let down from above the window. */
+  .dialog {
+    inset-block: 12dvb auto;
+    inset-inline: var(--s-margin) auto;
+    inline-size: min(32rem, 100% - 2 * var(--s-margin));
+    max-block-size: 76dvb;
+    --s-bg: var(--s-accent);
+    --s-fg: var(--s-on-accent);
+    --s-mark: var(--s-on-accent);
+    --s-on-mark: var(--s-accent);
+    --s-read: var(--s-on-accent);
+    --s-muted: var(--s-accent-soft);
+    --s-flat: 1;
+    translate: 0 calc(-100% - 12dvb);
+
+    @starting-style {
+      &[open] { translate: 0 calc(-100% - 12dvb); }
+    }
+
+    /*
+     * While it asks, the page behind it steps back: a veil of the page's own
+     * ground is drawn over it. So the page pales in the light and darkens
+     * in the dark, and what is left standing out is the question. The veil
+     * is there the moment the dialog is and gone the moment it is: it does
+     * not fade.
+     */
+    &::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }
+  }
+
+  /*
+   * The answers, across the foot: two large buttons, edge to edge and
+   * touching, with no margin about them. Each says what it does at its
+   * head, flush with the edge the dialog's text begins on.
+   */
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Out to the edges of the dialog, through its padding. */
+    margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
+  }
+
+  /*
+   * The one that doesn't go on: a step from the dialog's ground, away from
+   * its text. Away, because the text on a block of colour may already be
+   * at the least contrast that can be read: a step towards it would take it
+   * under. So a block that carries the white goes deeper, and one that
+   * carries the black goes paler.
+   */
+  .dialog-action {
+    --s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);
+
+    /* What it says is at its head, a pictogram and its word on one line. */
+    display: block;
+    min-block-size: calc(8 * var(--s-unit));
+    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+    /* Mixed in a space with no hue to turn: the step is in lightness alone. */
+    background: color-mix(in oklab, var(--s-ui-away) calc(16% + var(--s-ui-press)), var(--s-bg));
+    color: var(--s-fg);
+    font-weight: 700;
+    line-height: 1.5rem;
+
+    /* The one that goes on: at the end, and a block of what the dialog is written in. */
+    &.dialog-primary {
+      grid-column: 2;
+      background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-fg));
+      color: var(--s-bg);
+    }
+
+    &:disabled { color: var(--s-muted); }
+  }
+}

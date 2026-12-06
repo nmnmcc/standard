@@ -1,0 +1,49 @@
+/* disclosure: more, on request. */
+
+@layer standard.ui {
+  .disclosure {
+    /* So a height can travel to `auto`. */
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--s-move) var(--s-ease),
+        content-visibility var(--s-move) allow-discrete;
+    }
+
+    &[open]::details-content { block-size: auto; }
+    &[open] > .summary > :global(.s-ui-arrow) { rotate: 0deg; }
+
+    /* Open, its heading is a block of the text's colour. */
+    &[open] > .summary {
+      background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-fg));
+      color: var(--s-bg);
+    }
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-gutter);
+    align-items: baseline;
+    padding-block: calc((var(--s-target) - 1.5rem) / 2);
+    padding-inline: calc(2 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), transparent);
+    font-weight: 700;
+    line-height: 1.5rem;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    /* The arrow points at where the content will go, and turns to point back. */
+    & > :global(.s-ui-arrow) { transition: rotate var(--s-move) var(--s-ease); }
+  }
+
+  .disclosure-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(2 * var(--s-unit));
+    padding: calc(2 * var(--s-unit)) calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+  }
+}

@@ -1,0 +1,16 @@
+/* key: a key of the keyboard. */
+
+@layer standard.ui {
+  .key {
+    display: inline-block;
+    min-inline-size: 1.75em;
+    padding: 0 0.4em;
+    border-width: var(--s-hair);
+    border-block-end-width: calc(var(--s-unit) / 4);
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: start;
+    white-space: nowrap;
+  }
+}

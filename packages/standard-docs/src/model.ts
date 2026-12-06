@@ -1,0 +1,68 @@
+import type { Standard, Ui } from "@nmnmcc/standard"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { DocsRoute } from "./routes.ts"
+
+export const Toast = Schema.Struct({ id: Schema.Number, text: Schema.String })
+
+/** The route, and the state of every demonstration on the site, by name. */
+export const Model = Schema.Struct({
+  route: DocsRoute,
+  /** How the navigator is open, if it is: docked beside the page, or as a sheet the window has moved over to. */
+  pane: Schema.NullOr(Schema.Literals(["docked", "sheet"])),
+  /** The group whose name in the navigator was pressed, until the next change of page. Without one, the navigator shows the group this page is in. */
+  group: Schema.NullOr(Schema.Number),
+  flags: Schema.Record(Schema.String, Schema.Boolean),
+  texts: Schema.Record(Schema.String, Schema.String),
+  numbers: Schema.Record(Schema.String, Schema.Number),
+  toasts: Schema.Array(Toast),
+  toasted: Schema.Number
+})
+export type Model = typeof Model.Type
+
+export const Message = UiSchema.TaggedEnum({
+  Navigated: { route: DocsRoute },
+  ToggledPane: { open: Schema.Boolean, as: Schema.Literals(["docked", "sheet"]) },
+  ShowedGroup: { index: Schema.Number, as: Schema.Literals(["docked", "sheet"]) },
+  SetFlag: { key: Schema.String, on: Schema.Boolean },
+  SetText: { key: Schema.String, value: Schema.String },
+  SetNumber: { key: Schema.String, value: Schema.Number },
+  Toasted: { text: Schema.String },
+  DismissedToast: { id: Schema.Number }
+})
+export type Message = typeof Message.Type
+
+export type S = Ui.S<Message, { readonly route: DocsRoute }>
+export type Block = Standard.Child<"block", Message>
+
+/** What a demonstration reads and sends: named values the site's Model keeps for it. */
+export interface Demo {
+  readonly flag: (key: string, initial?: boolean) => boolean
+  readonly text: (key: string, initial?: string) => string
+  readonly number: (key: string, initial?: number) => number
+  readonly setFlag: (key: string) => (on: boolean) => Message
+  readonly setText: (key: string) => (value: string) => Message
+  readonly setNumber: (key: string) => (value: number) => Message
+  readonly toast: (text: string) => Message
+}
+
+export const demo = (model: Model): Demo => ({
+  flag: (key, initial = false) => model.flags[key] ?? initial,
+  text: (key, initial = "") => model.texts[key] ?? initial,
+  number: (key, initial = 0) => model.numbers[key] ?? initial,
+  setFlag: (key) => (on) => Message.SetFlag({ key, on }),
+  setText: (key) => (value) => Message.SetText({ key, value }),
+  setNumber: (key) => (value) => Message.SetNumber({ key, value }),
+  toast: (text) => Message.Toasted({ text })
+})
+
+export const Group = Schema.Literals(["Introduction", "Foundations", "Components", "Reference"])
+export type Group = typeof Group.Type
+
+export interface Page {
+  readonly slug: string
+  readonly group: Group
+  readonly title: string
+  readonly summary: string
+  readonly body: (s: S, d: Demo) => ReadonlyArray<Block>
+}

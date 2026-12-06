@@ -1,0 +1,38 @@
+/* trail: the way here, from the top. */
+
+@layer standard.ui {
+  /* The way here, from the top. */
+  .trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s-unit);
+    list-style: none;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+
+    & > li {
+      display: flex;
+      align-items: baseline;
+      column-gap: var(--s-unit);
+    }
+
+    & > li + li::before {
+      content: "";
+      inline-size: 0.7em;
+      block-size: 0.7em;
+      background: var(--s-muted);
+      clip-path: polygon(50% 0, 95% 45%, 83.7% 56.3%, 58% 30.6%, 58% 100%, 42% 100%, 42% 30.6%, 16.3% 56.3%, 5% 45%);
+      rotate: 90deg;
+    }
+
+    & a {
+      color: var(--s-muted);
+      text-decoration: none;
+
+      &:active { color: var(--s-read); }
+    }
+
+    & [aria-current="page"] { font-weight: 700; }
+  }
+}

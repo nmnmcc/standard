@@ -1,0 +1,62 @@
+/* What every component shares: the control, the one interaction model there is; a native input under it; a label; a line's colour. */
+
+@layer standard.ui {
+  .control {
+    /* How much of the text's colour is mixed into the control's ground: more while pointed at, more again while pressed. */
+    --s-ui-press: 0%;
+
+    min-block-size: var(--s-target);
+    cursor: pointer;
+    user-select: none;
+    /* No wait for a second tap, and no zoom on one. */
+    touch-action: manipulation;
+
+    /* Pressed is the same for a finger, a button and the space bar. */
+    &:active,
+    &:has(:active) { --s-ui-press: 20%; }
+
+    /* The ring is drawn inside, so a scrolling or clipping parent can't cut it. */
+    &:focus-visible,
+    &:has(:focus-visible) {
+      outline: calc(var(--s-unit) / 4) solid var(--s-read);
+      outline-offset: calc(var(--s-unit) / -4);
+    }
+
+    &:disabled,
+    &:has(:disabled) {
+      --s-ui-press: 0%;
+      color: var(--s-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  /* A native input that fills its control, unseen: the browser keeps its keys, and the label takes the press. */
+  .native {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: inherit;
+    appearance: none;
+
+    &:focus-visible { outline: none; }
+  }
+
+  .legend {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field {
+    display: grid;
+    row-gap: var(--s-unit);
+    justify-items: start;
+  }
+
+  /* A component given a colour takes it as its line's: `--s-line`, and `--s-on-line` to read on it. */
+  .lined { --s-line: var(--s-accent); --s-on-line: var(--s-on-accent); }
+}

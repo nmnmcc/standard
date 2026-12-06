@@ -1,0 +1,61 @@
+/* tile: one large thing to press. */
+
+@layer standard.ui {
+  .tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    row-gap: calc(var(--s-unit) / 2);
+    inline-size: 100%;
+    min-block-size: calc(16 * var(--s-unit));
+    padding: calc(2 * var(--s-unit));
+    /* A surface: a step from its ground towards its text, and a step more while pressed. */
+    background: color-mix(in oklch, var(--s-fg) calc(var(--s-ui-tint, 8%) + var(--s-ui-press)), var(--s-bg));
+    color: var(--s-fg);
+
+    & > span { display: block; }
+  }
+
+  /* A surface given a line is filled with it, edge to edge. */
+  .tile:global(.s-ui-lined) {
+    --s-bg: var(--s-line);
+    --s-fg: var(--s-on-line);
+    --s-mark: var(--s-on-line);
+    --s-on-mark: var(--s-line);
+    --s-read: var(--s-on-line);
+    --s-muted: var(--s-accent-soft);
+    --s-flat: 1;
+    /* A block of colour is the colour itself. */
+    --s-ui-tint: 0%;
+  }
+
+  .tile-icon {
+    font-size: 2rem;
+    line-height: 1;
+    margin-block-end: var(--s-unit);
+  }
+
+  .tile-value {
+    font-size: 3rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile-label {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+  }
+
+  .tile-note {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--s-muted);
+  }
+
+  /* What gives under a press is the tile itself. */
+  .tile { transition: scale var(--s-quick) var(--s-ease); }
+  .tile:active:not(:disabled) { scale: 0.98; }
+}

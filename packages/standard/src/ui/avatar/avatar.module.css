@@ -1,0 +1,25 @@
+/* avatar: a person, by picture or by initials. */
+
+@layer standard.ui {
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    inline-size: calc(5 * var(--s-unit));
+    block-size: calc(5 * var(--s-unit));
+    background: var(--s-fg);
+    color: var(--s-bg);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow: clip;
+    vertical-align: middle;
+
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+}

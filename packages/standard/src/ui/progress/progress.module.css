@@ -1,0 +1,45 @@
+/* progress: how far along something is. */
+
+@layer standard.ui {
+  .progress {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--s-unit);
+    appearance: none;
+    background: color-mix(in oklch, var(--s-fg) 14%, transparent);
+    color: var(--s-mark);
+    overflow: clip;
+
+    &::-webkit-progress-bar { background: transparent; }
+
+    &::-webkit-progress-value {
+      background: var(--s-mark);
+      transition: inline-size var(--s-move) var(--s-ease);
+    }
+
+    &::-moz-progress-bar { background: var(--s-mark); }
+
+    /* Not yet known how far: a block runs the length of the track. */
+    &:indeterminate {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inline-size: 30%;
+        background: var(--s-mark);
+        animation: progress-run 0.6s var(--s-ease) infinite;
+      }
+
+      &::-webkit-progress-value { background: transparent; }
+      &::-moz-progress-bar { background: transparent; }
+    }
+  }
+}
+
+@keyframes progress-run { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress:indeterminate::after { animation: none; }
+}

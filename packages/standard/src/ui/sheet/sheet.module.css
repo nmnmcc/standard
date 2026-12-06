@@ -1,0 +1,60 @@
+/* sheet: the place next to the page, which the window moves over to. */
+
+@layer standard.ui {
+  .sheet {
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(28rem, 100vi);
+    block-size: 100dvb;
+    /* It is set on the page's own ground, a step towards its text: light in the light, dark in the dark. */
+    --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
+    --s-fg: var(--s-ink);
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-dark: var(--s-night);
+    --s-flat: 0;
+    translate: 100% 0;
+
+    @starting-style {
+      &[open] { translate: 100% 0; }
+    }
+
+    /* Where a thumb is: on a narrow screen the place lies below, and the window moves down to it. */
+    @media (width < 48rem) {
+      inset-block: auto 0;
+      inset-inline: 0;
+      inline-size: 100%;
+      block-size: 85dvb;
+      padding-block-end: max(calc(3 * var(--s-unit)), env(safe-area-inset-bottom));
+      translate: 0 100%;
+
+      @starting-style {
+        &[open] { translate: 0 100%; }
+      }
+    }
+  }
+
+  /* The page, seen through a window that has moved over to the sheet. The sheet itself and what belongs to the window stay put. */
+  :global(.s-page) > * { transition: translate var(--s-travel) var(--s-glide); }
+  :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: calc(-1 * min(28rem, 100vi)) 0; }
+
+  /* A sheet can lie on the other side: where a page begins, which is where its contents belong. */
+  @media (width >= 48rem) {
+    .sheet.side-start {
+      inset-inline: 0 auto;
+      translate: -100% 0;
+
+      &[open] { translate: 0 0; }
+
+      @starting-style {
+        &[open] { translate: -100% 0; }
+      }
+    }
+
+    :global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: min(28rem, 100vi) 0; }
+  }
+
+  @media (width < 48rem) {
+    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: 0 -85dvb; }
+  }
+}

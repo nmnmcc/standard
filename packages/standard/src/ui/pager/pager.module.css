@@ -1,0 +1,36 @@
+/* pager: the page before and the page after, by name. */
+
+@layer standard.ui {
+  /* The page before and the page after, by name. */
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two blocks, side by side and touching: the way back in the text's colour, the way on in the accent. */
+  .pager-link {
+    display: grid;
+    text-decoration: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: calc(var(--s-unit) / 2);
+    min-block-size: calc(12 * var(--s-unit));
+    padding: calc(3 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press)), var(--s-bg));
+    color: var(--s-fg);
+
+    & > span { display: block; }
+
+    &.pager-next {
+      grid-column: 2;
+      background: color-mix(in oklch, var(--s-on-mark) var(--s-ui-press), var(--s-mark));
+      color: var(--s-on-mark);
+    }
+  }
+
+  .pager-title {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+  }
+}

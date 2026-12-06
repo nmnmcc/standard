@@ -1,0 +1,35 @@
+/* check: agreed to or not. */
+
+@layer standard.ui {
+  .check {
+    position: relative;
+    display: inline-flex;
+    align-items: start;
+    column-gap: calc(2 * var(--s-unit));
+    justify-self: start;
+    padding-block: calc((var(--s-target) - 1.5rem) / 2);
+    background: transparent;
+    font-weight: 700;
+    line-height: 1.5rem;
+  }
+
+  /* A box that is empty or full. */
+  .box {
+    flex: none;
+    inline-size: calc(3 * var(--s-unit));
+    block-size: calc(3 * var(--s-unit));
+    border-width: calc(var(--s-unit) / 4);
+    background-color: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+
+    background-clip: content-box;
+    /* Full, the box is filled from its middle. */
+    padding: calc(1.25 * var(--s-unit));
+
+    :checked + & {
+      padding: calc(var(--s-unit) / 2);
+      background-color: currentColor;
+    }
+  }
+
+  .box { transition: padding var(--s-quick) var(--s-ease); }
+}

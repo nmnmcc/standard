@@ -1,0 +1,45 @@
+/* toggle: on or off, at once. */
+
+@layer standard.ui {
+  .toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: start;
+    column-gap: calc(2 * var(--s-unit));
+    justify-self: start;
+    padding-block: calc((var(--s-target) - 1.5rem) / 2);
+    background: transparent;
+    font-weight: 700;
+    line-height: 1.5rem;
+  }
+
+  /* A track with two places, and a block that is in one of them. */
+  .track {
+    flex: none;
+    position: relative;
+    inline-size: calc(6 * var(--s-unit));
+    block-size: calc(3 * var(--s-unit));
+    border-width: calc(var(--s-unit) / 4);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: calc(var(--s-unit) / 4);
+      inset-inline-start: calc(var(--s-unit) / 4);
+      inline-size: calc(2 * var(--s-unit));
+      background: currentColor;
+    }
+
+    [aria-checked="true"] > & {
+      background: currentColor;
+
+      &::after {
+        inset-inline-start: calc(3.25 * var(--s-unit));
+        background: var(--s-bg);
+      }
+    }
+  }
+
+  .track::after { transition: inset-inline-start var(--s-move) var(--s-ease); }
+}

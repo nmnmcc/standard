@@ -1,0 +1,483 @@
+import { Standard } from "@nmnmcc/standard"
+import type { Page } from "../model.ts"
+import { example, options, part, points } from "../parts.ts"
+import { DocsRoute } from "../routes.ts"
+
+const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
+
+export const language: ReadonlyArray<Page> = [
+  {
+    slug: "",
+    group: "Introduction",
+    title: "Overview",
+    summary: "A design language for interfaces, and the libraries that hold a page to it.",
+    body: (s) => [
+      s.text(
+        "lead",
+        "Standard is the International Typographic Style, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. An app made with it is one canvas without edges, seen through a window that moves; its components are built around what a person does; and nobody in it is lost."
+      ),
+      s.grid(
+        {},
+        s.col(
+          { span: 3, fill: true },
+          s.card({ colour: "red" }, s.text("label", "01"), s.text("heading", "Principles"), s.text("body", "What Standard holds to, and why: four from the Swiss style, four that an interface adds.")),
+          s.text("body", s.link({ href: doc("principles") }, "Read the principles"))
+        ),
+        s.col(
+          { span: 3, fill: true },
+          s.card({ colour: "blue" }, s.text("label", "02"), s.text("heading", "Foundations"), s.text("body", "The grid, the type, the colours, the signs and the movement every page is made of.")),
+          s.text("body", s.link({ href: doc("layout") }, "Start with layout"))
+        ),
+        s.col(
+          { span: 3, fill: true },
+          s.card({ colour: "green" }, s.text("label", "03"), s.text("heading", "Components"), s.text("body", "Things to press, choose, switch, follow and dismiss, the same under a mouse, a finger and a keyboard.")),
+          s.text("body", s.link({ href: doc("button") }, "See the components"))
+        )
+      ),
+      part(
+        s,
+        "How this site is put together",
+        s.text("body", "Everywhere one can go is in the navigator, which has two layers. The first is a rail with the four groups, each a pictogram and, once the navigator is open, its name. The second is a pane with the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the page being read is the two colours turned round. A colour is not required: without one, the blocks are the accent. Until it is opened the navigator is only the rail of pictograms; the button at its head, or a press on a group, opens it. On a narrow window both layers are behind a strip along the top. Choose a page, and the page beside the navigator moves up or down to it, whole, while the block in the pane goes to its new row in step with it.")
+      ),
+      part(
+        s,
+        "One package and this site",
+        s.table({
+          columns: [{ title: "Package" }, { title: "What it holds" }],
+          rows: [
+            ["@nmnmcc/standard", "The library. Its Standard module is the language itself: grid, type, colour, text, forms, and the movement of a change of view. Its Ui module adds interactive components in that language."],
+            ["@nmnmcc/standard-docs", "This site. It is written with the one above and nothing else, and is meant to be read as an example."]
+          ]
+        })
+      )
+    ]
+  },
+  {
+    slug: "principles",
+    group: "Introduction",
+    title: "Principles",
+    summary: "Eight things Standard holds to. The first four are the Swiss style; the last four are what an interface adds to a poster.",
+    body: (s) => [
+      part(s, "1. Everything sits on the grid", s.text("body", "A page has twelve columns. Content takes a whole number of them and starts on one of them. A grid nested in a column continues the columns above it, so alignment survives any depth of nesting. There is no free positioning, and nothing is centred.")),
+      part(s, "2. One typeface, two weights, a fixed scale", s.text("body", "Which typeface is the app's to choose; a neo-grotesque is what the language is drawn for. Hierarchy comes from size, weight and position, in that order. There are seven steps of size and no others. Text is set flush left and ragged right, because that is how it is read.")),
+      part(s, "3. Colour is flat, and means something", s.text("body", "Standard does not ration colour: there is a palette of eight and any region may pick its own. What it asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise.")),
+      part(s, "4. No ornament", s.text("body", "No shadows, no gradients, no rounded corners, no textures. If a thing needs separating, a rule or a ground does it. Type is the picture: where a page wants force, it gets it from the size and the cut of its letters.")),
+      part(
+        s,
+        "5. Around the component, not the screen",
+        s.text("body", "Design languages that begin from the screen — panoramas, hubs, walls of tiles, bars pinned to its edges — fill the space well and then leave a person to work out what in it can be touched. Standard begins from the other end. Each component is one thing a person does: press, choose, switch, follow, dismiss. It looks and behaves the same wherever the grid puts it, and it has the same four states under a mouse, a finger and a keyboard.")
+      ),
+      part(
+        s,
+        "6. The app is one canvas without edges",
+        s.text("body", "Standard takes the screen to be a window, and the app to be one continuous canvas behind it. A change of view is the window moving: the page left and the page arrived at are one rigid surface that slides past. What opens beside a page is not a layer over it: it is the place next to it, and the window moves over. One thing rides with the window, as the frame of a window does: the navigator, which says where on the canvas one is and holds everywhere else one can go."),
+        s.text("body", s.link({ href: doc("canvas") }, "Canvas"), " sets out what follows from this.")
+      ),
+      part(
+        s,
+        "7. Nobody is lost",
+        s.text("body", "After a few steps into an interface that hides its structure, a person no longer knows where they are or how they got there. At any moment a page says three things, and says them plainly."),
+        points(s, [
+          "Where you are: the name of the page, in the largest type on it, on the colour of its group; and in the navigator, the same page as a block of that colour.",
+          "Where you can go: the page before and the page after, by name, at its foot; and everywhere else in the navigator, one press away.",
+          "Where you came from: it went off the way you saw it go. Going back moves the window the other way."
+        ]),
+        s.text("body", s.link({ href: doc("wayfinding") }, "Wayfinding"), " sets these out in full.")
+      ),
+      part(
+        s,
+        "8. Things move. Nothing fades.",
+        s.text("body", "A fade is a thing ceasing to be in one place and coming to be in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and can be followed with the eye. Nothing moves to be looked at. Movement is nothing at all for whoever asks for less."),
+        s.text("body", s.link({ href: doc("motion") }, "Motion"), " lists every movement and its reason.")
+      ),
+      part(
+        s,
+        "What Standard takes from public transport, and what it leaves",
+        s.text("body", "The signs of a transport network are the best-tested interface there is: read by anyone, in a hurry, at a distance, the first time. Standard takes how they work, not how they look."),
+        points(s, [
+          "Taken: one thing said per sign, in words, at a size that can be read at a glance.",
+          "Taken: direction is said by position and by an arrow, never by a picture of something.",
+          "Taken: colour tells things of one kind apart, and is never the only thing that does.",
+          "Taken: at every point one can tell where one is and what comes next, without having to remember.",
+          "Left: lines, stations and maps. An app is not a network and its views are not stops. It is a canvas, and what is next to a thing is simply next to it."
+        ])
+      )
+    ]
+  },
+  {
+    slug: "installation",
+    group: "Introduction",
+    title: "Installation",
+    summary: "One package, one stylesheet, a typeface of your choosing, and no build step of your own.",
+    body: (s) => [
+      part(s, "Add the package", s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard effect")),
+      part(
+        s,
+        "Load the stylesheet",
+        s.text("body", "It is one ordinary CSS file, for the language and the components alike."),
+        s.listing({ label: "Stylesheet" }, `import "@nmnmcc/standard/standard.css"`)
+      ),
+      part(
+        s,
+        "Choose a typeface",
+        s.text("body", "Standard leaves the typeface to you. Load one, a neo-grotesque for preference, and name it. Without this the page is set in the one the system has."),
+        s.listing({ label: "Typeface" }, `:root {\n  --s-font: "Geist Variable";\n  --s-font-mono: "Geist Mono Variable"; /* optional: for code */\n}`)
+      ),
+      part(
+        s,
+        "Write a component",
+        s.text("body", "The logic is plain Effect UI: Schemas, ", s.code("init"), " and ", s.code("update"), ". The view is not. In place of ", s.code("h"), " it gets ", s.code("s"), ", which has no class and no style to reach for."),
+        s.listing(
+          { label: "A component" },
+          `import { Ui } from "@nmnmcc/standard"
+import { Schema } from "effect"
+import { Component } from "effect/ui"
+
+const Logic = Component.define({
+  name: "Unread",
+  model: Schema.Boolean,
+  message: Schema.Literal("Switched")
+}).logic({ init: () => false, update: ($) => !$.model })
+
+export const Unread = Ui.component(Logic, (s, on) =>
+  s.page({ accent: "red" },
+    s.section({ as: "main" },
+      s.grid({},
+        s.col({ span: 6 },
+          s.text("title", "Inbox"),
+          s.toggle({ label: "Unread only", on, onChange: () => "Switched" })
+        )
+      )
+    )
+  )
+)`
+        )
+      ),
+      part(s, "Mount it", s.listing({ label: "Mount" }, `BrowserHost.mount(Unread, {}, document.getElementById("app"))`), s.text("body", "It is an ordinary Effect UI component from here on: it can be placed in another, rendered on a server, and tested without a browser."))
+    ]
+  },
+  {
+    slug: "canvas",
+    group: "Foundations",
+    title: "Canvas",
+    summary: "The app is one canvas without edges. The screen is a window onto it.",
+    body: (s) => [
+      s.text("body", "Everything else in Standard follows from where it begins. It does not begin with a screen to fill. It begins with a canvas that has no edges, and a window of whatever size that looks at some of it."),
+      part(s, "What follows from it", points(s, [
+        "One thing rides with the window: the navigator, at one edge of it. Everything else is on the canvas, and scrolls and moves with it. There is no second bar along another edge.",
+        "A change of view is the window moving, and moving is all it does. The view left and the view arrived at are one rigid surface, edge to edge, that slides a whole window's length. Nothing fades.",
+        "What opens beside a page is the place next to it. A sheet is not a layer: the window moves over to it, and the page slides away by exactly as much as the sheet slides in.",
+        "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it is the place next to the page, and the window moves over to it.",
+        "The way back is the way one came: closing moves the window back, and going back a page moves it the other way.",
+        "Components do not know where the window is. Each is the same wherever the grid puts it."
+      ])),
+      example(
+        s,
+        "The window moves",
+        `// in update: the way from where the window was to where it is going
+Navigated: ($, { route }) =>
+  $.evolve({ route })
+    .viewTransition(Standard.travel(placeOf($.model.route), placeOf(route)))
+
+// in the view: nothing to mark. What is in the window moves, and the navigator stays
+s.page({},
+  s.navigator({ label: "Contents", groups, shown, onShow, toggle },
+    s.section({ as: "main" }, …)
+  )
+)`,
+        s.text("body", "Choose another page in the navigator. The window moves down to a later page and up to an earlier one, the way they lie in the list, and the navigator stays where it is.")
+      ),
+      part(s, "Why not screens", s.text("body", "An interface built as a set of screens has no space between them. Each one replaces the last inside a frame that stays, and layers pile up over it. After a few steps there is nothing to say where one is or how one got there. On a canvas nothing is on top of anything: a thing is beside another, and one gets to it by moving."))
+    ]
+  },
+  {
+    slug: "layout",
+    group: "Foundations",
+    title: "Layout",
+    summary: "A page, its regions, and the twelve columns everything sits on.",
+    body: (s) => [
+      example(
+        s,
+        "Columns",
+        `s.grid({},
+  s.col({ span: 4 }, …),
+  s.col({ span: 8 },
+    // A grid in a column continues the twelve above.
+    s.grid({}, s.col({ span: 4 }, …), s.col({ span: 4 }, …))
+  )
+)`,
+        s.grid(
+          { gap: 2 },
+          s.col({ span: 4 }, s.card({ tone: "ink" }, s.text("label", "span 4"))),
+          s.col(
+            { span: 8 },
+            s.grid({ gap: 2 }, s.col({ span: 4 }, s.card({ tone: "accent" }, s.text("label", "span 4"))), s.col({ span: 4 }, s.card({ tone: "accent" }, s.text("label", "span 4")))),
+            s.card({ tone: "ink" }, s.text("label", "span 8"))
+          )
+        )
+      ),
+      part(
+        s,
+        "The builders",
+        s.table({
+          columns: [{ title: "Builder" }, { title: "What it is" }],
+          rows: [
+            ["s.page({ accent? })", "The root. It sets the type, the ground and the accent colour, and is what columns collapse against."],
+            ["s.section({ as?, tone?, accent?, pad?, gap?, label?, select? })", "A full-width region with its own ground. Its children stack. With select, its text can be selected and copied: nothing on a page can be, unless a region says so."],
+            ["s.grid({ gap?, align? })", "The twelve columns."],
+            ["s.col({ span, start?, gap?, align?, only?, sticky?, fill? })", "A run of columns. Its children stack. With fill, its first child takes the height the row leaves over, so cards side by side are as high as each other."],
+            ["s.stack({ gap?, only?, select? })", "Children one under the other."],
+            ["s.row({ gap?, align? })", "Children side by side from the left, wrapping."],
+            ["s.rule({ weight?, accent? })", "A horizontal line."]
+          ]
+        })
+      ),
+      part(
+        s,
+        "Narrow pages",
+        s.text("body", "Under 48rem of page width every column takes the full width, in source order. The page is measured, not the window, so a page placed in a narrow pane collapses too. ", s.code("only: \"wide\""), " and ", s.code("only: \"narrow\""), " show a column in one state alone, for the few things that only make sense at one width."),
+        s.text("body", "Distances are steps of a scale in half-baselines: 0, 1, 2, 3, 4, 6, 8, 12, 16, 24. There is no 5.")
+      )
+    ]
+  },
+  {
+    slug: "typography",
+    group: "Foundations",
+    title: "Typography",
+    summary: "One family in two weights, on a scale of seven steps. Which family is yours to choose.",
+    body: (s) => [
+      example(
+        s,
+        "The scale",
+        `s.text("title", "Title")\ns.text("heading", "Heading")\ns.text("lead", "Lead")\ns.text("body", "Body with ", s.em("strong", "emphasis"), ".")\ns.text("caption", "Caption")\ns.text("label", "Label")`,
+        s.text("title", "Title"),
+        s.text("heading", "Heading"),
+        s.text("lead", "Lead: the sentence that says what the page is for."),
+        s.text("body", "Body, with ", s.em("strong", "strong"), ", ", s.em("muted", "muted"), " and ", s.em("accent", "accent"), " runs, a ", s.link({ href: doc("typography"), current: true }, "link"), " and some ", s.code("code"), "."),
+        s.text("caption", "Caption: a note under a thing."),
+        s.text("label", "Label")
+      ),
+      part(
+        s,
+        "The typeface",
+        s.text("body", "Standard does not come with a typeface, and does not insist on one: there are too many good ones. An app names its own in ", s.code("--s-font"), ", and one for code in ", s.code("--s-font-mono"), " if it wants. With none named, the page is set in the neo-grotesque the system has."),
+        s.listing({ label: "Choosing a typeface" }, `:root {\n  --s-font: "Geist Variable";\n  --s-font-mono: "Geist Mono Variable"; /* optional: for code */\n}`),
+        points(s, [
+          "A neo-grotesque is recommended: Helvetica, Univers, Akzidenz-Grotesk and their descendants. Plain, even, without a manner of its own, it is what the scale, the weights and the pictograms were drawn beside.",
+          "Choose one family and keep to it. A second one for headings is ornament.",
+          "A family with a regular and a bold is best. One that comes in a single weight still works: the bold is then drawn by the browser.",
+          "This site is set in Geist, with Geist Mono for code, as variable fonts: one file holds every weight, and the regular and the bold are both drawn by its designers."
+        ])
+      ),
+      part(s, "Rules", points(s, [
+        "Display, title and heading are bold. Everything else is regular, with bold for emphasis.",
+        "Text is flush left and never justified or centred. Lines of body text stop at 68 characters.",
+        "Headings balance their lines; body text avoids a short last line.",
+        "A link is in the accent and bold. It is not underlined. One that leaves the site ends in a pictogram that says so, and the one to the page being read is a block of the accent."
+      ])),
+      example(s, "Lists and tables", `s.list({ marker: "number" }, "Grid", "Type", "Colour")\ns.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"]] })`,
+        s.list({ marker: "number" }, "Grid", "Type", "Colour"),
+        s.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"], ["Bern", "6"], ["Zürich", "8"]] })
+      ),
+      example(s, "Code", `s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard")`, s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard"))
+    ]
+  },
+  {
+    slug: "colour",
+    group: "Foundations",
+    title: "Colour",
+    summary: "Black, white, and a palette of eight flat colours, worked out from their hues so that each is vivid and whatever is set on it or in it can be read.",
+    body: (s, d) => [
+      example(
+        s,
+        "The palette",
+        `s.page({ accent: "red" }, …)          // the page's colour\ns.section({ accent: "blue" }, …)      // a region's own\ns.bullet({ colour: "green" }, "4")      // one thing of a kind`,
+        s.grid(
+          { gap: 2 },
+          ...(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"] as const).map((colour) =>
+            s.col({ span: 3 }, s.card({ colour: colour }, s.text("label", colour)))
+          )
+        ),
+        s.text("body", ...(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"] as const).flatMap((colour, index) => [s.bullet({ colour: colour }, String(index + 1)), " "]))
+      ),
+      example(
+        s,
+        "Light and dark",
+        `s.page({ scheme: "auto" }, …) // or "light", or "dark"`,
+        s.text("body", "A page is in the light or in the dark, whole. In the light it is ink on paper. In the dark, ink and paper change places, and every ground, surface and text set in them follows: nothing dark is left in the light, and nothing light in the dark, but what is written. Left to itself, a page follows whoever is reading."),
+        s.choice({ name: "scheme", label: "This site", value: d.text("scheme", "auto"), onChange: d.setText("scheme"), items: [{ value: "auto", label: "As the system" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }] })
+      ),
+      part(s, "Light and dark, by rule", points(s, [
+        "Paper is what a page is printed on and ink what it is printed in. They are the same two neutrals in both schemes, the other way round.",
+        "A surface, such as a card, a notice, a sheet or the bar of the navigator, is its ground taken a step towards its text. So it is light in the light and dark in the dark.",
+        "The colours of the palette are the same in both: a block of red is that red, and carries that white. What changes is the colour as text, which is the one that can be read on the ground it is on.",
+        "A ground of ink is the scheme turned round, for one region. It is there to be asked for, and nothing takes it unasked."
+      ])),
+      part(s, "Grounds", s.text("body", "A region is set on one of three grounds: ", s.code("paper"), ", ", s.code("ink"), " or ", s.code("accent"), ". Text, rules and the focus ring take the colour that reads on the ground, so nothing has to be recoloured by hand."),
+        s.grid({ gap: 2 }, s.col({ span: 4 }, s.card({ tone: "paper" }, s.text("label", "paper"), s.text("body", "Ink on paper."))), s.col({ span: 4 }, s.card({ tone: "ink" }, s.text("label", "ink"), s.text("body", "Paper on ink."))), s.col({ span: 4 }, s.card({ tone: "accent" }, s.text("label", "accent"), s.text("body", "The colour as ground."))))
+      ),
+      part(
+        s,
+        "How the colours are made",
+        s.text("body", "No colour of the palette was picked by eye. Each is worked out from a hue, in OKLCH, where lightness, chroma and hue can each be moved without the others following. Reading is measured by the contrast ratio of WCAG: 4.5 to 1, the ratio asked of body text. The algorithm is the ", s.code("Palette"), " module, and the tests hold its promises for every hue there is, a degree apart."),
+        s.list(
+          { marker: "number" },
+          s.text("body", s.em("strong", "The block."), " At every lightness, take the most chroma a screen can show for the hue, up to a limit past which a colour glares. Of those, find the most vivid that paper can be read on, and the most vivid that ink can be read on. The more vivid of the two is the block, and what can be read on it is what it carries; where they are as vivid as each other, it carries paper. So yellow, which is only itself when light, is light and carries ink, and blue, which is itself when deep, is deep and carries paper."),
+          s.text("body", s.em("strong", "The colour as text."), " A block's colour is often no colour to write in: yellow on paper cannot be read. So each hue has two more colours, the most vivid of the hue that can be read on paper, and on ink. A link, an emphasis and the focus ring take these, by the ground they are on."),
+          s.text("body", s.em("strong", "What matters less."), " Muted text is the text's colour taken towards its ground until just before it can no longer be read. Where the text is already at the least contrast, as paper on a red block is, nothing is taken off.")
+        ),
+        s.table({
+          columns: [{ title: "Promise, for every hue" }, { title: "Held to" }],
+          rows: [
+            ["A block is vivid", "Chroma of at least 0.14, and all its lightness allows"],
+            ["What is written on a block can be read", "4.5 to 1 or more"],
+            ["The colour as text can be read on paper and on ink", "4.5 to 1 or more, also on a tinted surface such as a card"],
+            ["Muted text can be read on every ground", "4.5 to 1 or more"]
+          ]
+        }),
+        s.listing({ label: "The algorithm" }, `import { Palette } from "@nmnmcc/standard"\n\nconst orange = Palette.swatch(55)\nPalette.hex(orange.fill)                 // "#fe8400", the block\nPalette.contrast(orange.on, orange.fill)  // at least 4.5\nPalette.hex(orange.onPaper)              // "#954b00", orange as text on paper`)
+      ),
+      part(s, "Rules", points(s, [
+        "Colour is flat. There is no gradient and no transparency for effect.",
+        "Colour tells things apart or says what is active. It is never the only sign: a thing told apart by colour also has a name, and a state also has a word.",
+        "The yellow and black of a caution notice are fixed, whatever the page's colour."
+      ]))
+    ]
+  },
+  {
+    slug: "icons",
+    group: "Foundations",
+    title: "Icons",
+    summary: "Pictograms from Material Symbols, in its square-cut, filled, bold cut: the one that sits with a bold grotesque.",
+    body: (s, d) => [
+      example(
+        s,
+        "A pictogram is a glyph",
+        `s.text("body", s.icon("schedule"), " Leaves in 4 minutes")\ns.button({ icon: "download", onClick }, "Download the report")\ns.icon("lock", "Locked") // alone: the label is what is read out`,
+        s.text("lead", s.icon("schedule"), " Leaves in 4 minutes"),
+        s.row({ gap: 2 }, s.button({ icon: "download", onClick: d.toast("Downloading") }, "Download the report"), s.button({ kind: "secondary", icon: "share", onClick: d.toast("Shared") }, "Share")),
+        s.text("body", "Order 4128 ", s.tag({ colour: "red", icon: "warning" }, "Late"), "  Folder ", s.icon("lock", "Locked"))
+      ),
+      part(s, "Rules", points(s, [
+        "A pictogram goes beside a word, not in place of one. The word carries the meaning; the pictogram lets the eye find it sooner.",
+        "It is set in the line like a letter: as high as the text, in the text's colour, one flat shape. It has no colour, size or weight of its own to choose.",
+        "Within one list, every entry has a pictogram or none has. The names then begin on one line.",
+        "Alone, as on the button that folds the navigator, it is given a label, and the label is what is read out.",
+        "Direction is not a pictogram: it is said by the arrow, which turns to eight ways."
+      ])),
+      part(
+        s,
+        "Where they already are",
+        s.text("body", "A notice begins with one that says how urgent it is. The buttons that close a sheet, a dialog and a notice carry a cross before their word. A link that leaves the site ends in one. The navigator folds by three bars. Buttons, tiles, tags, menu items, tabs, and the groups and places of a navigator take one when given an ", s.code("icon"), ".")
+      ),
+      part(
+        s,
+        "The set",
+        s.text("body", "A chosen few, under the family's own names. The set is a token like any other: a name that is not in it does not compile. One that is missing is added in ", s.code("src/standard/icon"), "."),
+        s.grid({ gap: 2 }, ...Standard.Icon.literals.map((name) => s.col({ span: 3 }, s.text("body", s.icon(name), " ", s.code(name)))))
+      )
+    ]
+  },
+  {
+    slug: "wayfinding",
+    group: "Foundations",
+    title: "Wayfinding",
+    summary: "A person always knows where they came from, where they are, and where they can go.",
+    body: (s) => [
+      s.text("body", "Three questions, at every moment. A page answers them itself, with as little apparatus as will do."),
+      part(s, "Where am I?", s.text("body", "The name of the page is the largest thing on it, on the colour of its group. In the ", s.link({ href: doc("navigator") }, "navigator"), " the same page is a block of that colour, under the group it belongs to. A task with an order shows its position as a ", s.link({ href: doc("route") }, "route"), ": the steps done, the step reached, the steps ahead."),
+        s.card({}, s.route({ label: "Order", axis: "horizontal", at: 1, stops: [{ name: "Basket" }, { name: "Address", note: "You are here" }, { name: "Payment" }, { name: "Done" }] }))),
+      part(s, "Where can I go?", s.text("body", "The ", s.link({ href: doc("pager") }, "pager"), " at the foot names the page before and the page after: not “next”, but what next is. Everywhere else is in the navigator, one press away."),
+        s.card({}, s.pager({ label: "Example pager", previous: { label: "Before", title: "Colour", href: doc("colour") }, next: { label: "Next", title: "Motion", href: doc("motion") } }))),
+      part(s, "Where did I come from?", s.text("body", "The page you left went off one way, and you watched it go. Going back moves the window the other way and it is there. Where places really are nested, a ", s.link({ href: doc("trail") }, "trail"), " gives the way down from the top.")),
+      part(s, "Rules", points(s, [
+        "The page says where one is, in its largest type. The navigator says it again, among everything else there is.",
+        "What is current is a block of colour, the full width of its row. It is never a line under a word or beside one.",
+        "A group has one colour, everywhere: its name in the rail when it is shown, its place in the navigator, the head of its pages.",
+        "Anything the window moves over to — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
+        "A link says where it goes before it is followed. One that leaves the site carries a pictogram that says so.",
+        "A change of page moves the whole page, the way the new one lies.",
+        "Nothing is shown or changed by a pointer resting on it."
+      ]))
+    ]
+  },
+  {
+    slug: "motion",
+    group: "Foundations",
+    title: "Motion",
+    summary: "Things move, and nothing fades. Movement says where a thing came from and where it went.",
+    body: (s, d) => [
+      example(
+        s,
+        "A state changes at once",
+        `s.tabs({ name: "view", label: "View", value, onChange, items })`,
+        s.tabs({ name: "motion-tabs", label: "View", value: d.text("motion-tabs", "inbox"), onChange: d.setText("motion-tabs"), items: [{ value: "inbox", label: "Inbox" }, { value: "sent", label: "Sent" }, { value: "drafts", label: "Drafts" }, { value: "settings", label: "Settings" }] }),
+        s.text("caption", "What is chosen is a block of colour the moment it is chosen. A colour is never run into another, so a choice has no movement of its own: only a thing that changes place moves.")
+      ),
+      example(
+        s,
+        "A change of view travels",
+        `// in update: say which way the new view lies
+Navigated: ($, { route }) =>
+  $.evolve({ route }).viewTransition(Standard.travel(placeOf($.model.route), placeOf(route)))`,
+        s.text("body", "Press a page at the foot of this one. What is in the window leaves as it is, wherever it was scrolled to, and the next page arrives edge to edge with it: from below for a later page, from above for an earlier one. The navigator stays, and so does a toast. ", s.code("Standard.travel"), " works the way out from two places.")
+      ),
+      example(
+        s,
+        "A sheet is the place next door",
+        `s.sheet({ open, title: "Order 4127", close: { label: "Close", onPress } }, …)`,
+        s.button({ onClick: d.setFlag("motion-sheet")(true) }, "Open a sheet"),
+        s.sheet({ open: d.flag("motion-sheet"), title: "Order 4127", close: { label: "Close", onPress: d.setFlag("motion-sheet")(false) } }, s.text("body", "The window has moved over to this, and the page is still there beside it. Closing moves the window back. A menu is drawn down out of its button, a toast comes up from under the foot of the window, a disclosure down from its heading."))
+      ),
+      example(
+        s,
+        "A value counts",
+        `s.flap("C 12/31")`,
+        s.text("title", s.flap(String(d.number("motion-flap", 12)).padStart(2, "0")), " min"),
+        s.button({ kind: "secondary", onClick: d.setNumber("motion-flap")((d.number("motion-flap", 12) + 7) % 60) }, "Seven minutes later"),
+        s.text("caption", "A readout rolls through every figure between the old value and the new.")
+      ),
+      part(s, "The tokens", options(s, [
+        ["--s-quick", "60ms", "A part of a control moving: a block along its track, a box filling."],
+        ["--s-move", "140ms", "A thing changing place on the page: a toast, a menu, a disclosure."],
+        ["--s-travel", "260ms", "The window itself moving: a change of view, a sheet."],
+        ["--s-ease", "cubic-bezier(0.2, 0, 0, 1)", "Fast out of the gate and slow to settle: a thing arriving."],
+        ["--s-glide", "cubic-bezier(0.6, 0, 0.2, 1)", "Pulls away and brakes: a heavy thing set moving and brought to rest."]
+      ])),
+      part(s, "Rules", points(s, [
+        "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once.",
+        "A movement has a from and a to. If it has neither, it is ornament, and is left out.",
+        "What leaves and what arrives move together, the same way and the same distance, because it is the window that moved.",
+        "The distance is real: a change of view moves the whole page a whole window, and a sheet moves the page by its own width.",
+        "With “reduce motion” set, every duration is zero and every change is instant."
+      ]))
+    ]
+  },
+  {
+    slug: "input",
+    group: "Foundations",
+    title: "Input",
+    summary: "One interaction model for a mouse, a finger and a keyboard.",
+    body: (s, d) => [
+      s.text("body", "Every component is a control, or is made of controls, and a control has the same states whatever reaches it. Try them on this one with each kind of input you have."),
+      example(s, "A control", `s.toggle({ label: "Unread only", on, onChange })`, s.toggle({ label: "Unread only", on: d.flag("input-toggle"), onChange: d.setFlag("input-toggle") })),
+      part(s, "The states", s.table({
+        columns: [{ title: "State" }, { title: "Mouse" }, { title: "Touch" }, { title: "Keyboard" }],
+        rows: [
+          ["Pressed", "Button down", "Finger down", "Space or Enter down"],
+          ["Focused", "No ring", "No ring", "A ring, drawn inside the control"],
+          ["Chosen", "The same under all three", "", ""],
+          ["Disabled", "Muted, and does nothing", "The same", "The same"]
+        ]
+      }), s.text("body", "A control has no state for a pointer resting on it. A finger cannot hover, so a hover state is one that some people never see. A control changes when it is pressed, and at once.")),
+      part(s, "Rules", points(s, [
+        "A target is at least 44px, and 48px under a coarse pointer.",
+        "Keyboard behaviour is the browser's own wherever it has one: arrow keys in a group of radio buttons, Escape and the focus trap of a dialog, the picker of a select.",
+        "A press answers at once: there is no wait for a second tap.",
+        "What scrolls sideways snaps, stays inside its own edges, and shows a bar for a mouse with no sideways wheel.",
+        "A sheet opens at the side under a mouse and from the bottom edge on a narrow screen, where a thumb is.",
+        "Nothing is shown only to a pointer. What grows under a pointer is pressable at its small size too, with a full target under a finger."
+      ]))
+    ]
+  }
+]

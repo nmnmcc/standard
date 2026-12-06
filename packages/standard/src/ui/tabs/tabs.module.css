@@ -1,0 +1,35 @@
+/* tabs: which view is shown, by native radio buttons. */
+
+@layer standard.ui {
+  /* Which view is shown. The row scrolls under a finger when it doesn't fit. */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    position: relative;
+    flex: none;
+    display: grid;
+    align-content: end;
+    padding: var(--s-unit) calc(2 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: var(--s-muted);
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    scroll-snap-align: start;
+
+    &:has(:checked) {
+      background: var(--s-mark);
+      color: var(--s-on-mark);
+    }
+
+    &:has(:disabled) { color: var(--s-muted); }
+  }
+}

@@ -1,0 +1,276 @@
+import { assert, describe, it } from "@effect/vitest"
+import { Array, Effect, pipe, Schema } from "effect"
+import { Command, Component, UiSchema } from "effect/ui"
+import { Html, HtmlServer } from "effect/ui/html"
+import { Standard } from "../src/index.ts"
+import styles from "../src/standard/layout/layout.module.css"
+
+/** Every stylesheet of the language, by file. */
+const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
+const css = Object.values(sheets).join("\n")
+
+/** The classes a stylesheet defines, as they are published. A class of another stylesheet is named through `:global`. */
+const classesOf = (sheet: string): ReadonlyArray<string> =>
+  Array.dedupe((sheet.replaceAll(/:global\([^)]*\)|@layer [^{;]*/g, "").match(/\.[a-z][\w-]*(?=[^;]*\{)/g) ?? []).map((name) => `s-${name.slice(1)}`))
+const defined = Array.flatMap(Object.values(sheets), classesOf)
+
+const Message = UiSchema.TaggedEnum({
+  ClickedAdd: {},
+  UpdatedName: { name: Schema.String },
+  SubmittedForm: {}
+})
+
+const Counter = Standard.component(
+  Component.define({
+    name: "Counter",
+    props: Schema.Struct({ start: Schema.Number }),
+    model: Schema.Struct({ count: Schema.Number, name: Schema.String }),
+    message: Message
+  }).logic({
+    init: ($) => ({ count: $.props.start, name: "x" }),
+    update: {
+      ClickedAdd: ($) => $.evolve({ count: (n) => n + 1 }),
+      UpdatedName: ($, { name }) => $.evolve({ name }),
+      SubmittedForm: ($) => $.model
+    }
+  }),
+  (s, model) =>
+    s.col(
+      { span: 4, start: 9 },
+      s.text("heading", String(model.count), " from ", String(s.props.start)),
+      s.form(
+        { onSubmit: Message.SubmittedForm() },
+        s.field({
+          name: "name",
+          label: "Name",
+          value: model.name,
+          onInput: (name) => Message.UpdatedName({ name }),
+          error: model.name === "x" ? "Too short" : null
+        }),
+        s.button({ onClick: Message.ClickedAdd() }, "Add one")
+      )
+    )
+)
+
+const Home = Standard.component(
+  Component.define({ name: "Home", model: Schema.Struct({}), message: Schema.Never }).logic({
+    init: () => ({}),
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      { accent: "blue" },
+      s.section(
+        { as: "header", tone: "accent", pad: 12 },
+        s.text("display", "Neue", s.br, "Grafik")
+      ),
+      s.section(
+        { as: "main", label: "Content" },
+        s.rule({ weight: "bold", accent: true }),
+        s.grid(
+          { align: "end" },
+          s.col(
+            { span: 7 },
+            s.text("title", "Form follows ", s.em("accent", "function")),
+            s.text("body", "Flush left, ", s.em("strong", "ragged right"), ". ", s.link({ href: "/about" }, "More")),
+            s.list({ marker: "number", ruled: true }, "Grid", false, s.text("body", "Type")),
+            s.row({ gap: 1 }, s.em("muted", "a"), "b"),
+            s.table({ columns: [{ title: "Year" }, { title: "Copies", numeric: true }], rows: [["1958", "2,000"]] }),
+            s.image({ src: "/poster.jpg", alt: "A poster", ratio: "3/4" }),
+            // A grid in a column: the nesting is free.
+            s.grid({}, s.col({ span: 3 }, s.stack({ gap: 0 }, s.text("caption", "Nested"))))
+          ),
+          s.child((h) => Counter(h, { props: { start: 3 } }))
+        )
+      )
+    )
+)
+
+const render = HtmlServer.renderToHtml(Home, {})
+
+const attributes = (html: string, name: string) =>
+  pipe(Array.fromIterable(html.matchAll(new RegExp(` ${name}="([^"]*)"`, "g"))), Array.map((match) => match[1] ?? ""))
+
+describe("Standard", () => {
+  it.effect("renders a page as plain elements and token classes", () =>
+    Effect.gen(function*() {
+      const rendered = yield* render
+      assert.deepStrictEqual(rendered.failures, [])
+      assert.include(rendered.html, `<div class="s-page s-accent-blue">`)
+      assert.include(rendered.html, `<header class="s-section s-tone-accent s-pad-12">`)
+      assert.include(rendered.html, `<main class="s-section" aria-label="Content">`)
+      assert.include(rendered.html, `<h1 class="s-text s-role-display">Neue<br>Grafik</h1>`)
+      assert.include(rendered.html, `<hr class="s-rule s-weight-bold s-rule-accent">`)
+      assert.include(rendered.html, `<div class="s-grid s-align-end">`)
+      assert.include(rendered.html, `<span class="s-em-accent">function</span>`)
+      assert.include(rendered.html, `<ol class="s-list s-marker-number s-ruled"><li>Grid</li><li><p`)
+      assert.include(rendered.html, `<td class="s-numeric">2,000</td>`)
+      assert.include(rendered.html, `class="s-image s-ratio-3x4"`)
+    }))
+
+  it.effect("places a child component, with its props and the Model's error", () =>
+    Effect.gen(function*() {
+      const { html } = yield* render
+      assert.include(html, `class="s-col s-span-4 s-placed s-start-9"`)
+      assert.include(html, "3 from 3")
+      assert.include(html, `aria-invalid="true"`)
+      assert.include(html, `role="alert">Too short</p>`)
+      assert.include(html, `<button class="s-button" type="button">Add one</button>`)
+    }))
+
+  it("draws every pictogram from one family, in one cut", () => {
+    for (const name of Standard.Icon.literals) {
+      assert.include(css, `.icon-${name} { --s-icon: url("@material-symbols/svg-700/sharp/${name.replaceAll("-", "_")}-fill.svg"); }`)
+    }
+    assert.strictEqual(css.match(/url\(/g)?.length, Standard.Icon.literals.length)
+  })
+
+  it("lets nothing be selected unless a region says its text is there to be taken", () => {
+    assert.match(css, /user-select: none;\s+-webkit-user-select: none;\s+\/\* A press is answered/)
+    assert.match(css, /\.selectable \{\s+user-select: text;/)
+    // What is being written can always be selected.
+    assert.match(css, /appearance: none;\s+\/\*[^*]*\*\/\s+user-select: text;/)
+  })
+
+  it("defines each class in one stylesheet, the one of its component", () => {
+    assert.deepStrictEqual(Array.filter(defined, (name, index) => defined.indexOf(name) !== index), [])
+  })
+
+  it.effect("writes no inline style, and only classes of the stylesheet", () =>
+    Effect.gen(function*() {
+      const { html } = yield* render
+      assert.deepStrictEqual(attributes(html, "style"), [])
+      const used = pipe(attributes(html, "class"), Array.flatMap((list) => list.split(" ")), Array.dedupe)
+      assert.isAbove(used.length, 20)
+      assert.deepStrictEqual(Array.difference(used, defined), [])
+    }))
+
+  it.effect("names what a change of view replaces, and says where a link goes", () =>
+    Effect.gen(function*() {
+      const { failures, html } = yield* HtmlServer.renderToHtml(Travelling, {})
+      assert.deepStrictEqual(failures, [])
+      assert.include(html, `class="s-col s-span-9"`)
+      assert.include(html, `class="s-col s-span-3 s-only-wide s-sticky"`)
+      assert.include(html, `<a class="s-link" href="/here" aria-current="page">`)
+      assert.include(html, `<pre class="s-listing" aria-label="Install" tabindex="0"><code>pnpm add x</code></pre>`)
+      assert.match(html, /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/)
+      assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
+      // The four ways a view travels each have a rule, and reduced motion stops them all.
+      for (const travel of Standard.Travel.literals) {
+        assert.include(css, `:root:active-view-transition-type(${travel})`)
+      }
+      // Nothing cross-fades or morphs, in any transition.
+      assert.include(css, "::view-transition-old(*) { display: none; }")
+      assert.include(css, "::view-transition-new(*) { animation: none; mix-blend-mode: normal; }")
+      // A named thing that changes place moves in the window's own time, and not at all for whoever asks.
+      assert.match(css, /::view-transition-group\(\*\) \{\s+animation-duration: 260ms;\s+animation-timing-function: cubic-bezier\(0\.6, 0, 0\.2, 1\);/)
+      assert.match(css, /prefers-reduced-motion: reduce\) \{\s+::view-transition-group\(\*\) \{ animation: none; \}/)
+      assert.match(css, /prefers-reduced-motion: reduce\) \{\s+--s-quick: 0s;\s+--s-move: 0s;\s+--s-travel: 0s;/)
+    }))
+
+  it("works out the way from one place on the canvas to another", () => {
+    assert.deepStrictEqual(Standard.travel({ x: 0, y: 0 }, { x: 0, y: 3 }), ["down"])
+    assert.deepStrictEqual(Standard.travel({ x: 2, y: 5 }, { x: 0, y: 5 }), ["back"])
+    assert.deepStrictEqual(Standard.travel({ x: 0, y: 4 }, { x: 1, y: 0 }), ["forward", "up"])
+    assert.deepStrictEqual(Standard.travel({ x: 1, y: 1 }, { x: 1, y: 1 }), [])
+    // A pointer resting on a thing changes nothing: there is no hover anywhere.
+    assert.notInclude(css, ":hover")
+    // What leaves and what arrives move together, rigidly: one window, one movement, and no fade.
+    assert.include(css, "@keyframes enter { from { translate: calc(-1 * var(--s-travel-x, 0px)) calc(-1 * var(--s-travel-y, 0px)); } }")
+    assert.notMatch(css, /var\(--s-travel-[xy], 0\)/)
+    assert.match(css, /view-transition-old\(root\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
+    assert.match(css, /view-transition-new\(root\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
+    // The only opacity there is undoes the browser's own dimming of a placeholder.
+    assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
+    // Nothing eases from one colour into another.
+    for (const rule of css.match(/transition:[^;]+;/g) ?? []) {
+      assert.notMatch(rule, /color|background|opacity/)
+    }
+  })
+
+  it("publishes each class under a stable name", () => {
+    assert.strictEqual(styles.col, "s-col")
+    assert.strictEqual(styles["span-7"], "s-span-7")
+  })
+
+  it("keeps the stylesheet free of ornament and of centring", () => {
+    for (const banned of ["border-radius: 0.", "gradient(", "text-align: center", "text-align: justify", "items: center", "text-shadow"]) {
+      assert.notInclude(css, banned)
+    }
+  })
+})
+
+const Travelling = Standard.component(
+  Component.define({ name: "Travelling", model: Schema.Struct({}), message: Schema.Literal("Changed") }).logic({
+    init: () => ({}),
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main", accent: "green" },
+        s.grid(
+          {},
+          s.col({ span: 3, only: "wide", sticky: true }, s.text("body", s.link({ href: "/here", current: true }, "Here"))),
+          s.col(
+            { span: 9 },
+            s.listing({ label: "Install" }, "pnpm add x"),
+            s.select({ name: "zone", label: "Zone", value: "b", onChange: () => "Changed", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] }),
+            s.field({ name: "from", label: "From", value: "", onInput: () => "Changed", hint: "A stop", suggestions: ["Hafen"] }),
+            s.textarea({ name: "note", label: "Note", value: "", onInput: () => "Changed" })
+          )
+        )
+      )
+    )
+)
+
+// ---------------------------------------------------------------------------
+// types
+// ---------------------------------------------------------------------------
+
+class Tick extends Command.Service<Tick>()("test/Tick", { args: {}, success: Schema.Literal("Ticked") }) {}
+
+const Timed = Html.component({ name: "Timed", model: Schema.String, message: Schema.Literal("Ticked") }).make({
+  init: ($) => $.set("").run(Tick.make({})),
+  update: ($) => $.model,
+  view: (h, model) => h.p.children(model)
+})
+
+const Parent = Standard.component(
+  Component.define({ name: "Parent", model: Schema.Struct({}), message: Schema.Never }).logic({
+    init: () => ({}),
+    update: ($) => $.model
+  }),
+  (s) => s.page({}, s.child((h) => Timed(h, {})))
+)
+
+type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
+
+// The requirements of a child surface in the component that places it, and nothing else does.
+export const requiresTheCommand: Equals<Component.Requirements<typeof Parent>, Tick> = true
+export const requiresNothing: Equals<Component.Requirements<typeof Home>, never> = true
+export const sendsItsMessages: Equals<Component.Message<typeof Counter>, typeof Message.Type> = true
+
+export const refused = (s: Standard.S<"Clicked">) => [
+  // @ts-expect-error a class the stylesheet doesn't define isn't there to use
+  styles["span-13"],
+  // @ts-expect-error a span is one of the twelve columns
+  s.col({ span: 13 }),
+  // @ts-expect-error a distance is a step of the scale
+  s.stack({ gap: 5 }),
+  // @ts-expect-error nothing is centred
+  s.grid({ align: "center" }),
+  // @ts-expect-error there is no class to pass
+  s.stack({ class: "mine" }),
+  // @ts-expect-error there is no style to pass
+  s.text("body", { style: "color: hotpink" }),
+  // @ts-expect-error text holds runs of text, not blocks
+  s.text("body", s.stack({})),
+  // @ts-expect-error a message is one of the component's
+  s.button({ onClick: "Other" }, "Go"),
+  // @ts-expect-error a view node isn't a Standard node
+  s.stack({}, Html.tags.div),
+  // @ts-expect-error a node can't be written by hand
+  s.stack({}, { content: "x" })
+]

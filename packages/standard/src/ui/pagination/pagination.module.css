@@ -1,0 +1,33 @@
+/* pagination: which page of several, by number. */
+
+@layer standard.ui {
+  /* Which page of several, by number. */
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+  }
+
+  .page-item {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--s-target);
+    padding-inline: var(--s-unit);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: var(--s-muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &[aria-current="page"] {
+      background: var(--s-mark);
+      color: var(--s-on-mark);
+    }
+  }
+
+  .gap {
+    display: grid;
+    place-items: center;
+    min-inline-size: calc(3 * var(--s-unit));
+    color: var(--s-muted);
+  }
+}

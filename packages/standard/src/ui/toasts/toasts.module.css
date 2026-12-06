@@ -1,0 +1,34 @@
+/* toasts: what just happened, at the foot of the window. */
+
+@layer standard.ui {
+  /* The last child of the page: it holds no room, and rides the bottom of the window. */
+  .toasts {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    block-size: 0;
+    margin-block-start: auto;
+    /* What was just said stays in the window while the page under it changes. */
+    view-transition-name: s-ui-toasts;
+  }
+
+  .toasts-list {
+    position: absolute;
+    inset-block-end: max(calc(2 * var(--s-unit)), env(safe-area-inset-bottom));
+    inset-inline-start: var(--s-margin);
+    display: grid;
+    row-gap: var(--s-unit);
+    inline-size: min(26rem, 100% - 2 * var(--s-margin));
+
+    & > :global(.s-ui-notice) {
+      /* Up from under the foot of the window. */
+      transition: translate var(--s-move) var(--s-ease);
+
+      @starting-style { translate: 0 calc(100% + 6 * var(--s-unit)); }
+    }
+  }
+}
+
+@media print {
+  .toasts { display: none; }
+}

@@ -1,0 +1,185 @@
+/**
+ * How the colours are made.
+ *
+ * A colour of the palette is not picked by eye: it is worked out from a hue,
+ * so that whatever the hue, a block of it is vivid and whatever is written
+ * on it or in it can be read. The stylesheet holds what this module gives
+ * for the hues of the palette, and the tests hold it to that, and hold the
+ * promises below for every hue there is.
+ *
+ * It works in OKLCH, where lightness, chroma and hue can each be moved
+ * without the others following, and it measures reading by the contrast
+ * ratio of WCAG 2: 4.5 to 1, the ratio asked of body text.
+ *
+ * @since 0.4.0
+ */
+
+/** A colour as lightness (0 to 1), chroma (0 to about 0.4) and hue (degrees). */
+export interface Oklch {
+  readonly l: number
+  readonly c: number
+  readonly h: number
+}
+
+/** The contrast every piece of text is given against what it is on. */
+export const readable = 4.5
+
+/**
+ * The most chroma a colour is given. Past it a screen's primaries glare:
+ * a flat colour should look printed, not lit.
+ */
+export const strongest = 0.22
+
+/** How much more chroma a block must gain by carrying ink for it to give up carrying paper. */
+export const gain = 0.02
+
+/** How far a surface on a ground may be tinted towards the text, as a card or a pressed control is. Text is readable on that too. */
+export const tinted = 0.12
+
+/**
+ * The two neutrals. In the light they are what is printed and what it is
+ * printed on, ink and paper; in the dark they change places.
+ */
+export const black: Oklch = { l: 0.16, c: 0, h: 0 }
+export const white: Oklch = { l: 0.985, c: 0.003, h: 95 }
+
+type Rgb = readonly [number, number, number]
+
+/** Linear-light sRGB, which may lie outside 0 to 1: then the screen can't show the colour. */
+const linear = ({ c, h, l }: Oklch): Rgb => {
+  const a = c * Math.cos((h * Math.PI) / 180)
+  const b = c * Math.sin((h * Math.PI) / 180)
+  const long = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const medium = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const short = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
+  return [
+    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short
+  ]
+}
+
+const shown = (colour: Oklch): boolean => linear(colour).every((channel) => channel >= -0.0001 && channel <= 1.0001)
+
+const clamp = (value: number): number => Math.min(1, Math.max(0, value))
+
+/** The colour as a screen is told it: `#rrggbb`. */
+export const hex = (colour: Oklch): string =>
+  `#${
+    linear(colour)
+      .map((channel) => {
+        const value = clamp(channel)
+        const encoded = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
+        return Math.round(encoded * 255).toString(16).padStart(2, "0")
+      })
+      .join("")
+  }`
+
+/** How light a colour is to the eye, as WCAG reckons it, from the colour a screen actually shows. */
+const luminance = (colour: Oklch): number => {
+  const [red, green, blue] = linear(colour).map(clamp)
+  return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
+}
+
+/** The contrast ratio of two colours, from 1 (the same) to 21 (black on white). */
+export const contrast = (one: Oklch, other: Oklch): number => {
+  const [dark, light] = [luminance(one), luminance(other)].sort((a, b) => a - b)
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
+}
+
+/** The colour a part of the way from one to another, in a straight line through the colour space. */
+export const between = (from: Oklch, to: Oklch, part: number): Oklch => {
+  const point = (colour: Oklch) => [
+    colour.l,
+    colour.c * Math.cos((colour.h * Math.PI) / 180),
+    colour.c * Math.sin((colour.h * Math.PI) / 180)
+  ] as const
+  const [l1, a1, b1] = point(from)
+  const [l2, a2, b2] = point(to)
+  const a = a1 + (a2 - a1) * part
+  const b = b1 + (b2 - b1) * part
+  return { l: l1 + (l2 - l1) * part, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 }
+}
+
+/** The most chroma a screen can show at a lightness and a hue, up to a limit. */
+const fullest = (l: number, h: number, limit: number): Oklch => {
+  const search = (low: number, high: number, steps: number): number =>
+    steps === 0 ? low : shown({ l, c: (low + high) / 2, h }) ? search((low + high) / 2, high, steps - 1) : search(low, (low + high) / 2, steps - 1)
+  return { l, c: shown({ l, c: limit, h }) ? limit : search(0, limit, 20), h }
+}
+
+/** Every lightness tried, from dark to light. */
+const steps: ReadonlyArray<number> = Array.from({ length: 321 }, (_, index) => 0.18 + index * 0.0025)
+
+/** The better of two colours: the one with more chroma, and of two with the same, the one `prefer` says. */
+const better = (prefer: "lighter" | "darker") => (best: Oklch | undefined, next: Oklch): Oklch =>
+  best === undefined || next.c > best.c + 0.0005 || (Math.abs(next.c - best.c) <= 0.0005 && (prefer === "lighter") === (next.l > best.l))
+    ? next
+    : best
+
+/** The most vivid colour of a hue that `on` can be read on, or that can be read on `on`. */
+const vivid = (h: number, limit: number, on: Oklch, prefer: "lighter" | "darker"): Oklch =>
+  steps
+    .map((l) => fullest(l, h, limit))
+    .filter((colour) => contrast(colour, on) >= readable)
+    .reduce<Oklch | undefined>(better(prefer), undefined) ?? on
+
+/** What a ground looks like where it is tinted towards its text. */
+const surface = (ground: Oklch, text: Oklch): Oklch => between(ground, text, tinted)
+
+/** Text taken as far towards its ground as it can go and still be read on it, tinted or not: for what matters less. */
+export const muted = (text: Oklch, ground: Oklch): Oklch =>
+  Array.from({ length: 101 }, (_, index) => between(text, ground, index / 100))
+    .filter((colour) => contrast(colour, ground) >= readable && contrast(colour, surface(ground, text)) >= readable)
+    .at(-1) ?? text
+
+/** What the algorithm gives for a hue. */
+export interface Swatch {
+  /** A block of the colour. */
+  readonly fill: Oklch
+  /** What is written on the block: the black or the white. */
+  readonly on: Oklch
+  /** What matters less, written on the block. */
+  readonly soft: Oklch
+  /** The colour as text or a thin mark, on the white. */
+  readonly onWhite: Oklch
+  /** The colour as text or a thin mark, on the black. */
+  readonly onBlack: Oklch
+}
+
+/**
+ * The colours of a hue. `chroma` is the most it may have: leave it out for a
+ * colour, give 0 for a grey.
+ *
+ * 1. The block. Of every lightness, at the most chroma a screen can show
+ *    there, take the most vivid colour that paper can be read on, and the
+ *    most vivid that ink can be read on. The more vivid of the two is the
+ *    block, and what can be read on it is what it carries. Where they are
+ *    as vivid as each other, it carries paper. So a hue that is only
+ *    itself when light, as yellow is, is light and carries black, and one
+ *    that is itself when deep, as blue is, is deep and carries paper.
+ * 2. The colour as text. On paper, the most vivid colour of the hue that
+ *    can be read there; on black, the same. Neither need be the block's.
+ * 3. What matters less is the text's colour taken towards the ground until
+ *    just before it can no longer be read.
+ *
+ * So for any hue: the block has all the chroma its lightness allows, text
+ * on it reaches 4.5 to 1, and so does the colour as text on either ground.
+ */
+export const swatch = (h: number, chroma: number = strongest): Swatch => {
+  const light = vivid(h, chroma, black, "darker")
+  const dark = vivid(h, chroma, white, "lighter")
+  const carriesPaper = light.c <= dark.c + gain
+  const fill = carriesPaper ? dark : light
+  const on = carriesPaper ? white : black
+  return {
+    fill,
+    on,
+    soft: muted(on, fill),
+    onWhite: vivid(h, chroma, surface(white, black), "lighter"),
+    onBlack: vivid(h, chroma, surface(black, white), "darker")
+  }
+}
+
+/** The hues of the palette. Grey has none: it is given no chroma. */
+export const hues = { red: 28, orange: 55, yellow: 98, green: 150, teal: 200, blue: 262, purple: 305 } as const
