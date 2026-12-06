@@ -582,13 +582,19 @@ describe("Ui", () => {
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }")
   })
 
-  it.effect("rolls a readout through a reel of glyphs, and says its value as text", () =>
+  it.effect("builds a readout of split flaps, and says its value as text", () =>
     Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Beside, {})
       assert.match(
         html,
-        /<span class="s-ui-flap" role="img" aria-label="c 07"><span class="s-ui-flap-cell s-ui-g-13" aria-hidden="true"><span class="s-ui-flap-reel">/
+        /<span class="s-ui-flap" role="img" aria-label="c 07"><span class="s-ui-flap-cell s-ui-g-13" aria-hidden="true"><span class="s-ui-flap-face s-ui-flap-top"><\/span><span class="s-ui-flap-face s-ui-flap-bottom"><\/span><span class="s-ui-flap-leaf"><span class="s-ui-flap-face s-ui-flap-front"><\/span><span class="s-ui-flap-face s-ui-flap-back"><\/span><\/span><\/span>/
       )
+      // A glyph is on two halves, with the hinge between them. Each shows the glyph of the cell's class until the script turns the drum.
+      assert.include(css, '.g-13 { --s-ui-glyph: "C"; }')
+      assert.include(css, 'content: var(--s-ui-face, var(--s-ui-glyph, "\\a0 "));')
+      // The flap that falls is hinged on the line across the middle, and its back is the bottom half of the next glyph.
+      assert.include(css, "transform-origin: 50% calc(100% + var(--s-hair) / 2);")
+      assert.include(css, "& > .flap-back { transform: rotateX(180deg); }")
       assert.include(html, `class="s-ui-flap-cell s-ui-g-0"`)
       assert.include(html, `class="s-ui-flap-cell s-ui-g-8"`)
       assert.strictEqual((html.match(/s-ui-flap-cell/g) ?? []).length, 4)
