@@ -32,4 +32,17 @@
   }
 
   .box { transition: padding var(--s-quick) var(--s-ease); }
+
+  /* What is wrong with it is said under it, in the colour that marks an error on a field. */
+  .check-field {
+    display: grid;
+    row-gap: calc(var(--s-unit) / 2);
+    justify-items: start;
+  }
+
+  .check-error {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--s-wrong);
+  }
 }

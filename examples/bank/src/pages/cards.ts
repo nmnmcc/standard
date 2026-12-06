@@ -87,10 +87,10 @@ export const card = (s: S, model: Model, id: string): Option.Option<Page> =>
               alert: true,
               title: "Block this card for good?",
               close: { label: "Close", onPress: Message.CancelledReportCard() },
-              actions: {
-                secondary: { label: "Keep the card", onPress: Message.CancelledReportCard() },
-                primary: { label: "Block it", icon: "block", onPress: Message.ConfirmedReportCard() }
-              }
+              actions: [
+                { label: "Keep the card", onPress: Message.CancelledReportCard() },
+                { primary: true, label: "Block it", icon: "block", onPress: Message.ConfirmedReportCard() }
+              ]
             },
             s.text("body", `The card ending ${entry.last4} stops working at once and can't be turned back on. We send you a new one. If you have only mislaid it, freeze it instead.`)
           )

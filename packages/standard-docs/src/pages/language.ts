@@ -42,10 +42,13 @@ export const language: ReadonlyArray<Page> = [
       part(
         s,
         "Examples",
-        s.text("body", "Three pages built with the package, served beside this site. The bank is a whole product, and was built to find out what the language was missing."),
+        s.text("body", "Six apps built with the package, served beside this site. The bank, the estate agency, the café and the blog are whole products, and were built to find out what the language was missing."),
         s.list(
           { marker: "none", ruled: true },
           s.text("body", s.link({ href: "examples/bank/", external: true }, "Bank"), s.br, s.em("muted", "Sign-in, accounts, transfers, payees, cards, goals and settings. Any customer number and any six digits sign you in.")),
+          s.text("body", s.link({ href: "examples/estate/", external: true }, "Estate agency"), s.br, s.em("muted", "A search with filters, homes with pictures, viewings to book, a mortgage calculator and a valuation in three steps.")),
+          s.text("body", s.link({ href: "examples/cafe/", external: true }, "Café"), s.br, s.em("muted", "A menu to order from, drinks made your way, a basket, a checkout, an order you can follow, and a stamp card.")),
+          s.text("body", s.link({ href: "examples/blog/", external: true }, "Blog"), s.br, s.em("muted", "Articles set as long text, an archive with a search, comments, a reading list, and a place to write with a preview.")),
           s.text("body", s.link({ href: "examples/station/", external: true }, "Station"), s.br, s.em("muted", "Departures, lines and settings of one station, with the Ui module.")),
           s.text("body", s.link({ href: "examples/poster/", external: true }, "Poster"), s.br, s.em("muted", "A poster page, with the Standard module only."))
         )
@@ -291,7 +294,14 @@ s.page({},
         s.facts({ beside: true }, { name: "Office", value: "Basel" }, { name: "Opened", value: "1958" }),
         s.table({ columns: [{ title: "Office" }, { title: "People", numeric: true }], rows: [["Basel", "4"], ["Bern", "6"], ["Zürich", "8"]] })
       ),
-      example(s, "Code", `s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard")`, s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard"))
+      example(s, "Code", `s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard")`, s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard")),
+      example(
+        s,
+        "A quotation",
+        `s.quote({ by: "Josef Müller-Brockmann", from: "Grid Systems in Graphic Design" }, "The grid system is an aid, not a guarantee.")`,
+        s.quote({ by: "Josef Müller-Brockmann", from: "Grid Systems in Graphic Design" }, "The grid system is an aid, not a guarantee."),
+        s.text("caption", "Somebody else's words are on a surface of their own, in the size of a lead. Who said it is a label under them, and where is optional.")
+      )
     ]
   },
   {
@@ -487,7 +497,7 @@ Navigated: ($, { route }) =>
         "Keyboard behaviour is the browser's own wherever it has one: arrow keys in a group of radio buttons, Escape and the focus trap of a dialog, the picker of a select.",
         "A press responds at once: there is no wait for a second tap.",
         "What scrolls sideways snaps to fixed points, stays inside its own edges, and shows a scrollbar for a mouse with no sideways wheel.",
-        "A sheet opens at the side under a mouse and from the bottom edge on a narrow screen, where a thumb is.",
+        "A sheet opens at the side under a mouse. On a narrow screen it comes down from the top bar, and its button is across the bottom, where a thumb is.",
         "Nothing is shown only on hover. What grows under a pointer can be pressed at its small size too, with a full target under a finger."
       ]))
     ]

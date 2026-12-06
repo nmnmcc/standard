@@ -14,7 +14,8 @@
     min-inline-size: var(--s-target);
     padding-inline: var(--s-unit);
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
-    color: var(--s-muted);
+    /* A page that can be gone to is in the text's colour; only an arrow with nowhere to go is muted. */
+    color: var(--s-fg);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 
@@ -22,6 +23,8 @@
       background: var(--s-mark);
       color: var(--s-on-mark);
     }
+
+    &:disabled { color: var(--s-muted); }
   }
 
   .gap {

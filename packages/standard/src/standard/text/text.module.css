@@ -94,6 +94,37 @@
     tab-size: 2;
   }
 
+  .quote {
+    display: grid;
+    gap: calc(2 * var(--s-unit));
+    padding: calc(3 * var(--s-unit));
+    /*
+     * A step from whatever it is on towards its text: on a card or in a
+     * dialog it is still a surface of its own. Its words are in the text's
+     * own colour, never muted, so the step costs them no contrast.
+     */
+    background: color-mix(in oklch, currentColor 8%, transparent);
+
+    & p {
+      font-size: 1.25rem;
+      line-height: 2rem;
+      max-inline-size: 60ch;
+      text-wrap: pretty;
+      hanging-punctuation: first;
+    }
+
+    /* Who said it, as a label: small and bold, and in the text's own colour, since muted text has too little contrast on a tint. */
+    & figcaption {
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    & cite { font-style: normal; }
+  }
+
   .link {
     /* Said by colour and weight, not by a line under it. */
     color: var(--s-read);

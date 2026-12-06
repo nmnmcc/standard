@@ -59,4 +59,52 @@
 
   /* A component given a colour takes it as its line's: `--s-line`, and `--s-on-line` for text on it. */
   .lined { --s-line: var(--s-accent); --s-on-line: var(--s-on-accent); }
+
+  /*
+   * The actions of a surface, across its foot: large buttons, edge to edge
+   * and touching, with no margin round them. As many as fit stand side by
+   * side, each as wide as the others, and the rest go under them.
+   */
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(14 * var(--s-unit))), 1fr));
+  }
+
+  /* A lone one keeps its half, at the end. */
+  :where(.actions):has(> :only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.actions) > :only-child { grid-column: 2; }
+
+  /*
+   * One of them: a step from the surface's ground, away from its text.
+   * Away, because the text on a block of colour may already be at the
+   * lowest contrast that is readable: a step towards it would take it
+   * under. So a block with white text goes deeper, and one with black
+   * text goes lighter. A surface that is itself a tint of its text sets
+   * `--s-ui-step` to that text, and the step goes on the same way.
+   */
+  .action {
+    --s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);
+
+    /* Its label is at its top, a pictogram and its word on one line. */
+    display: block;
+    min-block-size: calc(8 * var(--s-unit));
+    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+    /* Mixed in a space with no hue to turn: the step is in lightness only. */
+    background: color-mix(in oklab, var(--s-ui-step, var(--s-ui-away)) calc(var(--s-ui-depth, 16%) + var(--s-ui-press)), var(--s-bg));
+    color: var(--s-fg);
+    font-weight: 700;
+    line-height: 1.5rem;
+    text-align: start;
+
+    /* Every other one takes a further step, so two side by side are two blocks and not one. */
+    &:nth-child(even) { --s-ui-depth: 26%; }
+
+    /* The one that goes on: a block of the colour the surface's text is in. */
+    &.action-primary {
+      background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-ui-go, var(--s-fg)));
+      color: var(--s-ui-on-go, var(--s-bg));
+    }
+
+    &:disabled { color: var(--s-muted); }
+  }
 }

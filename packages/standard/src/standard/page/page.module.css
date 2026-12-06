@@ -45,6 +45,9 @@
     --s-bg: var(--s-paper);
     --s-fg: var(--s-ink);
     /* Muted text, on each: text taken as far towards its ground as it can go and still be readable. From `colour.ts`. */
+    /* The red as text, on each of the two grounds: what says that something is wrong. */
+    --s-wrong-on-white: #c2000c;
+    --s-wrong-on-black: #fc463c;
     --s-soft-on-white: #5e5e5d;
     --s-soft-on-black: #8c8c8a;
     /* The colour as a block, and what is written on it. */

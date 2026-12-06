@@ -9,7 +9,7 @@ import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { type Icon, iconOf, leading } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
-import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
+import type { Colour, Tone, Travel } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import { line } from "../control/control.ts"
 import styles from "./navigator.module.css"
@@ -53,6 +53,39 @@ const ShowCurrentPlace = Mount.make(
       })).pipe(Effect.as(Component.noop))
 )
 
+/**
+ * How far round the arrow that goes back is turned to point the way the
+ * window will move: clockwise, in degrees, from pointing back along the line
+ * of reading, which is how it is drawn. Never more than half a turn either
+ * way.
+ */
+const turnOf = (travel: ReadonlyArray<Travel>): 0 | 45 | 90 | 135 | 180 | -45 | -90 | -135 => {
+  const up = travel.includes("up")
+  const down = travel.includes("down")
+  if (travel.includes("back")) return up ? 45 : down ? -45 : 0
+  if (travel.includes("forward")) return up ? 135 : down ? -135 : 180
+  // With no way at all it stays as it is drawn.
+  return up ? 90 : down ? -90 : 0
+}
+
+/**
+ * Turns the arrow that goes back the short way round. A stylesheet can only
+ * turn it from one number to another, which from up and forward to down and
+ * forward is three quarters of a turn, by way of back. This turns it on from
+ * wherever it is by whatever is least: never more than half a turn.
+ */
+const PointTheWay = Mount.make(
+  "PointTheWay",
+  { args: { turn: Schema.Number } },
+  (arrow: HTMLElement, _args, changes) =>
+    Stream.runForEach(changes, ({ turn }) =>
+      Effect.sync(() => {
+        const now = Number.parseFloat(arrow.style.rotate)
+        // The first time it is where its class has it already, and nothing moves.
+        arrow.style.rotate = `${Number.isNaN(now) ? turn : now + ((((turn - now) % 360) + 540) % 360) - 180}deg`
+      })).pipe(Effect.as(Component.noop))
+)
+
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The navigator, and the page it leads you round. It has two layers.
@@ -73,7 +106,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * At the start of the bar is the button that opens and closes it:
    * three bars, or with a `brand`, the app's mark and name. With a `back`,
    * the button that goes back is before it, in the corner where the page
-   * starts.
+   * starts. Its arrow points the way the window will move: give the `back`
+   * its `travel`, and it turns to that as the page changes.
    *
    * Along the bottom the tabs have no room for either. There, and so in
    * every narrow window, a navigator with a `back` or a `brand` has a bar
@@ -148,6 +182,14 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         readonly onPress: Msg
         /** True when there is nowhere to go back to: no page before this one, or one that is not the app's. */
         readonly disabled?: boolean
+        /**
+         * The way the window will move when it is pressed: what
+         * `Standard.travel` makes of this place and the one it goes back
+         * to. The arrow points that way, and turns to it, the short way
+         * round, when it changes. Without one, or with no way at all, it
+         * points back along the line of reading.
+         */
+        readonly travel?: ReadonlyArray<Travel>
       }
       readonly place?: Place
       /** At the side, whether it is docked or a sheet. Anywhere else it is not asked. */
@@ -160,6 +202,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     const open = options.open === true
     const { back, brand } = options
     // The button that goes back: in the bar of a wide window, and in the bar along the top of a narrow one.
+    const turn = turnOf(back?.travel ?? [])
     const goBack = () =>
       back !== undefined && h.button
         .class(control.control, styles["nav-back"])
@@ -167,7 +210,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         .attr("aria-label", back.label)
         .disabled(back.disabled === true)
         .on("click", back.onPress)
-        .children(iconOf(h, "arrow-back"))
+        .children(
+          iconOf(h, "arrow-back")
+            .class(styles["nav-way"], turn !== 0 && styles[`turn-${turn}`])
+            .onMount(PointTheWay({ turn }))
+        )
     // The app's mark and its name.
     const sign = (of: NonNullable<typeof brand>) => [
       h.span.class(styles["nav-mark"], line(of.colour)).attr("aria-hidden", "true").children(
@@ -190,6 +237,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           .attr("aria-pressed", index === options.shown ? "true" : "false")
           // The group that is shown, pressed while it is open, closes it.
           .on("click", open && index === options.shown ? options.toggle.onToggle(false, as) : options.onShow(index, as))
+          // Along the top, once it is open, a mouse that comes onto another group shows it, the way a menu bar does. A finger has to press.
+          .on("pointerenter", ({ pointerType }) =>
+            as === "menu" && open && index !== options.shown && pointerType === "mouse" ? options.onShow(index, as) : undefined)
           .children(iconOf(h, group.icon), h.span.class(styles["nav-name"]).children(group.label))
       )
     return node(

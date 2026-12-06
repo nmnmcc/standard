@@ -38,11 +38,11 @@ src/
     field/          field, textarea, select
     form/
   ui/               the components, one folder each
-    control/        what all components share: the interaction model for press, focus and disabled; the native radio group; line colours
+    control/        what all components share: the interaction model for press, focus and disabled; the native radio group; line colours; the actions across the foot of a dialog, a tile, a card and an item
     modal/          the part shared by sheet and dialog
     arrow/ avatar/ board/ bullet/ card/ carousel/ check/ choice/ dialog/
-    disclosure/ flap/ key/ menu/ navigator/ notice/ options/ pager/ pagination/
-    popover/ progress/ route/ sheet/ skeleton/ slider/ tabs/
+    disclosure/ flap/ item/ key/ menu/ navigator/ notice/ options/ pager/ pagination/
+    popover/ progress/ route/ sheet/ skeleton/ slider/ stepper/ tabs/
     tag/ tile/ toasts/ toggle/ trail/
 test/
   Standard.test.ts  Ui.test.ts
@@ -129,13 +129,14 @@ not exported, so the builders of `s` are the only way to make a node.
 | `s.section({ as?, tone?, pad?, gap?, label? }, …)` | A full-width region; its children are stacked vertically |
 | `s.grid({ gap?, align? }, …)` | Twelve columns; a child that is not a `col` takes the full row |
 | `s.col({ span, start?, gap?, align? }, …)` | Spans a number of columns; its children are stacked vertically |
-| `s.stack({ gap? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically) |
+| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article` |
 | `s.rule({ weight?, accent? })` | A horizontal rule |
 | `s.text(role, …)` | A block of text: `display` `title` `heading` `lead` `body` `caption` `label` |
 | `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br` | Inline |
 | `s.list({ marker?, ruled? }, …)` | A list; every child is one item |
 | `s.facts({ beside? }, { name, value }, …)` | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside` |
-| `s.image({ src, alt, ratio? })` | An image cropped to a ratio |
+| `s.image({ src, alt, ratio?, caption? })` | An image cropped to a ratio; with a `caption`, a figure |
+| `s.quote({ by?, from? }, …)` | A quotation, with who said it and where |
 | `s.table({ columns, rows })` | A table of text; number columns are aligned right, with tabular figures |
 | `s.button({ onClick?, kind?, type?, disabled? }, label)` | A button |
 | `s.field({ name, label, value, onInput, error?, … })` | An input with a label and an error message |
@@ -223,10 +224,35 @@ The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the syste
 - `dense` on `s.board`, and `only` on its columns: rows of body text for a long list, and columns that are left out of a narrow page so that the last one, the amount, is never pushed out of sight.
 - `colour` on `s.progress`, for telling several apart.
 - `inputMode`, `autoComplete` and `autoFocus` on `s.field`; `hint` and `error` on `s.select` and `s.textarea`.
-- `disabled` on the secondary action of `s.dialog`.
+- `disabled` on every action of `s.dialog`.
 - 23 more icons, among them `account-balance`, `credit-card`, `payments`, `savings` and `swap-horiz`.
 
 And what it found wrong is fixed: a long value no longer breaks out of a tile; a sheet on a narrow screen no longer lets a line of the page show above it; code inside muted text keeps its contrast on a tinted surface.
+
+`examples/estate`, an estate agency, was built the same way, and added:
+
+- `image` on `s.tile`: a picture across its top, edge to edge, for a tile that leads to a thing to be seen, such as a home.
+- `actions` on `s.tile`: what can be done to the thing the tile shows, such as removing a saved home. They are large buttons across the tile's foot, edge to edge and touching, the same as the answers of a `dialog`, and made by the same code: part of the tile's block, so there is no doubt what they act on, and each a block of its own, a step from the surface, so there is no doubt it can be pressed. A button set under a tile, with a gap between, did not say what it acted on.
+- `actions` on `s.card`, and the new `s.item`: the same list, for the same reason. A card's are across its foot (the sum of an order, and “Check out”). `s.item` is a row of a ruled `s.list` with its actions at the end of the row, as high as the row and out to its edge; on a narrow page they are across its foot. A row of buttons inside a list row, or a button under a card, is no longer needed.
+- `actions` on `s.dialog` is now the same list: `[{ label, onPress, icon?, disabled?, primary? }]`, in place of `{ primary, secondary? }`. A dialog can have more than two answers; as many as fit stand side by side and the rest go under them. Mark the one that goes on `primary`, and put it last.
+- `error` on `s.check`, for a consent that has to be given.
+- **An error is red, whatever the accent is.** It used to take the accent, so on a green page what was wrong was said in green. The new `--s-wrong` is the red as text, picked for the ground it is on like `--s-read`; fields, selects, textareas and checks use it.
+- In `s.options`, `s.tabs` and `s.pagination`, what can be chosen is now in the text's colour, and only what can't be is muted. Before, a value that was not chosen and one that could not be chosen looked the same.
+- **A field is a framed, empty box.** It used to be a tinted block, the same as a card or a listing, and could not be told from something that is only shown. Now what is shown is a filled block and what is filled in has a frame; the frame doubles and takes the accent with the caret in it, is dashed when disabled, and goes back to a block when `readOnly`.
+- On `s.field`: `required`, `icon`, `prefix`, `suffix`, `action` (a button at the end of the box, to clear what is typed or show a password), `maxLength` with a count, `min` / `max` / `step`, `readOnly` and `onBlur`. `s.textarea` takes `required`, `maxLength`, `rows`, `readOnly` and `onBlur`; `s.select` takes `required`, `icon` and `placeholder`.
+
+`examples/cafe`, a café to order from, added:
+
+- `s.stepper`: a small whole number between two buttons, for how many of a thing. A slider is for a wide range, and a field for a number that is typed; neither suits “two flat whites”.
+- 12 more icons, among them `local-cafe`, `bakery-dining`, `shopping-bag`, `takeout-dining` and `redeem`.
+- **Tints don't stack.** A ruled list in a card used to put its tint on the card's, and muted text in it fell below the contrast it is picked for. Now the list's items are cut out of the card, down to the ground the card is on.
+
+`examples/blog`, a journal to read and to write for, added what long text needs:
+
+- `s.quote({ by?, from? }, …)`: somebody else's words, on a surface of their own and in the size of a lead, with who said it and where under them. It is a `figure` with a `blockquote` in it, so a screen reader is told that the words are quoted.
+- `caption` on `s.image`: the image becomes a figure, with the caption set small under it.
+- `as` and `label` on `s.stack`: a landmark inside a column, such as the `article` of a page that has an aside beside it. A `section` is always as wide as the page, with the page's margin.
+- 6 more icons: `article`, `chat`, `sell`, `rss-feed`, `inventory-2` and `edit-note`.
 
 ### Text selection
 
@@ -315,7 +341,7 @@ s.icon("lock", "Locked")   // when it stands alone, give it a label: that is wha
 
 - **An icon is one glyph in a line**: as high as the text, in the colour of the text, one flat shape. It has no colour, size or weight of its own to choose.
 - **It goes next to a word and does not replace the word.** In one list, either every item has an icon or none has.
-- **The icon set is a token**: `Standard.Icon` is a selection of 87, under Material's own names (`open-in-new`). A name that is not among them does not compile. To add one, add one line to `icon.ts` and one to `icon.module.css`, in `src/standard/icon/`.
+- **The icon set is a token**: `Standard.Icon` is a selection of 106, under Material's own names (`open-in-new`). A name that is not among them does not compile. To add one, add one line to `icon.ts` and one to `icon.module.css`, in `src/standard/icon/`.
 - **How it is built**: in the stylesheet every icon is a `mask`, and the SVG is inlined into `dist/standard.css` at build time. Users of the library do not need to install an icon library.
 - **Where they are used now**: before the title of a `notice` (`info` / `warning`; `icon` replaces it); on the close buttons of `sheet`, `dialog` and `notice`; at the end of external links; on the collapse button of the navigator.
 - **`icon` as an option**: on `button`, `tile`, `tag`, the items of `menu`, the items of `tabs` / `choice` / `options`, and the pages of `navigator` (before the name). The groups of `navigator` must have an icon.
@@ -366,12 +392,12 @@ export const StepFree = Ui.component(Logic, (s, on) =>
 | Press | `tile`, and `button` from `Standard` |
 | Choose one of several | `tabs` (switch view), `choice` (segmented), `options` (a list), and `select` from `Standard` |
 | Toggle and check | `toggle`, `check` |
-| Input | `slider`; from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea` |
+| Input | `slider`, `stepper` (how many of a thing); from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea` |
 | Expand and pop up | `disclosure` (those with the same name form an accordion), `menu`, `popover` |
 | Take over the page | `sheet` (at the side / along the bottom), `dialog` (a question that needs an answer) |
 | Inform | `notice`, `toasts`, `progress`, `skeleton` |
 | Wayfinding | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress) |
-| Grouped content | `card`, `carousel`, `board` |
+| Grouped content | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it) |
 | Signs | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key` |
 
 For the demo of every component, its options and its behaviour under the three kinds of input, see the docs site. For things that are not provided (tooltips, custom-drawn dropdowns, date pickers,
@@ -409,6 +435,7 @@ s.page({ accent },
 ```
 
 - **The brand mark**: when `brand: { name, icon?, src?, colour? }` is given, the mark and the name of the app come first in the first level. They replace the hamburger button (the `menu` icon), and the brand itself is the button that opens and closes the navigator. The mark can be an image or an icon; when neither is given it is a block of colour (in `colour` if that is given, otherwise in the accent). A divider separates it from the groups after it. When the sidebar is closed, only the mark is left. The bottom bar (and so every narrow window) has no brand mark and no divider.
+- **The back button**: with `back: { label, onPress, disabled?, travel? }`, an arrow sits in the corner where the page starts, before the brand mark. Give it as `travel` what `Standard.travel(here, before)` returns for this page and the one that back goes to, and the arrow points the way the window will move: up, down, back along the line, or diagonally. When the way changes, the arrow turns to it in step with the window, the short way round. Without `travel` it points back along the line.
 - **Closing and opening**: normally only the first level shows. Pressing the hamburger button (sidebar, top bar) or any group opens it; pressing the selected group closes it, and this is how the bottom bar is closed. Pressing a group only changes what the second level shows. It does not navigate to a page, and it is the Model that opens the pane in the same `onShow`.
 - **Docked (`docked`)**: when open it takes up space in the page, and its edge moves as it opens and closes. On a page change it stays open, and the page moves as a whole screen.
 - **Sheet (`sheet`)**: when open it takes up no space. The window moves over to it, and the sheet slides in by as much as the page slides away: the sidebar goes sideways, the bottom bar goes up. The bottom bar is always a sheet.
@@ -430,7 +457,7 @@ s.page({ accent },
 
 - **A view change is the window moving on the canvas**: every view has a `Standard.Place`, and `Standard.travel(from, to)` computes the direction (which may be diagonal). What moves is the screen seen in the window (wherever the page is scrolled to); the old one and the new one slide past end to end, over a distance of one window; `navigator` and `toasts` stay in place.
 - **A sheet is not an overlay**: `sheet` is the neighbouring place on the canvas. When it opens the window moves over to it, and the sheet slides in by as much as the page slides away. Nothing is dimmed and nothing is covered.
-- **The large buttons at the bottom of a dialog**: when `dialog` is given `actions: { primary, secondary? }`, the answers are two large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The secondary button comes first, and is one step darker or lighter than the ground of the dialog. When there is only a primary button, it still takes the last half.
+- **The large buttons at the bottom of a dialog**: when `dialog` is given `actions` (a list; `tile` takes the same one), the answers are large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The others come before it, and are one step darker or lighter than the ground of the dialog. When there is only one button, it still takes the last half.
 - **A dialog pushes what is behind it further back**: when `dialog` is open, a thin backdrop in the colour of the page's ground is laid over the page. In the light scheme this makes what is behind lighter (whiter), and in the dark scheme darker. The backdrop and the dialog appear and disappear together, and they do not fade.
 - **State changes instantly**: in `tabs` and `options`, the selected item becomes a block of colour at once, with no colour transition.
 - **Readouts flip**: when the value of `flap` changes, it rolls through all the characters in between.

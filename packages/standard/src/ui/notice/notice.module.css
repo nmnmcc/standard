@@ -26,6 +26,7 @@
       --s-mark: var(--s-black);
       --s-on-mark: #fedd00;
       --s-read: var(--s-black);
+      --s-wrong: var(--s-black);
       --s-muted: #584f20;
       --s-flat: 1;
     }

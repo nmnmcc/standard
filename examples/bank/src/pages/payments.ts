@@ -124,15 +124,16 @@ export const transfer = (s: S, model: Model): Page => {
           alert: true,
           title: `Send ${Data.money(amount)}?`,
           close: { label: "Back", onPress: Message.CancelledDraft() },
-          actions: {
-            secondary: { label: "Change it", disabled: model.step === "sending", onPress: Message.CancelledDraft() },
-            primary: {
+          actions: [
+            { label: "Change it", disabled: model.step === "sending", onPress: Message.CancelledDraft() },
+            {
+              primary: true,
               label: model.step === "sending" ? "Sending" : "Send it",
               icon: "send",
               disabled: model.step === "sending",
               onPress: Message.ConfirmedDraft()
             }
-          }
+          ]
         },
         summary,
         model.step === "sending" && s.progress({ label: "Sending the payment" })
@@ -156,21 +157,15 @@ export const payees = (s: S, model: Model): Page => {
         : s.list(
           { marker: "none", ruled: true },
           ...model.payees.map((entry) =>
-            s.grid(
-              { align: "start" },
-              s.col(
-                { span: 7, gap: 1 },
-                s.text("body", s.avatar({ name: entry.name }), " ", s.em("strong", entry.name)),
-                s.text("caption", s.code(entry.iban))
-              ),
-              s.col(
-                { span: 5 },
-                s.row(
-                  { gap: 2 },
-                  s.button({ icon: "send", onClick: Message.PaidPayee({ id: entry.id }) }, "Pay"),
-                  s.button({ kind: "secondary", icon: "delete", onClick: Message.AskedRemovePayee({ id: entry.id }) }, "Remove")
-                )
-              )
+            s.item(
+              {
+                actions: [
+                  { label: "Remove", icon: "delete", onPress: Message.AskedRemovePayee({ id: entry.id }) },
+                  { primary: true, label: "Pay", icon: "send", onPress: Message.PaidPayee({ id: entry.id }) }
+                ]
+              },
+              s.text("body", s.avatar({ name: entry.name }), " ", s.em("strong", entry.name)),
+              s.text("caption", s.code(entry.iban))
             )
           )
         ),
@@ -206,10 +201,10 @@ export const payees = (s: S, model: Model): Page => {
           alert: true,
           title: Option.match(removing, { onNone: () => "", onSome: (entry) => `Remove ${entry.name}?` }),
           close: { label: "Close", onPress: Message.CancelledRemovePayee() },
-          actions: {
-            secondary: { label: "Keep", onPress: Message.CancelledRemovePayee() },
-            primary: { label: "Remove", icon: "delete", onPress: Message.ConfirmedRemovePayee() }
-          }
+          actions: [
+            { label: "Keep", onPress: Message.CancelledRemovePayee() },
+            { primary: true, label: "Remove", icon: "delete", onPress: Message.ConfirmedRemovePayee() }
+          ]
         },
         s.text("body", "Payments you have already made to them stay in your accounts. Scheduled payments to them carry on.")
       )

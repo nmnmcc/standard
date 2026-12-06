@@ -86,9 +86,15 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
         .children(inner(children))
     ),
 
-  /** Children one under the other. */
+  /**
+   * Children one under the other. With `as` it is a landmark as well: an
+   * article in a column of a page, or an aside beside one. A `section` is a
+   * region as wide as the page; this is one inside it.
+   */
   stack: <R = never>(
     options: {
+      readonly as?: Landmark
+      readonly label?: string
       readonly gap?: Space
       readonly only?: Only
       /** Its text can be selected and copied. No text can be, unless a region says so. */
@@ -97,13 +103,14 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
-      h.div
+      h[options.as ?? "div"]
         .class(
           styles.stack,
           options.select === true && selectable,
           on(options.gap, gap),
           on(options.only, (name) => styles[`only-${name}`])
         )
+        .attr("aria-label", options.label)
         .children(inner(children))
     ),
 

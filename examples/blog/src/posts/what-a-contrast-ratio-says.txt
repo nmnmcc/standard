@@ -1,0 +1,35 @@
+“It passes at 4.5” is said in every design review. Few people in the room could say what the 4.5 is a ratio *of*.
+
+## Two luminances
+
+Each colour has a relative luminance between 0, which is black, and 1, which is white. The ratio compares the lighter with the darker:
+
+```The contrast ratio
+ratio = (lighter + 0.05) / (darker + 0.05)
+```
+
+Black on white gives 21. A colour on itself gives 1. The 0.05 stands for the light that a screen reflects even where it shows black.
+
+## The thresholds
+
+| Text | At least |
+| Body text | 4.5 |
+| Large text, 24 px or 19 px bold | 3 |
+| The edge of a control | 3 |
+| Body text, stricter level | 7 |
+
+These come from the Web Content Accessibility Guidelines. They are a floor, not a target.
+
+!stripes yellow | Vertical stripes that get wider from left to right | Yellow is the hard one: it is only vivid when it is light, so the text on it has to be black.
+
+## What the number does not say
+
+The ratio does not know how thin the letters are, how small, or how long the text is. Light grey text at 4.6 in a thin weight passes and is still hard to read.
+
+It also does not know about stacking. Muted text on a tinted card inside a tinted panel can fall under 4.5, although each layer was checked alone. Measure the colours as they finally meet on the screen.
+
+## A working rule
+
+- Check every pair of text and ground that can occur, in the light scheme and the dark.
+- Check them in code, so that a new colour cannot slip past.
+- When a pair fails, change the colour, not the rule.

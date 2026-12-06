@@ -60,10 +60,13 @@ describe("Palette", () => {
     }
     assert.include(css, `--s-soft-on-white: ${Palette.hex(Palette.muted(Palette.black, Palette.white))};`)
     assert.include(css, `--s-soft-on-black: ${Palette.hex(Palette.muted(Palette.white, Palette.black))};`)
+    // What is wrong is said in the red, as text, whatever the accent is.
+    assert.include(css, `--s-wrong-on-white: ${Palette.hex(Palette.swatch(Palette.hues.red).onWhite)};`)
+    assert.include(css, `--s-wrong-on-black: ${Palette.hex(Palette.swatch(Palette.hues.red).onBlack)};`)
     assert.include(css, `--s-black: oklch(${Palette.black.l} ${Palette.black.c} ${Palette.black.h});`)
     assert.include(css, `--s-white: oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h});`)
     // The colour for reading is never a blend: a `color-mix` at 0% or 100% takes one of the two colours whole, depending on the ground.
-    for (const mix of css.match(/--s-(?:read|muted): [^;]+;/g) ?? []) {
+    for (const mix of css.match(/--s-(?:read|muted|wrong): [^;]+;/g) ?? []) {
       assert.deepStrictEqual(mix.match(/calc\(var\(--s-\w+\) \* [^)]*\)/g), ["calc(var(--s-flat) * 100%)", "calc(var(--s-dark) * 100%)"])
     }
   })

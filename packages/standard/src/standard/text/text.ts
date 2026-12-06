@@ -1,5 +1,5 @@
 /**
- * The text: `text`, `em`, `code`, `listing`, `link` and `br`.
+ * The text: `text`, `em`, `code`, `listing`, `quote`, `link` and `br`.
  *
  * @since 0.4.0
  */
@@ -32,6 +32,26 @@ export const text = <Msg>(h: Html.H<Msg>) => ({
         .attr("aria-label", options.label)
         .attr("tabindex", "0")
         .children(h.code.children(text))
+    ),
+
+  /**
+   * Somebody else's words, set apart from yours: a surface of its own, in
+   * the size of a lead. `by` is who said it and `from` is where, and a
+   * screen reader is told that the words are quoted.
+   */
+  quote: <R = never>(
+    options: { readonly by?: string; readonly from?: string },
+    ...children: ReadonlyArray<Child<"inline", Msg, R>>
+  ): Node<"block", Msg, R> =>
+    node(
+      h.figure.class(styles.quote).children(
+        h.blockquote.children(h.p.children(inner(children))),
+        (options.by !== undefined || options.from !== undefined) && h.figcaption.children(
+          options.by,
+          options.by !== undefined && options.from !== undefined && ", ",
+          options.from !== undefined && h.cite.children(options.from)
+        )
+      )
     ),
 
   /** A link. One that leaves the site says so with a pictogram; the one to the current page is marked. */

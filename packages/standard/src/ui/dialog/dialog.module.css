@@ -12,6 +12,7 @@
     --s-mark: var(--s-on-accent);
     --s-on-mark: var(--s-accent);
     --s-read: var(--s-on-accent);
+    --s-wrong: var(--s-on-accent);
     --s-muted: var(--s-accent-soft);
     --s-flat: 1;
     translate: 0 calc(-100% - 12dvb);
@@ -30,45 +31,6 @@
     &::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }
   }
 
-  /*
-   * The answers, across the bottom: two large buttons, edge to edge and
-   * touching, with no margin round them. Each says what it does at its
-   * top, flush with the edge where the dialog's text starts.
-   */
-  .dialog-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Out to the edges of the dialog, through its padding. */
-    margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
-  }
-
-  /*
-   * The one that doesn't go on: a step from the dialog's ground, away from
-   * its text. Away, because the text on a block of colour may already be
-   * at the lowest contrast that is readable: a step towards it would take
-   * it under. So a block with white text goes deeper, and one with black
-   * text goes lighter.
-   */
-  .dialog-action {
-    --s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);
-
-    /* Its label is at its top, a pictogram and its word on one line. */
-    display: block;
-    min-block-size: calc(8 * var(--s-unit));
-    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
-    /* Mixed in a space with no hue to turn: the step is in lightness only. */
-    background: color-mix(in oklab, var(--s-ui-away) calc(16% + var(--s-ui-press)), var(--s-bg));
-    color: var(--s-fg);
-    font-weight: 700;
-    line-height: 1.5rem;
-
-    /* The one that goes on: at the end, and a block of the colour the dialog's text is in. */
-    &.dialog-primary {
-      grid-column: 2;
-      background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-fg));
-      color: var(--s-bg);
-    }
-
-    &:disabled { color: var(--s-muted); }
-  }
+  /* The answers, across the bottom: out to the edges of the dialog, through its padding. */
+  .dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }
 }

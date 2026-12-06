@@ -1,6 +1,6 @@
 import { Standard, Ui } from "@nmnmcc/standard"
-import { Array, Effect, Option, pipe, Schema } from "effect"
-import { Command, Component, Head, Router } from "effect/ui"
+import { Array, Effect, Option, pipe, Schema, Stream } from "effect"
+import { Command, Component, Head, Router, Subscription } from "effect/ui"
 import * as Data from "./data.ts"
 import { Message, Model, type Page, type S, target } from "./model.ts"
 import { account, goals } from "./pages/accounts.ts"
@@ -12,6 +12,17 @@ import { signIn } from "./pages/signIn.ts"
 import { BankRoute } from "./routes.ts"
 
 const Navigation = Router.navigable(BankRoute)
+
+/**
+ * Where the tab's history is, counted from the entry the app was opened
+ * in: the Router numbers its entries from there. It says so at the start
+ * as well, which matters after a reload in the middle of the history.
+ */
+const place = Subscription.make(
+  "bank/place",
+  Stream.unwrap(Effect.map(Router.Router, (router) =>
+    router.changes.pipe(Stream.map((location) => Message.Placed({ behind: location.index })))))
+)
 
 /** Everywhere there is to go: the groups of the navigator and their places, top to bottom. The canvas runs the same way. */
 const groups = (model: Model) =>
@@ -103,6 +114,12 @@ const placeAt = (model: Model, route: BankRoute): Standard.Place => ({
   )
 })
 
+/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
+const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
+  const before = model.seen[model.behind - 1]
+  return before === undefined ? [] : Standard.travel(placeAt(model, model.route), placeAt(model, before))
+}
+
 const blankDraft = { from: "everyday", to: "", amount: "", reference: "", date: Data.today, repeat: false }
 
 /** The clipboard isn't always there to write to: a page opened from disk has none. Either way, it says what happened. */
@@ -147,6 +164,8 @@ const BankLogic = Component.define({
     pin: "",
     signInError: null,
     pane: null,
+    behind: 0,
+    seen: {},
     group: null,
     scheme: "auto",
     place: "side",
@@ -181,9 +200,9 @@ const BankLogic = Component.define({
     toasted: 0
   }),
   update: {
-    Navigated: ($, { route }) => {
+    Navigated: ($, { at, route }) => {
       // What was open or typed on the page being left stays there.
-      const arrived = $.evolve({ route, group: null, opened: null, search: "", page: 1, flow: "all", tab: "transactions" })
+      const arrived = $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, opened: null, search: "", page: 1, flow: "all", tab: "transactions" })
       return $.model.pane !== null && $.model.pane !== "docked"
         // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition: the page has changed by then.
         ? arrived.evolve({ pane: null })
@@ -192,6 +211,10 @@ const BankLogic = Component.define({
         : arrived.evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
           .viewTransition(Standard.travel(placeAt($.model, $.model.route), placeAt($.model, route)))
     },
+    // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
+    Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
+    // The route comes back through the subscription, as it does for the browser's own button.
+    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     // Pressing a group opens the navigator: closed, it has no room to show the group's places.
     ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
@@ -422,7 +445,7 @@ const BankLogic = Component.define({
     Toasted: ($, { text }) => $.evolve(toasting($.model, text)).run(ExpireToast.make({ id: $.model.toasted })),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(BankRoute, $.model.route, (route) => Message.Navigated({ route }))],
+  subscriptions: ($) => [Router.subscription(BankRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
   head: () => [Head.title("Quartier Bank")]
 })
 
@@ -472,6 +495,8 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       {
         label: "Quartier Bank",
         brand: { name: "Quartier", icon: "account-balance", colour: "red" },
+        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the app.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: wayBack(model) },
         shown: model.group ?? at,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,

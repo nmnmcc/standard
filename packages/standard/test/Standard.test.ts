@@ -145,6 +145,17 @@ describe("Standard", () => {
       assert.deepStrictEqual(Array.difference(used, defined), [])
     }))
 
+  it.effect("sets a quotation and a figure apart, each with what belongs to it", () =>
+    Effect.gen(function*() {
+      const { html } = yield* HtmlServer.renderToHtml(Travelling, {})
+      assert.include(html, `<figure class="s-quote"><blockquote><p>Typography has one plain duty.</p></blockquote><figcaption>Emil Ruder, <cite>Typographie</cite></figcaption></figure>`)
+      // An article inside a column: a landmark, not a region as wide as the page.
+      assert.include(html, `<article class="s-stack s-selectable" aria-label="Essay">`)
+      // With nobody to name, there is no caption at all.
+      assert.include(html, `<figure class="s-quote"><blockquote><p>Anonymous.</p></blockquote></figure>`)
+      assert.match(html, /<figure class="s-figure"><img class="s-image s-ratio-3x2" src="\/grid.svg" alt="A grid" loading="lazy"\s?\/?><figcaption>Fig. 1<\/figcaption><\/figure>/)
+    }))
+
   it.effect("names what a change of view replaces, and says where a link goes", () =>
     Effect.gen(function*() {
       const { failures, html } = yield* HtmlServer.renderToHtml(Travelling, {})
@@ -216,6 +227,10 @@ const Travelling = Standard.component(
           s.col(
             { span: 9 },
             s.listing({ label: "Install" }, "pnpm add x"),
+            s.stack({ as: "article", label: "Essay", select: true }, s.text("body", "Read me")),
+            s.quote({ by: "Emil Ruder", from: "Typographie" }, "Typography has one plain duty."),
+            s.quote({}, "Anonymous."),
+            s.image({ src: "/grid.svg", alt: "A grid", ratio: "3/2", caption: "Fig. 1" }),
             s.select({ name: "zone", label: "Zone", value: "b", onChange: () => "Changed", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] }),
             s.field({ name: "from", label: "From", value: "", onInput: () => "Changed", hint: "A stop", suggestions: ["Hafen"] }),
             s.textarea({ name: "note", label: "Note", value: "", onInput: () => "Changed" })

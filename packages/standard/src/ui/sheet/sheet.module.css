@@ -19,18 +19,71 @@
       &[open] { translate: 100% 0; }
     }
 
-    /* Where a thumb is: on a narrow screen the place is below the page, and the window moves down to it. */
+    /*
+     * On a narrow screen the place is above the page, and fills the window
+     * between the navigator's bar at the top and its tabs at the bottom,
+     * which both stay where they are. The window moves up to it: the sheet
+     * comes down out of the top bar, and the page goes down behind the tabs
+     * by as much. The button that closes it is where a thumb is: across the
+     * bottom, whatever the sheet has been scrolled to.
+     */
     @media (width < 48rem) {
-      inset-block: auto 0;
+      inset-block: calc(var(--s-ui-top, 0px) + env(safe-area-inset-top, 0px)) calc(var(--s-ui-tabs, 0px) + env(safe-area-inset-bottom, 0px));
       inset-inline: 0;
       inline-size: 100%;
-      /* A whole number of pixels: the page moves up by as much, and a fraction between them would let a line of the page show through. */
-      block-size: round(85dvb, 1px);
-      padding-block-end: max(calc(3 * var(--s-unit)), env(safe-area-inset-bottom));
-      translate: 0 100%;
+      block-size: auto;
+      padding: 0;
+      overflow: hidden;
+      translate: 0 -100%;
+      /* Cut off at the bar it comes out of: the cut moves up the sheet as fast as the sheet moves down. */
+      clip-path: inset(100% 0 0 0);
+      transition:
+        translate var(--s-travel) var(--s-glide),
+        clip-path var(--s-travel) var(--s-glide),
+        display var(--s-travel) allow-discrete,
+        overlay var(--s-travel) allow-discrete;
+
+      &[open] {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        align-content: stretch;
+        row-gap: 0;
+        clip-path: inset(0);
+      }
 
       @starting-style {
-        &[open] { translate: 0 100%; }
+        &[open] { translate: 0 -100%; clip-path: inset(100% 0 0 0); }
+      }
+
+      /* The title, what scrolls, and the button are its three rows. */
+      & > :global(.s-ui-modal-head) { display: contents; }
+
+      & > :global(.s-ui-modal-head) > :global(.s-ui-modal-title) { padding: calc(3 * var(--s-unit)); }
+
+      & > :global(.s-ui-modal-body) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        row-gap: calc(3 * var(--s-unit));
+        padding: 0 calc(3 * var(--s-unit)) calc(3 * var(--s-unit));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      & > :global(.s-ui-modal-head) > button {
+        grid-row: 3;
+        justify-self: stretch;
+        padding-inline: calc(3 * var(--s-unit));
+        min-block-size: var(--s-ui-tabs, var(--s-target));
+        border-width: 0;
+        background: var(--s-fg);
+        color: var(--s-bg);
+
+        &:active {
+          background: var(--s-mark);
+          color: var(--s-on-mark);
+        }
+
+        &:focus-visible { outline-offset: calc(var(--s-unit) / -2); outline-color: var(--s-bg); }
       }
     }
   }
@@ -56,6 +109,19 @@
   }
 
   @media (width < 48rem) {
-    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: 0 calc(-1 * round(85dvb, 1px)); }
+    /* As far as the sheet is high, rounded up to a whole pixel so that no line of the page shows under it. */
+    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) {
+      translate: 0 round(up, 100dvb - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 1px);
+    }
+
+    /* With a navigator, its bars stay and only what is between them moves. */
+    :global(.s-page):has(.sheet[open]) > :global(.s-ui-shell) { translate: none; }
+
+    :global(.s-ui-shell):has(.sheet[open]) > :global(.s-ui-shell-body) {
+      translate: 0 round(up, 100dvb - var(--s-ui-top) - var(--s-ui-tabs) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 1px);
+    }
+
+    /* Where the page has gone to is not somewhere to scroll to. */
+    :global(.s-page):has(.sheet[open]) { overflow: clip; }
   }
 }

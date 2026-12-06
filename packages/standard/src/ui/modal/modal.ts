@@ -39,7 +39,8 @@ export const modal = <Msg, R>(
         h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
         content(button(h).button({ kind: "secondary", icon: "close", onClick: options.close.onPress }, options.close.label))
       ),
-      inner(children),
+      // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
+      h.div.class(styles["modal-body"]).children(inner(children)),
       foot
     )
 }

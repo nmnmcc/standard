@@ -1,0 +1,23 @@
+{
+  "name": "@nmnmcc/example-estate",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "An estate agency written with Standard: search, homes, viewings, a mortgage calculator and a valuation.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@nmnmcc/standard": "workspace:*",
+    "effect": "^4.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

@@ -86,6 +86,11 @@ const Station = Ui.component(
           ]
         }),
         s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
+        s.tile({ label: "Depot", image: { src: "depot.svg", alt: "The depot from the street" }, href: "#/depot" }),
+        s.card({ actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] }, s.text("body", "To pay")),
+        s.list({ marker: "none", ruled: true }, s.item({ actions: [{ label: "Cancel", onPress: Message.PressedRow({ index: 4 }) }] }, s.text("body", "A viewing"))),
+        s.tile({ label: "Yard", colour: "red", href: "#/yard", actions: [{ label: "Remove", icon: "delete", onPress: Message.PressedRow({ index: 1 }) }, { label: "Share", primary: true, onPress: Message.PressedRow({ index: 2 }) }] }),
+        s.check({ name: "consent", label: "You may write to me", checked: false, onChange: (on) => Message.SwitchedStepFree({ on }), error: "We need this to answer." }),
         s.board({
           label: "Payments",
           dense: true,
@@ -155,9 +160,34 @@ describe("Ui", () => {
       assert.include(html, `<progress class="s-ui-progress s-accent-orange s-ui-lined" aria-label="Saved" max="1" value="0.4">`)
       // Facts are a description list, and a hole among them is no fact.
       assert.include(html, `<dl class="s-facts s-beside"><div><dt>From</dt><dd>Everyday</dd></div><div><dt>Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`)
+      assert.include(html, `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`)
+      // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
+      assert.include(html, `<div class="s-ui-tile-set s-accent-red s-ui-lined"><a class="s-ui-control s-ui-tile" href="#/yard"><span class="s-ui-tile-label">Yard</span></a><div class="s-ui-actions s-ui-tile-actions"><button class="s-ui-control s-ui-action" type="button">`)
+      assert.include(html, `Remove</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Share</button></div></div>`)
+      // A card and a row of a list take the same actions, from the same code: across the card's foot, and at the end of the row.
+      assert.include(html, `<div class="s-ui-card"><p class="s-text s-role-body">To pay</p><div class="s-ui-actions s-ui-card-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Pay</button></div></div>`)
+      assert.include(html, `<li><div class="s-ui-item"><div class="s-ui-item-body"><p class="s-text s-role-body">A viewing</p></div><div class="s-ui-actions s-ui-item-actions"><button class="s-ui-control s-ui-action" type="button">Cancel</button></div></div></li>`)
+      assert.include(css, ".item { grid-template-columns: minmax(0, 1fr) auto; }")
+      // A check says what is wrong under it, and what is wrong is red whatever the accent is.
+      assert.match(html, /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error" id="\1" role="alert">We need this to answer.<\/p><\/div>/)
+      assert.match(css, /\.check-error \{[^}]*color: var\(--s-wrong\);/)
+      // Among options, tabs and pages only what can't be chosen is muted: what is merely not chosen is in the text's colour.
+      assert.match(css, /\.option \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
+      assert.match(css, /\.tab \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:checked\) \{[^}]*\}\s*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
+      assert.match(css, /\.page-item \{[^}]*color: var\(--s-fg\);[^}]*&\[aria-current="page"\] \{[^}]*\}\s*&:disabled \{ color: var\(--s-muted\); \}/)
       // A select says what is wrong the way a field does.
       assert.match(html, /<select id="([^"]+)" name="to" aria-invalid="true" aria-describedby="\1-error">/)
       assert.match(html, /name="amount" type="text" inputmode="decimal" autocomplete="off" autofocus(="")?[ >]/)
+    }))
+
+  it.effect("counts a few of a thing with a stepper, and lets no tint stand on another", () =>
+    Effect.gen(function*() {
+      const { html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
+      // Two buttons and the number between them. At the least it can be, the button that takes one off is disabled.
+      assert.include(html, `<div class="s-ui-stepper" role="group" aria-label="How many: Flat white"><button class="s-ui-control s-ui-step" type="button" aria-label="One less" disabled><span class="s-icon s-icon-remove" aria-hidden="true"></span></button><output class="s-ui-stepper-value" aria-live="polite">1</output><button class="s-ui-control s-ui-step" type="button" aria-label="One more"><span class="s-icon s-icon-add" aria-hidden="true"></span></button></div>`)
+      assert.match(css, /\.step \{[^}]*color: var\(--s-fg\);[^}]*&:disabled \{ color: var\(--s-muted\); \}/)
+      // A ruled list in a card is cut out of it, so muted text in it keeps its contrast.
+      assert.match(css, /&:not\(\[class\*="tone-"\], :global\(\.s-ui-lined\)\) :global\(\.s-ruled\) > li \{ background: var\(--s-bg\); \}/)
     }))
 
   it.effect("puts a pictogram beside the word, never in its place", () =>
@@ -239,6 +269,10 @@ describe("Ui", () => {
       const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
       assert.match(foot.html, /<div class="s-ui-shell s-ui-mode-sheet"><nav class="s-ui-navigator"/)
       assert.notInclude(css, ".place-bottom")
+      // The arrow that goes back points the way the window will move: here up the page, a quarter turn from how it is drawn. In step with the window.
+      assert.include(foot.html, `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span aria-hidden="true" class="s-icon s-icon-arrow-back s-ui-nav-way s-ui-turn-90"></span></button>`)
+      assert.match(css, /\.nav-way \{\s+transition: rotate var\(--s-travel\) var\(--s-glide\);/)
+      assert.include(css, "&.turn--135 { rotate: -135deg; }")
       // The page moves as far as the pane comes in, in the time the pane takes: at the side and along the bottom.
       assert.include(css, "&.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }")
       // Along the top the pane moves nothing: it hangs under the group shown, and is drawn down out of the bar.
@@ -274,9 +308,9 @@ describe("Ui", () => {
       assert.match(html, /<details class="s-ui-disclosure" name="faq" open(="")?>/)
       assert.match(html, /<dialog class="s-ui-modal s-ui-dialog" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest">/)
       // Its answers: two large buttons along its bottom, the one that goes ahead last.
-      assert.include(html, `<div class="s-ui-dialog-actions"><button class="s-ui-control s-ui-dialog-action" type="button">Keep it</button><button class="s-ui-control s-ui-dialog-action s-ui-dialog-primary" type="button"><span class="s-icon s-icon-delete" aria-hidden="true"></span> Cancel it</button></div></dialog>`)
+      assert.include(html, `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete" aria-hidden="true"></span> Cancel it</button></div></dialog>`)
       // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
-      assert.include(css, "margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));")
+      assert.include(css, ".dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }")
       assert.include(css, "--s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);")
       assert.include(html, `<progress class="s-ui-progress" aria-label="Loading" max="1" value="0.5">`)
       assert.match(html, /<input class="s-ui-slider" id="[^"]+" name="walk" type="range" min="0" max="30" step="5" value="10"/)
@@ -363,7 +397,7 @@ const Underfoot = Ui.component(
     s.page(
       {},
       s.navigator(
-        { label: "Menu", place: "bottom", shown: 0, onShow: () => "Pressed", toggle: { label: "Menu", onToggle: () => "Pressed" }, groups: [] },
+        { label: "Menu", back: { label: "Back", onPress: "Pressed", travel: ["up"] }, place: "bottom", shown: 0, onShow: () => "Pressed", toggle: { label: "Menu", onToggle: () => "Pressed" }, groups: [] },
         s.section({ as: "main" }, s.text("body", "Over the tabs."))
       )
     )
@@ -400,10 +434,11 @@ const Wayfinding = Ui.component(
         s.menu({ name: "ticket", label: "Ticket", items: [{ label: "Show code", onPress: "Pressed" }] }),
         s.popover({ name: "zones", label: "About zones" }, s.text("body", "Zones.")),
         s.disclosure({ name: "faq", title: "Bicycles?", open: true }, s.text("body", "Yes.")),
-        s.dialog({ open: false, alert: true, title: "Cancel?", close: { label: "Keep", onPress: "Pressed" }, actions: { secondary: { label: "Keep it", onPress: "Pressed" }, primary: { label: "Cancel it", icon: "delete", onPress: "Pressed" } } }),
+        s.dialog({ open: false, alert: true, title: "Cancel?", close: { label: "Keep", onPress: "Pressed" }, actions: [ { label: "Keep it", onPress: "Pressed" }, { primary: true, label: "Cancel it", icon: "delete", onPress: "Pressed" } ] }),
         s.options({ name: "ticket", label: "Ticket", value: "day", onChange: () => "Pressed", items: [{ value: "day", label: "Day" }] }),
         s.progress({ label: "Loading", value: 0.5 }),
         s.slider({ name: "walk", label: "Walk", value: 10, min: 0, max: 30, step: 5, onInput: () => "Pressed" }),
+        s.stepper({ label: "How many: Flat white", value: 1, min: 1, max: 9, onChange: () => "Pressed", less: "One less", more: "One more" }),
         s.card({ colour: "green" }, s.text("body", s.avatar({ name: "Josef Müller" }), s.tag({ colour: "red" }, "Late"), s.key("Esc"))),
         s.skeleton({ label: "Loading" }),
         s.carousel({ label: "Lines" }, s.card({}, "A"), false, s.card({}, "B"))

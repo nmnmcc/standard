@@ -12,6 +12,8 @@ export const Model = Schema.Struct({
   pane: Schema.NullOr(Ui.Hold),
   /** How many pages of the site are behind this one in the tab's history. With none, there is nowhere of ours to go back to. */
   behind: Schema.Number,
+  /** The page at each entry of the tab's history that has been seen, by the entry's index. The one before this entry is where back goes. */
+  seen: Schema.Record(Schema.String, DocsRoute),
   /** The group whose name in the navigator was pressed, until the next change of page. If there is none, the navigator shows the group this page is in. */
   group: Schema.NullOr(Schema.Number),
   flags: Schema.Record(Schema.String, Schema.Boolean),
@@ -23,7 +25,7 @@ export const Model = Schema.Struct({
 export type Model = typeof Model.Type
 
 export const Message = UiSchema.TaggedEnum({
-  Navigated: { route: DocsRoute },
+  Navigated: { route: DocsRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
   WentBack: {},
   ToggledPane: { open: Schema.Boolean, as: Ui.Hold },

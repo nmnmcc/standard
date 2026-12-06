@@ -1,0 +1,33 @@
+Open the stylesheet of an old project and count the font sizes. There will be thirty or forty, and most are used once. Somebody needed a heading “a bit smaller”, and typed 22.
+
+A type scale ends that. It is a short list of sizes, and nothing on the page is set in any other.
+
+!steps purple | Five bars, each taller than the one before | A scale is a set of steps. There is nothing between two of them.
+
+## Seven is enough
+
+| Role | Size | For |
+| Display | Fluid | One line that fills the page |
+| Title | Fluid | The name of a page |
+| Heading | 24 | A part of a page |
+| Lead | 20 | The first paragraph |
+| Body | 16 | Everything that is read |
+| Caption | 14 | A note under something |
+| Label | 12 | A name above something |
+
+Seven roles. If a thing on the page is none of them, the question is not which size it should have, but what it is.
+
+## Name the role, not the size
+
+In code, write what the text *is*:
+
+```Roles, not sizes
+s.text("heading", "Seven is enough")
+s.text("body", "Seven roles.")
+```
+
+Nobody can ask for 22 pixels, because there is no place to write a number. The scale is kept by the language, not by a review.
+
+## One line height to rule them
+
+Every size sits on the same unit of 8. Body text has a line of 24, a caption has a line of 24, a heading has a line of 32. Lines in neighbouring columns then meet each other across the page, which is the quiet reason a Swiss layout looks calm.

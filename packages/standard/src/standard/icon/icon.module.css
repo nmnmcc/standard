@@ -104,5 +104,23 @@
   .icon-play-arrow { --s-icon: url("@material-symbols/svg-700/sharp/play_arrow-fill.svg"); }
   .icon-block { --s-icon: url("@material-symbols/svg-700/sharp/block-fill.svg"); }
   .icon-history { --s-icon: url("@material-symbols/svg-700/sharp/history-fill.svg"); }
+  .icon-local-cafe { --s-icon: url("@material-symbols/svg-700/sharp/local_cafe-fill.svg"); }
+  .icon-bakery-dining { --s-icon: url("@material-symbols/svg-700/sharp/bakery_dining-fill.svg"); }
+  .icon-lunch-dining { --s-icon: url("@material-symbols/svg-700/sharp/lunch_dining-fill.svg"); }
+  .icon-icecream { --s-icon: url("@material-symbols/svg-700/sharp/icecream-fill.svg"); }
+  .icon-local-bar { --s-icon: url("@material-symbols/svg-700/sharp/local_bar-fill.svg"); }
+  .icon-redeem { --s-icon: url("@material-symbols/svg-700/sharp/redeem-fill.svg"); }
+  .icon-qr-code-2 { --s-icon: url("@material-symbols/svg-700/sharp/qr_code_2-fill.svg"); }
+  .icon-takeout-dining { --s-icon: url("@material-symbols/svg-700/sharp/takeout_dining-fill.svg"); }
+  .icon-table-restaurant { --s-icon: url("@material-symbols/svg-700/sharp/table_restaurant-fill.svg"); }
+  .icon-eco { --s-icon: url("@material-symbols/svg-700/sharp/eco-fill.svg"); }
+  .icon-shopping-bag { --s-icon: url("@material-symbols/svg-700/sharp/shopping_bag-fill.svg"); }
+  .icon-loyalty { --s-icon: url("@material-symbols/svg-700/sharp/loyalty-fill.svg"); }
   .icon-arrow-back { --s-icon: url("@material-symbols/svg-700/sharp/arrow_back-fill.svg"); }
+  .icon-article { --s-icon: url("@material-symbols/svg-700/sharp/article-fill.svg"); }
+  .icon-chat { --s-icon: url("@material-symbols/svg-700/sharp/chat-fill.svg"); }
+  .icon-sell { --s-icon: url("@material-symbols/svg-700/sharp/sell-fill.svg"); }
+  .icon-rss-feed { --s-icon: url("@material-symbols/svg-700/sharp/rss_feed-fill.svg"); }
+  .icon-inventory-2 { --s-icon: url("@material-symbols/svg-700/sharp/inventory_2-fill.svg"); }
+  .icon-edit-note { --s-icon: url("@material-symbols/svg-700/sharp/edit_note-fill.svg"); }
 }

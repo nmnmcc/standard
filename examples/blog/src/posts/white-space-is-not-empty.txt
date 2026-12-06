@@ -1,0 +1,27 @@
+A client looks at the layout and points at the top right corner. “There is nothing here. Can we put the phone number there?”
+
+There is something there. It is the space that makes the headline a headline.
+
+## Space is a material
+
+On a page there are only two things: marks, and the ground between them. A designer works with both. Moving two things apart says they are separate. Moving them together says they belong. No line and no box says it as clearly.
+
+!diagonal teal | A wide diagonal band and a small circle on an open ground | Most of this picture is ground. Take it away and the band has nowhere to go.
+
+## Space instead of lines
+
+Before drawing a rule between two groups, try a larger gap. Before putting a box round something, try more room about it. Lines and boxes are marks, and each mark is one more thing to look at.
+
+A useful habit:
+
+1. Inside a group, one unit of space.
+2. Between groups, at least twice as much.
+3. Between parts of the page, twice as much again.
+
+When the steps are that clear, the structure of the page can be seen from across the room.
+
+## Asymmetry
+
+Centred layouts spread their space evenly, a little on every side, and it disappears. Push everything to the left and the space gathers on the right, in one large piece, where it has weight.
+
+That large piece is not waste. It is what the eye rests on before it reads.

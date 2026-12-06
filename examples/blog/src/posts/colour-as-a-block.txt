@@ -1,0 +1,25 @@
+Most interfaces use colour as a hint: a thin blue line under a tab, a faint tint behind a row, a border that turns red. The hints are easy to miss, and impossible to see for many people.
+
+Use colour the way a poster does, as a block.
+
+!circles orange | Two circles overlapping, one orange and one black | A block of colour is a shape. A hint of colour is only a difference.
+
+## A block has a shape
+
+A line of colour two pixels high says “something here is different”. A block of colour says *what*: this whole thing is selected, this whole area is the header, this whole button is the one to press.
+
+The block also carries text. If the text on it is readable, the state is readable, even to someone who does not see the colour at all.
+
+## Few colours, used fully
+
+A page needs one accent colour. It may need a second for a warning. Each of them should be:
+
+1. Vivid. A greyed-out orange is a brown.
+2. Flat. A gradient is two colours that could not decide.
+3. Dark or light enough to carry text.
+
+## What to do with grey
+
+Grey is for what is *not there*: the option that cannot be chosen, the text that is only a note. It should never be the only difference between what is selected and what is not, because then two states look the same in bright light.
+
+So the rule is short. If something is on, fill it. If it is off, leave it. If it cannot be used, grey it. Three states, three looks, and none of them is a thin line.

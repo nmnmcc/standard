@@ -1,0 +1,26 @@
+There are four ways to set a column of text: flush left, flush right, centred, and justified. On a screen, one of them is right nearly every time.
+
+## Flush left
+
+The left edge is straight, and the right edge falls where the words end. The eye comes back to the same place at the start of every line, and the spaces between the words stay the same width.
+
+> A ragged edge is not untidy. It is the shape of the words.
+-- A compositor’s saying
+
+## Why not justified
+
+Justified text makes both edges straight by stretching the spaces. In a book, a person fixes the worst lines by hand, and breaks words with care. A browser does neither well. The result is rivers of white running down the column, and a reader who cannot say why the page feels tiring.
+
+## Why not centred
+
+A centred line starts somewhere new every time. That is fine for three words on an invitation. For a paragraph it means the eye has to search for the start of every line.
+
+!letters green | Lines of text of different lengths | The right edge is ragged. The left edge is where reading starts.
+
+## Making the rag good
+
+- Keep the line between 45 and 75 characters. Shorter, and the rag turns wild. Longer, and the eye loses its place on the way back.
+- Let the browser balance headings: `text-wrap: balance` moves a lonely last word up.
+- For paragraphs, `text-wrap: pretty` avoids the worst last lines without changing the rest.
+
+None of this needs a script. It needs a column that is not too wide, and the patience to leave the right edge alone.

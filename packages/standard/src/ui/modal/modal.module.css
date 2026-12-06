@@ -45,6 +45,8 @@
     align-items: start;
   }
 
+  .modal-body { display: contents; }
+
   .modal-title {
     font-size: 1.5rem;
     line-height: 2rem;

@@ -15,4 +15,16 @@
     &.ratio-3x4 { aspect-ratio: 3 / 4; }
     &.ratio-2x3 { aspect-ratio: 2 / 3; }
   }
+
+  .figure {
+    display: grid;
+    gap: var(--s-unit);
+
+    & figcaption {
+      font-size: 0.875rem;
+      line-height: 1.5rem;
+      color: var(--s-muted);
+      max-inline-size: 68ch;
+    }
+  }
 }

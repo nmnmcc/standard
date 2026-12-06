@@ -1,5 +1,5 @@
 /**
- * What the components share: a line's colour, and native radio buttons.
+ * What the components share: a line's colour, native radio buttons, and the actions across the foot of a surface.
  *
  * @since 0.4.0
  */
@@ -50,3 +50,32 @@ export const radios = <Msg, A extends string>(
     )
   )
 }
+
+/** One thing to do to what a surface shows or asks: an answer to a `dialog`, or what is done to the thing a `tile` shows. */
+export interface Action<Msg> {
+  readonly label: string
+  readonly onPress: Msg
+  /** A pictogram before the label. */
+  readonly icon?: Icon
+  readonly disabled?: boolean
+  /** The one that goes on: a block of the colour the surface's text is in. Put it last, and have no more than one. */
+  readonly primary?: boolean
+}
+
+/**
+ * The actions of a surface, across its foot: large buttons, edge to edge and
+ * touching, in the order given. They are part of the surface, so there is no
+ * doubt what they act on; and each is a block of its own, a step from the
+ * surface, so there is no doubt it can be pressed.
+ */
+export const actions = <Msg>(h: Html.H<Msg>, place: string, list: ReadonlyArray<Action<Msg>>) =>
+  h.div.class(styles.actions, place).children(
+    list.map((action) =>
+      h.button
+        .class(styles.control, styles.action, action.primary === true && styles["action-primary"])
+        .attr("type", "button")
+        .disabled(action.disabled === true)
+        .on("click", action.onPress)
+        .children(leading(h, action.icon), action.label)
+    )
+  )

@@ -8,12 +8,22 @@ import { type Child, contents as inner, type Kind, node, type Node } from "../..
 import { gap, tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Space, Tone } from "../../standard/tokens/tokens.ts"
 import styles from "./card.module.css"
-import { line } from "../control/control.ts"
+import { type Action, actions, line } from "../control/control.ts"
 
 export const card = <Msg>(h: Html.H<Msg>) => ({
-  /** A surface that sets some content apart: a tint of the page, or with a colour, filled with it. Unlike a tile, it is not pressed. */
+  /** A surface that sets some content apart: a tint of the page, or with a colour, filled with it. Unlike a tile, it is not pressed; what is pressed is its `actions`. */
   card: <R = never>(
-    options: { readonly colour?: Colour; readonly tone?: Tone; readonly gap?: Space },
+    options: {
+      readonly colour?: Colour
+      readonly tone?: Tone
+      readonly gap?: Space
+      /**
+       * What can be done about what the card shows, such as paying the sum it adds up: large buttons across
+       * its foot, edge to edge, as the answers of a `dialog` are. A button set under a card, with a gap
+       * between, does not say what it acts on.
+       */
+      readonly actions?: ReadonlyArray<Action<Msg>>
+    },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
@@ -24,6 +34,6 @@ export const card = <Msg>(h: Html.H<Msg>) => ({
           options.gap === undefined ? undefined : gap(options.gap),
           line(options.colour)
         )
-        .children(inner(children))
+        .children(inner(children), (options.actions ?? []).length > 0 && actions(h, styles["card-actions"], options.actions ?? []))
     )
 })

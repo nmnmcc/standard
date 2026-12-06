@@ -13,8 +13,11 @@
     grid-template-columns: minmax(0, 1fr);
     padding: calc((var(--s-target) - 1.5rem) / 2) calc(2 * var(--s-unit));
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
-    color: var(--s-muted);
+    /* One that can be chosen is in the text's colour; only one that can't is muted. */
+    color: var(--s-fg);
     line-height: 1.5rem;
+
+    &:has(:disabled) { color: var(--s-muted); }
 
     &:has(:checked) {
       background: var(--s-mark);

@@ -25,6 +25,9 @@
         padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
         background: color-mix(in oklch, var(--s-fg) 6%, transparent);
       }
+
+      /* An `item` of ui brings its own margin, so that its actions reach the row's edges. */
+      & > li:has(> :global(.s-ui-item)) { padding: 0; }
     }
   }
 

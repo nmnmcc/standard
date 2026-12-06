@@ -1,0 +1,31 @@
+A new project begins, and within the hour there are three typefaces on the page: one for headings, one for text, one “for contrast”. By the end of the week there are five, and nobody remembers why.
+
+Try the opposite. Take one typeface, in two weights, and see how far it goes.
+
+!letters blue | A heading and a column of lines, ragged on the right | One face, two weights. The difference between the lines is size and space.
+
+## What one family can do
+
+Contrast does not come from a second typeface. It comes from *size*, *weight* and *space*, and one family has all three.
+
+| Job | How it is done |
+| Headline | Very large, bold, tight |
+| Text | Regular, with room between the lines |
+| Label | Small, bold, capitals, letterspaced |
+| Figure | The same face, with tabular numbers |
+
+Four jobs, one family, and the page holds together because every letter on it has the same bones.
+
+## When a second face is right
+
+Code is the honest exception. A listing needs every character to be as wide as every other, so it gets a monospaced face:
+
+```A listing
+const scale = [12, 14, 16, 20, 24, 40, 64]
+```
+
+That is a second typeface with a job no other could do. “For contrast” is not a job.
+
+## The test
+
+Before adding a typeface, write down in one sentence what it does that the first one cannot. If the sentence is hard to write, the typeface is not needed.

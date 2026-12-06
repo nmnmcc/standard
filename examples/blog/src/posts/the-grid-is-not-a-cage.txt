@@ -1,0 +1,24 @@
+Every few years somebody announces that the grid is over. It is too stiff, they say, too Swiss, too much like a spreadsheet. Then they publish the announcement on a page with twelve columns.
+
+!grid red | Six columns and four rows of fields, some filled | A grid of fields. Nothing says that all of them have to be used.
+
+## What a grid decides
+
+A grid decides very little. It says where things *may* begin and end, and it says that two things which begin in the same place belong together. Everything else is still yours: what goes in, how big it is, how much is left empty.
+
+> The grid system is an aid, not a guarantee.
+-- Josef Müller-Brockmann | Grid Systems in Graphic Design
+
+That sentence is the whole argument. A grid does not make a page good. It makes the decisions on a page *visible*, so that a reader can see that they were made on purpose.
+
+## Three ways to break it well
+
+- Let one thing run across every column. A grid needs something that ignores it, or nobody sees that it is there.
+- Leave a column empty. The empty column is part of the composition, not a hole in it.
+- Start something half-way. If it begins on a column line, it is still on the grid.
+
+## And one way to break it badly
+
+Move something by a few pixels because it “looks better”. It will look better today, in this window, with this text. On every other day it will look like a mistake.
+
+The grid is not a cage. It is the floor.

@@ -1,0 +1,24 @@
+Stand in a large station with a suitcase and four minutes. You do not read. You look for a shape, a colour and an arrow, in that order.
+
+Signs that work know this, and say very little.
+
+!arrow blue | A white arrow on a blue block | An arrow, on a block of colour. It is read before any word is.
+
+## One sign, one answer
+
+A sign answers one question: *which way?* or *where am I?* or *when?* A sign that answers two is read half as fast, and one that answers three is not read.
+
+So the platform number is huge and alone. The destination is on another board. The time is on the clock.
+
+## The same thing in the same place
+
+If the exit is green and on the left of one sign, it is green and on the left of all of them. After two signs, people stop reading and start *recognising*. That is the goal: a traveller who is not aware of having read anything.
+
+## What this means on a screen
+
+- A button says what it does in one or two words.
+- The way back is always in the same corner.
+- A colour means one thing, on every page.
+- What cannot be pressed looks different from what can, at a glance.
+
+An interface is wayfinding for a place that does not exist. The rules of the station hold: say less, say it large, and say it in the same place every time.

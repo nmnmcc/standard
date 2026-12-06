@@ -11,7 +11,10 @@
     "dev": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/standard-docs dev",
     "dev:station": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-station dev",
     "dev:poster": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-poster dev",
-    "dev:bank": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-bank dev"
+    "dev:bank": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-bank dev",
+    "dev:estate": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-estate dev",
+    "dev:cafe": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-cafe dev",
+    "dev:blog": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-blog dev"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

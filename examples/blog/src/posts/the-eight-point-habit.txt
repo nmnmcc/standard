@@ -1,0 +1,25 @@
+Ask ten designers how much space goes under a heading and you get ten numbers: 12, 14, 15, 18, 20. Every one of them was right for the page it was chosen on.
+
+A unit makes the question smaller. Pick one number, and let every distance on the page be a multiple of it.
+
+## Why eight
+
+Eight divides cleanly: half of it is four, a quarter is two. It is small enough to be the gap between an icon and its word, and three of it is a comfortable line of text.
+
+```The whole spacing scale
+0  1  2  3  4  6  8  12  16  24
+```
+
+Ten steps, each a number of units. The steps grow as they go, because the eye does not see the difference between 64 and 72, but it sees the difference between 64 and 96.
+
+## What it buys
+
+1. Fewer decisions. “How much space?” has ten answers, not a thousand.
+2. Alignment across columns. If every height is a multiple of the unit, things in neighbouring columns end on the same line.
+3. A shared word. “Gap 4” means the same to the designer and the developer.
+
+!steps teal | Five bars rising in even steps | Steps, not a slope. Two neighbours on the scale always look different.
+
+## The one rule
+
+Never type a distance that is not on the scale. If the layout seems to need one, a different step is wrong somewhere else.

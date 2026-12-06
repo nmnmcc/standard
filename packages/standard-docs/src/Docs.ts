@@ -46,6 +46,12 @@ const indexOf = (route: DocsRoute): Option.Option<number> =>
 /** Where a page is on the canvas: as far down it as the page is down the navigator. */
 const placeAt = (route: DocsRoute): Standard.Place => ({ x: 0, y: Option.getOrElse(indexOf(route), () => 0) })
 
+/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
+const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
+  const before = model.seen[model.behind - 1]
+  return before === undefined ? [] : Standard.travel(placeAt(model.route), placeAt(before))
+}
+
 /**
  * Where the tab's history is, counted from the entry the site was opened
  * in: the Router numbers its entries from there. It says so at the start
@@ -63,16 +69,17 @@ const DocsLogic = Component.define({
   model: Model,
   message: Message
 }).logic({
-  init: ($) => ({ route: $.props.route, pane: null, behind: 0, group: null, flags: {}, texts: {}, numbers: {}, toasts: [], toasted: 0 }),
+  init: ($) => ({ route: $.props.route, pane: null, behind: 0, seen: {}, group: null, flags: {}, texts: {}, numbers: {}, toasts: [], toasted: 0 }),
   update: {
-    Navigated: ($, { route }) =>
+    Navigated: ($, { at, route }) =>
       $.model.pane === "sheet"
         // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
-        ? $.evolve({ route, group: null, pane: null })
+        ? $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
         // The window moves down the canvas to a later page, and up it to an earlier one. A docked navigator stays as it is; a menu closes, which moves nothing.
-        : $.evolve({ route, group: null, pane: (pane) => (pane === "menu" ? null : pane) })
+        : $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: (pane) => (pane === "menu" ? null : pane) })
           .viewTransition(Standard.travel(placeAt($.model.route), placeAt(route))),
-    Placed: ($, { behind }) => $.evolve({ behind }),
+    // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
+    Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.
     WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
@@ -100,7 +107,7 @@ const DocsLogic = Component.define({
       }),
     DismissedToast: ($, { id }) => $.evolve({ toasts: (toasts) => toasts.filter((toast) => toast.id !== id) })
   },
-  subscriptions: ($) => [Router.subscription(DocsRoute, $.model.route, (route) => Message.Navigated({ route })), place],
+  subscriptions: ($) => [Router.subscription(DocsRoute, $.model.route, (route, location) => Message.Navigated({ route, at: location.index })), place],
   head: () => [Head.title("Standard — a design language for interfaces")]
 })
 
@@ -161,8 +168,8 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         label: "Contents",
         // The mark of the site: a square of its red, whatever group is shown.
         brand: { name: "Standard", colour: "red" },
-        // Back goes to the page before this one, if that was a page of the site.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
+        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the site.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: wayBack(model) },
         shown: model.group ?? here,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         // The Navigator page has a control for this, so each place can be tried.

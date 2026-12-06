@@ -62,6 +62,10 @@
    * the ones for the black; on a light one, the ones for the white; on a
    * block of colour, what the block carries. A `color-mix` at 0% or at
    * 100% picks one of two colours whole: nothing here is a blend.
+   *
+   * And the colour that says something is wrong (`--s-wrong`): the red, as
+   * text, whatever the accent is. An error set in the accent would be green
+   * on a green page, and green says the opposite.
    */
   :global(.s-page),
   .tone-paper,
@@ -72,6 +76,7 @@
   :global(.s-ui-sheet) {
     --s-read: color-mix(in srgb, var(--s-fg) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white)));
     --s-muted: color-mix(in srgb, var(--s-accent-soft) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-soft-on-black) calc(var(--s-dark) * 100%), var(--s-soft-on-white)));
+    --s-wrong: color-mix(in srgb, var(--s-fg) calc(var(--s-flat) * 100%), color-mix(in srgb, var(--s-wrong-on-black) calc(var(--s-dark) * 100%), var(--s-wrong-on-white)));
   }
 
   /* A region whose text is there to be taken: read closely, quoted, copied. What is pressed in it still isn't. */

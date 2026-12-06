@@ -33,6 +33,7 @@ import { choice } from "./ui/choice/choice.ts"
 import { dialog } from "./ui/dialog/dialog.ts"
 import { disclosure } from "./ui/disclosure/disclosure.ts"
 import { flap } from "./ui/flap/flap.ts"
+import { item } from "./ui/item/item.ts"
 import { key } from "./ui/key/key.ts"
 import { menu } from "./ui/menu/menu.ts"
 import { navigator } from "./ui/navigator/navigator.ts"
@@ -46,6 +47,7 @@ import { route } from "./ui/route/route.ts"
 import { sheet } from "./ui/sheet/sheet.ts"
 import { skeleton } from "./ui/skeleton/skeleton.ts"
 import { slider } from "./ui/slider/slider.ts"
+import { stepper } from "./ui/stepper/stepper.ts"
 import { tabs } from "./ui/tabs/tabs.ts"
 import { tag } from "./ui/tag/tag.ts"
 import { tile } from "./ui/tile/tile.ts"
@@ -54,7 +56,7 @@ import { toggle } from "./ui/toggle/toggle.ts"
 import { trail } from "./ui/trail/trail.ts"
 
 export { Direction } from "./ui/arrow/arrow.ts"
-export type { Item } from "./ui/control/control.ts"
+export type { Action, Item } from "./ui/control/control.ts"
 export { Hold, Place } from "./ui/navigator/navigator.ts"
 export { Level } from "./ui/notice/notice.ts"
 
@@ -84,10 +86,12 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   ...toggle(h),
   ...check(h),
   ...slider(h),
+  ...stepper(h),
   ...menu(h),
 
   // What is shown, and how far along it is.
   ...card(h),
+  ...item(h),
   ...board(h),
   ...route(h),
   ...progress(h),

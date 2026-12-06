@@ -1,0 +1,24 @@
+Last winter I spent a Saturday in a letterpress workshop, setting one paragraph in metal type. It took six hours. I have set better paragraphs since.
+
+## Space has a width
+
+In metal, a space is a *thing*. It is a piece of lead, lower than the letters, and you pick it up with your fingers. To push two words apart you need a wider piece, and to justify a line you try pieces until the line is tight in the stick.
+
+After an hour of that, nobody adds space carelessly again.
+
+> You are not arranging letters. You are arranging the white between them.
+-- The printer who ran the workshop
+
+## Mistakes cost something
+
+A wrong letter means taking the line apart. So you read the copy before you set it, and you decide the measure before you begin. On a screen, a decision costs nothing, and so we put off every one of them.
+
+!grid grey | A grid of fields in grey and black | A type case is a grid too: every letter has its field, and the hand learns where.
+
+## What I took home
+
+- Decide the width of the column first. Everything else follows from it.
+- Fewer sizes. Each size was a separate case of type, and the workshop had four.
+- Read the text. It is surprising how seldom the person who sets a text has read it.
+
+Nobody needs to go back to lead. But set one paragraph by hand, once. It is the quickest lesson in typography there is.

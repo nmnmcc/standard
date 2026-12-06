@@ -1,0 +1,23 @@
+On every platform in Switzerland there is the same clock. It has a white face, black strokes for the hours and minutes, no numbers, and a red second hand with a disc on its end. Hans Hilfiker, an engineer at the Federal Railways, designed it in 1944.
+
+!clock red | A station clock with a red second hand | No numbers: on a platform you read the angle of the hands, not the figures.
+
+## The second hand is a signal
+
+The red hand came later, in 1953. Its shape is not decoration. It is the disc a dispatcher holds up to tell the driver that the train may go.
+
+So the clock carries a small picture of the thing it is for. You look up to see whether you will catch the train, and the hand that tells you is the sign that sends it off.
+
+## Why it stops
+
+Watch one for a minute. The second hand goes round in a little under a minute, reaches the top, and *waits*. Then the minute hand jumps, and the second hand sets off again.
+
+It waits because every clock in the station takes its minute from one master clock. Each second hand runs by itself, slightly fast, and stops at twelve until the signal for the next minute arrives. All the clocks in the country then start the minute together.
+
+## What it teaches
+
+1. Leave out what the reader does not need. Nobody on a platform reads numerals.
+2. Let a part mean something. The disc is a sign that railway people already knew.
+3. Be exact where it matters. The seconds may be loose, because trains leave on the minute.
+
+A good sign is not the one with the most on it. It is the one that is right at the moment somebody looks up.

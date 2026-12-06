@@ -1,0 +1,30 @@
+/* stepper: a small whole number, set one step at a time. */
+
+@layer standard.ui {
+  .stepper {
+    display: inline-flex;
+    justify-self: start;
+    align-items: stretch;
+  }
+
+  /* Each button is a square block. One that can't go further is muted. */
+  .step {
+    display: grid;
+    place-items: center;
+    inline-size: var(--s-target);
+    background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press)), transparent);
+    color: var(--s-fg);
+
+    &:disabled { color: var(--s-muted); }
+  }
+
+  /* The number keeps its width as it changes, so the buttons stay under the finger. */
+  .stepper-value {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--s-target);
+    padding-inline: var(--s-unit);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}

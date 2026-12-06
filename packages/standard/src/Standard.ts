@@ -43,7 +43,7 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
 
   ...page(h), // `page`
   ...layout(h), // `section`, `grid`, `col`, `stack`, `row`, `rule`
-  ...text(h), // `text`, `em`, `code`, `listing`, `link`, `br`
+  ...text(h), // `text`, `em`, `code`, `listing`, `quote`, `link`, `br`
   ...icon(h), // `icon`
   ...list(h), // `list`
   ...image(h), // `image`

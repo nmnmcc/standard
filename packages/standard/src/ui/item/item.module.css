@@ -1,0 +1,41 @@
+/* item: one thing in a list, and what can be done to it. */
+
+@layer standard.ui {
+  /* Its actions are across its foot, edge to edge. */
+  .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* What it says keeps the margin a row of a ruled list has. */
+  .item-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: var(--s-unit);
+    padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
+  }
+
+  /* A row is a tint of its text, so its actions step on towards the text. Smaller than a dialog's, as the row is. */
+  .item-actions {
+    --s-ui-step: var(--s-fg);
+
+    & > button {
+      min-block-size: var(--s-target);
+      padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
+    }
+  }
+
+  /* Where there is room they are at the end of the row instead: as high as it, each as wide as its label needs, and the last out to the row's edge. */
+  @container s-page (inline-size >= 48rem) {
+    .item { grid-template-columns: minmax(0, 1fr) auto; }
+
+    .item > .item-actions {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(calc(14 * var(--s-unit)), auto);
+
+      & > button { grid-column: auto; }
+    }
+  }
+}

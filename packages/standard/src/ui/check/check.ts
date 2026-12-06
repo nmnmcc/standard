@@ -15,19 +15,29 @@ export const check = <Msg>(h: Html.H<Msg>) => ({
     readonly label: string
     readonly checked: boolean
     readonly onChange: (checked: boolean) => Msg
+    /** What is wrong with it as it stands, such as a consent that has to be given. */
+    readonly error?: string | null
     readonly disabled?: boolean
-  }): Node<"block", Msg> =>
-    node(
-      h.label.class(control.control, styles.check).children(
-        h.input
-          .class(control.native)
-          .attr("type", "checkbox")
-          .attr("name", options.name)
-          .checked(options.checked)
-          .disabled(options.disabled === true)
-          .on("change", options.onChange(!options.checked)),
-        h.span.class(styles.box).attr("aria-hidden", "true"),
-        h.span.children(options.label)
-      )
+  }): Node<"block", Msg> => {
+    const error = options.error === undefined || options.error === null || options.error === "" ? undefined : options.error
+    const id = h.id(`s-ui-check-${options.name}-error`)
+    const check = h.label.class(control.control, styles.check).children(
+      h.input
+        .class(control.native)
+        .attr("type", "checkbox")
+        .attr("name", options.name)
+        .attr("aria-invalid", error === undefined ? undefined : "true")
+        .attr("aria-describedby", error === undefined ? undefined : id)
+        .checked(options.checked)
+        .disabled(options.disabled === true)
+        .on("change", options.onChange(!options.checked)),
+      h.span.class(styles.box).attr("aria-hidden", "true"),
+      h.span.children(options.label)
     )
+    return node(
+      error === undefined
+        ? check
+        : h.div.class(styles["check-field"]).children(check, h.p.class(styles["check-error"]).attr("id", id).attr("role", "alert").children(error))
+    )
+  }
 })

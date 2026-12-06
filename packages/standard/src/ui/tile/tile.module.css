@@ -20,17 +20,31 @@
   }
 
   /* A surface given a line is filled with it, edge to edge. */
-  .tile:global(.s-ui-lined) {
+  :is(.tile, .tile-set):global(.s-ui-lined) {
     --s-bg: var(--s-line);
     --s-fg: var(--s-on-line);
     --s-mark: var(--s-on-line);
     --s-on-mark: var(--s-line);
     --s-read: var(--s-on-line);
+    --s-wrong: var(--s-on-line);
     --s-muted: var(--s-accent-soft);
     --s-flat: 1;
     /* A block of colour is the colour itself. */
     --s-ui-tint: 0%;
   }
+
+  /* A picture runs to the tile's edges on three sides, and what is written starts under it. */
+  .tile-image {
+    display: block;
+    inline-size: calc(100% + 4 * var(--s-unit));
+    max-inline-size: none;
+    aspect-ratio: 3 / 2;
+    margin: calc(-2 * var(--s-unit)) calc(-2 * var(--s-unit)) var(--s-unit);
+    object-fit: cover;
+    background: var(--s-muted);
+  }
+
+  .tile:has(> .tile-image) { align-content: start; }
 
   .tile-icon {
     font-size: 2rem;
@@ -69,4 +83,39 @@
   /* What gives under a press is the tile itself. */
   .tile { transition: scale var(--s-quick) var(--s-ease); }
   .tile:active:not(:disabled) { scale: 0.98; }
+
+  /*
+   * A tile and what can be done to it are one block: the actions are across
+   * the tile's foot, edge to edge, with no gap, as the answers of a dialog are.
+   */
+  .tile-set {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    inline-size: 100%;
+    transition: scale var(--s-quick) var(--s-ease);
+  }
+
+  /* Where there is no action, the tile's surface goes on. */
+  .tile-actions { background: color-mix(in oklch, var(--s-fg) var(--s-ui-tint, 8%), var(--s-bg)); }
+
+  /* A tile with no colour is a tint of its text, so its actions step on towards the text; one filled with a colour leaves them to step away. */
+  .tile-set:not(:global(.s-ui-lined), [class*="tone-accent"]) > .tile-actions { --s-ui-step: var(--s-fg); }
+
+  /*
+   * On a ground of its own, the colour of the text may be the very ground the
+   * page is on, and a block of it would be a hole in the surface. So there the
+   * one that goes on is a block of the mark's colour.
+   */
+  .tile-set[class*="tone-"] > .tile-actions { --s-ui-go: var(--s-mark); --s-ui-on-go: var(--s-on-mark); }
+
+  /* Smaller than a dialog's, as the tile is, and their labels start where the tile's text does. */
+  .tile-actions > button {
+    min-block-size: var(--s-target);
+    padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
+  }
+
+  /* Whichever is pressed, the block gives as one. */
+  .tile-set:has(:active:not(:disabled)) { scale: 0.98; }
+  .tile-set > .tile:active:not(:disabled) { scale: none; }
 }
