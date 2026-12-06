@@ -339,7 +339,6 @@ describe("Standard", () => {
   it("keeps the stylesheet free of ornament and of centring", () => {
     for (const banned of [
       "border-radius: 0.",
-      "gradient(",
       "text-align: center",
       "text-align: justify",
       "items: center",
@@ -347,6 +346,8 @@ describe("Standard", () => {
     ]) {
       assert.notInclude(css, banned)
     }
+    // No colour is a gradient.
+    assert.notMatch(css, /(?:background|color|border)[a-z-]*:[^;]*gradient\(/)
   })
 })
 

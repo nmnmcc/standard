@@ -232,13 +232,10 @@ const BankLogic = Component.define({
         tab: "transactions"
       })
       return $.model.pane !== null && $.model.pane !== "docked"
-        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition: the page has changed by then.
+        ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition: the page has changed by then.
           arrived.evolve({ pane: null })
         : // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
-          // A menu along the top closes, which moves nothing.
-          arrived
-            .evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
-            .viewTransition(Canvas.travel($.model.route, route))
+          arrived.viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

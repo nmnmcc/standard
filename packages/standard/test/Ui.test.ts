@@ -375,9 +375,15 @@ describe("Ui", () => {
   )
 
   it("keeps the stylesheet as free of ornament and of centred text as the language's", () => {
-    for (const banned of ["gradient(", "shadow", "text-align: center", "text-align: justify", "filter:"]) {
+    for (const banned of ["shadow", "text-align: center", "text-align: justify", "filter:"]) {
       assert.notInclude(css, banned)
     }
+    // No colour is a gradient. The only gradients are the shade on a page that has turned away: one for each place a navigator can be.
+    assert.deepStrictEqual(
+      (css.match(/[a-z-]+: linear-gradient\(/g) ?? []).map((rule) => rule.split(":")[0]),
+      ["mask-image", "mask-image", "mask-image"]
+    )
+    assert.strictEqual((css.match(/gradient\(/g) ?? []).length, 3)
     // The roundel and the stop marker are the only curves.
     const curves = (css.match(/border-radius: [^;]+/g) ?? []).filter((rule) => rule !== "border-radius: 0")
     assert.deepStrictEqual(curves, ["border-radius: 999px", "border-radius: 50%"])
@@ -479,16 +485,20 @@ describe("Ui", () => {
         // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
         assert.include(css, "view-transition-name: s-ui-navigator-back;")
         assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
-        // The page moves as far as the pane comes in, in the time the pane takes: at the side and along the bottom.
-        assert.include(
-          css,
-          "&.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }"
-        )
-        // Along the top the pane moves nothing: it hangs under the group shown, and is drawn down out of the bar.
+        // The pane does not slide in and the page does not slide out: the pane turns in on the edge it has against the bar, a quarter of a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
-        assert.include(css, "&.state-open .nav-pane { clip-path: inset(0); }")
-        assert.include(css, ".shell.state-open > .shell-body { translate: 0 calc(-1 * var(--s-ui-drawer)); }")
-        assert.include(css, "translate var(--s-travel) var(--s-glide), visibility var(--s-travel);")
+        assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
+          "rotateX(-90deg)",
+          "rotateX(-90deg)",
+          "rotateY(-90deg)",
+          "rotateY(-90deg)",
+          "rotateX(90deg)",
+          "rotateX(90deg)"
+        ])
+        assert.include(css, "&.state-open .nav-pane { transform: none; }")
+        assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
+        // A sheet and a dialog turn in on the same post, each from where it is itself.
+        assert.include(css, ":global(.s-ui-shell) .modal { transform: var(--s-ui-flip);")
       })
   )
 
@@ -509,10 +519,10 @@ describe("Ui", () => {
         html,
         /<dialog class="s-ui-modal s-ui-sheet s-ui-side-start" aria-labelledby="[^"]+" closedby="any">/
       )
-      // The page slides one way exactly as far as the sheet comes the other, on either side.
+      // A page with no navigator slides one way exactly as far as the sheet comes the other, on either side.
       assert.include(
         css,
-        ":global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: min(28rem, 100vi) 0; }"
+        ":global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: min(28rem, 100vi) 0; }"
       )
     })
   )
@@ -571,15 +581,23 @@ describe("Ui", () => {
       /\.nav-here \{[^}]*clip-path: inset\([^;]+;\s+transition: clip-path var\(--s-travel\) var\(--s-glide\);/
     )
     assert.notInclude(css, "s-ui-here")
-    // A sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
+    // With no navigator, a sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
     assert.include(css, "inline-size: min(28rem, 100vi);")
     assert.include(
       css,
-      ":global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
+      ":global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
     )
-    // Behind a sheet there is no backdrop: the page has moved aside. Behind a dialog the page steps back under a backdrop of its own ground, light or dark.
+    // Behind a sheet there is no backdrop. Behind a dialog a page with no navigator steps back under a backdrop of its own ground, light or dark.
     assert.include(css, "&::backdrop { background: transparent; }")
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }")
+    assert.include(css, ":global(.s-ui-shell) &::backdrop { background: transparent; }")
+    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge it has against the navigator:
+    // the top of the tabs, the edge where the page starts, or the bottom of the bar. It does not slide.
+    assert.include(css, ".shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {")
+    assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
+    assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
+    // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
+    assert.include(css, "--s-ui-far var(--s-travel) var(--s-glide)")
   })
 
   it.effect("rolls a readout through a reel of glyphs, and says its value as text", () =>

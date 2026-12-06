@@ -280,7 +280,7 @@ const CafeLogic = Component.define({
         ...fresh
       })
       return $.model.pane !== null && $.model.pane !== "docked"
-        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition.
+        ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition.
           arrived.evolve({ pane: null })
         : // The navigator stays, and the window moves over the canvas: down and up between places, along to a page under one and back.
           arrived.viewTransition(canvasOf($.model).travel($.model.route, route))

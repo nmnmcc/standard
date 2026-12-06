@@ -1,5 +1,22 @@
 /* navigator: everywhere you can go, at the side of the page, along its top, or along its bottom. */
 
+/*
+ * How far down the page the top of the window is, which the page's own
+ * script says, and how far the page has turned from the window: 0 when it
+ * is flat in it, 1 when it has turned all the way. Neither is for what is
+ * in the page to know.
+ */
+@property --s-ui-seen {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --s-ui-far {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer standard.ui {
   /*
    * The navigator, in two layers. First a bar: each group, by a pictogram
@@ -21,10 +38,21 @@
    *
    * Closed, which is how it is until it is opened, there is only the bar.
    * Docked, the open pane takes its room from the page, by moving its
-   * edge. As a sheet it takes none: the window moves over to it, and the
-   * page slides out by as much as the pane slides in. Along the bottom it
-   * is always a sheet. Along the top it is neither: it hangs over the
-   * page, as a menu does.
+   * edge. As a sheet it takes none: it comes out in front of the page.
+   * Along the bottom it is always a sheet. Along the top it hangs in front
+   * of the page, as a menu does.
+   *
+   * The navigator is the post of a revolving door, and the page is a leaf
+   * of that door. When anything comes in front of the page (the pane as a
+   * sheet or a menu, a sheet, a dialog, a popover), the page turns away on
+   * the edge it has against the navigator, the way a door turns on its
+   * post, and does not slide. What comes in is the next leaf: it does not
+   * slide in, it turns in on the same post, from a quarter of a turn out
+   * of the window. Its far edge goes back from the window, so
+   * it is seen smaller there, and the further back a part of it is, the
+   * more of the page's ground it takes: paler in the light scheme, darker
+   * in the dark scheme. When nothing is in front of it any more, it turns
+   * back.
    */
   .shell {
     /* How high the top of each layer is, and how wide the rail is while it is closed. */
@@ -41,6 +69,24 @@
     --s-ui-drawer: min(24rem, round(60dvb, 1px));
     /* How high the bar along the top is. There is none unless there is something to put in it. */
     --s-ui-top: 0px;
+    /* How far from the window the eye is that sees the page turn. */
+    --s-ui-eye: 150vmax;
+    /* How far down the window the edge is that the page turns on, when the navigator is along the bottom. */
+    --s-ui-post: calc(100dvb - var(--s-ui-tabs) - env(safe-area-inset-bottom, 0px));
+    /*
+     * The post of the door: where in the window the edge is that everything
+     * turns on. And how a thing stands before it comes in front of the
+     * page: a quarter of a turn out of the window, towards whoever looks
+     * at it, seen from in front of the middle of the window. What comes in
+     * turns from that to flat, on the post. A dialog and a sheet read
+     * these, each from where it is itself.
+     */
+    --s-ui-hinge-x: 50vi;
+    --s-ui-hinge-y: var(--s-ui-post);
+    --s-ui-swing: rotateX(-90deg);
+    --s-ui-flip: translate(calc(50vi - var(--s-ui-hinge-x)), calc(50dvb - var(--s-ui-hinge-y)))
+      perspective(var(--s-ui-eye)) translate(calc(var(--s-ui-hinge-x) - 50vi), calc(var(--s-ui-hinge-y) - 50dvb))
+      var(--s-ui-swing);
 
     &:has(> .nav-top) {
       --s-ui-top: var(--s-ui-row);
@@ -54,8 +100,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    /* The page can be moved past the edge of the window without the window scrolling after it. */
-    overflow-x: clip;
+    /* The page can turn past the edge of the window without the window scrolling after it. */
+    overflow: clip;
   }
 
   /* What is beside the navigator is measured against its own width, not the window's. */
@@ -65,7 +111,42 @@
     display: flex;
     flex-direction: column;
     min-block-size: calc(100dvb - var(--s-ui-tabs) - var(--s-ui-top));
-    transition: translate var(--s-travel) var(--s-glide);
+    /* The edge it turns on: the one it has against the navigator. Here that is the top of the tabs, right across the window. */
+    transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-post));
+    /* The shade goes with the turn, and is taken off when the page is flat again. */
+    transition:
+      transform var(--s-travel) var(--s-glide),
+      --s-ui-far var(--s-travel) var(--s-glide),
+      mask-image 0s var(--s-travel) allow-discrete;
+  }
+
+  /*
+   * Something is in front of the page: the navigator's own pane, or a
+   * dialog, a sheet or a popover, which are all over everything else in
+   * the window. The page turns away from it by 15 degrees on the edge it
+   * has against the navigator. It is seen from in front of the middle of
+   * the window, so what is further back is smaller. And what is further
+   * back takes more of the ground behind the page: the page is cut away
+   * by degrees, up to 72 parts in 100 at the far edge of the window.
+   *
+   * Only the part of the page that is near the window is drawn while it is
+   * turned: a long page has parts a long way past the edge it turns on,
+   * and those would come out in front of the window.
+   */
+  .shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {
+    --s-ui-far: 1;
+
+    transform: translateY(calc(50dvb - var(--s-ui-post))) perspective(var(--s-ui-eye))
+      translateY(calc(var(--s-ui-post) - 50dvb)) rotateX(15deg);
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))) var(--s-ui-seen),
+      #000 calc(var(--s-ui-seen) + var(--s-ui-post))
+    );
+    clip-path: inset(calc(var(--s-ui-seen) - 50dvb) 0 calc(100% - var(--s-ui-seen) - 150dvb) 0);
+    transition:
+      transform var(--s-travel) var(--s-glide),
+      --s-ui-far var(--s-travel) var(--s-glide);
   }
 
   :where(.nav-list, .nav-cell, .nav-mark) {
@@ -283,7 +364,7 @@
     }
   }
 
-  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it rises from behind the tabs. */
+  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up from behind the tabs, on their top edge. */
   .nav-pane {
     position: absolute;
     inset-inline: 0;
@@ -292,29 +373,20 @@
     block-size: var(--s-ui-drawer);
     background: var(--s-bg);
     overflow: clip;
-    /*
-     * Closed, it is where it will be and none of it is seen: its top edge
-     * is down at the tabs. It is not moved below them to hide it, because
-     * there it would be past the bottom of the page and the page would
-     * scroll on into nothing.
-     */
-    clip-path: inset(100% 0 0 0);
+    /* Closed, it is a quarter of a turn out of the window, on the edge it has against the tabs. */
+    transform-origin: 50% 100%;
+    transform: translateY(calc(50dvb - var(--s-ui-post))) perspective(var(--s-ui-eye))
+      translateY(calc(var(--s-ui-post) - 50dvb)) rotateX(-90deg);
     visibility: hidden;
     transition:
-      clip-path var(--s-travel) var(--s-glide),
-      translate var(--s-travel) var(--s-glide),
+      transform var(--s-travel) var(--s-glide),
       visibility var(--s-travel);
   }
 
-  /* Open, its edge has gone up as far as the page has. */
+  /* Open, it has turned up in front of the page. */
   .shell.state-open .nav-pane {
-    clip-path: inset(0);
+    transform: none;
     visibility: visible;
-  }
-
-  /* The window has moved down to the pane: the page is as far up as the pane is high. */
-  .shell.state-open > .shell-body {
-    translate: 0 calc(-1 * var(--s-ui-drawer));
   }
 
   /*
@@ -450,13 +522,37 @@
     /* ---- At the side: a rail down the edge where the page starts, and the pane beside it. ---- */
 
     .shell.place-side {
+      --s-ui-hinge-x: var(--s-ui-row);
+      --s-ui-hinge-y: 50dvb;
+      --s-ui-swing: rotateY(-90deg);
+
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: none;
 
+      /* Docked and open, the page starts after the rail and the pane. */
+      &.state-open:not(.mode-sheet) {
+        --s-ui-hinge-x: calc(var(--s-ui-rail) + var(--s-ui-pane));
+      }
+
+      /* The page turns on the edge where it starts, which is the one against the rail. */
       & > .shell-body {
         grid-row: auto;
         min-block-size: 100dvb;
-        translate: none;
+        transform-origin: 0 calc(var(--s-ui-seen) + 50dvb);
+      }
+
+      &:is(.mode-sheet.state-open, :has(:modal, :popover-open)) > .shell-body {
+        transform: translateX(50%) perspective(var(--s-ui-eye)) translateX(-50%) rotateY(15deg);
+        mask-image: linear-gradient(to right, #000, rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))));
+      }
+
+      /* Docked and open, with nothing else in front of the page: the pane has its own room, and the page stays flat. */
+      &.state-open:not(.mode-sheet, :has(:modal, :popover-open)) > .shell-body {
+        --s-ui-far: 0;
+
+        transform: none;
+        mask-image: none;
+        clip-path: none;
       }
 
       & > .nav-top {
@@ -506,12 +602,11 @@
         position: static;
         inline-size: var(--s-ui-pane);
         block-size: auto;
-        clip-path: none;
-        translate: none;
+        transform: none;
         visibility: visible;
         transition:
           inline-size var(--s-move) var(--s-ease),
-          translate var(--s-travel) var(--s-glide),
+          transform var(--s-travel) var(--s-glide),
           visibility var(--s-travel);
       }
 
@@ -525,44 +620,55 @@
         visibility: hidden;
       }
 
-      /* As a sheet it keeps the room of the closed rail, however wide it grows: the rest lies over where the page was. */
+      /* As a sheet it keeps the room of the closed rail, however wide it grows: the rest is in front of the page. */
       &.mode-sheet > .navigator {
         inline-size: var(--s-ui-row);
       }
-      /* The rail grows in step with the page leaving. */
+      /* The rail grows in step with the page turning. */
       &.mode-sheet .nav-bar {
         transition: inline-size var(--s-travel) var(--s-glide);
       }
 
-      /* The pane is beside the rail and takes no room. Closed, it is under the rail and off the window. */
+      /* The pane is beside the open rail and takes no room. Closed, it is a quarter of a turn out of the window, on the edge it has against the rail. */
       &.mode-sheet .nav-pane {
         position: absolute;
         inset-block: 0;
-        inset-inline: var(--s-ui-row) auto;
-        translate: -100% 0;
+        inset-inline: var(--s-ui-rail) auto;
+        transform-origin: 0 50%;
+        transform: translateX(calc(50vi - var(--s-ui-rail))) perspective(var(--s-ui-eye))
+          translateX(calc(var(--s-ui-rail) - 50vi)) rotateY(-90deg);
         visibility: hidden;
       }
 
       &.mode-sheet.state-open .nav-pane {
-        translate: calc(var(--s-ui-rail) - var(--s-ui-row)) 0;
+        transform: none;
         visibility: visible;
-      }
-
-      /* The window has moved over to them: the page is moved across by as much as the rail has grown and the pane is wide. */
-      &.mode-sheet.state-open > .shell-body {
-        translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0;
       }
     }
 
     /* ---- Along the top: a row of groups, and the places of one of them hanging under it. ---- */
 
     .shell.place-top {
+      --s-ui-hinge-y: var(--s-ui-row);
+      --s-ui-swing: rotateX(90deg);
+
       grid-template-rows: auto minmax(0, 1fr);
 
+      /* The page turns on its top edge, which is the one against the bar. */
       & > .shell-body {
         grid-row: 2;
         min-block-size: calc(100dvb - var(--s-ui-row));
-        translate: none;
+        transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-row));
+      }
+
+      &:is(.state-open, :has(:modal, :popover-open)) > .shell-body {
+        transform: translateY(calc(50dvb - var(--s-ui-row))) perspective(var(--s-ui-eye))
+          translateY(calc(var(--s-ui-row) - 50dvb)) rotateX(-15deg);
+        mask-image: linear-gradient(
+          to bottom,
+          #000 calc(var(--s-ui-seen) + var(--s-ui-row)),
+          rgb(0 0 0 / calc(1 - 0.72 * var(--s-ui-far))) calc(var(--s-ui-seen) + 100dvb)
+        );
       }
 
       & > .nav-top {
@@ -614,8 +720,8 @@
 
       /*
        * The places of the group shown hang under it, in a list read
-       * downwards. It is drawn down out of the bar, and back up into it: an
-       * edge moves, and nothing fades. It takes no room and moves nothing,
+       * downwards. It turns down from behind the bar, on the edge it has
+       * against the bar, and back up: nothing fades. It takes no room,
        * like a menu, so it closes when a place is chosen.
        */
       & .nav-pane {
@@ -625,15 +731,13 @@
         inline-size: var(--s-ui-pane);
         block-size: auto;
         max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
-        translate: none;
-        clip-path: inset(0 0 100% 0);
-        transition:
-          clip-path var(--s-move) var(--s-ease),
-          visibility var(--s-move);
+        transform-origin: 50% 0;
+        transform: translateY(calc(50dvb - var(--s-ui-row))) perspective(var(--s-ui-eye))
+          translateY(calc(var(--s-ui-row) - 50dvb)) rotateX(90deg);
       }
 
       &.state-open .nav-pane {
-        clip-path: inset(0);
+        transform: none;
       }
 
       /* Only the list of the group shown is in it: it is as long as that list, up to what the window has room for. */

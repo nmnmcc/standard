@@ -324,9 +324,9 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "The focus moves into it, stays inside it, and returns to where it was when the dialog closes.",
       "Escape asks to close it. The Model decides.",
-      "It is flush with the page's margin near the top, where it is read first, and comes down from above the window.",
-      "While it is open the page behind it steps back, under a backdrop of its own ground: lighter in the light scheme, darker in the dark scheme.",
-      "It leaves upward, the way it came. It does not fade, and the backdrop does not fade."
+      "It is flush with the page's margin near the top, where it is read first. It turns in on the navigator, as the next leaf of a revolving door; with no navigator it comes down from above the window.",
+      "While it is open the page behind it turns away on the navigator, as a door turns on its post. The further back a part of the page is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. A page with no navigator steps back under a backdrop of its own ground.",
+      "It leaves the way it came, and the page turns back. It does not fade."
     ]
   }),
   component({
@@ -707,7 +707,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "mode",
         '"docked" | "sheet"',
-        "At the side: whether the open pane takes its room from the page, or the window moves over to it. Docked by default. Along the bottom it is always a sheet; along the top it hangs over the page, as a menu."
+        "At the side: whether the open pane takes its room from the page, or comes out in front of it. Docked by default. Along the bottom it is always a sheet; along the top it hangs in front of the page, as a menu."
       ],
       ["open", "boolean?", "Whether it is open: the pane, and at the side the names in the rail. Closed by default."],
       [
@@ -723,7 +723,8 @@ export const components: ReadonlyArray<Page> = [
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
       "At the side and along the top, a button of three bars opens and closes it, and says whether it is expanded. Along the bottom the tabs do.",
       "The arrow goes back a page, and points the way the window will move to get there. When the window moves, the arrow leaves with the page that is left, through the edge of its button, and the next page’s arrow comes in from the other edge, turned already. When the page changes and the window stays, it turns where it is, the short way round. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "At the side, docked, it opens by moving its edges; as a sheet, it and the page slide together, the same distance. Along the bottom the pane slides up and the page goes up by as much. Along the top the pane slides down out of the bar, under the group pressed, and moves nothing.",
+      "At the side, docked, it opens by moving its edges; as a sheet, it turns in from behind the rail, in front of the page. Along the bottom the pane turns up from behind the tabs. Along the top the pane turns down from behind the bar, under the group pressed.",
+      "It is the post of a revolving door. Whenever something is in front of the page (its own pane as a sheet or a menu, a sheet, a dialog, a menu, a popover), the page turns away by 15 degrees on the edge it has against the navigator, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
       "Going to a place and closing the navigator are never one movement. Docked, it stays where it is and the window travels. As a sheet, the window coming back from it is the movement, and the page has changed by then. Along the top it closes as a menu does, which moves nothing, and the window travels.",
       "A change of group slides the lists the way the groups lie.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
@@ -949,7 +950,7 @@ export const components: ReadonlyArray<Page> = [
     slug: "sheet",
     title: "Sheet",
     summary: "The place next to the page: a task, some detail, or the navigation.",
-    when: "Use it for detail, a short task, or the contents of an app. It is not a layer over the page but the place next to it: the window moves over, and the page it came from is still there at its side.",
+    when: "Use it for detail, a short task, or the contents of an app. It comes in front of the page, and the page it came from is still there behind it, turned away.",
     code: `s.sheet(\n  { open, title: "Order 4127", close: { label: "Close", onPress: Message.Closed() } },\n  s.route({ label: "Progress", stops })\n)`,
     shown: (s, d) => [
       s.button({ onClick: d.setFlag("sheet")(true) }, "Show the order"),
@@ -982,7 +983,7 @@ export const components: ReadonlyArray<Page> = [
       "On a narrow screen its button is across the bottom, where a thumb is, and stays there whatever the sheet is scrolled to; its actions are over that button.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The page slides away by exactly as much as the sheet slides in, and back when it closes: one window, one movement. Nothing is dimmed."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({

@@ -20,9 +20,9 @@ export type Place = typeof Place.Type
 
 /**
  * How an open navigator takes its place: with room taken from the page,
- * with the window moved over to it, or with neither, hanging over the page
- * as a menu does. The first two can be asked for, at the side. The third
- * is what a navigator along the top is.
+ * in front of the page as a sheet, or hanging in front of it as a menu
+ * does. The first two can be asked for, at the side. The third is what a
+ * navigator along the top is.
  */
 export const Hold = Schema.Literals(["docked", "sheet", "menu"])
 export type Hold = typeof Hold.Type
@@ -85,6 +85,36 @@ const PointTheWay = Mount.make("PointTheWay", { args: { turn: Schema.Number } },
   ).pipe(Effect.as(Component.noop))
 )
 
+/**
+ * Says how far down the page the top of the window is, whenever that
+ * changes. The stylesheet needs it to turn the page away from what comes in
+ * front of it: the page turns on an edge of the window, and is seen from in
+ * front of the middle of the window, wherever it is scrolled to.
+ *
+ * It is worked out from where the shell is. The shell does not turn; the
+ * page does, and a turned page is not where it was laid out.
+ */
+const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLElement) =>
+  Stream.mergeAll(
+    [
+      Stream.succeed(undefined),
+      Stream.fromEventListener(window, "scroll", { capture: true, passive: true }),
+      Stream.fromEventListener(window, "resize", { passive: true })
+    ],
+    { concurrency: "unbounded" }
+  ).pipe(
+    Stream.runForEach(() =>
+      Effect.sync(() => {
+        const shell = page.parentElement
+        if (shell === null) return
+        const top = shell.getBoundingClientRect().top + page.offsetTop - shell.offsetTop
+        page.style.setProperty("--s-ui-seen", `${-top}px`)
+      })
+    ),
+    Effect.as(Component.noop)
+  )
+)
+
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The navigator, and the page it leads you round. It has two layers.
@@ -119,19 +149,25 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * open, closes it.
    *
    * `mode` says how it takes its place when open. `"docked"`, it takes its
-   * room from the page. As a `"sheet"` it takes none: the window moves over
-   * to it, so the page slides out by as much as it slides in. That is for
-   * the side: along the bottom it is always a sheet, and along the top it
-   * is a `"menu"`: it hangs over the page and moves nothing.
-   * `onShow` and `onToggle` are told which of the three the window they
-   * were pressed in has, so the Model knows.
+   * room from the page. As a `"sheet"` it takes none: it comes out in
+   * front of the page. That is for the side: along the bottom it is always
+   * a sheet, and along the top it is a `"menu"`: it hangs in front of the
+   * page. `onShow` and `onToggle` are told which of the three the window
+   * they were pressed in has, so the Model knows.
+   *
+   * The navigator is the post of a revolving door, and the page is a leaf
+   * of that door. Whenever something is in front of the page (the pane as
+   * a sheet or a menu, a `sheet`, a `dialog`, a `popover` or a `menu`),
+   * the page turns away by 15 degrees on the edge it has against the
+   * navigator. Its far edge goes back from the window, so it is seen
+   * smaller there, and the further back a part of it is, the more of the
+   * page's ground it takes: paler in the light scheme, darker in the dark
+   * scheme. It turns back when nothing is in front of it.
    *
    * Going to a place and closing the navigator are two movements; don't
    * make both at once. Docked, leave it open and let the window travel. As
-   * a sheet, close it and change the page with no transition: the window
-   * coming back from the navigator is the movement. As a menu, close it
-   * and let the window travel: a menu closing moves nothing, so the travel
-   * is the only movement there is.
+   * a sheet or a menu, close it and change the page with no transition:
+   * the page turning back to the window is the movement.
    *
    * The Model keeps which group is `shown`, and whether it is `open`. Its
    * children are the page. Give `toasts` as the last of them.
@@ -330,7 +366,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             h.div
               .class(styles["nav-top"], options.tone !== undefined && tone(options.tone))
               .children(goBack(), brand !== undefined && h.div.class(styles["nav-sign"]).children(sign(brand))),
-          h.div.class(styles["shell-body"]).children(inner(children))
+          h.div.class(styles["shell-body"]).onMount(FollowTheWindow({})).children(inner(children))
         )
     )
   }

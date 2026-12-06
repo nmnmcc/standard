@@ -174,7 +174,7 @@ export const language: ReadonlyArray<Page> = [
         "4. No ornament",
         s.text(
           "body",
-          "No shadows, no gradients, no rounded corners, no textures. If a thing needs separating, a rule or a ground does it. Type is the picture: where a page needs force, it gets it from the size and the weight of its letters."
+          "No shadows, no rounded corners, no textures. If a thing needs separating, a rule or a ground does it. Type is the picture: where a page needs force, it gets it from the size and the weight of its letters."
         )
       ),
       part(
@@ -190,7 +190,7 @@ export const language: ReadonlyArray<Page> = [
         "6. The app is one canvas with no edges",
         s.text(
           "body",
-          "Standard treats the screen as a window, and the app as one continuous canvas behind it. A change of view is the window moving: the page you leave and the page you arrive at are one rigid surface that slides past. What opens beside a page is not a layer over it: it is the place next to it, and the window moves over to it. One thing moves with the window, as a window frame does: the navigator, which says where on the canvas you are and holds everywhere else you can go."
+          "Standard treats the screen as a window, and the app as one continuous canvas behind it. A change of view is the window moving: the page you leave and the page you arrive at are one rigid surface that slides past. One thing moves with the window, as a window frame does: the navigator, which says where on the canvas you are and holds everywhere else you can go. It is also the post of a revolving door, and the page is a leaf of that door. What opens comes in front of the page, and the page turns away from it on the navigator: its far edge goes back, and the further back a part of it is, the smaller it is seen and the more of the page's ground it takes."
         ),
         s.text("body", s.link({ href: doc("canvas") }, "Canvas"), " sets out what follows from this.")
       ),
@@ -213,7 +213,7 @@ export const language: ReadonlyArray<Page> = [
         "8. Things move. Nothing fades.",
         s.text(
           "body",
-          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
+          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. A page that has turned away is shaded by how far back it is, and the shade comes and goes with the turn, not by itself. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
         ),
         s.text("body", s.link({ href: doc("motion") }, "Motion"), " lists every motion and its reason.")
       ),
@@ -327,8 +327,9 @@ export const Unread = Ui.component(Logic, (s, on) =>
         points(s, [
           "One thing moves with the window: the navigator, at one edge of it. Everything else is on the canvas, and scrolls and moves with it. There is no second bar along another edge.",
           "A change of view is the window moving, and moving is all it does. The view you leave and the view you arrive at are one rigid surface, edge to edge, that slides the full length of a window. Nothing fades.",
-          "What opens beside a page is the place next to it. A sheet is not a layer: the window moves over to it, and the page slides out by exactly as much as the sheet slides in.",
-          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it is the place next to the page, and the window moves over to it.",
+          "What opens comes in front of the page: a sheet, a dialog, a menu, a popover, the pane of the navigator. The page turns away from it by 15 degrees on the edge it has against the navigator, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
+          "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
+          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it comes out in front of the page, and the page turns away on it.",
           "The way back is the way you came: closing moves the window back, and going back a page moves it the other way.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
@@ -672,7 +673,7 @@ s.page({},
         s,
         "Rules",
         points(s, [
-          "Colour is flat. There is no gradient, and no transparency for effect.",
+          "Colour is flat. There is no transparency for effect.",
           "Colour tells things apart or says what is active. It is never the only sign: a thing told apart by colour also has a name, and a state also has a word.",
           "The yellow and black of a caution notice are fixed, whatever the page's colour."
         ])
@@ -809,7 +810,7 @@ s.page({},
           "The page says where you are, in its largest type. The navigator says it again, among everywhere else there is.",
           "What is current is a block of colour, the full width of its row. It is never a line under a word or beside one.",
           "A group has one colour, everywhere: its name in the rail when it is shown, its place in the navigator, the head of its pages.",
-          "Anything the window moves over to — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
+          "Anything that comes in front of the page — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
           "A link says where it goes before you follow it. One that leaves the site has a pictogram that says so.",
           "A change of page moves the whole page, in the direction of the new one.",
           "Nothing is shown or changed on hover."
@@ -872,7 +873,7 @@ Navigated: ($, { route }) =>
           },
           s.text(
             "body",
-            "The window has moved over to this, and the page is still there beside it. Closing moves the window back. A menu slides down out of its button, a toast slides up from below the foot of the window, a disclosure down from its heading."
+            "This is in front of the page, and the page has turned away from it on the navigator. Closing turns the page back. A menu slides down out of its button, a toast slides up from below the foot of the window, a disclosure down from its heading."
           )
         )
       ),
@@ -909,10 +910,10 @@ Navigated: ($, { route }) =>
         s,
         "Rules",
         points(s, [
-          "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once.",
+          "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once. The shade on a page that turns away is the one thing that comes by degrees, and it comes with the turn.",
           "A motion has a from and a to. Without both, it is ornament, and is left out.",
           "What leaves and what arrives move together, the same way and the same distance, because it is the window that moved.",
-          "The distance is real: a change of view moves the whole page by a full window, and a sheet moves the page by the sheet's width.",
+          "The distance is real: a change of view moves the whole page by a full window, and a page turns away by the same 15 degrees from whatever comes in front of it.",
           "With the system's “reduce motion” setting on, every duration is zero and every change is instant."
         ])
       )

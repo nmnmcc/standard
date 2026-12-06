@@ -95,16 +95,13 @@ const DocsLogic = Component.define({
   }),
   update: {
     Navigated: ($, { at, route }) =>
-      $.model.pane === "sheet"
-        ? // The window was over at the navigator. Its return to the page is the transition: the page has changed by then.
+      $.model.pane !== null && $.model.pane !== "docked"
+        ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition: it has changed by then.
           $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null, pane: null })
-        : // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is; a menu closes, which moves nothing.
-          $.evolve({
-            route,
-            seen: { ...$.model.seen, [at]: route },
-            group: null,
-            pane: (pane) => (pane === "menu" ? null : pane)
-          }).viewTransition(Canvas.travel($.model.route, route)),
+        : // The window moves down the canvas to a later page of the group, up it to an earlier one, and along it to another group. A docked navigator stays as it is.
+          $.evolve({ route, seen: { ...$.model.seen, [at]: route }, group: null }).viewTransition(
+            Canvas.travel($.model.route, route)
+          ),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     // The route comes back through the subscription, as it does for the browser's own button.

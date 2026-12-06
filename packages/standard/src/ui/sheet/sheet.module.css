@@ -1,4 +1,4 @@
-/* sheet: the place next to the page, which the window moves over to. */
+/* sheet: a task or some detail, at the side of the window, in front of the page. */
 
 @layer standard.ui {
   .sheet {
@@ -52,12 +52,13 @@
     }
 
     /*
-     * On a narrow screen the place is above the page, and fills the window
-     * between the navigator's bar at the top and its tabs at the bottom,
-     * which both stay where they are. The window moves up to it: the sheet
-     * comes down out of the top bar, and the page goes down behind the tabs
-     * by as much. The button that closes it is where a thumb is: across the
-     * bottom, whatever the sheet has been scrolled to.
+     * On a narrow screen it fills the window between the navigator's bar
+     * at the top and its tabs at the bottom, which both stay where they
+     * are. The sheet comes down out of the top bar, in front of the page,
+     * which turns away on the tabs. With no navigator the window moves up
+     * to it, and the page goes down by as much. The button that closes it
+     * is where a thumb is: across the bottom, whatever the sheet has been
+     * scrolled to.
      */
     @media (width < 48rem) {
       inset-block: calc(var(--s-ui-top, 0px) + env(safe-area-inset-top, 0px))
@@ -136,11 +137,17 @@
     }
   }
 
-  /* The page, seen through a window that has moved over to the sheet. The sheet itself and what belongs to the window stay where they are. */
+  /*
+   * A page with a navigator turns away on it, and the sheet is in front of
+   * the page: the navigator's stylesheet does that. A page with no
+   * navigator has nothing to turn on. There the window moves over to the
+   * sheet: the page slides out by as much as the sheet slides in. The sheet
+   * itself and what belongs to the window stay where they are.
+   */
   :global(.s-page) > * {
     transition: translate var(--s-travel) var(--s-glide);
   }
-  :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) {
+  :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
     translate: calc(-1 * min(28rem, 100vi)) 0;
   }
 
@@ -161,34 +168,42 @@
       }
     }
 
-    :global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) {
+    :global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: min(28rem, 100vi) 0;
     }
   }
 
   @media (width < 48rem) {
     /* As far as the sheet is high, rounded up to a whole pixel so that no line of the page shows under it. */
-    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) {
+    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: 0 round(up, 100dvb - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 1px);
-    }
-
-    /* With a navigator, its bars stay and only what is between them moves. */
-    :global(.s-page):has(.sheet[open]) > :global(.s-ui-shell) {
-      translate: none;
-    }
-
-    :global(.s-ui-shell):has(.sheet[open]) > :global(.s-ui-shell-body) {
-      translate: 0
-        round(
-          up,
-          100dvb - var(--s-ui-top) - var(--s-ui-tabs) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px),
-          1px
-        );
     }
 
     /* Where the page has gone to is not somewhere to scroll to. */
     :global(.s-page):has(.sheet[open]) {
       overflow: clip;
+    }
+  }
+
+  /*
+   * With a navigator it does not slide in: it turns in on the navigator,
+   * and nothing is cut off it on the way. This is where the post is, from
+   * its own corner.
+   */
+  :global(.s-ui-shell) .sheet.sheet {
+    transform-origin: calc(100% + var(--s-ui-hinge-x) - 100vi) var(--s-ui-hinge-y);
+    translate: none;
+    clip-path: none;
+
+    @media (width >= 48rem) {
+      &.side-start {
+        transform-origin: var(--s-ui-hinge-x) var(--s-ui-hinge-y);
+      }
+    }
+
+    @media (width < 48rem) {
+      transform-origin: var(--s-ui-hinge-x)
+        calc(var(--s-ui-hinge-y) - var(--s-ui-top, 0px) - env(safe-area-inset-top, 0px));
     }
   }
 }
