@@ -1,5 +1,5 @@
 /**
- * `sheet`: the place next to the page.
+ * `sheet`: a task or some detail, at the side of the window.
  *
  * @since 0.4.0
  */
@@ -11,14 +11,14 @@ import styles from "./sheet.module.css"
 
 export const sheet = <Msg>(h: Html.H<Msg>) => ({
   /**
-   * The place next to the page: a task, some detail, or the app's
-   * navigation. It isn't a layer over the page. The window moves over to
-   * it, so the page slides out by exactly as much as the sheet slides in,
-   * and back again when it closes; nothing is dimmed. It is at the end of
-   * the page, or with `side: "start"` at its start. On a narrow screen it
-   * is above the page: it comes down out of the navigator's top bar and
-   * fills the window down to its tabs, and its button is across the
-   * bottom, always in view. It keeps the focus inside, gives it back when it
+   * A task, some detail, or the app's navigation, at the side of the
+   * window. It comes in front of the page, and the page turns away from
+   * it on the navigator, as a door turns on its post, and back again when
+   * it closes. A page with no navigator slides out by exactly as much as
+   * the sheet slides in. It is at the end of the page, or with
+   * `side: "start"` at its start. On a narrow screen it fills the window
+   * between the navigator's top bar and its tabs, and its button is at
+   * its top, beside its title, as on a wide one. It keeps the focus inside, gives it back when it
    * closes, and asks to close on Escape, on a press outside it, and by its
    * button. The Model decides: it is open while `open` is true. With
    * `actions`, what ends the task is across its bottom, edge to edge, as the

@@ -1,11 +1,11 @@
-/* sheet: the place next to the page, which the window moves over to. */
+/* sheet: a task or some detail, at the side of the window, in front of the page. */
 
 @layer standard.ui {
   .sheet {
     inset-block: 0;
     inset-inline: auto 0;
     inline-size: min(28rem, 100vi);
-    block-size: 100dvb;
+    block-size: 100%;
     /* It is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
     --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
     --s-fg: var(--s-ink);
@@ -16,7 +16,7 @@
     translate: 100% 0;
 
     @starting-style {
-      &[open] {
+      [open] > & {
         translate: 100% 0;
       }
     }
@@ -36,7 +36,7 @@
 
     /* They are at the bottom of the sheet however little is in it: what is over them is a column, and they take the room that is left above them. */
     @media (width >= 48rem) {
-      &[open]:has(> .sheet-actions) {
+      [open] > &:has(> .sheet-actions) {
         display: flex;
         flex-direction: column;
 
@@ -52,16 +52,17 @@
     }
 
     /*
-     * On a narrow screen the place is above the page, and fills the window
-     * between the navigator's bar at the top and its tabs at the bottom,
-     * which both stay where they are. The window moves up to it: the sheet
-     * comes down out of the top bar, and the page goes down behind the tabs
-     * by as much. The button that closes it is where a thumb is: across the
-     * bottom, whatever the sheet has been scrolled to.
+     * On a narrow screen it fills the window between the navigator's bar
+     * at the top and its tabs at the bottom, which both stay where they
+     * are. The sheet turns up on the tabs, in front of the page, which
+     * turns away on them. With no navigator the window moves up to it,
+     * and the page goes down by as much. The button that closes it is at
+     * its top, beside its title, as in a wide window.
      */
     @media (width < 48rem) {
-      inset-block: calc(var(--s-ui-top, 0px) + env(safe-area-inset-top, 0px))
-        calc(var(--s-ui-tabs, 0px) + env(safe-area-inset-bottom, 0px));
+      /* With a navigator, its frame is between the bars already. */
+      inset-block: calc(var(--s-ui-bare, 1) * env(safe-area-inset-top, 0px))
+        calc(var(--s-ui-bare, 1) * env(safe-area-inset-bottom, 0px));
       inset-inline: 0;
       inline-size: 100%;
       block-size: auto;
@@ -76,32 +77,29 @@
         display var(--s-travel) allow-discrete,
         overlay var(--s-travel) allow-discrete;
 
-      &[open] {
-        grid-template-rows: auto minmax(0, 1fr) auto auto;
+      [open] > & {
+        grid-template-rows: auto minmax(0, 1fr) auto;
         align-content: stretch;
         row-gap: 0;
         clip-path: inset(0);
       }
 
       @starting-style {
-        &[open] {
+        [open] > & {
           translate: 0 -100%;
           clip-path: inset(100% 0 0 0);
         }
       }
 
-      /* The title, what scrolls, its actions and the button are its rows. */
+      /* The title with the button, what scrolls, and its actions are its rows. */
       & > .sheet-actions {
         position: static;
         grid-row: 3;
         margin: 0;
       }
 
+      /* Its title and the button that closes it are at its top, as in a wide window, and stay there whatever the sheet is scrolled to. */
       & > :global(.s-ui-modal-head) {
-        display: contents;
-      }
-
-      & > :global(.s-ui-modal-head) > :global(.s-ui-modal-title) {
         padding: calc(3 * var(--s-unit));
       }
 
@@ -114,33 +112,20 @@
         overflow-y: auto;
         overscroll-behavior: contain;
       }
-
-      & > :global(.s-ui-modal-head) > button {
-        grid-row: 4;
-        justify-self: stretch;
-        padding-inline: calc(3 * var(--s-unit));
-        min-block-size: var(--s-ui-tabs, var(--s-target));
-        background: var(--s-fg);
-        color: var(--s-bg);
-
-        &:active {
-          background: var(--s-mark);
-          color: var(--s-on-mark);
-        }
-
-        &:focus-visible {
-          outline-offset: calc(var(--s-unit) / -2);
-          outline-color: var(--s-bg);
-        }
-      }
     }
   }
 
-  /* The page, seen through a window that has moved over to the sheet. The sheet itself and what belongs to the window stay where they are. */
+  /*
+   * A page with a navigator turns away on it, and the sheet is in front of
+   * the page: the navigator's stylesheet does that. A page with no
+   * navigator has nothing to turn on. There the window moves over to the
+   * sheet: the page slides out by as much as the sheet slides in. The sheet
+   * itself and what belongs to the window stay where they are.
+   */
   :global(.s-page) > * {
     transition: translate var(--s-travel) var(--s-glide);
   }
-  :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) {
+  :global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
     translate: calc(-1 * min(28rem, 100vi)) 0;
   }
 
@@ -150,45 +135,53 @@
       inset-inline: 0 auto;
       translate: -100% 0;
 
-      &[open] {
+      [open] > & {
         translate: 0 0;
       }
 
       @starting-style {
-        &[open] {
+        [open] > & {
           translate: -100% 0;
         }
       }
     }
 
-    :global(.s-page):has(.sheet.side-start[open]) > :not(dialog, :global(.s-ui-toasts)) {
+    :global(.s-page):has([open] > .sheet.side-start) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: min(28rem, 100vi) 0;
     }
   }
 
   @media (width < 48rem) {
     /* As far as the sheet is high, rounded up to a whole pixel so that no line of the page shows under it. */
-    :global(.s-page):has(.sheet[open]) > :not(dialog, :global(.s-ui-toasts)) {
+    :global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) {
       translate: 0 round(up, 100dvb - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 1px);
     }
 
-    /* With a navigator, its bars stay and only what is between them moves. */
-    :global(.s-page):has(.sheet[open]) > :global(.s-ui-shell) {
-      translate: none;
-    }
-
-    :global(.s-ui-shell):has(.sheet[open]) > :global(.s-ui-shell-body) {
-      translate: 0
-        round(
-          up,
-          100dvb - var(--s-ui-top) - var(--s-ui-tabs) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px),
-          1px
-        );
-    }
-
     /* Where the page has gone to is not somewhere to scroll to. */
-    :global(.s-page):has(.sheet[open]) {
+    :global(.s-page):has([open] > .sheet) {
       overflow: clip;
+    }
+  }
+
+  /*
+   * With a navigator it does not slide in: it turns in on the navigator.
+   * This is where the post is, from its own corner.
+   */
+  :global(.s-ui-shell) .sheet.sheet {
+    --s-ui-post-x: calc(100% + var(--s-ui-hinge-x) - 100vi);
+    --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-clear-top));
+
+    translate: none;
+    clip-path: none;
+
+    @media (width >= 48rem) {
+      &.side-start {
+        --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start));
+      }
+    }
+
+    @media (width < 48rem) {
+      --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start));
     }
   }
 }

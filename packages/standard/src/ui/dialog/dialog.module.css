@@ -18,21 +18,34 @@
     translate: 0 calc(-100% - 12dvb);
 
     @starting-style {
-      &[open] {
+      [open] > & {
         translate: 0 calc(-100% - 12dvb);
       }
     }
+  }
 
-    /*
-     * While its question is open, the page behind it steps back: a veil of
-     * the page's own ground is drawn over it. So the page gets paler in the
-     * light scheme and darker in the dark scheme, and what still stands out
-     * is the question. The veil appears the moment the dialog does and goes
-     * the moment it does: it does not fade.
-     */
-    &::backdrop {
-      background: color-mix(in oklch, var(--s-paper) 72%, transparent);
-    }
+  /*
+   * While its question is open, the page behind it steps back. A page
+   * with a navigator turns away on it, and that is all. A page with no
+   * navigator has nothing to turn on: a veil of the page's own ground is
+   * drawn over it, behind the frame the dialog is in. So the page gets
+   * paler in the light scheme and darker in the dark scheme, and what
+   * still stands out is the question. The veil does not fade.
+   */
+  :global(.s-ui-modal-frame):has(> .dialog)::backdrop {
+    background: color-mix(in oklch, var(--s-paper) 72%, transparent);
+  }
+
+  :global(.s-ui-shell) :global(.s-ui-modal-frame):has(> .dialog)::backdrop {
+    background: transparent;
+  }
+
+  /* With a navigator it is not let down from above: it turns in on the navigator. This is where the post is, from its own corner. */
+  :global(.s-ui-shell) .dialog.dialog {
+    --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-ui-clear-start) - var(--s-margin));
+    --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-clear-top) - 12dvb);
+
+    translate: none;
   }
 
   /* The answers, across the bottom: out to the edges of the dialog, through its padding. */

@@ -35,7 +35,7 @@ export const reference: ReadonlyArray<Page> = [
         points(s, [
           "For every hue, one degree apart: a block of the colour is vivid, text on it reaches 4.5 to 1, and so does the colour as text on paper and on ink. The palette in the stylesheet is what the algorithm gives.",
           "No builder writes an inline style, or a class from outside the stylesheet.",
-          "The stylesheet contains no gradient, no shadow and no centred or justified text. The only curves are the roundel and the stop marker.",
+          "The stylesheet contains no shadow and no centred or justified text. The only curves are the roundel and the stop marker.",
           "No rule in it responds to a pointer at rest: there is no hover style."
         ])
       ),

@@ -324,9 +324,9 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "The focus moves into it, stays inside it, and returns to where it was when the dialog closes.",
       "Escape asks to close it. The Model decides.",
-      "It is flush with the page's margin near the top, where it is read first, and comes down from above the window.",
-      "While it is open the page behind it steps back, under a backdrop of its own ground: lighter in the light scheme, darker in the dark scheme.",
-      "It leaves upward, the way it came. It does not fade, and the backdrop does not fade."
+      "It is flush with the page's margin near the top, where it is read first. It turns in on the navigator, as the next leaf of a revolving door; with no navigator it comes down from above the window.",
+      "While it is open the page behind it turns away on the navigator, as a door turns on its post. The further back a part of the page is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. A page with no navigator steps back under a backdrop of its own ground.",
+      "It leaves the way it came, and the page turns back. It does not fade."
     ]
   }),
   component({
@@ -641,8 +641,8 @@ export const components: ReadonlyArray<Page> = [
     title: "Navigator",
     summary:
       "Everywhere you can go, in two layers: a bar of groups, and a pane with the places of one of them. At the side, along the top, or along the bottom.",
-    when: "Use one for an app or a site with more places than a row can hold. The bar shows every group, by a pictogram and its name; the pane shows the places of the group that was pressed. It takes one of three places. At the side, the bar is a rail as wide as its pictograms until it is opened, and the pane is beside it. Along the top, the bar is a row and the pane hangs under the group that is shown, its places in a list that reads down, like a menu. Along the bottom, where a thumb is, the bar is a row of tabs and the pane slides up from behind it; a narrow window always has it there. Closed, there is only the bar. The group shown, and the pane with its places, are a block of colour: the group's own colour if it has one, the accent if not. The place you are at has the two colours swapped: a block of the text colour, with its name in the group's colour. The one around this page is the example.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: Standard.travel(MailRoute, here, before) },\n      place: "side", // or "top", or "bottom"\n      mode: "docked", // or "sheet"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // closed until the button or a group is pressed\n      toggle: { label: "Contents", onToggle: (open, as) => Message.ToggledPane({ open, as }) },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+    when: "Use one for an app or a site with more places than a row can hold. It has two layers: the groups, each by a pictogram and its name, and the places of the group that was pressed. It takes one of three places. Along the top, the groups are a row and the places hang under the group that is shown, in a list that reads down, like a menu. Along the bottom, where a thumb is, the groups are a row of tabs and the places turn up over it; a narrow window always has it there. At the side it is one column, always there, and the two layers are one in front of the other: the places of a group turn in over the groups, as the next leaf of a door, and the row at their head turns them out again. The group shown, and its places, are a block of colour: the group's own colour if it has one, the accent if not. The place you are at has the two colours swapped: a block of the text colour, with its name in the group's colour. The one around this page is the example.",
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // only the groups until one is pressed\n      onClose: (as) => Message.ToggledPane({ open: false, as }),\n      home: { label: "Home", href: "/inbox" },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -659,7 +659,6 @@ export const components: ReadonlyArray<Page> = [
           { value: "bottom", label: "Bottom" }
         ]
       }),
-      s.toggle({ label: "As a sheet", on: d.flag("navigator-sheet"), onChange: d.setFlag("navigator-sheet") }),
       s.row(
         { gap: 2 },
         s.button(
@@ -669,7 +668,7 @@ export const components: ReadonlyArray<Page> = [
               as:
                 d.text("navigator-place", "top") === "top"
                   ? "menu"
-                  : d.flag("navigator-sheet") || d.text("navigator-place", "top") === "bottom"
+                  : d.text("navigator-place", "top") === "bottom"
                     ? "sheet"
                     : "docked"
             })
@@ -684,17 +683,17 @@ export const components: ReadonlyArray<Page> = [
       [
         "groups",
         "{ label, icon, colour?, links }[]",
-        "Links are { label, href, icon?, current? }. A group needs a pictogram: that is all a closed rail shows of it. A group's colour, if it has one, is the ground it and its pane are set on when it is shown."
+        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown."
       ],
       [
         "brand",
         "{ name, icon?, src?, colour? }?",
-        "Whose app this is: a mark and a name at the start of the bar, in place of the three bars, and the button that opens and closes the navigator. The mark is a picture, a pictogram, or with neither a square of colour. Along the bottom it is in the bar along the top of the page, and opens nothing."
+        "Whose app this is: a mark and a name at the start of the bar, in place of the house. It is the link home. The mark is a picture, a pictogram, or with neither a square of colour. Along the bottom it is in the bar along the top of the page."
       ],
       [
         "back",
-        "{ label, onPress, disabled?, travel? }?",
-        "The button that goes back: an arrow in the corner where the page starts, before the mark. Give it the travel that going back will make, which is what Standard.travel makes of this route and the one before it, and the arrow points the way the window will move: up for a page further up, back along the line for one you went forward from, or both at once. Without one it points back along the line. Along the bottom, and in every narrow window, it is in a bar along the top of the page, with the mark. Disable it when there is nowhere to go back to: no page before this one, or one that is not the app's."
+        "{ label, onPress, disabled? }?",
+        "The button that goes back: an arrow in the corner where the page starts, before the mark. Along the bottom, and in every narrow window, it is in a bar along the top of the page, with the mark. Disable it when there is nowhere to go back to: no page before this one, or one that is not the app's."
       ],
       ["shown", "number", "The index of the group whose places are in the pane. The Model holds it."],
       [
@@ -707,16 +706,16 @@ export const components: ReadonlyArray<Page> = [
         '"side" | "top" | "bottom"',
         "Where it is. At the side by default; along the bottom in a narrow window, whatever is set."
       ],
+      ["open", "boolean?", "Whether the places of the group shown are there. Not by default."],
       [
-        "mode",
-        '"docked" | "sheet"',
-        "At the side: whether the open pane takes its room from the page, or the window moves over to it. Docked by default. Along the bottom it is always a sheet; along the top it hangs over the page, as a menu."
+        "onClose",
+        "(as) => Msg",
+        "Sent when the places are to go: by the row that goes back at the side, and by a press on the group that is shown along the top and the bottom. Like onShow, it is told how the navigator is held in the window it was pressed in: docked at the side, a sheet along the bottom, a menu along the top."
       ],
-      ["open", "boolean?", "Whether it is open: the pane, and at the side the names in the rail. Closed by default."],
       [
-        "toggle",
-        "{ label, onToggle }",
-        "The button's name, and what it sends: onToggle(open, as) is given the state to go to. Like onShow, it is told how the window it was pressed in has the navigator: docked, as a sheet, or along the top as a menu."
+        "home",
+        "{ label, href }",
+        "The link to the page the app starts at, at the start of the bar: a house, or with a brand the app's mark and name."
       ],
       ["tone", "Tone?", "Its ground. By default, the one it is on."],
       ["children", "blocks", "The page. Toasts go last."]
@@ -724,11 +723,12 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "Pressing a group shows its places and goes nowhere; when the navigator is closed, it opens it. Pressing the group that is shown, while it is open, closes it. Pressing a place goes to it.",
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
-      "At the side and along the top, a button of three bars opens and closes it, and says whether it is expanded. Along the bottom the tabs do.",
-      "The arrow goes back a page, and points the way the window will move to get there. When the window moves, the arrow leaves with the page that is left, through the edge of its button, and the next page’s arrow comes in from the other edge, turned already. When the page changes and the window stays, it turns where it is, the short way round. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "At the side, docked, it opens by moving its edges; as a sheet, it and the page slide together, the same distance. Along the bottom the pane slides up and the page goes up by as much. Along the top the pane slides down out of the bar, under the group pressed, and moves nothing.",
-      "Going to a place and closing the navigator are never one movement. Docked, it stays where it is and the window travels. As a sheet, the window coming back from it is the movement, and the page has changed by then. Along the top it closes as a menu does, which moves nothing, and the window travels.",
-      "A change of group slides the lists the way the groups lie.",
+      "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
+      "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
+      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs. Along the top they turn down round the bar, under the group pressed.",
+      "It is the post of a revolving door. Whenever something is in front of the page (its own places along the top or the bottom, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
+      "Going to a place is always the same movement: the new page turns in as the old one turns away. At the side the navigator stays as it is. Along the bottom and the top it closes in the same movement: its places were in front of the old page, and go with it.",
+      "A change of group, while the pane is open, changes the list at once: nothing moves.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
       "A list longer than its pane scrolls by itself, and keeps the place you are at in view."
     ]
@@ -952,7 +952,7 @@ export const components: ReadonlyArray<Page> = [
     slug: "sheet",
     title: "Sheet",
     summary: "The place next to the page: a task, some detail, or the navigation.",
-    when: "Use it for detail, a short task, or the contents of an app. It is not a layer over the page but the place next to it: the window moves over, and the page it came from is still there at its side.",
+    when: "Use it for detail, a short task, or the contents of an app. It comes in front of the page, and the page it came from is still there behind it, turned away.",
     code: `s.sheet(\n  { open, title: "Order 4127", close: { label: "Close", onPress: Message.Closed() } },\n  s.route({ label: "Progress", stops })\n)`,
     shown: (s, d) => [
       s.button({ onClick: d.setFlag("sheet")(true) }, "Show the order"),
@@ -982,10 +982,10 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
-      "On a narrow screen its button is across the bottom, where a thumb is, and stays there whatever the sheet is scrolled to; its actions are over that button.",
+      "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The page slides away by exactly as much as the sheet slides in, and back when it closes: one window, one movement. Nothing is dimmed."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns in or out it is over everything. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({
@@ -1255,17 +1255,19 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "toasts",
     title: "Toasts",
-    summary: "What just happened, said at the bottom of the window.",
+    summary: "What just happened, said in the top corner of the window.",
     when: "Use them to confirm something a person just did. They are notices the Model holds, so the Model decides how long they stay. Never put in one something a person must read.",
-    code: `s.page({},\n  …,\n  // the last child of the page\n  s.toasts({ label: "Notifications" },\n    ...model.toasts.map((toast) =>\n      s.notice({ title: toast.text, dismiss: { label: "Dismiss", onPress: Message.Dismissed({ id: toast.id }) } })\n    )\n  )\n)`,
+    code: `s.page({},\n  …,\n  // the last child of the page\n  s.toasts({ label: "Notifications" },\n    ...model.toasts.map((toast) =>\n      s.notice({ key: toast.id, title: toast.text, dismiss: { label: "Dismiss", onPress: Message.Dismissed({ id: toast.id }) } })\n    )\n  )\n)`,
     shown: (s, d) => [s.button({ onClick: d.toast("Saved to your files") }, "Save")],
     options: [
       ["label", "string", "The name of the region."],
       ["children", "notices", "The notices to show, oldest first."]
     ],
     input: [
-      "They sit at the bottom left, clear of the home indicator, and take no room in the page.",
-      "Each one slides up from the bottom of the window.",
+      "They take no room in the page, and they are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning.",
+      "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
+      "Each one turns in on the window's edge, as a small door does, and turns out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that turns out.",
+      "The toasts under one that goes stay where they are until it is out, and then move up into its place.",
       "The button that dismisses one is reached by Tab like any other."
     ]
   }),

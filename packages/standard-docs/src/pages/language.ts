@@ -14,7 +14,7 @@ export const language: ReadonlyArray<Page> = [
     body: (s) => [
       s.text(
         "lead",
-        "Standard is the Swiss Style of graphic design, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. An app built with it is one canvas with no edges, seen through a window that moves; its components are built around what a person does; and nobody in it gets lost."
+        "Standard is the Swiss Style of graphic design, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. An app built with it is a revolving door, with the navigator as its post and every view a leaf of it; its components are built around what a person does; and nobody in it gets lost."
       ),
       s.grid(
         {},
@@ -57,7 +57,7 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "Everywhere you can go is in the navigator, which has two layers. The first is a rail with the four groups, each a pictogram and, when the navigator is open, its name. The second is a pane with the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the current page is the two colours swapped. A colour is optional: without one, the blocks are the accent. Until it is opened the navigator is only the rail of pictograms; the button at its head, or a press on a group, opens it. On a narrow window both layers are behind a strip along the top. Choose a page, and the page beside the navigator moves up or down to it, whole, while the block in the pane moves to its new row in step with it."
+          "Everywhere you can go is in the navigator, which has two layers. The first is the four groups, each a pictogram and its name. The second is the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the current page is the two colours swapped. A colour is optional: without one, the blocks are the accent. Until a group is pressed only the groups are there; a press on one shows its pages. On a narrow window the groups are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
         )
       ),
       part(
@@ -174,7 +174,7 @@ export const language: ReadonlyArray<Page> = [
         "4. No ornament",
         s.text(
           "body",
-          "No shadows, no gradients, no rounded corners, no textures. If a thing needs separating, a rule or a ground does it. Type is the picture: where a page needs force, it gets it from the size and the weight of its letters."
+          "No shadows, no rounded corners, no textures. If a thing needs separating, a rule or a ground does it. Type is the picture: where a page needs force, it gets it from the size and the weight of its letters."
         )
       ),
       part(
@@ -187,12 +187,12 @@ export const language: ReadonlyArray<Page> = [
       ),
       part(
         s,
-        "6. The app is one canvas with no edges",
+        "6. The app is a revolving door",
         s.text(
           "body",
-          "Standard treats the screen as a window, and the app as one continuous canvas behind it. A change of view is the window moving: the page you leave and the page you arrive at are one rigid surface that slides past. What opens beside a page is not a layer over it: it is the place next to it, and the window moves over to it. One thing moves with the window, as a window frame does: the navigator, which says where on the canvas you are and holds everywhere else you can go."
+          "One thing stays where it is in the window: the navigator, which says where you are and holds everywhere else you can go. It is the post of a revolving door, and every view is a leaf of that door. A change of view is one movement, always the same: the new view turns in on the navigator, over the one you leave, or the one you leave turns out, off the one that was under it. Nothing slides across, up or down. What opens comes in front of the page the same way, and the page turns away from it on the navigator: its far edge goes back, and the further back a part of it is, the smaller it is seen and the more of the page's ground it takes."
         ),
-        s.text("body", s.link({ href: doc("canvas") }, "Canvas"), " sets out what follows from this.")
+        s.text("body", s.link({ href: doc("canvas") }, "Door"), " sets out what follows from this.")
       ),
       part(
         s,
@@ -213,7 +213,7 @@ export const language: ReadonlyArray<Page> = [
         "8. Things move. Nothing fades.",
         s.text(
           "body",
-          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
+          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. A page that has turned away is shaded by how far back it is, and the shade comes and goes with the turn, not by itself. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
         ),
         s.text("body", s.link({ href: doc("motion") }, "Motion"), " lists every motion and its reason.")
       ),
@@ -229,7 +229,7 @@ export const language: ReadonlyArray<Page> = [
           "Taken: direction is said by position and by an arrow, never by a picture of something.",
           "Taken: colour tells things of one kind apart, and is never the only thing that does.",
           "Taken: at every point you can tell where you are and what comes next, without having to remember.",
-          "Left: lines, stations and network maps. An app is not a network and its views are not stops. It is a canvas, and what is next to a thing is simply next to it."
+          "Left: lines, stations and network maps. An app is not a network and its views are not stops. Its places are in one order, and a door turns between them."
         ])
       )
     ]
@@ -314,48 +314,41 @@ export const Unread = Ui.component(Logic, (s, on) =>
   {
     slug: "canvas",
     group: "Foundations",
-    title: "Canvas",
-    summary: "The app is one canvas with no edges. The screen is a window onto it.",
+    title: "Door",
+    summary: "The app is a revolving door. The navigator is its post, and every view is a leaf of it.",
     body: (s) => [
       s.text(
         "body",
-        "Everything else in Standard follows from where it starts. It does not start with a screen to fill. It starts with a canvas that has no edges, and a window of any size that shows some of it."
+        "Everything else in Standard follows from where it starts. It does not start with a screen to fill. It starts with a post that stays, the navigator, and the views that turn on it, in a window of any size. What turned in turns out again when you go back."
       ),
       part(
         s,
         "What follows from it",
         points(s, [
-          "One thing moves with the window: the navigator, at one edge of it. Everything else is on the canvas, and scrolls and moves with it. There is no second bar along another edge.",
-          "A change of view is the window moving, and moving is all it does. The view you leave and the view you arrive at are one rigid surface, edge to edge, that slides the full length of a window. Nothing fades.",
-          "What opens beside a page is the place next to it. A sheet is not a layer: the window moves over to it, and the page slides out by exactly as much as the sheet slides in.",
-          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it is the place next to the page, and the window moves over to it.",
+          "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and turns with it. There is no second bar along another edge.",
+          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns is over the navigator for as long as it turns. There is no across, no up or down, and nothing at an angle. Nothing fades.",
+          "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
+          "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
+          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Along the top and the bottom the pane comes out in front of the page, and the page turns away on it. At the side the navigator is one column with its two layers one in front of the other: the pane turns in over the groups.",
           "The way back is the way you came: closing moves the window back, and going back a page moves it the other way.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
       ),
       example(
         s,
-        "The window moves",
-        `// the route table is the map: /section/page, and under a page what is under it
-const AppRoute = Route.union({
-  Inbox: Route.make("/mail/inbox"),
-  Message: Route.make("/mail/inbox/:id", { params: { id: Schema.String } }),
-  Sent: Route.make("/mail/sent"),
-  Display: Route.make("/settings/display")
-})
+        "A view turns",
+        `// in the Model: the entry of the history the page is at
+at: Schema.Number
 
-// in update: the way from the route the window was at to the one it is going to
-Navigated: ($, { route }) =>
-  $.evolve({ route })
-    .viewTransition(Standard.travel(AppRoute, $.model.route, route))
+// the router says the entry with every address
+Navigated: { route: AppRoute, at: Schema.Number }
 
-// or keep the addresses people expect, and draw the canvas by hand
-const Canvas = Standard.canvas(AppRoute, [
-  [{ at: "Inbox", under: ["Message"] }, "Sent"],  // a section: its pages, top to bottom
-  ["Display"]
-])
+// in update: in when the history goes on, out when it goes back
+Navigated: ($, { route, at }) =>
+  $.evolve({ route, at })
+    .viewTransition(Standard.turn($.model.at, at))
 
-// in the view: nothing to mark. What is in the window moves, and the navigator stays
+// in the view: nothing to mark. What is in the window turns, and the navigator stays
 s.page({},
   s.navigator({ label: "Contents", groups, shown, onShow, toggle },
     s.section({ as: "main" }, …)
@@ -363,7 +356,7 @@ s.page({},
 )`,
         s.text(
           "body",
-          "Choose another page in the navigator. The window moves down to a later page and up to an earlier one, in the order of the list, and the navigator stays where it is."
+          "Choose another page in the navigator. It turns in over this one. Then go back: this page turns out again, the way it came. The navigator stays where it is."
         )
       ),
       part(
@@ -371,7 +364,7 @@ s.page({},
         "Why not screens",
         s.text(
           "body",
-          "An interface built as a set of screens has no space between them. Each one replaces the last inside a frame that stays, and layers pile up on top of it. After a few steps there is nothing to say where you are or how you got there. On a canvas nothing is on top of anything: a thing is beside another, and you reach it by moving."
+          "An interface built as a set of screens has no space between them. Each one replaces the last inside a frame that stays, and layers pile up on top of it. After a few steps there is nothing to say where you are or how you got there. A door has an order: what came in went over what was there, and goes out the way it came. So there is always a way back, and it is the way you came."
         )
       )
     ]
@@ -672,7 +665,7 @@ s.page({},
         s,
         "Rules",
         points(s, [
-          "Colour is flat. There is no gradient, and no transparency for effect.",
+          "Colour is flat. There is no transparency for effect.",
           "Colour tells things apart or says what is active. It is never the only sign: a thing told apart by colour also has a name, and a state also has a word.",
           "The yellow and black of a caution notice are fixed, whatever the page's colour."
         ])
@@ -720,7 +713,7 @@ s.page({},
         "Where they already are",
         s.text(
           "body",
-          "A notice starts with one that says how serious it is. The buttons that close a sheet, a dialog and a notice have a cross before their word. A link that leaves the site ends in one. The navigator is folded by three bars. Buttons, tiles, tags, menu items, tabs, and the groups and places of a navigator take one when given an ",
+          "A notice starts with one that says how serious it is. The buttons that close a sheet, a dialog and a notice have a cross before their word. A link that leaves the site ends in one. The link home in a navigator is a house. Buttons, tiles, tags, menu items, tabs, and the groups and places of a navigator take one when given an ",
           s.code("icon"),
           "."
         )
@@ -808,10 +801,10 @@ s.page({},
         points(s, [
           "The page says where you are, in its largest type. The navigator says it again, among everywhere else there is.",
           "What is current is a block of colour, the full width of its row. It is never a line under a word or beside one.",
-          "A group has one colour, everywhere: its name in the rail when it is shown, its place in the navigator, the head of its pages.",
-          "Anything the window moves over to — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
+          "A group has one colour, everywhere: its name in the navigator when it is shown, its place in the navigator, the head of its pages.",
+          "Anything that comes in front of the page — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
           "A link says where it goes before you follow it. One that leaves the site has a pictogram that says so.",
-          "A change of page moves the whole page, in the direction of the new one.",
+          "A change of page turns the whole page: in when you go on, out when you go back.",
           "Nothing is shown or changed on hover."
         ])
       )
@@ -846,17 +839,15 @@ s.page({},
       ),
       example(
         s,
-        "A change of view travels",
-        `// in update: the canvas says which way the new view lies
-Navigated: ($, { route }) =>
-  $.evolve({ route }).viewTransition(Canvas.travel($.model.route, route))`,
+        "A change of view turns",
+        `// in update: the history says whether the view turns in or out
+Navigated: ($, { route, at }) =>
+  $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))`,
         s.text(
           "body",
-          "Press a page at the foot of this one. What is in the window leaves as it is, wherever it was scrolled to, and the next page arrives edge to edge with it: from below for a later page of this group, from above for an earlier one, and from the side as well for a page of another group. The navigator stays where it is, and so does a toast. ",
-          s.code("Standard.canvas"),
-          " draws the canvas this site moves over: its groups along the line, and the pages of each from the top down. So a page of another group arrives at 45 degrees, unless the two are as far down their groups as each other. The addresses stay the ones people expect. Where an app writes its addresses as its canvas is drawn, section and then page, ",
-          s.code("Standard.travel"),
-          " reads the canvas off the route table, and nothing has to be drawn."
+          "Press a page at the foot of this one. It turns in on the navigator, over this one as it is, wherever it was scrolled to. Go back, and it turns out again. The navigator stays where it is, and so does a toast. ",
+          s.code("Standard.turn"),
+          " says which, from the entry of the history the page was at and the one it is going to."
         )
       ),
       example(
@@ -872,7 +863,7 @@ Navigated: ($, { route }) =>
           },
           s.text(
             "body",
-            "The window has moved over to this, and the page is still there beside it. Closing moves the window back. A menu slides down out of its button, a toast slides up from below the foot of the window, a disclosure down from its heading."
+            "This is in front of the page, and the page has turned away from it on the navigator. Closing turns the page back. A menu slides down out of its button, a toast turns in on the edge of the window, a disclosure down from its heading."
           )
         )
       ),
@@ -896,7 +887,7 @@ Navigated: ($, { route }) =>
         options(s, [
           ["--s-quick", "60ms", "A part of a control moving: a block along its track, a box filling."],
           ["--s-move", "140ms", "A thing changing place on the page: a toast, a menu, a disclosure."],
-          ["--s-travel", "260ms", "The window itself moving: a change of view, a sheet."],
+          ["--s-travel", "260ms", "A leaf of the door turning: a change of view, a sheet, a page turning away."],
           ["--s-ease", "cubic-bezier(0.2, 0, 0, 1)", "Starts fast and settles slowly: a thing arriving."],
           [
             "--s-glide",
@@ -909,10 +900,11 @@ Navigated: ($, { route }) =>
         s,
         "Rules",
         points(s, [
-          "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once.",
+          "Hold Shift down, and every movement takes ten times as long, so that it can be looked at. A link of the app pressed with Shift down is followed in this window.",
+          "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once. The shade on a page that turns away is the one thing that comes by degrees, and it comes with the turn.",
           "A motion has a from and a to. Without both, it is ornament, and is left out.",
-          "What leaves and what arrives move together, the same way and the same distance, because it is the window that moved.",
-          "The distance is real: a change of view moves the whole page by a full window, and a sheet moves the page by the sheet's width.",
+          "In a change of view only one of the two views moves, and the other is still: the one that turns is over the other.",
+          "The turn is the same every time: a view comes in or goes out by a quarter of a turn, and a page turns away by the same 15 degrees from whatever comes in front of it.",
           "With the system's “reduce motion” setting on, every duration is zero and every change is instant."
         ])
       )

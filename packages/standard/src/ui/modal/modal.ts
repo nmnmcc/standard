@@ -1,6 +1,9 @@
 /**
  * What a `sheet` and a `dialog` share: a modal `dialog` element with a
- * title and the button that closes it.
+ * title and the button that closes it. The element itself is a frame that
+ * is not seen: the part of the window that is not the navigator's. So what
+ * is in it is never over the navigator, though a modal `dialog` is over
+ * everything else there is.
  *
  * @since 0.4.0
  */
@@ -28,7 +31,7 @@ export const modal = <Msg, R>(
   const id = h.id(`s-ui-${name}-title`)
   return (
     h.dialog
-      .class(styles.modal, ...look)
+      .class(styles["modal-frame"])
       .attr("role", options.alert === true ? "alertdialog" : undefined)
       .attr("aria-labelledby", id)
       // A question that must be answered isn't dismissed by a press outside it.
@@ -36,20 +39,23 @@ export const modal = <Msg, R>(
       .modal(options.open)
       .on("cancel", options.close.onPress)
       .children(
-        h.div
-          .class(styles["modal-head"])
-          .children(
-            h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
-            content(
-              button(h).button(
-                { kind: "secondary", icon: "close", onClick: options.close.onPress },
-                options.close.label
+        // The `dialog` element is only a frame: the part of the window that is not the navigator's. What is seen is this, inside it.
+        h.div.class(styles.modal, ...look).children(
+          h.div
+            .class(styles["modal-head"])
+            .children(
+              h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
+              content(
+                button(h).button(
+                  { kind: "secondary", icon: "close", onClick: options.close.onPress },
+                  options.close.label
+                )
               )
-            )
-          ),
-        // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
-        h.div.class(styles["modal-body"]).children(inner(children)),
-        foot
+            ),
+          // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
+          h.div.class(styles["modal-body"]).children(inner(children)),
+          foot
+        )
       )
   )
 }

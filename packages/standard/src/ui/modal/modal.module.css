@@ -2,41 +2,92 @@
 
 @layer standard.ui {
   /*
-   * Neither is a layer over the page. A sheet is the place next to this one
-   * on the canvas: the window moves over to it, so the page slides out by
-   * exactly as much as the sheet slides in, and back again when the sheet
-   * closes. A dialog comes down into the window from above. Behind a sheet
-   * nothing is dimmed: the page has moved aside. Behind a dialog the page
-   * steps back, under a veil of its own ground. And nothing fades: where
-   * things are says what is going on. Each is told apart from the page by
-   * its ground: a sheet is a step from the page's, a dialog is the accent.
+   * Both are in front of the page. With no navigator, a sheet comes in
+   * from the side of the window, and a dialog comes down into it from
+   * above. Behind either, a
+   * page with a navigator turns away on it, as a door turns on its post,
+   * and what is further back takes more of the page's ground: the
+   * navigator's stylesheet does that. A page with no navigator has
+   * nothing to turn on: there it slides aside for a sheet, by as much as
+   * the sheet slides in, and steps back behind a dialog under a veil of
+   * its own ground. Each is told apart from the page by its ground: a
+   * sheet is a step from the page's, a dialog is the accent.
    */
 
-  .modal {
+  /*
+   * The `dialog` element is a frame, and nothing of it is seen. It is the
+   * part of the window that is not the navigator's, and what is in it is
+   * placed in that: at rest, a sheet or a dialog is beside the navigator's
+   * bar and never over it. While it turns in or out it is over everything,
+   * the navigator too, as a modal `dialog` is: nothing is cut off it. With
+   * no navigator the frame is the whole window.
+   */
+  .modal-frame {
     position: fixed;
+    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) var(--s-ui-clear-start, 0px);
+    inline-size: auto;
+    block-size: auto;
     max-inline-size: none;
     max-block-size: none;
+    background: transparent;
+    overflow: visible;
+    /* A press in the frame, outside what is in it, is a press outside: it goes past the frame. */
+    pointer-events: none;
+    /* It stays for as long as what is in it takes to leave. */
+    transition:
+      display var(--s-travel) allow-discrete,
+      overlay var(--s-travel) allow-discrete;
+
+    &[open] {
+      display: block;
+    }
+
+    /* It shows nothing. */
+    &::backdrop {
+      background: transparent;
+    }
+  }
+
+  .modal {
+    position: absolute;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: calc(3 * var(--s-unit));
     padding: calc(3 * var(--s-unit));
     background: var(--s-bg);
     color: var(--s-fg);
     overflow-y: auto;
     overscroll-behavior: contain;
-    transition:
-      translate var(--s-travel) var(--s-glide),
-      display var(--s-travel) allow-discrete,
-      overlay var(--s-travel) allow-discrete;
+    pointer-events: auto;
+    transition: translate var(--s-travel) var(--s-glide);
 
-    &[open] {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      row-gap: calc(3 * var(--s-unit));
+    [open] > & {
       translate: 0 0;
     }
+  }
 
-    /* It takes presses meant for the page, and shows nothing. */
-    &::backdrop {
-      background: transparent;
+  /*
+   * With a navigator, neither slides in. Each is the next leaf of the
+   * door: it turns in on the navigator, from a quarter of a turn away,
+   * where it stands out of the window and none of it is seen, and turns
+   * out again the same way. The navigator says where its post is and
+   * how a leaf stands before it comes in; a sheet and a dialog each say
+   * where that post is from their own corner.
+   */
+  :global(.s-ui-shell) .modal {
+    transform-origin: var(--s-ui-post-x) var(--s-ui-post-y);
+    transform: var(--s-ui-flip);
+    transition: transform var(--s-travel) var(--s-glide);
+
+    [open] > & {
+      transform: none;
+    }
+
+    @starting-style {
+      [open] > & {
+        transform: var(--s-ui-flip);
+      }
     }
   }
 
@@ -60,7 +111,7 @@
 }
 
 @media print {
-  .modal {
+  .modal-frame {
     display: none;
   }
 }

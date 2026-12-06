@@ -27,7 +27,7 @@ const place = Subscription.make(
   )
 )
 
-/** Everywhere there is to go: the groups of the navigator and their places, top to bottom. The canvas runs the same way. */
+/** Everywhere there is to go: the groups of the navigator and their places, top to bottom. */
 const groups = (model: Model) =>
   [
     {
@@ -106,26 +106,6 @@ const hrefOf = (route: BankRoute): Option.Option<string> =>
     Help: () => Option.some(BankRoute.Help.href()),
     NotFound: () => Option.none()
   })
-
-/**
- * The canvas, drawn the way the navigator is: its groups along the line,
- * and the places of each from the top down. The addresses are the ones
- * people expect, and say none of this, so it is said here. The accounts
- * and the cards are in the order the route table has their ids in.
- */
-const Canvas = Standard.canvas(BankRoute, [
-  ["Overview", "Insights"],
-  ["Account", "Goals"],
-  ["Transfer", "Payees", "Scheduled"],
-  ["Card"],
-  ["Profile", "Security", "Display", "Help"]
-])
-
-/** The way the window will move when back is pressed: to the page before this one in the tab's history, if it has been seen. */
-const wayBack = (model: Model): ReadonlyArray<Standard.Travel> => {
-  const before = model.seen[model.behind - 1]
-  return before === undefined ? [] : Canvas.travel(model.route, before)
-}
 
 const blankDraft = { from: "everyday", to: "", amount: "", reference: "", date: Data.today, repeat: false }
 
@@ -231,14 +211,10 @@ const BankLogic = Component.define({
         flow: "all",
         tab: "transactions"
       })
-      return $.model.pane !== null && $.model.pane !== "docked"
-        ? // The window was over at the navigator, or the navigator hung over the page. Its leaving is the transition: the page has changed by then.
-          arrived.evolve({ pane: null })
-        : // The navigator stays as it is, and the window moves down the canvas to a later page, and up it to an earlier one.
-          // A menu along the top closes, which moves nothing.
-          arrived
-            .evolve({ pane: (pane) => (pane === "menu" ? null : pane) })
-            .viewTransition(Canvas.travel($.model.route, route))
+      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+      return arrived
+        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
+        .viewTransition(Standard.turn($.model.behind, at))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
@@ -251,11 +227,11 @@ const BankLogic = Component.define({
     TypedSignIn: ($, { field, value }) => $.evolve({ [field]: value, signInError: null }),
     SubmittedSignIn: ($) =>
       $.model.customer.trim() !== "" && /^\d{6}$/.test($.model.pin)
-        ? $.evolve({ signedIn: true, pin: "", signInError: null }).viewTransition(["forward"])
+        ? $.evolve({ signedIn: true, pin: "", signInError: null }).viewTransition(["in"])
         : $.evolve({ signInError: "Enter your customer number and your six-digit PIN." }),
     SignedOut: ($) =>
       $.evolve({ signedIn: false, pane: null, group: null, toasts: [] })
-        .viewTransition(["back"])
+        .viewTransition(["out"])
         .run(Navigation.Overview.push().pipe(Command.asNoop)),
 
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
@@ -561,13 +537,14 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       {
         label: "Quartier Bank",
         brand: { name: "Quartier", icon: "account-balance", colour: "red" },
-        // Back goes to the page before this one, and its arrow points the way the window will move to it, if that was a page of the app.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0, travel: wayBack(model) },
+        // Back goes to the page before this one.
+        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? at,
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,
         open: model.pane !== null,
-        toggle: { label: "Menu", onToggle: (open, as) => Message.ToggledPane({ open, as }) },
+        onClose: (as) => Message.ToggledPane({ open: false, as }),
+        home: { label: "Home", href: BankRoute.Overview.href() },
         groups: all.map((group) => ({
           ...group,
           links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
@@ -609,6 +586,7 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
           s.notice({
+            key: toast.id,
             title: toast.text,
             icon: "check-circle",
             dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }

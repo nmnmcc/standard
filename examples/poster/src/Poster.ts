@@ -35,8 +35,8 @@ const principles = [
   ["Grid", "Twelve columns. Content sits on them, and never between."],
   ["Type", "One grotesque family, two weights, a fixed scale."],
   ["Alignment", "Flush left, ragged right. Nothing is centred."],
-  ["Colour", "Flat, and there to mean something. Never a gradient."],
-  ["Ornament", "None. No rounded corners, no shadows, no gradients."]
+  ["Colour", "Flat, and there to mean something."],
+  ["Ornament", "None. No rounded corners, no shadows."]
 ] as const
 
 // The view is not: `s` is all it gets.
