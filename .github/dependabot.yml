@@ -1,0 +1,28 @@
+# Dependency updates. Minor and patch updates come together in one pull
+# request for each ecosystem. Major updates come one at a time. Security
+# updates are separate and come at any time.
+
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/devenv"]
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI:"
+
+  # The pnpm workspace: the library, the documentation site and the examples.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "Deps:"

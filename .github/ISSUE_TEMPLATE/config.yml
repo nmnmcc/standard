@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://nmnmcc.github.io/standard/
+    about: The language, its principles, and every component, written with Standard.

@@ -1,0 +1,36 @@
+# Every step runs inside Nix, through the same devenv.nix contributors use.
+# Nothing here needs tools that are already installed on the runner. Entering
+# the devenv shell installs the dependencies from the lockfile.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops its older run. Runs on main always go to
+# the end.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Types (with the cases that must fail to compile), tests, and a build of
+  # the library, the documentation site and the examples.
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/devenv
+      - name: Check
+        run: devenv shell -- pnpm check
+      - name: Test
+        run: devenv shell -- pnpm test
+      - name: Build
+        run: devenv shell -- pnpm build

@@ -1,0 +1,39 @@
+name: Bug
+description: Something does not do what the documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Chinese.
+  - type: textarea
+    id: what
+    attributes:
+      label: What took place
+      description: What you did, what you were hoping for, and what took place in its place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it take place again
+      description: The smallest view or program that shows it. A link to a repository is also good.
+      render: ts
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The versions of `@nmnmcc/standard` and `effect`, or the commit you made it from.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 150, macOS 27
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: Compiler errors or console output, if there are any.
+      render: text

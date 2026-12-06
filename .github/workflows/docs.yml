@@ -1,0 +1,58 @@
+# Makes the documentation site. For a pull request it only makes the site, as
+# a test. For a push to main it also puts the site on GitHub Pages.
+#
+# The site is made with a relative base and keeps its routes in the URL
+# fragment, so it needs no base path from Pages.
+
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.base.json
+      - devenv.*
+      - .github/actions/devenv/**
+      - .github/workflows/docs.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/devenv
+      - name: Build
+        run: devenv shell -- pnpm --filter @nmnmcc/standard-docs... build
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: packages/standard-docs/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

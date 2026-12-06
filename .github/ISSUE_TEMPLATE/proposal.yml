@@ -1,0 +1,29 @@
+name: Suggestion
+description: Put forward a new component, or a change to the language or one of its principles.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Chinese. Suggestions are judged by the principles
+        on the Principles page of the documentation. A question about one of
+        those principles is also welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you are trying to make, and why it is hard now.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion
+      description: What to change. Say if it belongs to the language (`Standard`) or to the components (`Ui`).
+    validations:
+      required: true
+  - type: textarea
+    id: other-ways
+    attributes:
+      label: Other ways
+      description: Other ways to do it, and how other design systems do it.
