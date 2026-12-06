@@ -447,7 +447,7 @@ The navigator (`navigator`) is the old sidebar made general: every place in the 
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `"side"` (the default) | A bar against the starting edge of the page. When closed it is only as wide as an icon; when open, the icon and the name are on the same line | A pane beside it, with the page names listed vertically                                          |
 | `"top"`                | A row along the top, with icons and names                                                                                                     | A list that drops straight down from under the pressed group and hangs over the page like a menu |
-| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb                                                           | A pane that rises from behind the tabs, with the page names listed vertically                    |
+| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb                                                           | A pane that turns up over the tabs, with the page names listed vertically                        |
 
 In a narrow window (a mobile device) it is always the bottom bar, whatever `place` says.
 

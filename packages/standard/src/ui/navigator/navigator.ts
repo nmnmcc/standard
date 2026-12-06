@@ -129,7 +129,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * opened, and the pane is beside it. Along the `"top"`, the bar is a row
    * and the pane hangs under the group that is shown, its places in a list
    * read downwards. Along the `"bottom"`, where a thumb is, the bar is a
-   * row of tabs and the pane rises from behind it. A narrow window always
+   * row of tabs and the pane turns up over it. A narrow window always
    * has it along the bottom, whatever is asked for.
    *
    * At the start of the bar is the button that opens and closes it:

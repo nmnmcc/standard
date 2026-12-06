@@ -29,7 +29,7 @@
    * edge where the page starts and the pane is beside it. Along the top,
    * the bar is a row and the pane hangs under the group that is shown.
    * Along the bottom, which is where a thumb is, the bar is a row of tabs
-   * and the pane rises from behind it. A narrow window always has it along
+   * and the pane turns up over it. A narrow window always has it along
    * the bottom.
    *
    * The button that goes back, and the app's mark, are at the start of the
@@ -64,7 +64,7 @@
     --s-ui-inset: calc((var(--s-ui-row) - 1.5rem) / 2);
     /* How high a row of the pane is. It is a list read downwards, so a row is lower than a button; a finger still gets the whole target. */
     --s-ui-place: calc(var(--s-target) - var(--s-unit));
-    /* How high the tabs along the bottom are, and the pane that rises from behind them. */
+    /* How high the tabs along the bottom are, and the pane that turns up over them. */
     --s-ui-tabs: 3.5rem;
     --s-ui-drawer: min(24rem, round(60dvb, 1px));
     /* How high the bar along the top is. There is none unless there is something to put in it. */
@@ -224,7 +224,7 @@
     display: none;
   }
 
-  /* The bar along the bottom: a tab for each group. It is over the pane, so the pane rises from behind it. */
+  /* The bar along the bottom: a tab for each group. */
   .nav-tabs {
     position: relative;
     z-index: 1;
@@ -379,11 +379,12 @@
     }
   }
 
-  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up from behind the tabs, on their top edge. */
+  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up on the middle of the tabs. As a sheet or a menu it is over the bar, so all of its turn is seen: it comes round in front of the bar. */
   .nav-pane {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 100%;
+    z-index: 2;
     display: grid;
     block-size: var(--s-ui-drawer);
     background: var(--s-bg);
@@ -590,7 +591,7 @@
         display: none;
       }
 
-      /* The rail. It is over the pane, so a sliding pane comes out from under it. Closed, it is as wide as its pictograms. */
+      /* The rail. Closed, it is as wide as its pictograms. */
       & .nav-bar {
         position: relative;
         z-index: 1;
@@ -706,7 +707,7 @@
         display: none;
       }
 
-      /* The row of groups. It is over the pane, so a sliding pane comes out from under it. */
+      /* The row of groups. */
       & .nav-bar {
         position: relative;
         z-index: 1;
@@ -742,7 +743,7 @@
 
       /*
        * The places of the group shown hang under it, in a list read
-       * downwards. It turns down from behind the bar, on the middle of
+       * downwards. It turns down in front of the bar, on the middle of
        * the bar, and back up: nothing fades. It takes no room,
        * like a menu, so it closes when a place is chosen.
        */
