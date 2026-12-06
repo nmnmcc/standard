@@ -475,6 +475,7 @@ s.page({ accent },
 - **Readouts flip**: when the value of `flap` changes, it rolls through all the characters in between.
 - `menu` / `popover` are “pulled” out of the button (what moves is the edge); `dialog` turns in on the navigator, or with no navigator is lowered from above the window; `toasts` rise from below the window.
 - Duration tokens: `--s-quick` (parts of a control), `--s-move` (things on the page), `--s-travel` (a leaf of the door turning); with the system's “reduce motion” setting, all of them are 0.
+- **Shift slows everything**: while Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. One that is on its way is slowed from where it is. `s.page` does this.
 
 ### One interaction model
 

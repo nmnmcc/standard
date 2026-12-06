@@ -900,6 +900,7 @@ Navigated: ($, { route, at }) =>
         s,
         "Rules",
         points(s, [
+          "Hold Shift down, and every movement takes ten times as long, so that it can be looked at.",
           "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once. The shade on a page that turns away is the one thing that comes by degrees, and it comes with the turn.",
           "A motion has a from and a to. Without both, it is ornament, and is left out.",
           "In a change of view only one of the two views moves, and the other is still: the one that turns is over the other.",
