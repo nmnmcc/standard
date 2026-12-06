@@ -485,7 +485,7 @@ describe("Ui", () => {
         // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
         assert.include(css, "view-transition-name: s-ui-navigator-back;")
         assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
-        // The pane does not slide in and the page does not slide out: the pane turns in on the edge it has against the bar, a quarter of a turn, in the time the page takes to turn away.
+        // The pane does not slide in and the page does not slide out: the pane turns in on the middle of the bar, a quarter of a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
         assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
           "rotateX(-90deg)",
@@ -591,8 +591,8 @@ describe("Ui", () => {
     assert.include(css, "&::backdrop { background: transparent; }")
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }")
     assert.include(css, ":global(.s-ui-shell) &::backdrop { background: transparent; }")
-    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge it has against the navigator:
-    // the top of the tabs, the edge where the page starts, or the bottom of the bar. It does not slide.
+    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the line along the middle of the navigator's bar:
+    // the middle of the tabs, of the rail, or of the bar along the top. It does not slide.
     assert.include(css, ".shell:is(.state-open, :has(:modal, :popover-open)) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)

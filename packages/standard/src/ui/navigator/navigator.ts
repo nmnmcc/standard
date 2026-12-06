@@ -88,7 +88,7 @@ const PointTheWay = Mount.make("PointTheWay", { args: { turn: Schema.Number } },
 /**
  * Says how far down the page the top of the window is, whenever that
  * changes. The stylesheet needs it to turn the page away from what comes in
- * front of it: the page turns on an edge of the window, and is seen from in
+ * front of it: the page turns on a line across the window, and is seen from in
  * front of the middle of the window, wherever it is scrolled to.
  *
  * It is worked out from where the shell is. The shell does not turn; the
@@ -158,8 +158,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. Whenever something is in front of the page (the pane as
    * a sheet or a menu, a `sheet`, a `dialog`, a `popover` or a `menu`),
-   * the page turns away by 15 degrees on the edge it has against the
-   * navigator. Its far edge goes back from the window, so it is seen
+   * the page turns away by 15 degrees on the line along the middle of
+   * the navigator's bar, and what comes in turns in on the same line. Its far edge goes back from the window, so it is seen
    * smaller there, and the further back a part of it is, the more of the
    * page's ground it takes: paler in the light scheme, darker in the dark
    * scheme. It turns back when nothing is in front of it.
