@@ -435,18 +435,9 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    /* A change of group moves the lists the way the groups are placed: an earlier group is above, a later one below. */
-    transition:
-      translate var(--s-move) var(--s-ease),
-      visibility var(--s-move);
-
-    &.is-before {
-      translate: 0 -100%;
-      visibility: hidden;
-    }
-    &.is-after {
-      translate: 0 100%;
-      visibility: hidden;
+    /* Only the list of the group shown is there. A change of group is a change of state: the other list is there at once, and nothing moves. */
+    &:is(.is-before, .is-after) {
+      display: none;
     }
   }
 
@@ -777,10 +768,6 @@
         block-size: auto;
         max-block-size: inherit;
         padding-block: 0 var(--s-unit);
-      }
-
-      & .nav-list:is(.is-before, .is-after) {
-        display: none;
       }
     }
   }
