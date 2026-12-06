@@ -131,10 +131,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * page's ground it takes: paler in the light scheme, darker in the dark
    * scheme. It turns back when nothing is in front of it.
    *
-   * Going to a place and closing the navigator are two movements; don't
-   * make both at once. Docked, leave it open and let the new view turn in. As
-   * a sheet or a menu, close it and change the page with no transition:
-   * the page turning back to the window is the movement.
+   * Going to a place is always the same movement: the new view turns in,
+   * or the old one turns out. Docked, leave the navigator open. As a sheet
+   * or a menu, close it in the same update: its pane turns out as the view
+   * changes.
    *
    * The Model keeps which group is `shown`, and whether it is `open`. Its
    * children are the page. Give `toasts` as the last of them.

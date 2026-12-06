@@ -199,11 +199,10 @@ const EstateLogic = Component.define({
         filtering: false,
         booking: false
       })
-      return $.model.pane !== null && $.model.pane !== "docked"
-        ? // The navigator was in front of the page, and the page was turned away from it. The page turning back is the transition.
-          arrived.evolve({ pane: null })
-        : // The navigator stays. A later place turns in over this one, and for an earlier one this page turns out.
-          arrived.viewTransition(Canvas.travel($.model.route, route))
+      // The new page turns in over this one, or for an earlier page this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+      return arrived
+        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
+        .viewTransition(Canvas.travel($.model.route, route))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

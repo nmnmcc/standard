@@ -725,7 +725,7 @@ export const components: ReadonlyArray<Page> = [
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
       "At the side, docked, it opens by moving its edges; as a sheet, it turns in round the rail, in front of it and of the page. Along the bottom the pane turns up round the tabs. Along the top the pane turns down round the bar, under the group pressed.",
       "It is the post of a revolving door. Whenever something is in front of the page (its own pane as a sheet or a menu, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
-      "Going to a place and closing the navigator are never one movement. Docked, it stays where it is and the new page turns in. As a sheet, or as a menu along the top, the page turning back to the window is the movement, and the page has changed by then.",
+      "Going to a place is always the same movement: the new page turns in, or the old one turns out. Docked, the navigator stays where it is. As a sheet, or as a menu along the top, it closes in the same movement: its pane turns out as the page changes.",
       "A change of group slides the lists the way the groups lie.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
       "A list longer than its pane scrolls by itself, and keeps the place you are at in view."

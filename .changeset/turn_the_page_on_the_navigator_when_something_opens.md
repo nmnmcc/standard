@@ -16,7 +16,7 @@ The page does not slide any more for a `sheet` or for a navigator that is a shee
 
 The stylesheet now has gradients in one place only: the shade on a page that has turned away. No colour is a gradient.
 
-A navigator along the top now turns the page when its menu is open. Close it on a change of page with no view transition, as for a sheet: the page turning back is the movement.
+A navigator along the top now turns the page when its menu is open. On a change of page, close a navigator that is a sheet or a menu in the same update that asks for the view transition: its pane turns out as the page changes.
 
 ## A change of view
 
