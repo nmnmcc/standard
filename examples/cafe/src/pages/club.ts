@@ -68,9 +68,18 @@ export const cafes = (s: S, model: Model): Page => ({
       ...Data.shops.map((shop) => {
         const yours = model.checkout.shop === shop.id
         return s.col(
-          { span: 4, gap: 3, fill: true },
+          { span: 4, fill: true },
           s.card(
-            { gap: 3 },
+            {
+              gap: 3,
+              actions: [{
+                primary: !yours,
+                label: yours ? "Your orders go here" : "Order from here",
+                icon: "storefront",
+                disabled: yours || !shop.open,
+                onPress: Message.ChoseShop({ shop: shop.id })
+              }]
+            },
             s.image({ src: front(shop.colour), alt: `The front of ${shop.name}`, ratio: "3/2" }),
             s.text("heading", shop.name),
             s.text(
@@ -88,8 +97,7 @@ export const cafes = (s: S, model: Model): Page => ({
             ),
             s.text("body", ...shop.stops.flatMap((stop) => [s.bullet({ colour: stop.colour }, stop.line), " ", stop.name, "  "])),
             s.text("caption", shop.has.join(" · "))
-          ),
-          s.row({}, s.button({ kind: yours ? "secondary" : "primary", icon: "storefront", disabled: yours || !shop.open, onClick: Message.ChoseShop({ shop: shop.id }) }, yours ? "Your orders go here" : "Order from here"))
+          )
         )
       })
     )

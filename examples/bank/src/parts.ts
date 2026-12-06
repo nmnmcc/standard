@@ -2,6 +2,9 @@ import { Array, Option, pipe } from "effect"
 import * as Data from "./data.ts"
 import { type Block, Message, type Model, type S, shown } from "./model.ts"
 
+/** What a sheet can have at its foot: two actions at most. */
+type Actions = NonNullable<Parameters<S["sheet"]>[0]["actions"]>
+
 /** Transactions as a board: one row each, and a press on a row opens it. */
 export const ledger = (s: S, model: Model, label: string, rows: ReadonlyArray<Data.Transaction>): Block =>
   s.board({
@@ -39,7 +42,16 @@ export const receipt = (s: S, model: Model): Block => {
     {
       open: Option.isSome(open),
       title: Option.match(open, { onNone: () => "", onSome: (entry) => entry.party }),
-      close: { label: "Close", onPress: Message.ClosedTransaction() }
+      close: { label: "Close", onPress: Message.ClosedTransaction() },
+      actions: Option.match(open, {
+        onNone: (): Actions => [],
+        onSome: (entry): Actions => {
+          const copy = { label: "Copy reference", icon: "content-copy", onPress: Message.CopiedText({ what: "reference", text: entry.reference }) } as const
+          const again = { primary: true, label: "Pay again", icon: "refresh", onPress: Message.RepeatedTransaction({ id: entry.id }) } as const
+          const repeats = entry.amount < 0 && entry.category !== "Groceries" && entry.category !== "Eating out" && entry.category !== "Shopping" && entry.category !== "Transport"
+          return entry.reference === "" ? (repeats ? [again] : []) : repeats ? [copy, again] : [copy]
+        }
+      })
     },
     pipe(
       open,
@@ -54,13 +66,6 @@ export const receipt = (s: S, model: Model): Block => {
             { name: "Category", value: s.tag({ colour: Data.categoryColour[entry.category], icon: Data.categoryIcon[entry.category] }, entry.category) },
             entry.reference !== "" && { name: "Reference", value: entry.reference },
             { name: "Status", value: entry.pending ? "Pending: booked by tomorrow morning" : "Booked" }
-          ),
-          s.row(
-            { gap: 2 },
-            entry.amount < 0 && entry.category !== "Groceries" && entry.category !== "Eating out" && entry.category !== "Shopping" && entry.category !== "Transport" &&
-              s.button({ icon: "refresh", onClick: Message.RepeatedTransaction({ id: entry.id }) }, "Pay again"),
-            entry.reference !== "" &&
-              s.button({ kind: "secondary", icon: "content-copy", onClick: Message.CopiedText({ what: "reference", text: entry.reference }) }, "Copy reference")
           )
         )
       ),

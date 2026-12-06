@@ -186,6 +186,25 @@
     animation: enter 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
+  /*
+   * The arrow of a navigator's button that goes back says where on the
+   * canvas the page before this one is, so it belongs to the page and not
+   * to the window: it leaves with the page that is left, and the next
+   * page's arrow comes in with that page, the same way and edge to edge.
+   * Its button is the window it is seen through, and is one whole step.
+   */
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-group(s-ui-navigator-back) { overflow: clip; }
+
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-old(s-ui-navigator-back) {
+    display: block;
+    mix-blend-mode: normal;
+    animation: leave 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  :root:active-view-transition-type(forward, back, down, up)::view-transition-new(s-ui-navigator-back) {
+    animation: enter 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
   /* One whole window, across or down. */
   :root:active-view-transition-type(forward) { --s-travel-x: -100%; }
   :root:active-view-transition-type(back) { --s-travel-x: 100%; }

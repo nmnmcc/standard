@@ -148,7 +148,13 @@ export const goals = (s: S, model: Model): Page => {
           return s.col(
             { span: 4, fill: true },
             s.card(
-              { gap: 3 },
+              {
+                gap: 3,
+                actions: left === 0 ? [] : [
+                  { label: "Add 100", icon: "add", disabled: free < 10000, onPress: Message.AddedToGoal({ id: entry.id, amount: Math.min(left, 10000) }) },
+                  { primary: true, label: "Add 500", icon: "add", disabled: free < 50000, onPress: Message.AddedToGoal({ id: entry.id, amount: Math.min(left, 50000) }) }
+                ]
+              },
               s.text("heading", entry.name),
               s.progress({ label: `${entry.name}: how much is saved`, value: entry.saved / entry.target, colour: entry.colour }),
               s.text(
@@ -157,13 +163,7 @@ export const goals = (s: S, model: Model): Page => {
                 " of ",
                 shown(model, Data.money(entry.target))
               ),
-              left === 0
-                ? s.text("body", s.tag({ colour: "green", icon: "check" }, "Reached"))
-                : s.row(
-                  { gap: 2 },
-                  s.button({ icon: "add", disabled: free < 10000, onClick: Message.AddedToGoal({ id: entry.id, amount: Math.min(left, 10000) }) }, "100"),
-                  s.button({ kind: "secondary", icon: "add", disabled: free < 50000, onClick: Message.AddedToGoal({ id: entry.id, amount: Math.min(left, 50000) }) }, "500")
-                )
+              left === 0 && s.text("body", s.tag({ colour: "green", icon: "check" }, "Reached"))
             )
           )
         })

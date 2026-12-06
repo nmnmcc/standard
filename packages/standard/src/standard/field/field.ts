@@ -79,7 +79,7 @@ export const field = <Msg>(h: Html.H<Msg>) => {
       .children(iconOf(h, action.icon))
 
   return {
-    /** A labelled text input, in a frame that says it is to be filled in, with the error the Model holds for it. */
+    /** A labelled text input, a filled block that is framed only while it is written in, with the error the Model holds for it. */
     field: (options: Omit<Frame, "onBlur"> & {
       readonly value: string
       readonly onInput: (value: string) => Msg

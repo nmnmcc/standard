@@ -8,7 +8,7 @@ import { node, type Node } from "../../Node.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
-import { type Action, actions, line } from "../control/control.ts"
+import { type Actions, actions, line } from "../control/control.ts"
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
 import styles from "./tile.module.css"
 
@@ -33,7 +33,7 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
      * tile's foot, edge to edge, as the answers of a `dialog` are. A button set under a tile, with a gap between,
      * does not say what it acts on.
      */
-    readonly actions?: ReadonlyArray<Action<Msg>>
+    readonly actions?: Actions<Msg>
   }): Node<"block", Msg> => {
     const list = options.actions ?? []
     // The ground and the colour are those of the whole block: with an action they are set on what holds the two.

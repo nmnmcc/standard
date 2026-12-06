@@ -70,13 +70,19 @@ export const menu = (s: S, model: Model): Page => {
           search !== "" && s.text("body", s.em("strong", `${shown.length} ${shown.length === 1 ? "thing" : "things"}`), ` for “${model.search.trim()}”`),
           shown.length === 0
             ? s.notice(
-              { title: search === "" ? "Nothing in this part of the menu fits that diet" : "Nothing on the menu matches" },
-              s.text("body", search === "" ? "Look in another part, or show everything." : "Try a shorter word, or look through the menu by its parts."),
-              s.row(
-                { gap: 2 },
-                search !== "" && s.button({ icon: "close", onClick: Message.TypedSearch({ value: "" }) }, "Clear the search"),
-                model.diet !== "" && s.button({ kind: "secondary", onClick: Message.ChoseDiet({ diet: "" }) }, "Show everything")
-              )
+              {
+                title: search === "" ? "Nothing in this part of the menu fits that diet" : "Nothing on the menu matches",
+                // One way out when there is one thing in the way, and both when there are two.
+                actions: search === ""
+                  ? [{ primary: true, label: "Show everything", onPress: Message.ChoseDiet({ diet: "" }) }]
+                  : model.diet === ""
+                  ? [{ primary: true, label: "Clear the search", icon: "close", onPress: Message.TypedSearch({ value: "" }) }]
+                  : [
+                    { label: "Show everything", onPress: Message.ChoseDiet({ diet: "" }) },
+                    { primary: true, label: "Clear the search", icon: "close", onPress: Message.TypedSearch({ value: "" }) }
+                  ]
+              },
+              s.text("body", search === "" ? "Look in another part, or show everything." : "Try a shorter word, or look through the menu by its parts.")
             )
             : s.grid({}, ...shown.map((product) => s.col({ span: 3, fill: true }, tile(s, product))))
         ),
@@ -84,7 +90,7 @@ export const menu = (s: S, model: Model): Page => {
         s.col(
           { span: 3, gap: 3, only: "wide", sticky: true },
           s.card(
-            { gap: 3 },
+            { gap: 3, actions: lines.length > 0 ? [{ primary: true, label: "Go to the basket", icon: "shopping-bag", onPress: Message.Went({ to: "basket" }) }] : [] },
             s.text("label", "Your basket"),
             lines.length === 0
               ? s.text("body", s.em("muted", "Nothing in it yet. Choose something from the menu."))
@@ -94,8 +100,7 @@ export const menu = (s: S, model: Model): Page => {
                   s.text("body", s.em("strong", `${line.count} × ${product.name}`), s.br, s.em("muted", [asked(product, line), Data.francs(sum)].filter((part) => part !== "").join(" · ")))
                 )
               ),
-            lines.length > 0 && s.facts({ beside: true }, { name: "Subtotal", value: Data.francs(sums.subtotal) }),
-            lines.length > 0 && s.row({}, s.button({ icon: "shopping-bag", onClick: Message.Went({ to: "basket" }) }, "Go to the basket"))
+            lines.length > 0 && s.facts({ beside: true }, { name: "Subtotal", value: Data.francs(sums.subtotal) })
           )
         )
       ),

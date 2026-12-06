@@ -35,10 +35,10 @@ export const post = (s: S, model: Model, id: string): Option.Option<Page> =>
               s.card(
                 {
                   gap: 3,
+                  // Two things to do with an article, the one most readers do last. Copying its address is rarer, and is in the card.
                   actions: [
-                    { label: liked ? "Liked" : "Like", icon: liked ? "check" : "favorite", onPress: Message.ToggledLiked({ id: open.id, on: !liked }) },
                     { label: kept ? "Saved" : "Save", icon: kept ? "check" : "bookmark", onPress: Message.ToggledSaved({ id: open.id, on: !kept }) },
-                    { label: "Copy the address", icon: "link", onPress: Message.CopiedText({ what: "address", text: `https://raster.example/${hrefOf(open)}` }) }
+                    { primary: true, label: liked ? "Liked" : "Like", icon: liked ? "check" : "favorite", onPress: Message.ToggledLiked({ id: open.id, on: !liked }) }
                   ]
                 },
                 s.text("body", s.avatar({ name: by.name }), " ", open.author === Data.you ? s.em("strong", by.name) : s.link({ href: BlogRoute.Author.href({ params: { id: by.id } }) }, by.name)),
@@ -49,7 +49,8 @@ export const post = (s: S, model: Model, id: string): Option.Option<Page> =>
                   { name: "Topic", value: s.link({ href: BlogRoute.Topic.href({ params: { id: open.topic } }) }, topic.label) },
                   { name: "Liked by", value: String(likes(model, open)) },
                   { name: "Comments", value: String(comments.length) }
-                )
+                ),
+                s.row({}, s.button({ kind: "secondary", icon: "link", onClick: Message.CopiedText({ what: "address", text: `https://raster.example/${hrefOf(open)}` }) }, "Copy the address"))
               )
             )
           ),

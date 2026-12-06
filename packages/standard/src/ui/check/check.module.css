@@ -13,25 +13,26 @@
     line-height: 1.5rem;
   }
 
-  /* A box that is empty or full. */
+  /* A box that is empty or full: a block either way, a step from the ground while empty and the colour of the text when full. */
   .box {
     flex: none;
+    position: relative;
     inline-size: calc(3 * var(--s-unit));
     block-size: calc(3 * var(--s-unit));
-    border-width: calc(var(--s-unit) / 4);
-    background-color: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    background: color-mix(in oklch, var(--s-fg) calc(16% + var(--s-ui-press)), transparent);
 
-    background-clip: content-box;
     /* Full, the box is filled from its middle. */
-    padding: calc(1.25 * var(--s-unit));
-
-    :checked + & {
-      padding: calc(var(--s-unit) / 2);
-      background-color: currentColor;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(1.5 * var(--s-unit));
+      background: currentColor;
     }
+
+    :checked + &::after { inset: 0; }
   }
 
-  .box { transition: padding var(--s-quick) var(--s-ease); }
+  .box::after { transition: inset var(--s-quick) var(--s-ease); }
 
   /* What is wrong with it is said under it, in the colour that marks an error on a field. */
   .check-field {

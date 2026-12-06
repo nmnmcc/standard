@@ -191,6 +191,10 @@ describe("Standard", () => {
     assert.notMatch(css, /var\(--s-travel-[xy], 0\)/)
     assert.match(css, /view-transition-old\(root\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
     assert.match(css, /view-transition-new\(root\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
+    // The arrow of the button that goes back leaves and comes in the same way, cut off by its button.
+    assert.include(css, "::view-transition-group(s-ui-navigator-back) { overflow: clip; }")
+    assert.match(css, /view-transition-old\(s-ui-navigator-back\) \{\s+display: block;\s+mix-blend-mode: normal;\s+animation: leave 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
+    assert.match(css, /view-transition-new\(s-ui-navigator-back\) \{\s+animation: enter 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/)
     // The only `opacity` undoes the browser's own dimming of a `::placeholder`.
     assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
     // Nothing fades from one colour into another.

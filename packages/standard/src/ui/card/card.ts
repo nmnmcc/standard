@@ -8,7 +8,7 @@ import { type Child, contents as inner, type Kind, node, type Node } from "../..
 import { gap, tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Space, Tone } from "../../standard/tokens/tokens.ts"
 import styles from "./card.module.css"
-import { type Action, actions, line } from "../control/control.ts"
+import { type Actions, actions, line } from "../control/control.ts"
 
 export const card = <Msg>(h: Html.H<Msg>) => ({
   /** A surface that sets some content apart: a tint of the page, or with a colour, filled with it. Unlike a tile, it is not pressed; what is pressed is its `actions`. */
@@ -22,7 +22,7 @@ export const card = <Msg>(h: Html.H<Msg>) => ({
        * its foot, edge to edge, as the answers of a `dialog` are. A button set under a card, with a gap
        * between, does not say what it acts on.
        */
-      readonly actions?: ReadonlyArray<Action<Msg>>
+      readonly actions?: Actions<Msg>
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> =>

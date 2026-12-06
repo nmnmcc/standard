@@ -5,7 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
-import { type Action, actions } from "../control/control.ts"
+import { type Actions, actions } from "../control/control.ts"
 import styles from "./item.module.css"
 
 export const item = <Msg>(h: Html.H<Msg>) => ({
@@ -17,7 +17,7 @@ export const item = <Msg>(h: Html.H<Msg>) => ({
    * block, so there is no doubt which thing they act on.
    */
   item: <R = never>(
-    options: { readonly actions?: ReadonlyArray<Action<Msg>> },
+    options: { readonly actions?: Actions<Msg> },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> => {
     const list = options.actions ?? []

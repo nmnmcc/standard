@@ -49,26 +49,25 @@
       & > label,
       & > [role="alert"] { color: var(--s-wrong); }
 
-      & > .box {
-        border-color: var(--s-wrong);
-        background: color-mix(in oklch, var(--s-wrong) 18%, transparent);
-      }
+      & > .box { background: color-mix(in oklch, var(--s-wrong) 24%, transparent); }
     }
   }
 
   /*
-   * What is shown is a filled block; what is to be filled in is an empty box
-   * with a frame around it, the way a check's box is. Nothing else on a page
-   * is drawn like this, so a place to write is known at a glance.
+   * A place to write is a filled block, a step deeper than what is only
+   * shown, and it has no frame. The frame is kept for the one that is being
+   * written in: it appears with the caret, so on a page of blocks the only
+   * outlined thing is where the typing goes.
    */
   .box {
     position: relative;
     display: flex;
     align-items: stretch;
     min-block-size: var(--s-target);
+    /* Room for the frame is kept while there is none, so nothing moves when it appears. */
     border-width: calc(var(--s-unit) / 4);
-    border-color: var(--s-fg);
-    background: transparent;
+    border-color: transparent;
+    background: color-mix(in oklch, var(--s-fg) 16%, transparent);
     color: var(--s-fg);
     cursor: text;
 
@@ -87,7 +86,7 @@
       -webkit-user-select: text;
 
       &::placeholder { color: var(--s-muted); opacity: 1; }
-      /* The frame shows the focus, so the input inside it draws none of its own. */
+      /* The box's frame shows the focus, so the input inside it draws none of its own. */
       &:focus-visible { outline: none; }
     }
 
@@ -99,23 +98,21 @@
 
     & > select { cursor: pointer; }
 
-    /* With the caret in it, the frame doubles and takes the colour that is read. */
+    /* With the caret in it, the box is framed, twice over, in the colour that is read. */
     &:has(> :is(input, textarea, select):focus) {
       border-color: var(--s-read);
       outline: calc(var(--s-unit) / 4) solid var(--s-read);
       outline-offset: 0;
     }
 
-    /* One that only shows a value is a filled block again, like everything else that is shown. */
+    /* One that only shows a value is as light as everything else that is shown. */
     &:has(> [readonly]) {
-      border-color: transparent;
-      background: color-mix(in oklch, var(--s-fg) 9%, transparent);
+      background: color-mix(in oklch, var(--s-fg) 6%, transparent);
       cursor: default;
     }
 
     &:has(> :disabled) {
-      border-color: var(--s-muted);
-      border-style: dashed;
+      background: color-mix(in oklch, var(--s-fg) 8%, transparent);
       color: var(--s-muted);
       cursor: not-allowed;
 

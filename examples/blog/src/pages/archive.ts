@@ -69,9 +69,8 @@ export const archive = (s: S, model: Model): Page => {
         ),
         hits.length === 0
           ? s.notice(
-            { title: "No article matches" },
-            s.text("body", "Try one word instead of several, or another topic or year."),
-            s.row({}, s.button({ icon: "close", onClick: Message.ClearedFilters() }, "Show everything"))
+            { title: "No article matches", actions: [{ primary: true, label: "Show everything", icon: "close", onPress: Message.ClearedFilters() }] },
+            s.text("body", "Try one word instead of several, or another topic or year.")
           )
           : rows(s, model, shown),
         pages > 1 && s.pagination({

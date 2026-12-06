@@ -54,28 +54,38 @@ export const radios = <Msg, A extends string>(
 /** One thing to do to what a surface shows or asks: an answer to a `dialog`, or what is done to the thing a `tile` shows. */
 export interface Action<Msg> {
   readonly label: string
-  readonly onPress: Msg
+  /** What a press sends. Left out, the action submits the form it is in: a card or a sheet inside a `form` ends it this way. */
+  readonly onPress?: Msg
   /** A pictogram before the label. */
   readonly icon?: Icon
   readonly disabled?: boolean
-  /** The one that goes on: a block of the colour the surface's text is in. Put it last, and have no more than one. */
+  /** The one that goes on: a block of the colour the surface's text is in. There is one at most, and it is last. */
   readonly primary?: boolean
 }
 
 /**
- * The actions of a surface, across its foot: large buttons, edge to edge and
- * touching, in the order given. They are part of the surface, so there is no
- * doubt what they act on; and each is a block of its own, a step from the
- * surface, so there is no doubt it can be pressed.
+ * The actions of one surface: two at most, the one that goes on and the one
+ * that doesn't. Alone, either may stand; together, the one that doesn't is
+ * first and the `primary` one last. A third thing to do belongs in a `menu`.
  */
-export const actions = <Msg>(h: Html.H<Msg>, place: string, list: ReadonlyArray<Action<Msg>>) =>
+export type Actions<Msg> =
+  | readonly []
+  | readonly [Action<Msg>]
+  | readonly [Action<Msg> & { readonly primary?: false }, Action<Msg> & { readonly primary: true }]
+
+/**
+ * The actions of a surface, across its foot: large buttons, edge to edge and
+ * touching. One fills the foot; two share it, half each. They are part of
+ * the surface, so there is no doubt what they act on; and each is a block of
+ * its own, a step from the surface, so there is no doubt it can be pressed.
+ */
+export const actions = <Msg>(h: Html.H<Msg>, place: string, list: Actions<Msg>) =>
   h.div.class(styles.actions, place).children(
-    list.map((action) =>
-      h.button
+    list.map((action) => {
+      const button = h.button
         .class(styles.control, styles.action, action.primary === true && styles["action-primary"])
-        .attr("type", "button")
+        .attr("type", action.onPress === undefined ? "submit" : "button")
         .disabled(action.disabled === true)
-        .on("click", action.onPress)
-        .children(leading(h, action.icon), action.label)
-    )
+      return (action.onPress === undefined ? button : button.on("click", action.onPress)).children(leading(h, action.icon), action.label)
+    })
   )

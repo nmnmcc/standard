@@ -43,20 +43,22 @@ export const orders = (s: S, model: Model): Page => {
           : s.list(
             { marker: "none", ruled: true },
             ...done.map((entry) =>
-              s.grid(
-                { align: "start" },
-                s.col(
-                  { span: 5, gap: 0 },
-                  s.text("body", s.link({ href: hrefOf(entry) }, `${entry.id} · ${Data.day(entry.date)}, ${entry.time}`)),
-                  s.text("caption", summary(entry))
-                ),
-                s.col(
-                  { span: 3, gap: 0 },
-                  s.text("body", entry.status === "cancelled" ? s.tag({ icon: "close" }, "Cancelled") : s.tag({ colour: "green", icon: "check" }, "Collected")),
-                  s.text("caption", shopName(entry.shop))
-                ),
-                s.col({ span: 2 }, s.text("body", s.em("strong", Data.francs(entry.total)))),
-                s.col({ span: 2 }, s.row({}, s.button({ kind: "secondary", icon: "refresh", onClick: Message.OrderedAgain({ id: entry.id }) }, "Again")))
+              s.item(
+                { actions: [{ label: "Again", icon: "refresh", onPress: Message.OrderedAgain({ id: entry.id }) }] },
+                s.grid(
+                  { align: "start" },
+                  s.col(
+                    { span: 6, gap: 0 },
+                    s.text("body", s.link({ href: hrefOf(entry) }, `${entry.id} · ${Data.day(entry.date)}, ${entry.time}`)),
+                    s.text("caption", summary(entry))
+                  ),
+                  s.col(
+                    { span: 4, gap: 0 },
+                    s.text("body", entry.status === "cancelled" ? s.tag({ icon: "close" }, "Cancelled") : s.tag({ colour: "green", icon: "check" }, "Collected")),
+                    s.text("caption", shopName(entry.shop))
+                  ),
+                  s.col({ span: 2 }, s.text("body", s.em("strong", Data.francs(entry.total))))
+                )
               )
             )
           )
@@ -111,9 +113,12 @@ export const order = (s: S, model: Model, id: string): Option.Option<Page> =>
                   }),
                   (entry.status === "received" || entry.status === "making") && s.progress({ label: entry.status === "received" ? "Waiting for the barista" : "Being made", colour: statuses[entry.status].colour }),
                   entry.status === "ready" && s.notice(
-                    { title: here ? `We are bringing it to table ${entry.table}` : `Ready: collect it at ${shopName(entry.shop)}`, icon: "check-circle" },
-                    s.text("body", here ? "Stay where you are." : "It stays warm on the counter for ten minutes."),
-                    s.row({}, s.button({ icon: "check", onClick: Message.CollectedOrder({ id: entry.id }) }, here ? "It is here" : "I have it"))
+                    {
+                      title: here ? `We are bringing it to table ${entry.table}` : `Ready: collect it at ${shopName(entry.shop)}`,
+                      icon: "check-circle",
+                      actions: [{ primary: true, label: here ? "It is here" : "I have it", icon: "check", onPress: Message.CollectedOrder({ id: entry.id }) }]
+                    },
+                    s.text("body", here ? "Stay where you are." : "It stays warm on the counter for ten minutes.")
                   )
                 ),
               s.stack(

@@ -102,11 +102,11 @@ const Station = Ui.component(
         s.select({ name: "to", label: "To", value: "", onChange: () => Message.ClosedSheet(), error: "Choose who to pay.", options: [{ value: "", label: "Choose" }] }),
         s.field({ name: "amount", label: "Amount", value: "", onInput: () => Message.ClosedSheet(), inputMode: "decimal", autoComplete: "off", autoFocus: true }),
         s.notice(
-          { title: "No service on Sunday", level: "caution", dismiss: { label: "Dismiss", onPress: Message.ClosedSheet() } },
+          { title: "No service on Sunday", level: "caution", dismiss: { label: "Dismiss", onPress: Message.ClosedSheet() }, actions: [{ label: "Other ways there", onPress: Message.ClosedSheet() }] },
           s.text("body", "Engineering works between Market and Harbour.")
         ),
         s.sheet(
-          { open: model.open, title: "Line 4", close: { label: "Close", onPress: Message.ClosedSheet() } },
+          { open: model.open, title: "Line 4", close: { label: "Close", onPress: Message.ClosedSheet() }, actions: [{ label: "Save", primary: true }] },
           s.text("body", "Every six minutes.")
         )
       )
@@ -168,6 +168,11 @@ describe("Ui", () => {
       assert.include(html, `<div class="s-ui-card"><p class="s-text s-role-body">To pay</p><div class="s-ui-actions s-ui-card-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="button">Pay</button></div></div>`)
       assert.include(html, `<li><div class="s-ui-item"><div class="s-ui-item-body"><p class="s-text s-role-body">A viewing</p></div><div class="s-ui-actions s-ui-item-actions"><button class="s-ui-control s-ui-action" type="button">Cancel</button></div></div></li>`)
       assert.include(css, ".item { grid-template-columns: minmax(0, 1fr) auto; }")
+      // How wide they are is a rule, not whatever is left: the whole foot of a column, and 16rem each at the end of anything wider.
+      assert.include(css, "grid-auto-columns: minmax(0, min(100%, max(16rem, (36rem - 100%) * 9999)));")
+      // A notice and a sheet take them too. The button that dismisses a notice is one of them, at its end; an action with nothing to send submits the form it is in.
+      assert.include(html, `<div class="s-ui-actions s-ui-notice-dismiss"><button class="s-ui-control s-ui-action" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Dismiss</button></div><div class="s-ui-actions s-ui-notice-actions"><button class="s-ui-control s-ui-action" type="button">Other ways there</button></div></div>`)
+      assert.include(html, `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></dialog>`)
       // A check says what is wrong under it, and what is wrong is red whatever the accent is.
       assert.match(html, /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error" id="\1" role="alert">We need this to answer.<\/p><\/div>/)
       assert.match(css, /\.check-error \{[^}]*color: var\(--s-wrong\);/)
@@ -194,8 +199,8 @@ describe("Ui", () => {
     Effect.gen(function*() {
       const { html } = yield* render
       // A notice says how urgent it is, and the button that closes it says so twice.
-      assert.include(html, `<p class="s-ui-notice-title"><span class="s-icon s-icon-warning" aria-hidden="true"></span> No service on Sunday</p>`)
-      assert.include(html, `<button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close" aria-hidden="true"></span> Close</button>`)
+      assert.include(html, `<p class="s-ui-notice-title"><span class="s-icon s-icon-warning s-leads" aria-hidden="true"></span> No service on Sunday</p>`)
+      assert.include(html, `<button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Close</button>`)
     }))
 
   it("defines each class in one stylesheet, its component's own", () => {
@@ -273,6 +278,9 @@ describe("Ui", () => {
       assert.include(foot.html, `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span aria-hidden="true" class="s-icon s-icon-arrow-back s-ui-nav-way s-ui-turn-90"></span></button>`)
       assert.match(css, /\.nav-way \{\s+transition: rotate var\(--s-travel\) var\(--s-glide\);/)
       assert.include(css, "&.turn--135 { rotate: -135deg; }")
+      // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
+      assert.include(css, "view-transition-name: s-ui-navigator-back;")
+      assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
       // The page moves as far as the pane comes in, in the time the pane takes: at the side and along the bottom.
       assert.include(css, "&.mode-sheet.state-open > .shell-body { translate: calc(var(--s-ui-rail) - var(--s-ui-row) + var(--s-ui-pane)) 0; }")
       // Along the top the pane moves nothing: it hangs under the group shown, and is drawn down out of the bar.
@@ -284,10 +292,10 @@ describe("Ui", () => {
 
   it("marks what is selected or current with a block of colour, never a line under or beside it", () => {
     assert.notInclude(css, "underline")
-    // The only borders left are the frames of boxes, the ring of a navigator's block and the stop marker.
-    for (const rule of css.match(/border-(?:block|inline)-(?:start|end)[^;]*;/g) ?? []) {
-      assert.match(rule, /^border-block-end-width: calc\(var\(--s-unit\) \/ 4\);$/)
-    }
+    // No side of anything has a border of its own: what is left is the ring of a navigator's block, the stop marker, and the frame a field shows while it is written in.
+    assert.deepStrictEqual(css.match(/border-(?:block|inline)-(?:start|end)[^;]*;/g) ?? [], [])
+    // And nothing at rest is drawn as an outline: what was a frame is a block, a step from the ground.
+    assert.notInclude(css, "border-width")
     assert.include(css, "&[aria-current=\"page\"] {\n      background: var(--s-on-line);")
   })
 
@@ -308,7 +316,7 @@ describe("Ui", () => {
       assert.match(html, /<details class="s-ui-disclosure" name="faq" open(="")?>/)
       assert.match(html, /<dialog class="s-ui-modal s-ui-dialog" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest">/)
       // Its answers: two large buttons along its bottom, the one that goes ahead last.
-      assert.include(html, `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete" aria-hidden="true"></span> Cancel it</button></div></dialog>`)
+      assert.include(html, `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></dialog>`)
       // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
       assert.include(css, ".dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }")
       assert.include(css, "--s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);")

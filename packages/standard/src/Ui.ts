@@ -56,7 +56,7 @@ import { toggle } from "./ui/toggle/toggle.ts"
 import { trail } from "./ui/trail/trail.ts"
 
 export { Direction } from "./ui/arrow/arrow.ts"
-export type { Action, Item } from "./ui/control/control.ts"
+export type { Action, Actions, Item } from "./ui/control/control.ts"
 export { Hold, Place } from "./ui/navigator/navigator.ts"
 export { Level } from "./ui/notice/notice.ts"
 

@@ -26,8 +26,8 @@
     min-inline-size: anchor-size(inline);
     max-inline-size: min(24rem, 100vi - 2 * var(--s-unit));
     margin-block: calc(var(--s-unit) / 2);
-    border-width: calc(var(--s-unit) / 4);
-    background: var(--s-bg);
+    /* A block of its own, with no frame: a step from the ground it hangs over, towards the text. */
+    background: color-mix(in oklch, var(--s-fg) 16%, var(--s-bg));
     color: var(--s-fg);
     overflow: auto;
     clip-path: inset(0 0 100% 0);

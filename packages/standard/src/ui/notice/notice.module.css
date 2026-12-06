@@ -4,10 +4,13 @@
   .notice {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--s-gutter);
-    row-gap: var(--s-unit);
-    align-items: start;
-    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+    /*
+     * As wide as what it says, and no wider. A line of text ends at 68ch, so
+     * a notice ends there too, with its margin on each side: a surface that
+     * ran on across the page past its last word would be a band of nothing.
+     * In a narrower column it is as wide as the column.
+     */
+    max-inline-size: calc(68ch + 6 * var(--s-unit));
     /* A surface of its own: it is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
     --s-bg: color-mix(in oklch, var(--s-ink) 10%, var(--s-paper));
     --s-fg: var(--s-ink);
@@ -36,6 +39,35 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(var(--s-unit) / 2);
+    align-content: start;
+    padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
+  }
+
+  /* An info notice is a tint of its text, so what is pressed in it steps on towards the text; a caution is a block of colour, and leaves it to step away. */
+  .notice:not(.level-caution) > :is(.notice-dismiss, .notice-actions) { --s-ui-step: var(--s-fg); }
+
+  /* The button that dismisses it: at its end, as high as the notice, and out to its edge. */
+  .notice-dismiss {
+    grid-column: 2;
+    /* As wide as its word needs, whatever the width of the notice. */
+    grid-auto-columns: auto;
+
+    & > button {
+      min-block-size: var(--s-target);
+      padding: calc(2 * var(--s-unit));
+    }
+  }
+
+  /* What can be done about it, across its foot, edge to edge: at the foot however high the notice is made. */
+  .notice:has(> .notice-actions) { grid-template-rows: 1fr auto; }
+
+  .notice-actions {
+    grid-column: 1 / -1;
+
+    & > button {
+      min-block-size: var(--s-target);
+      padding: calc(1.5 * var(--s-unit)) calc(3 * var(--s-unit));
+    }
   }
 
   .notice-title { font-weight: 700; }

@@ -10,7 +10,7 @@ const perPage = 8
 const hrefOf = (home: Data.Listing): string => EstateRoute.Home.href({ params: { id: home.id } })
 
 /** A home as it is shown in a list: its picture, its price, its name, and where and how large it is. */
-export const tile = (s: S, home: Data.Listing, ...actions: ReadonlyArray<{ readonly label: string; readonly icon: "delete"; readonly onPress: Message }>): Block =>
+export const tile = (s: S, home: Data.Listing, actions: NonNullable<Parameters<S["tile"]>[0]["actions"]> = []): Block =>
   s.tile({
     image: { src: facade(home.shape, home.colour), alt: `${home.kind} in ${home.district}, seen from the street` },
     value: Data.price(home),
@@ -138,9 +138,8 @@ export const search = (s: S, model: Model): Page => {
         ),
         homes.length === 0
           ? s.notice(
-            { title: "No home matches all of that" },
-            s.text("body", "Take a filter away, or raise the limit, and there will be more to see."),
-            s.button({ icon: "close", onClick: Message.ClearedFilters() }, "Clear filters")
+            { title: "No home matches all of that", actions: [{ primary: true, label: "Clear filters", icon: "close", onPress: Message.ClearedFilters() }] },
+            s.text("body", "Take a filter away, or raise the limit, and there will be more to see.")
           )
           : s.grid({}, ...homes.slice((page - 1) * perPage, page * perPage).map((home) => s.col({ span: 3, fill: true }, tile(s, home)))),
         count > 1 && s.pagination({
@@ -153,14 +152,20 @@ export const search = (s: S, model: Model): Page => {
         })
       ),
       s.sheet(
-        { open: model.filtering, title: "Filters", close: { label: "Close", onPress: Message.ToggledFilters({ open: false }) } },
+        {
+          open: model.filtering,
+          title: "Filters",
+          close: { label: "Close", onPress: Message.ToggledFilters({ open: false }) },
+          actions: [
+            { label: "Clear filters", icon: "close", disabled: active(model.filters) === 0, onPress: Message.ClearedFilters() },
+            { primary: true, label: `Show ${homes.length} ${homes.length === 1 ? "home" : "homes"}`, icon: "check", onPress: Message.ToggledFilters({ open: false }) }
+          ]
+        },
         sheet.city,
         sheet.kind,
         sheet.budget,
         sheet.rooms,
-        s.stack({ gap: 0 }, s.text("label", "Must have"), ...sheet.features),
-        s.row({}, sheet.clear),
-        s.button({ icon: "check", onClick: Message.ToggledFilters({ open: false }) }, `Show ${homes.length} ${homes.length === 1 ? "home" : "homes"}`)
+        s.stack({ gap: 0 }, s.text("label", "Must have"), ...sheet.features)
       )
     ]
   }
@@ -327,7 +332,7 @@ export const saved = (s: S, model: Model): Page => {
         : s.grid(
           {},
           ...homes.map((listing) =>
-            s.col({ span: 4, fill: true }, tile(s, listing, { label: "Remove", icon: "delete", onPress: Message.ToggledSaved({ id: listing.id, on: false }) }))
+            s.col({ span: 4, fill: true }, tile(s, listing, [{ label: "Remove", icon: "delete", onPress: Message.ToggledSaved({ id: listing.id, on: false }) }]))
           )
         ),
       homes.length > 1 && s.stack(

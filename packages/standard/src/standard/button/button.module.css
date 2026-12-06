@@ -4,8 +4,7 @@
   .button {
     justify-self: start;
     align-self: start;
-    padding: calc(1.5 * var(--s-unit)) calc(3 * var(--s-unit));
-    border-width: calc(var(--s-unit) / 4);
+    padding: calc(1.75 * var(--s-unit)) calc(3.25 * var(--s-unit));
     background: var(--s-fg);
     color: var(--s-bg);
     font-weight: 700;
@@ -16,20 +15,19 @@
     /* No wait for a second tap, and no zoom on a double tap. */
     touch-action: manipulation;
 
+    /* The lighter of the two is a block as well: a step from the ground towards the text, and no frame. */
     &.kind-secondary {
-      background: transparent;
+      background: color-mix(in oklch, var(--s-fg) 16%, transparent);
       color: var(--s-fg);
     }
 
     &:active:not(:disabled) {
-      border-color: var(--s-mark);
       background: var(--s-mark);
       color: var(--s-on-mark);
     }
 
     &:disabled {
-      border-color: var(--s-muted);
-      background: transparent;
+      background: color-mix(in oklch, var(--s-fg) 8%, transparent);
       color: var(--s-muted);
       cursor: not-allowed;
     }

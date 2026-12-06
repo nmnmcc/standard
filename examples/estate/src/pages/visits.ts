@@ -84,7 +84,7 @@ export const agents = (s: S, model: Model): Page => {
           s.col(
             { span: 6, fill: true },
             s.card(
-              { gap: 3 },
+              { gap: 3, actions: [{ primary: true, label: "Ask a question", icon: "mail", onPress: Message.OpenedQuestion({ agent: agent.id }) }] },
               s.text("heading", s.avatar({ name: agent.name }), " ", agent.name),
               s.facts(
                 { beside: true },
@@ -93,8 +93,7 @@ export const agents = (s: S, model: Model): Page => {
                 { name: "Phone", value: agent.phone },
                 { name: "Speaks", value: agent.languages.join(", ") },
                 { name: "Homes", value: String(Data.listings.filter((listing) => listing.agent === agent.id).length) }
-              ),
-              s.row({}, s.button({ icon: "mail", onClick: Message.OpenedQuestion({ agent: agent.id }) }, "Ask a question"))
+              )
             )
           )
         )

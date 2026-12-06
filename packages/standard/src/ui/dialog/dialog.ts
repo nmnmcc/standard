@@ -5,7 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { type Child, type Kind, node, type Node } from "../../Node.ts"
-import { type Action, actions } from "../control/control.ts"
+import { type Actions, actions } from "../control/control.ts"
 import { modal } from "../modal/modal.ts"
 import styles from "./dialog.module.css"
 
@@ -15,9 +15,9 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
    * press outside it doesn't dismiss it: only Escape and its buttons do.
    *
    * With `actions` the answers are large buttons across its bottom, edge to
-   * edge and touching, in the order given: the one that goes on, `primary`
-   * and last, a block of the colour the dialog's text is in; and before it
-   * the ones that don't. With only one, it keeps its half, at the end.
+   * edge and touching: the one that goes on, `primary` and last, a block of
+   * the colour the dialog's text is in; and before it the one that doesn't.
+   * There are two at most, and one alone fills the bottom.
    */
   dialog: <R = never>(
     options: {
@@ -25,7 +25,7 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
       readonly title: string
       readonly close: { readonly label: string; readonly onPress: Msg }
       readonly alert?: boolean
-      readonly actions?: ReadonlyArray<Action<Msg>>
+      readonly actions?: Actions<Msg>
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> => {

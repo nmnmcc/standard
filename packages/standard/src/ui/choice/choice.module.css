@@ -12,22 +12,18 @@
     position: relative;
     display: grid;
     align-content: center;
-    padding: var(--s-unit) calc(2 * var(--s-unit));
-    border-width: calc(var(--s-unit) / 4);
-    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    padding: calc(1.25 * var(--s-unit)) calc(2.25 * var(--s-unit));
+    background: color-mix(in oklch, var(--s-fg) calc(16% + var(--s-ui-press)), transparent);
     font-weight: 700;
     line-height: 1.5rem;
 
-    /* Neighbours share an edge. */
-    & + & { margin-inline-start: calc(var(--s-unit) / -4); }
-
+    /* Neighbours touch, and are one block; the one that is chosen stands out of it. */
     &:has(:checked) {
-      border-color: var(--s-fg);
       background: var(--s-fg);
       color: var(--s-bg);
     }
 
-    &:has(:disabled) { border-color: var(--s-muted); }
+    
     &:has(:checked:disabled) { background: var(--s-muted); color: var(--s-bg); }
   }
 }

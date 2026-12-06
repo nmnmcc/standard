@@ -1,12 +1,12 @@
 /* tag: a word that says what state or kind a thing is. */
 
 @layer standard.ui {
-  :where(.tag) { --s-line: transparent; --s-on-line: currentColor; }
+  /* With no colour it is still a block: a step from the ground towards the text. */
+  :where(.tag) { --s-line: color-mix(in oklch, var(--s-fg) 16%, transparent); --s-on-line: currentColor; }
 
   .tag {
     display: inline-block;
-    padding: 0 0.6em;
-    border: calc(var(--s-unit) / 4) solid currentColor;
+    padding: calc(var(--s-unit) / 4) calc(0.6em + var(--s-unit) / 4);
     background: var(--s-line);
     color: var(--s-on-line);
     font-size: 0.75rem;
@@ -17,6 +17,6 @@
     vertical-align: 0.1em;
     white-space: nowrap;
 
-    &:global(.s-ui-lined) { border-color: var(--s-line); }
+    
   }
 }

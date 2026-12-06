@@ -4,9 +4,8 @@
   .key {
     display: inline-block;
     min-inline-size: 1.75em;
-    padding: 0 0.4em;
-    border-width: var(--s-hair);
-    border-block-end-width: calc(var(--s-unit) / 4);
+    padding: 0 0.5em;
+    background: color-mix(in oklch, var(--s-fg) 16%, transparent);
     font-size: 0.8em;
     font-weight: 700;
     line-height: 1.5;

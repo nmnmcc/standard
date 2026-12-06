@@ -17,6 +17,15 @@
     forced-color-adjust: none;
   }
 
+  /*
+   * One that stands before a word is half an em from it: one unit at the
+   * size text is read in, and less in smaller type, so it is never further
+   * from its word than the two are from the edge of what they are in. The
+   * space written after it is part of that, and the rest is made up here;
+   * a space is 0.28em in a grotesque.
+   */
+  .leads { margin-inline-end: 0.22em; }
+
   .icon-menu { --s-icon: url("@material-symbols/svg-700/sharp/menu-fill.svg"); }
   .icon-close { --s-icon: url("@material-symbols/svg-700/sharp/close-fill.svg"); }
   .icon-search { --s-icon: url("@material-symbols/svg-700/sharp/search-fill.svg"); }

@@ -25,8 +25,21 @@
     &:not([class*="tone-"], :global(.s-ui-lined)) :global(.s-ruled) > li { background: var(--s-bg); }
   }
 
-  /* What can be done about it, across its foot: out to its edges, through its padding. */
-  .card-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }
+  /*
+   * What can be done about it, across its foot: out to its edges, through
+   * its padding. They are at the card's foot however little is in it: in a
+   * card made as high as its neighbours, they do not follow what is written,
+   * they stay in the corner. So what is over them is a column, and they take
+   * the room that is left above them.
+   */
+  .card:has(> .card-actions) {
+    display: flex;
+    flex-direction: column;
+
+    & > * { flex: none; }
+  }
+
+  .card-actions { margin: auto calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }
 
   /* A card with no colour is its text's colour or a tint of it, so its actions step towards the text; one filled with a colour leaves them to step away. */
   .card:not(:global(.s-ui-lined), [class*="tone-accent"]) > .card-actions { --s-ui-step: var(--s-fg); }

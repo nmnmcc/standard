@@ -18,9 +18,8 @@ const sums = (s: S, model: Model, tipped: boolean): Block => {
 
 const empty = (s: S): Block =>
   s.notice(
-    { title: "Your basket is empty" },
-    s.text("body", "Choose something from the menu and it is kept here until you order."),
-    s.row({}, s.button({ icon: "menu-book", onClick: Message.Went({ to: "menu" }) }, "Go to the menu"))
+    { title: "Your basket is empty", actions: [{ primary: true, label: "Go to the menu", icon: "menu-book", onPress: Message.Went({ to: "menu" }) }] },
+    s.text("body", "Choose something from the menu and it is kept here until you order.")
   )
 
 export const basket = (s: S, model: Model): Page => {
@@ -37,40 +36,38 @@ export const basket = (s: S, model: Model): Page => {
           s.list(
             { marker: "none", ruled: true },
             ...lines.map(({ each, line, product, sum }) =>
-              s.grid(
-                { align: "start" },
-                s.col(
-                  { span: 4, gap: 0 },
-                  s.text("body", s.em("strong", product.name)),
-                  s.text("caption", asked(product, line) === "" ? "As it comes" : asked(product, line))
-                ),
-                s.col(
-                  { span: 3 },
-                  s.stepper({
-                    label: `How many: ${product.name}`,
-                    value: line.count,
-                    min: 1,
-                    max: most,
-                    onChange: (to) => Message.CountedLine({ key: line.key, count: to }),
-                    less: "One less",
-                    more: "One more"
-                  })
-                ),
-                s.col(
-                  { span: 2, gap: 0 },
-                  s.text("body", s.em("strong", Data.francs(sum))),
-                  line.count > 1 && s.text("caption", `${Data.francs(each)} each`)
-                ),
-                s.col(
-                  { span: 3 },
-                  s.menu({
-                    name: `line-${line.key}`,
-                    label: "Change",
-                    items: [
-                      { label: "Change how it is made", icon: "edit", onPress: Message.EditedLine({ key: line.key }) },
-                      { label: "Take it out", icon: "delete", onPress: Message.RemovedLine({ key: line.key }) }
-                    ]
-                  })
+              // One row, three things in it and two to do with it: what it is, how many, what it comes to; take it out, or change it.
+              s.item(
+                {
+                  actions: [
+                    { label: "Take out", icon: "delete", onPress: Message.RemovedLine({ key: line.key }) },
+                    { primary: true, label: "Change", icon: "edit", onPress: Message.EditedLine({ key: line.key }) }
+                  ]
+                },
+                s.grid(
+                  { align: "start" },
+                  s.col(
+                    { span: 5, gap: 0 },
+                    s.text("body", s.em("strong", product.name)),
+                    s.text("caption", asked(product, line) === "" ? "As it comes" : asked(product, line))
+                  ),
+                  s.col(
+                    { span: 4 },
+                    s.stepper({
+                      label: `How many: ${product.name}`,
+                      value: line.count,
+                      min: 1,
+                      max: most,
+                      onChange: (to) => Message.CountedLine({ key: line.key, count: to }),
+                      less: "One less",
+                      more: "One more"
+                    })
+                  ),
+                  s.col(
+                    { span: 3, gap: 0 },
+                    s.text("body", s.em("strong", Data.francs(sum))),
+                    line.count > 1 && s.text("caption", `${Data.francs(each)} each`)
+                  )
                 )
               )
             )
@@ -201,12 +198,21 @@ export const checkout = (s: S, model: Model): Page => {
                 { title: `${model.promo}: ${all.percent}% off`, icon: "loyalty", dismiss: { label: "Remove", onPress: Message.RemovedCode() } }
               ),
             s.card(
-              { tone: "ink", gap: 3 },
+              {
+                tone: "ink",
+                gap: 3,
+                // With nothing to send on a press, it submits the form the card is in.
+                actions: [{
+                  primary: true,
+                  label: form.pay === "counter" ? `Order · ${Data.francs(all.total)}` : `Pay ${Data.francs(all.total)} and order`,
+                  icon: form.pay === "counter" ? "send" : "payments",
+                  disabled: model.sending
+                }]
+              },
               s.text("label", "To pay"),
               sums(s, model, true),
               s.text("caption", `Includes ${Data.francs(all.tax)} VAT at ${all.rate}%: the rate for what you ${form.how === "in" ? "have here" : "take away"}.`)
             ),
-            s.button({ type: "submit", icon: form.pay === "counter" ? "send" : "payments", disabled: model.sending }, form.pay === "counter" ? `Order · ${Data.francs(all.total)}` : `Pay ${Data.francs(all.total)} and order`),
             model.sending && s.progress({ label: "Sending the order to the café" })
           )
         )

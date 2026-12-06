@@ -20,6 +20,32 @@
     }
 
     /*
+     * What ends the task, across its bottom: out to its edges, through its
+     * padding, and in view whatever the sheet is scrolled to. The sheet is a
+     * tint of its text, so they step on towards the text.
+     */
+    & > .sheet-actions {
+      --s-ui-step: var(--s-fg);
+
+      position: sticky;
+      inset-block-end: calc(-3 * var(--s-unit));
+      margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
+    }
+
+    /* They are at the bottom of the sheet however little is in it: what is over them is a column, and they take the room that is left above them. */
+    @media (width >= 48rem) {
+      &[open]:has(> .sheet-actions) {
+        display: flex;
+        flex-direction: column;
+
+        & > *,
+        & > :global(.s-ui-modal-body) > * { flex: none; }
+
+        & > .sheet-actions { margin-block-start: auto; }
+      }
+    }
+
+    /*
      * On a narrow screen the place is above the page, and fills the window
      * between the navigator's bar at the top and its tabs at the bottom,
      * which both stay where they are. The window moves up to it: the sheet
@@ -44,7 +70,7 @@
         overlay var(--s-travel) allow-discrete;
 
       &[open] {
-        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto minmax(0, 1fr) auto auto;
         align-content: stretch;
         row-gap: 0;
         clip-path: inset(0);
@@ -54,7 +80,13 @@
         &[open] { translate: 0 -100%; clip-path: inset(100% 0 0 0); }
       }
 
-      /* The title, what scrolls, and the button are its three rows. */
+      /* The title, what scrolls, its actions and the button are its rows. */
+      & > .sheet-actions {
+        position: static;
+        grid-row: 3;
+        margin: 0;
+      }
+
       & > :global(.s-ui-modal-head) { display: contents; }
 
       & > :global(.s-ui-modal-head) > :global(.s-ui-modal-title) { padding: calc(3 * var(--s-unit)); }
@@ -70,11 +102,10 @@
       }
 
       & > :global(.s-ui-modal-head) > button {
-        grid-row: 3;
+        grid-row: 4;
         justify-self: stretch;
         padding-inline: calc(3 * var(--s-unit));
         min-block-size: var(--s-ui-tabs, var(--s-target));
-        border-width: 0;
         background: var(--s-fg);
         color: var(--s-bg);
 

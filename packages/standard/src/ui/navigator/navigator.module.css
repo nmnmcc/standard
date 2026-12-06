@@ -176,7 +176,11 @@
   }
 
   /* The button that opens and closes the navigator: three bars, or the app's mark and, where there is room, its name. */
-  .nav-back { inline-size: var(--s-ui-row); }
+  .nav-back {
+    inline-size: var(--s-ui-row);
+    /* In a change of page it is not part of the navigator: its arrow goes with the page, seen through the button. */
+    view-transition-name: s-ui-navigator-back;
+  }
 
   /* The button that goes back is set as it is: an arrow, in a square. */
   .nav-fold,
@@ -196,9 +200,11 @@
   /*
    * The arrow of the button that goes back points the way the window will
    * move: back along the line of reading, as it is drawn, or turned from
-   * that. It turns in step with the window. Where it can, it is turned
-   * the short way round, by a `rotate` of its own that says the same
-   * direction as one of these.
+   * that. When the window moves, the arrow leaves with the page that is
+   * left, and the one that comes in with the next page is turned already.
+   * When the page changes and the window does not move, the arrow turns
+   * where it is: the short way round where it can, by a `rotate` of its
+   * own that says the same direction as one of these.
    */
   .nav-way {
     transition: rotate var(--s-travel) var(--s-glide);
@@ -211,6 +217,8 @@
     &.turn--90 { rotate: -90deg; }
     &.turn--135 { rotate: -135deg; }
   }
+
+  :root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }
 
   /*
    * The rule between the app's mark and the groups: a hairline across the

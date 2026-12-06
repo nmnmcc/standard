@@ -61,18 +61,29 @@
   .lined { --s-line: var(--s-accent); --s-on-line: var(--s-on-accent); }
 
   /*
-   * The actions of a surface, across its foot: large buttons, edge to edge
-   * and touching, with no margin round them. As many as fit stand side by
-   * side, each as wide as the others, and the rest go under them.
+   * The actions of a surface, at its foot: large buttons, touching, with no
+   * margin round them. There are two at most, and how wide they are follows
+   * from how wide the surface is.
+   *
+   * A surface up to 36rem wide is one column of a page: a tile, a card, a
+   * sheet, a dialog. Its actions share the whole foot: one fills it from
+   * edge to edge, two take half each.
+   *
+   * A surface wider than that is a band across the page, and a button as
+   * wide as a band is no longer a button. There each action is 16rem wide,
+   * which is half of the widest column, and they stand at the end of the
+   * foot, in the corner where the eye ends up.
+   *
+   * The second number is 16rem while the foot is wider than 36rem, and the
+   * whole foot while it is not: the difference is multiplied until it is
+   * one or the other.
    */
   .actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(14 * var(--s-unit))), 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, min(100%, max(16rem, (36rem - 100%) * 9999)));
+    justify-content: end;
   }
-
-  /* A lone one keeps its half, at the end. */
-  :where(.actions):has(> :only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  :where(.actions) > :only-child { grid-column: 2; }
 
   /*
    * One of them: a step from the surface's ground, away from its text.
@@ -90,14 +101,11 @@
     min-block-size: calc(8 * var(--s-unit));
     padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
     /* Mixed in a space with no hue to turn: the step is in lightness only. */
-    background: color-mix(in oklab, var(--s-ui-step, var(--s-ui-away)) calc(var(--s-ui-depth, 16%) + var(--s-ui-press)), var(--s-bg));
+    background: color-mix(in oklab, var(--s-ui-step, var(--s-ui-away)) calc(16% + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
     font-weight: 700;
     line-height: 1.5rem;
     text-align: start;
-
-    /* Every other one takes a further step, so two side by side are two blocks and not one. */
-    &:nth-child(even) { --s-ui-depth: 26%; }
 
     /* The one that goes on: a block of the colour the surface's text is in. */
     &.action-primary {

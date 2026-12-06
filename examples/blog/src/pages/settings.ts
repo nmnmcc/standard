@@ -54,13 +54,12 @@ export const newsletter = (s: S, model: Model): Page => ({
             s.row({}, s.button({ type: "submit", icon: "send", disabled: model.subscribing }, model.subscribing ? "One moment" : "Send me the letter"))
           )
           : s.notice(
-            { title: `The letter goes to ${model.subscribed}`, icon: "check-circle" },
+            { title: `The letter goes to ${model.subscribed}`, icon: "check-circle", actions: [{ label: "Stop the letter", icon: "close", onPress: Message.Unsubscribed() }] },
             s.text(
               "body",
               model.letter.often === "weekly" ? "Every Friday morning" : "On the first Friday of the month",
               model.letter.topics.length === 0 ? ", about everything." : `, mostly about ${listed(model.letter.topics.map((id) => Data.topics[id].label.toLowerCase()))}.`
-            ),
-            s.row({}, s.button({ kind: "secondary", icon: "close", onClick: Message.Unsubscribed() }, "Stop the letter"))
+            )
           )
       ),
       s.col(
