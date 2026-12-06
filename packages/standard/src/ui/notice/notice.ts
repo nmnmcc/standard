@@ -21,11 +21,16 @@ export const notice = <Msg>(h: Html.H<Msg>) => ({
    * caution, unless another is given. With `dismiss` it can be dismissed:
    * the button is at its end, as high as the notice. With `actions`, what
    * can be done about it is across its foot, edge to edge, as the answers
-   * of a `dialog` are.
+   * of a `dialog` are. One of a list that changes, as a toast is, has a
+   * `key`: what tells it from the others, such as its id. Then the one
+   * that is taken away is the one that goes, and not the last of the list
+   * with the others written over.
    */
   notice: <R = never>(
     options: {
       readonly title: string
+      /** What tells it from the others of a list that changes: an id. */
+      readonly key?: string | number
       readonly level?: Level
       readonly icon?: Icon
       readonly dismiss?: { readonly label: string; readonly onPress: Msg }
@@ -34,7 +39,7 @@ export const notice = <Msg>(h: Html.H<Msg>) => ({
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
-      h.div
+      (options.key === undefined ? h.div : h.div.key(String(options.key)))
         .class(styles.notice, options.level === "caution" && styles["level-caution"])
         .attr("role", options.level === "caution" ? "alert" : "status")
         .children(

@@ -20,7 +20,7 @@ A navigator along the top now turns the page when its menu is open.
 
 While Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. A link of the app that is pressed with Shift down is followed in this window, and is not opened in a new one. A link that goes somewhere else is left to the browser. `s.page` does this.
 
-`toasts` are now in the top corner of the window, at the end of the line, and not at the bottom. They are one under another with no room between them: a hairline tells one from the next. A toast turns in on the window's edge, and turns out the same way when the Model takes it away. Toasts are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning. They do not turn with the page.
+`toasts` are now in the top corner of the window, at the end of the line, and not at the bottom. They are one under another with no room between them: a hairline tells one from the next. A toast turns in on the window's edge, and turns out the same way when the Model takes it away. `s.notice` has a new `key`: give each toast its id, so that the one taken away is the one that turns out. Toasts are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning. They do not turn with the page.
 
 ## A change of view
 

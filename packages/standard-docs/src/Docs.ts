@@ -226,6 +226,7 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
           s.notice({
+            key: toast.id,
             title: toast.text,
             dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
           })

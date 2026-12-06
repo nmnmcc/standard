@@ -585,6 +585,7 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
         { label: "Notifications" },
         ...model.toasts.map((toast) =>
           s.notice({
+            key: toast.id,
             title: toast.text,
             icon: "check-circle",
             dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
