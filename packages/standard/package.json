@@ -9,11 +9,22 @@
     "url": "git+https://github.com/nmnmcc/standard.git",
     "directory": "packages/standard"
   },
-  "homepage": "https://github.com/nmnmcc/standard#readme",
+  "homepage": "https://nmnmcc.github.io/standard/",
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
+  "bugs": "https://github.com/nmnmcc/standard/issues",
+  "keywords": [
+    "effect",
+    "design-system",
+    "swiss-style",
+    "ui",
+    "components"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "src"
@@ -45,7 +56,8 @@
     "types": "tcm --allowArbitraryExtensions --silent src",
     "build": "pnpm types && vite build && tsc -p tsconfig.build.json",
     "check": "pnpm types && tsc -p tsconfig.json --noEmit",
-    "test": "pnpm types && vitest run"
+    "test": "pnpm types && vitest run",
+    "prepack": "pnpm build"
   },
   "peerDependencies": {
     "effect": "^4.2.0"

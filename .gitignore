@@ -14,3 +14,10 @@ node_modules
 dist
 *.tsbuildinfo
 *.module.d.css.ts
+
+# release files (pnpm pack, .github/workflows/release.yml)
+/release
+*.tgz
+
+# worktrees (AGENTS.md)
+/.worktrees

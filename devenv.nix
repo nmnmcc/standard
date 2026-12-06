@@ -12,5 +12,10 @@
     };
   };
 
-  packages = [ pkgs.git ];
+  packages = [
+    pkgs.git
+    pkgs.gh
+    pkgs.jq
+    pkgs.knope # change files and releases: knope.toml
+  ];
 }

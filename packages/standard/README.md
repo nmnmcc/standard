@@ -11,10 +11,16 @@ The Standard design language, built on `effect/ui`. It is one package, organised
 
 There is only one stylesheet: `@nmnmcc/standard/standard.css`. The language and the components are both in it.
 
+```sh
+pnpm add @nmnmcc/standard effect
+```
+
 ```ts
 import "@nmnmcc/standard/standard.css"
 import { Standard, Ui } from "@nmnmcc/standard"
 ```
+
+The documentation, written with the library itself, is at <https://nmnmcc.github.io/standard/>. The changes of every version are in the [changelog](https://github.com/nmnmcc/standard/blob/main/CHANGELOG.md).
 
 ## Source layout
 

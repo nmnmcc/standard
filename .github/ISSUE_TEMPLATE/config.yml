@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Report a security problem
+    url: https://github.com/nmnmcc/standard/security/advisories/new
+    about: Send it privately, not in an open issue. See SECURITY.md.
   - name: Documentation
     url: https://nmnmcc.github.io/standard/
     about: The language, its principles, and every component, written with Standard.

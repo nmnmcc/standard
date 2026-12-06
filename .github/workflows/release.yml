@@ -1,0 +1,78 @@
+# Runs after every merge into main. When the version in
+# packages/standard/package.json has no tag, it checks and builds the library,
+# puts it on npm, and Knope makes the tag and the GitHub release.
+#
+# npm trusts this workflow file through OpenID Connect ("trusted publishing"),
+# so there is no npm token in the repository. Do not give this file a new
+# name without changing the trusted publisher of the package on npm.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and a release that has started always goes to the end.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag and the GitHub release
+      id-token: write # the proof for npm of which workflow this is
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check for a new version
+        id: version
+        run: |
+          version=$(jq -r .version packages/standard/package.json)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          status=0
+          git ls-remote --exit-code --refs origin "refs/tags/v$version" > /dev/null || status=$?
+          case "$status" in
+            0) echo "Tag v$version already exists." ;;
+            2) echo "new=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+      - uses: ./.github/actions/devenv
+        if: steps.version.outputs.new == 'true'
+      - name: Check
+        if: steps.version.outputs.new == 'true'
+        run: devenv shell -- pnpm check
+      - name: Test
+        if: steps.version.outputs.new == 'true'
+        run: devenv shell -- pnpm test
+      - name: Pack
+        if: steps.version.outputs.new == 'true'
+        run: devenv shell -- pnpm --filter @nmnmcc/standard pack --pack-destination "$PWD/release"
+      # A version that is on npm but has no tag is one whose release stopped
+      # half way (or the first one, which was put on npm by hand). It is not
+      # sent again.
+      - name: Put the package on npm
+        if: steps.version.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          devenv shell -- bash -e <<'BASH'
+          if npm view "@nmnmcc/standard@$VERSION" version > /dev/null 2>&1; then
+            echo "@nmnmcc/standard@$VERSION is already on npm."
+          else
+            npm publish release/*.tgz --access public --provenance
+          fi
+          BASH
+      - name: Make the tag and the GitHub release
+        if: steps.version.outputs.new == 'true'
+        run: devenv shell -- knope release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

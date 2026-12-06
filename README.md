@@ -13,6 +13,14 @@ The Standard design language and its implementation. A pnpm workspace.
 | `examples/blog` | Live at <https://nmnmcc.github.io/standard/examples/blog/> once deployed. A journal to read and to write for: articles set as long text, an archive with a search, topics, authors, comments, a reading list, a place to write with a preview, and a letter to ask for |
 | `examples/bank` | Live at <https://nmnmcc.github.io/standard/examples/bank/>. A whole banking app: sign-in, accounts, transfers, payees, cards, goals and settings. It is the test of whether the language is enough for a real product |
 
+To use the library in your project:
+
+```sh
+pnpm add @nmnmcc/standard effect
+```
+
+To work on it:
+
 ```sh
 pnpm install
 pnpm build         # build the library, the documentation site and the examples
@@ -28,6 +36,10 @@ pnpm dev:blog      # start the blog example
 ```
 
 The eight principles of the design language are on the Principles page of the documentation site (`packages/standard-docs/src/pages/language.ts`).
+
+## Contributing
+
+How to work on Standard, how changes get in and how releases are made is in [CONTRIBUTING.md](CONTRIBUTING.md). The changes of every version are in [CHANGELOG.md](CHANGELOG.md). For a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 

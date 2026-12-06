@@ -34,3 +34,18 @@ jobs:
         run: devenv shell -- pnpm test
       - name: Build
         run: devenv shell -- pnpm build
+      # The file that would go to npm. The Release workflow makes it the same way.
+      - name: Pack
+        run: devenv shell -- pnpm --filter @nmnmcc/standard pack --pack-destination "$PWD/release"
+
+  # The branch rules need this check. It passes when the checks it needs pass
+  # or are skipped.
+  ci:
+    name: ci
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<< "$JOB_RESULTS"
