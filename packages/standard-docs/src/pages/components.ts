@@ -528,8 +528,8 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "flap",
     title: "Flap",
-    summary: "A split-flap readout that rolls to a new value.",
-    when: "Use it for a value that changes while it is watched: minutes left, a count, a status. It rolls to the new value through every glyph between, so you see a number count. ",
+    summary: "A split-flap readout, as on the departure board of an airport.",
+    when: "Use it for a value that changes while it is watched: minutes left, a count, a status. Each cell is a drum of split flaps. For a new value its flaps fall one after another, through every glyph between, so you see a number count. ",
     code: `s.text("title", s.flap(String(minutes).padStart(2, "0")), " min")`,
     shown: (s, d) => [
       s.text(
@@ -548,13 +548,16 @@ export const components: ReadonlyArray<Page> = [
       [
         "text",
         "string",
-        "Digits, capital letters, space and / : - . are on the reel. Keep the number of glyphs the same from one value to the next."
+        "Digits, capital letters, space and / : - . are on the drum. Keep the number of glyphs the same from one value to the next."
       ]
     ],
     input: [
       "It is not interactive.",
       "A screen reader is given the value as text, not the cells.",
-      "It rolls; it does not fade. With the system's “reduce motion” setting on, it changes at once."
+      "A glyph is on two flaps, its top half and its bottom half, with the hinge between them. A flap falls from over the top half to over the bottom half, faster as it goes: its front is the glyph it leaves, its back the next one. It is in shade when it is edge on.",
+      "The drum turns one way only: from 7 to 6 is by way of 8, 9 and 0 to 5. A cell that goes from a figure to a figure has a drum of the ten figures; any other has every glyph.",
+      "Each cell turns by itself, so the cells come to rest one after another.",
+      "It does not fade. With the system's “reduce motion” setting on, it changes at once."
     ]
   }),
   component({
