@@ -93,12 +93,7 @@ const DocsLogic = Component.define({
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     // Pressing a group opens the navigator: closed, it has no room to show the group's places.
     ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    SetFlag: ($, { key, on }) =>
-      $.evolve({
-        flags: (flags) => ({ ...flags, [key]: on }),
-        // An open navigator switched to the other mode stays open, in the new mode.
-        pane: (pane) => (key !== "navigator-sheet" || pane === null || pane === "menu" ? pane : on ? "sheet" : "docked")
-      }),
+    SetFlag: ($, { key, on }) => $.evolve({ flags: (flags) => ({ ...flags, [key]: on }) }),
     SetText: ($, { key, value }) =>
       $.evolve({
         texts: (texts) => ({ ...texts, [key]: value }),
@@ -203,10 +198,9 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
           Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]),
           () => "top" as const
         ),
-        // The Navigator page has a switch for this, so both modes can be tried.
-        mode: model.flags["navigator-sheet"] === true ? "sheet" : "docked",
         open: model.pane !== null,
-        toggle: { label: "Contents", onToggle: (open, as) => Message.ToggledPane({ open, as }) },
+        onClose: (as) => Message.ToggledPane({ open: false, as }),
+        home: { label: "Home", href: DocsRoute.print(DocsRoute.Home()) },
         groups: Group.literals.map((label) => ({
           label,
           icon: iconOf(label),

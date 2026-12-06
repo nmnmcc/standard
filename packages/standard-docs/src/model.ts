@@ -8,7 +8,7 @@ export const Toast = Schema.Struct({ id: Schema.Number, text: Schema.String })
 /** The route, and the state of every demo on the site, by name. */
 export const Model = Schema.Struct({
   route: DocsRoute,
-  /** How the navigator is open, if it is: docked beside the page, as a sheet the window has moved over to, or as a menu hanging from the top. */
+  /** How the navigator is held where its places are shown, if they are: docked at the side, as a sheet along the bottom, or as a menu hanging from the top. */
   pane: Schema.NullOr(Ui.Hold),
   /** How many pages of the site are behind this one in the tab's history. With none, there is nowhere of ours to go back to. */
   behind: Schema.Number,

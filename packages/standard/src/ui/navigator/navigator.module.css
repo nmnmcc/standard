@@ -25,22 +25,22 @@
    * not shown is written in its colour, and the current place is the two
    * colours swapped.
    *
-   * It takes one of three places. At the side, the bar is a rail down the
-   * edge where the page starts and the pane is beside it. Along the top,
-   * the bar is a row and the pane hangs under the group that is shown.
-   * Along the bottom, which is where a thumb is, the bar is a row of tabs
-   * and the pane turns up over it. A narrow window always has it along
-   * the bottom.
+   * It takes one of three places. Along the top, the bar is a row and the
+   * pane hangs under the group that is shown. Along the bottom, which is
+   * where a thumb is, the bar is a row of tabs and the pane turns up over
+   * it. A narrow window always has it along the bottom. At the side it is
+   * one column down the edge where the page starts, always there, and its
+   * two layers are one in front of the other: the pane turns in over the
+   * groups, as the next leaf of a door, and out again.
    *
-   * The button that goes back, and the app's mark, are at the start of the
-   * bar. The tabs along the bottom have no room for them: there they are
-   * in a bar of their own, along the top of the page.
+   * The button that goes back, and the link home, which is a house or the
+   * app's mark, are at the start of the bar. The tabs along the bottom
+   * have no room for them: there they are in a bar of their own, along
+   * the top of the page.
    *
-   * Closed, which is how it is until it is opened, there is only the bar.
-   * Docked, the open pane takes its room from the page, by moving its
-   * edge. As a sheet it takes none: it comes out in front of the page.
-   * Along the bottom it is always a sheet. Along the top it hangs in front
-   * of the page, as a menu does.
+   * Until it is opened there is only the bar. Along the bottom and along
+   * the top the open pane takes no room: it is in front of the page, as a
+   * sheet or as a menu. At the side it is in the navigator's own column.
    *
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. When anything comes in front of the page (the pane as a
@@ -55,12 +55,11 @@
    * back.
    */
   .shell {
-    /* How high the top of each layer is, and how wide the rail is while it is closed. */
+    /* How high a bar along the top is, and each row of the column at the side. */
     --s-ui-row: 3.75rem;
-    /* How wide the rail is, open. */
-    --s-ui-rail: 11rem;
+    /* How wide the pane is that hangs under a bar along the top, and the column at the side. */
     --s-ui-pane: 14.25rem;
-    /* What centres a pictogram in the closed rail, and keeps a name out of it. */
+    /* What a pictogram has before it in the bar. */
     --s-ui-inset: calc((var(--s-ui-row) - 1.5rem) / 2);
     /* How high a row of the pane is. It is a list read downwards, so a row is lower than a button; a finger still gets the whole target. */
     --s-ui-place: calc(var(--s-target) - var(--s-unit));
@@ -75,7 +74,7 @@
     --s-ui-post: calc(100dvb - var(--s-ui-tabs) - env(safe-area-inset-bottom, 0px));
     --s-ui-axis: 100dvb;
     /* How far the page's edge is from the line it turns on, when the navigator is at the side. */
-    --s-ui-arm: var(--s-ui-row);
+    --s-ui-arm: 0px;
     /*
      * The post of the door: where in the window the line is that everything
      * turns on. It is the edge of the window the navigator is at. And
@@ -193,7 +192,7 @@
     clip-path: inset(calc(var(--s-ui-seen) - 50dvb) 0 calc(100% - var(--s-ui-seen) - 150dvb) 0);
   }
 
-  :where(.nav-list, .nav-cell, .nav-mark) {
+  :where(.nav-list, .nav-cell, .nav-mark, .nav-up) {
     --s-line: var(--s-mark);
     --s-on-line: var(--s-on-mark);
   }
@@ -225,7 +224,7 @@
     view-transition-name: s-ui-navigator-top;
   }
 
-  /* The app's mark and name there. It is not a button: the tabs open the navigator. */
+  /* The app's mark and name there: the link home. */
   .nav-sign {
     display: flex;
     align-items: center;
@@ -233,7 +232,9 @@
     padding-inline: var(--s-ui-inset);
     white-space: nowrap;
     overflow: clip;
+    color: inherit;
     font-size: 1.25rem;
+    text-decoration: none;
 
     /* After the button, its pictogram's own margin is all the room it needs. */
     .nav-back + & {
@@ -261,6 +262,11 @@
 
   /* The bar of a wide window. */
   .nav-bar {
+    display: none;
+  }
+
+  /* The row that goes back from the places to the groups: only a navigator at the side has its places in front of its groups. */
+  .nav-up {
     display: none;
   }
 
@@ -326,13 +332,13 @@
     }
   }
 
-  /* The button that opens and closes the navigator: three bars, or the app's mark and, where there is room, its name. */
+  /* The button that goes back is as wide as the bar is high. */
   .nav-back {
     inline-size: var(--s-ui-row);
   }
 
-  /* The button that goes back is set as it is: an arrow, in a square. */
-  .nav-fold,
+  /* The button that goes back: an arrow, in a square. And the link home: a house, or the app's mark and its name. */
+  .nav-home,
   .nav-back {
     flex: none;
     display: flex;
@@ -344,6 +350,7 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     color: inherit;
     font-size: 1.25rem;
+    text-decoration: none;
   }
 
   /*
@@ -525,7 +532,7 @@
   }
 
   @container s-page (inline-size >= 48rem) {
-    /* ---- At the side: a rail down the edge where the page starts, and the pane beside it. ---- */
+    /* ---- At the side: one column down the edge where the page starts, its two layers one in front of the other. ---- */
 
     .shell.place-side {
       --s-ui-hinge-x: 0px;
@@ -533,24 +540,21 @@
       --s-ui-swing: rotateY(-90deg);
       --s-ui-clear-top: 0px;
       --s-ui-clear-bottom: 0px;
+      /* How far the page's edge is from the edge of the window, which is what everything turns on: as far as the column is wide. */
+      --s-ui-arm: var(--s-ui-pane);
       --s-ui-clear-start: var(--s-ui-arm);
 
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: none;
 
-      /* Docked and open, the page starts after the rail and the pane. The post stays where it is: the edge of the window. */
-      &.state-open:not(.mode-sheet) {
-        --s-ui-arm: calc(var(--s-ui-rail) + var(--s-ui-pane));
-      }
-
-      /* The page turns on the edge of the window where the rail is. */
+      /* The page turns on the edge of the window where the column is. */
       & > .shell-body {
         grid-row: auto;
         min-block-size: 100dvb;
         transform-origin: calc(-1 * var(--s-ui-arm)) calc(var(--s-ui-seen) + 50dvb);
       }
 
-      &:is(.mode-sheet.state-open, :has(:modal)) > .shell-body {
+      &:has(:modal) > .shell-body {
         transform: translateX(calc(50% + var(--s-ui-arm))) perspective(var(--s-ui-eye))
           translateX(calc(-50% - var(--s-ui-arm))) rotateY(15deg);
       }
@@ -559,15 +563,15 @@
         background: linear-gradient(to right, transparent, var(--s-ui-shade));
       }
 
-      /* Docked and open, with nothing else in front of the page: the pane has its own room, and the page stays flat. */
-      &.state-open:not(.mode-sheet, :has(:modal)) > .shell-body {
+      /* The navigator's own places are in its column, not in front of the page: for them the page stays flat. */
+      &:not(:has(:modal)) > .shell-body {
         --s-ui-far: 0;
 
         transform: none;
         clip-path: none;
       }
 
-      &.state-open:not(.mode-sheet, :has(:modal)) > .shell-body::after {
+      &:not(:has(:modal)) > .shell-body::after {
         visibility: hidden;
       }
 
@@ -575,94 +579,78 @@
         display: none;
       }
 
+      /* The column: always there, and always as wide. */
       & > .navigator {
+        /* How high its head is: the link home, and over it the button that goes back if there is one. */
+        --s-ui-head: var(--s-ui-row);
+
         grid-row: auto;
         inset-block: 0 auto;
         align-self: start;
-        display: flex;
+        inline-size: var(--s-ui-pane);
         block-size: 100dvb;
+
+        &:has(.nav-back) {
+          --s-ui-head: calc(2 * var(--s-ui-row));
+        }
       }
 
       & .nav-tabs {
         display: none;
       }
 
-      /* The rail. Closed, it is as wide as its pictograms. */
+      /* The layer behind: the head, and under it the groups, one to a row. */
       & .nav-bar {
-        position: relative;
-        z-index: 1;
-        flex: none;
         display: flex;
         flex-direction: column;
-        inline-size: var(--s-ui-row);
+        block-size: 100%;
         background: var(--s-ui-bar);
         overflow: hidden auto;
         scrollbar-width: none;
-        /* It opens and closes by moving its edge, and uncovers the names. */
-        transition: inline-size var(--s-move) var(--s-ease);
       }
 
-      /* Each is as high as the closed rail is wide: closed, a group is a square, and the one shown a square block of its colour. */
-      & :is(.nav-back, .nav-fold, .nav-cell) {
+      & :is(.nav-back, .nav-home, .nav-cell) {
         inline-size: 100%;
         block-size: var(--s-ui-row);
       }
 
-      /* Open: the rail has room for the names. */
-      &.state-open .nav-bar {
-        inline-size: var(--s-ui-rail);
-      }
-
-      /* The pane is beside the rail. It opens and folds by moving its edge; what is in it keeps its width, and is uncovered. */
+      /*
+       * The layer in front: the places of the group shown, over the groups
+       * and under the head. It is a leaf of the door. It turns in on the
+       * edge of the window, from a quarter of a turn out of it, and turns
+       * out the same way: the groups behind it are there all the time. It
+       * is the navigator's, and stays where it is in a change of page.
+       */
       & .nav-pane {
-        position: static;
-        inline-size: var(--s-ui-pane);
+        inset-block: var(--s-ui-head) 0;
+        grid-template-rows: auto minmax(0, 1fr);
         block-size: auto;
-        transform: none;
-        visibility: visible;
-        transition:
-          inline-size var(--s-move) var(--s-ease),
-          transform var(--s-travel) var(--s-glide),
-          visibility var(--s-travel);
-      }
-
-      & .nav-list {
-        inline-size: var(--s-ui-pane);
-      }
-
-      /* Docked, the pane is the navigator's, and stays where it is in a change of page. */
-      &:not(.mode-sheet) .nav-pane {
+        transform-origin: 0 calc(50dvb - var(--s-ui-head));
+        transform: translateX(50vi) perspective(var(--s-ui-eye)) translateX(-50vi) rotateY(-90deg);
         view-transition-name: s-ui-navigator-pane;
       }
 
-      /* Docked and closed: the pane has no width, and the page has the room. */
-      &:not(.mode-sheet, .state-open) .nav-pane {
-        inline-size: 0;
-        visibility: hidden;
-      }
-
-      /* As a sheet it keeps the room of the closed rail, however wide it grows: the rest is in front of the page. */
-      &.mode-sheet > .navigator {
-        inline-size: var(--s-ui-row);
-      }
-      /* The rail grows in step with the page turning. */
-      &.mode-sheet .nav-bar {
-        transition: inline-size var(--s-travel) var(--s-glide);
-      }
-
-      /* The pane is beside the open rail and takes no room. Closed, it is a quarter of a turn out of the window, on the edge of the window where the rail is. */
-      &.mode-sheet .nav-pane {
-        position: absolute;
-        inset-block: 0;
-        inset-inline: var(--s-ui-rail) auto;
-        transform-origin: calc(-1 * var(--s-ui-rail)) 50%;
-        transform: translateX(50vi) perspective(var(--s-ui-eye)) translateX(-50vi) rotateY(-90deg);
-        visibility: hidden;
-      }
-
-      &.mode-sheet.state-open .nav-pane {
+      &.state-open .nav-pane {
         transform: none;
-        visibility: visible;
+      }
+
+      /* At its head, the row that goes back to the groups: an arrow and the name of the group, on the group's colour. */
+      & .nav-up {
+        display: flex;
+        align-items: center;
+        column-gap: var(--s-ui-inset);
+        block-size: var(--s-ui-row);
+        padding-inline: var(--s-ui-inset);
+        background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));
+        color: var(--s-on-line);
+        font-size: 1.25rem;
+        white-space: nowrap;
+        overflow: clip;
+        forced-color-adjust: none;
+      }
+
+      & .nav-list {
+        grid-area: 2 / 1;
       }
     }
 
@@ -719,11 +707,11 @@
         scrollbar-width: none;
       }
 
-      & .nav-fold {
+      & .nav-home {
         inline-size: var(--s-ui-row);
       }
       /* With a mark and a name it is as wide as they are, and the name a word's width from the mark, as the groups have theirs. */
-      & .nav-fold.nav-brand {
+      & .nav-home.nav-brand {
         inline-size: auto;
         column-gap: var(--s-unit);
         padding-inline: calc(2 * var(--s-unit));
@@ -780,8 +768,8 @@
  * the root says where the post is in the window, how a view stands a
  * quarter of a turn away from it, seen from in front of the middle of the
  * window, and which part of the window is not the navigator's. The
- * lengths are those of the shell: `--s-ui-row`, `--s-ui-tabs`, and
- * `--s-ui-rail` with `--s-ui-pane`.
+ * lengths are those of the shell: `--s-ui-row`, `--s-ui-tabs` and
+ * `--s-ui-pane`.
  */
 :root:has(.shell) {
   /* The part of the window that is not the navigator's: all of a view that is drawn while one turns. */
@@ -801,18 +789,13 @@
 
 @media (width >= 48rem) {
   :root:has(.shell.place-side) {
-    --s-clear: inset(0 0 0 3.75rem);
+    --s-clear: inset(0 0 0 14.25rem);
     --s-post-x: 0px;
     --s-post-y: 50dvb;
     --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
       rotateY(-90deg);
     --s-turn-away: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax)
       translateX(calc(var(--s-post-x) - 50vi)) rotateY(90deg);
-  }
-
-  /* Docked and open, the rail and the pane are the navigator's. */
-  :root:has(.shell.place-side.state-open:not(.mode-sheet)) {
-    --s-clear: inset(0 0 0 25.25rem);
   }
 
   :root:has(.shell.place-top) {
@@ -823,19 +806,6 @@
     --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
       translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
   }
-}
-
-/*
- * In a change of view the bar is drawn as it is, at its own size. A rail
- * that folds as the view changes folds by its own edge: its picture is
- * not made to fit a box that goes from one size to the other.
- */
-::view-transition-group(s-ui-navigator) {
-  animation: none;
-}
-::view-transition-new(s-ui-navigator) {
-  inline-size: auto;
-  block-size: auto;
 }
 
 @media print {

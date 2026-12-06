@@ -57,7 +57,7 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "Everywhere you can go is in the navigator, which has two layers. The first is a rail with the four groups, each a pictogram and, when the navigator is open, its name. The second is a pane with the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the current page is the two colours swapped. A colour is optional: without one, the blocks are the accent. Until it is opened the navigator is only the rail of pictograms; the button at its head, or a press on a group, opens it. On a narrow window both layers are behind a strip along the top. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
+          "Everywhere you can go is in the navigator, which has two layers. The first is the four groups, each a pictogram and its name. The second is the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the current page is the two colours swapped. A colour is optional: without one, the blocks are the accent. Until a group is pressed only the groups are there; a press on one shows its pages. On a narrow window the groups are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
         )
       ),
       part(
@@ -329,7 +329,7 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns is over the navigator for as long as it turns. There is no across, no up or down, and nothing at an angle. Nothing fades.",
           "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
           "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
-          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Docked, the pane takes its room from the page. As a sheet it comes out in front of the page, and the page turns away on it.",
+          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Along the top and the bottom the pane comes out in front of the page, and the page turns away on it. At the side the navigator is one column with its two layers one in front of the other: the pane turns in over the groups.",
           "The way back is the way you came: closing moves the window back, and going back a page moves it the other way.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
@@ -713,7 +713,7 @@ s.page({},
         "Where they already are",
         s.text(
           "body",
-          "A notice starts with one that says how serious it is. The buttons that close a sheet, a dialog and a notice have a cross before their word. A link that leaves the site ends in one. The navigator is folded by three bars. Buttons, tiles, tags, menu items, tabs, and the groups and places of a navigator take one when given an ",
+          "A notice starts with one that says how serious it is. The buttons that close a sheet, a dialog and a notice have a cross before their word. A link that leaves the site ends in one. The link home in a navigator is a house. Buttons, tiles, tags, menu items, tabs, and the groups and places of a navigator take one when given an ",
           s.code("icon"),
           "."
         )
@@ -801,7 +801,7 @@ s.page({},
         points(s, [
           "The page says where you are, in its largest type. The navigator says it again, among everywhere else there is.",
           "What is current is a block of colour, the full width of its row. It is never a line under a word or beside one.",
-          "A group has one colour, everywhere: its name in the rail when it is shown, its place in the navigator, the head of its pages.",
+          "A group has one colour, everywhere: its name in the navigator when it is shown, its place in the navigator, the head of its pages.",
           "Anything that comes in front of the page — a sheet, a dialog — has a title, a way back that is always in the same place, and returns the focus to where it was.",
           "A link says where it goes before you follow it. One that leaves the site has a pictogram that says so.",
           "A change of page turns the whole page: in when you go on, out when you go back.",

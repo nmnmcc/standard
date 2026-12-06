@@ -19,10 +19,10 @@ export const Place = Schema.Literals(["side", "top", "bottom"])
 export type Place = typeof Place.Type
 
 /**
- * How an open navigator takes its place: with room taken from the page,
- * in front of the page as a sheet, or hanging in front of it as a menu
- * does. The first two can be asked for, at the side. The third is what a
- * navigator along the top is.
+ * How a navigator is held in its window: docked, with room of its own,
+ * which is what one at the side is; in front of the page as a sheet, which
+ * is what one along the bottom is; or hanging in front of it as a menu
+ * does, which is what one along the top is.
  */
 export const Hold = Schema.Literals(["docked", "sheet", "menu"])
 export type Hold = typeof Hold.Type
@@ -87,54 +87,58 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The navigator, and the page it leads you round. It has two layers.
-   * First a bar: each group, by its pictogram and its name. Then a pane: the
-   * places of the group that is shown. The group shown and its pane are
-   * a block of colour: the group's colour if it was given one, the accent if
-   * not. A group that is not shown has its pictogram and name written in
-   * that colour. The current place is the two colours swapped.
+   * First the groups, each by its pictogram and its name. Then the places
+   * of the group that is shown. The group shown and its places are a block
+   * of colour: the group's colour if it was given one, the accent if not.
+   * A group that is not shown has its pictogram and name written in that
+   * colour. The current place is the two colours swapped.
    *
-   * `place` says where it is. At the `"side"`, the bar is a rail down the
-   * edge where the page starts, as wide as its pictograms until it is
-   * opened, and the pane is beside it. Along the `"top"`, the bar is a row
-   * and the pane hangs under the group that is shown, its places in a list
-   * read downwards. Along the `"bottom"`, where a thumb is, the bar is a
-   * row of tabs and the pane turns up over it. A narrow window always
+   * `place` says where it is. Along the `"top"`, the groups are a row and
+   * the places hang under the group that is shown, in a list read
+   * downwards. Along the `"bottom"`, where a thumb is, the groups are a
+   * row of tabs and the places turn up over it. A narrow window always
    * has it along the bottom, whatever is asked for.
    *
-   * At the start of the bar is the button that opens and closes it:
-   * three bars, or with a `brand`, the app's mark and name. With a `back`,
-   * the button that goes back is before it, in the corner where the page
-   * starts.
+   * At the `"side"` it is one column down the edge where the page starts,
+   * always there and always as wide, and its two layers are not side by
+   * side: they are one in front of the other, as the leaves of a door
+   * are. The groups are the layer behind. Pressing a group turns its
+   * places in over them, on the edge of the window, and at their head is
+   * the row that goes back: it turns them out again, and the groups are
+   * there as they were.
+   *
+   * At the start of the bar is `home`: a link to the page the app starts
+   * at. It is a pictogram of a house, or with a `brand`, the app's mark
+   * and name. With a `back`, the button that goes back is before it, in
+   * the corner where the page starts.
    *
    * Along the bottom the tabs have no room for either. There, and so in
    * every narrow window, a navigator with a `back` or a `brand` has a bar
    * along the top of the page as well, with the two in it.
    *
-   * Closed, which is how it is until `open` is true, there is only the bar.
-   * Pressing a group shows its places and goes nowhere: have the Model
-   * open the navigator on `onShow` as well, because closed there is
-   * nowhere to show them. Pressing the group that is shown, while it is
-   * open, closes it.
-   *
-   * `mode` says how it takes its place when open. `"docked"`, it takes its
-   * room from the page. As a `"sheet"` it takes none: it comes out in
-   * front of the page. That is for the side: along the bottom it is always
-   * a sheet, and along the top it is a `"menu"`: it hangs in front of the
-   * page. `onShow` and `onToggle` are told which of the three the window
-   * they were pressed in has, so the Model knows.
+   * Until `open` is true only the groups are there. Pressing a group shows
+   * its places and goes nowhere: have the Model open the navigator on
+   * `onShow`. `onClose` is sent when the places are to go: by the row that
+   * goes back at the side, and by pressing the group that is shown along
+   * the top and the bottom. Both are told how the navigator is held in the
+   * window they were pressed in: `"docked"` at the side, where it has its
+   * own room; a `"sheet"` along the bottom; a `"menu"` along the top,
+   * where it hangs in front of the page.
    *
    * The navigator is the post of a revolving door, and the page is a leaf
-   * of that door. Whenever something is in front of the page (the pane as
-   * a sheet or a menu, a `sheet` or a `dialog`),
-   * the page turns away by 15 degrees on the edge of the window the navigator is at, and what comes in turns in on the same line. Its far edge goes back from the window, so it is seen
-   * smaller there, and the further back a part of it is, the more of the
-   * page's ground it takes: paler in the light scheme, darker in the dark
-   * scheme. It turns back when nothing is in front of it.
+   * of that door. Whenever something is in front of the page (the places
+   * as a sheet or a menu, a `sheet` or a `dialog`), the page turns away by
+   * 15 degrees on the edge of the window the navigator is at, and what
+   * comes in turns in on the same line. Its far edge goes back from the
+   * window, so it is seen smaller there, and the further back a part of
+   * it is, the more of the page's ground it takes: paler in the light
+   * scheme, darker in the dark scheme. It turns back when nothing is in
+   * front of it.
    *
    * Going to a place is always the same movement: the new view turns in
-   * as the old one turns away. Docked, leave the navigator open. As a
-   * sheet or a menu, close it in the same update: its pane was in front
-   * of the old view, and goes with it.
+   * as the old one turns away. Docked, leave the navigator as it is. As a
+   * sheet or a menu, close it in the same update: its places were in
+   * front of the old view, and go with it.
    *
    * The Model keeps which group is `shown`, and whether it is `open`. Its
    * children are the page. Give `toasts` as the last of them.
@@ -144,7 +148,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       readonly label: string
       readonly groups: ReadonlyArray<{
         readonly label: string
-        /** Its pictogram: all there is of it in a rail that is closed. */
+        /** Its pictogram. */
         readonly icon: Icon
         readonly colour?: Colour
         readonly links: ReadonlyArray<{
@@ -158,19 +162,20 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       readonly shown: number
       readonly onShow: (index: number, as: Hold) => Msg
       readonly open?: boolean
-      readonly toggle: {
-        /** The button's name, for anyone who can't see its pictogram. */
+      /** Sent when the places are to go, with how the navigator is held in the window it was pressed in. */
+      readonly onClose: (as: Hold) => Msg
+      /** The link to the page the app starts at, at the start of the bar. */
+      readonly home: {
+        /** The link's name, for anyone who can't see its pictogram. */
         readonly label: string
-        /** What it sends: the state to go to, and how the navigator takes its place in the window it was pressed in. */
-        readonly onToggle: (open: boolean, as: Hold) => Msg
+        readonly href: string
       }
       /**
        * Whose app this is: a mark and a name, at the start of the bar, in
-       * place of the three bars. It is the button that opens and closes the
-       * navigator. The mark is a picture, or a pictogram, or, with neither,
-       * a square of colour: its colour if it was given one, the accent if
-       * not. Along the bottom it is in the bar along the top, and opens
-       * nothing: the tabs do that.
+       * place of the house. It is the link to the page the app starts at.
+       * The mark is a picture, or a pictogram, or, with neither, a square
+       * of colour: its colour if it was given one, the accent if not.
+       * Along the bottom it is in the bar along the top.
        */
       readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string; readonly colour?: Colour }
       /**
@@ -186,8 +191,6 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         readonly disabled?: boolean
       }
       readonly place?: Place
-      /** At the side, whether it is docked or a sheet. Anywhere else it is not asked. */
-      readonly mode?: Exclude<Hold, "menu">
       readonly tone?: Tone
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
@@ -216,8 +219,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       h.span.class(styles["nav-name"]).children(of.name)
     ]
     const place = options.place ?? "side"
-    // Only at the side can it be docked: along the bottom it is a sheet, and along the top it hangs over the page.
-    const hold: Hold = place === "side" ? (options.mode ?? "docked") : place === "top" ? "menu" : "sheet"
+    // At the side it has its own room. Along the bottom it is a sheet, and along the top it hangs over the page.
+    const hold: Hold = place === "side" ? "docked" : place === "top" ? "menu" : "sheet"
+    const here = options.groups[options.shown]
     // A group, in the bar of a wide window or among the tabs along the bottom. Each says how the window it is in holds the navigator.
     const cells = (as: Hold) =>
       options.groups.map((group, index) =>
@@ -227,7 +231,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           .attr("aria-controls", id)
           .attr("aria-pressed", index === options.shown ? "true" : "false")
           // The group that is shown, pressed while it is open, closes it.
-          .on("click", open && index === options.shown ? options.toggle.onToggle(false, as) : options.onShow(index, as))
+          .on("click", open && index === options.shown ? options.onClose(as) : options.onShow(index, as))
           // Along the top, once it is open, a mouse that comes onto another group shows it, the way a menu bar does. A finger has to press.
           .on("pointerenter", ({ pointerType }) =>
             as === "menu" && open && index !== options.shown && pointerType === "mouse"
@@ -242,7 +246,6 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           styles.shell,
           // Along the bottom is how the stylesheet has it until told otherwise.
           place !== "bottom" && styles[`place-${place}`],
-          hold !== "docked" && styles["mode-sheet"],
           open && styles["state-open"]
         )
         .children(
@@ -258,14 +261,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             .children(
               h.div.class(styles["nav-bar"]).children(
                 goBack(),
-                h.button
-                  .class(control.control, styles["nav-fold"], brand !== undefined && styles["nav-brand"])
-                  .attr("type", "button")
-                  .attr("aria-label", options.toggle.label)
-                  .attr("aria-controls", id)
-                  .attr("aria-expanded", open ? "true" : "false")
-                  .on("click", options.toggle.onToggle(!open, hold))
-                  .children(brand === undefined ? iconOf(h, "menu") : sign(brand)),
+                h.a
+                  .class(control.control, styles["nav-home"], brand !== undefined && styles["nav-brand"])
+                  .attr("href", options.home.href)
+                  .attr("aria-label", options.home.label)
+                  .children(brand === undefined ? iconOf(h, "home") : sign(brand)),
                 // The app's mark is not one of the places to go: a rule sets it apart from them.
                 brand !== undefined && h.div.class(styles["nav-rule"]).attr("aria-hidden", "true"),
                 cells(hold)
@@ -275,6 +275,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                 .class(styles["nav-pane"])
                 .attr("id", id)
                 .children(
+                  // At the side, the row that goes back to the groups: the places turn out, and the groups are there as they were.
+                  here !== undefined &&
+                    h.button
+                      .class(control.control, styles["nav-up"], line(here.colour))
+                      .attr("type", "button")
+                      .on("click", options.onClose(hold))
+                      .children(iconOf(h, "arrow-back"), h.span.class(styles["nav-name"]).children(here.label)),
                   options.groups.map((group, index) => {
                     const name = (link: { readonly label: string; readonly icon?: Icon }) =>
                       link.icon === undefined ? link.label : h.span.children(leading(h, link.icon), link.label)
@@ -319,7 +326,15 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           (back !== undefined || brand !== undefined) &&
             h.div
               .class(styles["nav-top"], options.tone !== undefined && tone(options.tone))
-              .children(goBack(), brand !== undefined && h.div.class(styles["nav-sign"]).children(sign(brand))),
+              .children(
+                goBack(),
+                brand !== undefined &&
+                  h.a
+                    .class(control.control, styles["nav-sign"])
+                    .attr("href", options.home.href)
+                    .attr("aria-label", options.home.label)
+                    .children(sign(brand))
+              ),
           h.div.class(styles["shell-body"]).onMount(FollowTheWindow({})).children(inner(children))
         )
     )

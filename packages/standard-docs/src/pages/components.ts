@@ -638,8 +638,8 @@ export const components: ReadonlyArray<Page> = [
     title: "Navigator",
     summary:
       "Everywhere you can go, in two layers: a bar of groups, and a pane with the places of one of them. At the side, along the top, or along the bottom.",
-    when: "Use one for an app or a site with more places than a row can hold. The bar shows every group, by a pictogram and its name; the pane shows the places of the group that was pressed. It takes one of three places. At the side, the bar is a rail as wide as its pictograms until it is opened, and the pane is beside it. Along the top, the bar is a row and the pane hangs under the group that is shown, its places in a list that reads down, like a menu. Along the bottom, where a thumb is, the bar is a row of tabs and the pane turns up over it; a narrow window always has it there. Closed, there is only the bar. The group shown, and the pane with its places, are a block of colour: the group's own colour if it has one, the accent if not. The place you are at has the two colours swapped: a block of the text colour, with its name in the group's colour. The one around this page is the example.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      mode: "docked", // or "sheet"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // closed until the button or a group is pressed\n      toggle: { label: "Contents", onToggle: (open, as) => Message.ToggledPane({ open, as }) },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+    when: "Use one for an app or a site with more places than a row can hold. It has two layers: the groups, each by a pictogram and its name, and the places of the group that was pressed. It takes one of three places. Along the top, the groups are a row and the places hang under the group that is shown, in a list that reads down, like a menu. Along the bottom, where a thumb is, the groups are a row of tabs and the places turn up over it; a narrow window always has it there. At the side it is one column, always there, and the two layers are one in front of the other: the places of a group turn in over the groups, as the next leaf of a door, and the row at their head turns them out again. The group shown, and its places, are a block of colour: the group's own colour if it has one, the accent if not. The place you are at has the two colours swapped: a block of the text colour, with its name in the group's colour. The one around this page is the example.",
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // only the groups until one is pressed\n      onClose: (as) => Message.ToggledPane({ open: false, as }),\n      home: { label: "Home", href: "/inbox" },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -656,7 +656,6 @@ export const components: ReadonlyArray<Page> = [
           { value: "bottom", label: "Bottom" }
         ]
       }),
-      s.toggle({ label: "As a sheet", on: d.flag("navigator-sheet"), onChange: d.setFlag("navigator-sheet") }),
       s.row(
         { gap: 2 },
         s.button(
@@ -666,7 +665,7 @@ export const components: ReadonlyArray<Page> = [
               as:
                 d.text("navigator-place", "top") === "top"
                   ? "menu"
-                  : d.flag("navigator-sheet") || d.text("navigator-place", "top") === "bottom"
+                  : d.text("navigator-place", "top") === "bottom"
                     ? "sheet"
                     : "docked"
             })
@@ -681,12 +680,12 @@ export const components: ReadonlyArray<Page> = [
       [
         "groups",
         "{ label, icon, colour?, links }[]",
-        "Links are { label, href, icon?, current? }. A group needs a pictogram: that is all a closed rail shows of it. A group's colour, if it has one, is the ground it and its pane are set on when it is shown."
+        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown."
       ],
       [
         "brand",
         "{ name, icon?, src?, colour? }?",
-        "Whose app this is: a mark and a name at the start of the bar, in place of the three bars, and the button that opens and closes the navigator. The mark is a picture, a pictogram, or with neither a square of colour. Along the bottom it is in the bar along the top of the page, and opens nothing."
+        "Whose app this is: a mark and a name at the start of the bar, in place of the house. It is the link home. The mark is a picture, a pictogram, or with neither a square of colour. Along the bottom it is in the bar along the top of the page."
       ],
       [
         "back",
@@ -704,16 +703,16 @@ export const components: ReadonlyArray<Page> = [
         '"side" | "top" | "bottom"',
         "Where it is. At the side by default; along the bottom in a narrow window, whatever is set."
       ],
+      ["open", "boolean?", "Whether the places of the group shown are there. Not by default."],
       [
-        "mode",
-        '"docked" | "sheet"',
-        "At the side: whether the open pane takes its room from the page, or comes out in front of it. Docked by default. Along the bottom it is always a sheet; along the top it hangs in front of the page, as a menu."
+        "onClose",
+        "(as) => Msg",
+        "Sent when the places are to go: by the row that goes back at the side, and by a press on the group that is shown along the top and the bottom. Like onShow, it is told how the navigator is held in the window it was pressed in: docked at the side, a sheet along the bottom, a menu along the top."
       ],
-      ["open", "boolean?", "Whether it is open: the pane, and at the side the names in the rail. Closed by default."],
       [
-        "toggle",
-        "{ label, onToggle }",
-        "The button's name, and what it sends: onToggle(open, as) is given the state to go to. Like onShow, it is told how the window it was pressed in has the navigator: docked, as a sheet, or along the top as a menu."
+        "home",
+        "{ label, href }",
+        "The link to the page the app starts at, at the start of the bar: a house, or with a brand the app's mark and name."
       ],
       ["tone", "Tone?", "Its ground. By default, the one it is on."],
       ["children", "blocks", "The page. Toasts go last."]
@@ -721,11 +720,11 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "Pressing a group shows its places and goes nowhere; when the navigator is closed, it opens it. Pressing the group that is shown, while it is open, closes it. Pressing a place goes to it.",
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
-      "At the side and along the top, a button of three bars opens and closes it, and says whether it is expanded. Along the bottom the tabs do.",
+      "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "At the side, docked, it opens by moving its edges; as a sheet, it turns in round the rail, in front of it and of the page. Along the bottom the pane turns up round the tabs. Along the top the pane turns down round the bar, under the group pressed.",
-      "It is the post of a revolving door. Whenever something is in front of the page (its own pane as a sheet or a menu, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
-      "Going to a place is always the same movement: the new page turns in as the old one turns away. Docked, the navigator stays where it is. As a sheet, or as a menu along the top, it closes in the same movement: its pane was in front of the old page, and goes with it.",
+      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs. Along the top they turn down round the bar, under the group pressed.",
+      "It is the post of a revolving door. Whenever something is in front of the page (its own places along the top or the bottom, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
+      "Going to a place is always the same movement: the new page turns in as the old one turns away. At the side the navigator stays as it is. Along the bottom and the top it closes in the same movement: its places were in front of the old page, and go with it.",
       "A change of group, while the pane is open, changes the list at once: nothing moves.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
       "A list longer than its pane scrolls by itself, and keeps the place you are at in view."

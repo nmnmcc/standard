@@ -22,6 +22,18 @@ While Shift is held down, every movement in the window takes ten times as long, 
 
 `toasts` are now in the top corner of the window, at the end of the line, and not at the bottom. They are one under another with no room between them: a hairline tells one from the next. A toast turns in on the window's edge, and turns out the same way when the Model takes it away. `s.notice` has a new `key`: give each toast its id, so that the one taken away is the one that turns out. The toasts under it stay where they are until it is out, and then move up. Toasts are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning. They do not turn with the page.
 
+## The navigator
+
+The button of three bars is gone, at the side and along the top. In its place is `home`: the link to the page the app starts at. It is a house, or with a `brand` the app's mark and name.
+
+A navigator at the side is now one column, always there and always as wide, with its two layers in depth. The groups are the layer behind. The places of the group that is pressed turn in over them, on the edge of the window, as the next leaf of a door. At their head is a row that goes back: it turns them out again. The column takes its room from the page, so the page does not turn for it.
+
+This changes what you write:
+
+- `toggle` is gone. Give `home: { label, href }`, and `onClose: (as) => Msg`, which is sent when the places are to go.
+- `mode` is gone. A navigator at the side is always `"docked"`, one along the bottom is a `"sheet"`, and one along the top is a `"menu"`.
+- A change of group, while the places are there, changes the list at once: nothing slides.
+
 ## A change of view
 
 A change of view is the same door turning, by a quarter of a turn, and it is now one movement, the same every time. Which way it turns is said by the history. When the history goes on, the new view turns in from in front of the window, and the view that is left turns on the same way, back from the window. When the history goes back, the door turns the other way. The views do not slide across, up or down any more, and nothing moves at an angle.

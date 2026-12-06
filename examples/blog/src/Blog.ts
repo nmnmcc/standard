@@ -513,7 +513,8 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,
         open: model.pane !== null,
-        toggle: { label: "Menu", onToggle: (open, as) => Message.ToggledPane({ open, as }) },
+        onClose: (as) => Message.ToggledPane({ open: false, as }),
+        home: { label: "Home", href: BlogRoute.Latest.href() },
         groups: sections.map((group) => ({
           ...group,
           links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))

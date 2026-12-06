@@ -419,11 +419,11 @@ describe("Ui", () => {
       Effect.gen(function* () {
         const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
         assert.deepStrictEqual(failures, [])
-        // Until it is opened it is closed: only the bar. At the side, unless told otherwise.
+        // Until it is opened only the groups are there. At the side, unless told otherwise. At the start of the bar is the link home: a house.
         assert.match(html, /<div class="s-ui-shell s-ui-place-side"><nav class="s-ui-navigator" aria-label="Lines">/)
         assert.match(
           html,
-          /<div class="s-ui-nav-bar"><button class="s-ui-control s-ui-nav-fold" type="button" aria-label="Contents" aria-controls="([^"]+)" aria-expanded="false">/
+          /<div class="s-ui-nav-bar"><a class="s-ui-control s-ui-nav-home" href="\/" aria-label="Home"><span class="s-icon s-icon-home" aria-hidden="true"><\/span><\/a>/
         )
         // A group: a pictogram and its name, pressed for the one that is shown. Once in the bar of a wide window, once among the tabs along the bottom.
         const cell = (look: string, pressed: boolean, icon: string, name: string) =>
@@ -433,10 +433,19 @@ describe("Ui", () => {
         assert.match(
           html,
           new RegExp(
-            `aria-expanded="false"><span class="s-icon s-icon-menu" aria-hidden="true"></span></button>${groups}</div><div class="s-ui-nav-tabs">${groups}</div>`
+            `<span class="s-icon s-icon-home" aria-hidden="true"></span></a>${groups}</div><div class="s-ui-nav-tabs">${groups}</div>`
           )
         )
-        // The pane: every group's list, the ones not shown placed above or below, and the block under the current place.
+        // There is no button of three bars any more.
+        assert.notInclude(html, "s-icon-menu")
+        assert.notInclude(html, "aria-expanded")
+        // The pane: at its head the row that goes back to the groups, which only a navigator at the side shows, with the name of the group shown.
+        assert.match(
+          html,
+          /<div class="s-ui-nav-pane" id="[^"]+"><button class="s-ui-control s-ui-nav-up" type="button"><span class="s-icon s-icon-arrow-back" aria-hidden="true"><\/span><span class="s-ui-nav-name">Fares<\/span><\/button>/
+        )
+        assert.include(css, ".nav-up { display: none; }")
+        // Then every group's list, and the block under the current place.
         assert.match(
           html,
           /<div class="s-ui-nav-list s-ui-is-before s-accent-green s-ui-lined"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/
@@ -458,23 +467,20 @@ describe("Ui", () => {
         const sheet = yield* HtmlServer.renderToHtml(Beside, {})
         assert.match(
           sheet.html,
-          /<div class="s-ui-shell s-ui-place-top s-ui-mode-sheet s-ui-state-open"><nav class="s-ui-navigator s-tone-accent"/
+          /<div class="s-ui-shell s-ui-place-top s-ui-state-open"><nav class="s-ui-navigator s-tone-accent"/
         )
-        // With a brand, the button that opens it is the app's mark and name, instead of the three bars.
+        // With a brand, the link home is the app's mark and name, instead of the house.
         assert.match(
           sheet.html,
-          /<button class="s-ui-control s-ui-nav-fold s-ui-nav-brand" type="button" aria-label="Menu" aria-controls="[^"]+" aria-expanded="true"><span class="s-ui-nav-mark s-accent-blue s-ui-lined" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/button>/
+          /<a class="s-ui-control s-ui-nav-home s-ui-nav-brand" href="\/" aria-label="Home"><span class="s-ui-nav-mark s-accent-blue s-ui-lined" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/a>/
         )
-        assert.notInclude(sheet.html, "s-icon-menu")
+        assert.notInclude(sheet.html, "s-icon-home")
         // A rule separates the mark from the groups. Among the tabs along the bottom there is neither.
-        assert.match(
-          sheet.html,
-          /<\/span><\/button><div class="s-ui-nav-rule" aria-hidden="true"><\/div><\/div><div class="s-ui-nav-tabs">/
-        )
+        assert.match(sheet.html, /<\/span><\/a><div class="s-ui-nav-rule" aria-hidden="true"><\/div>/)
         assert.notMatch(sheet.html, /<div class="s-ui-nav-tabs">(?:(?!<\/div>).)*nav-(?:rule|mark)/)
         // Along the bottom is the stylesheet's default until a wide window is told otherwise, and there it is always a sheet.
         const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
-        assert.match(foot.html, /<div class="s-ui-shell s-ui-mode-sheet"><nav class="s-ui-navigator"/)
+        assert.match(foot.html, /<div class="s-ui-shell"><nav class="s-ui-navigator"/)
         assert.notInclude(css, ".place-bottom")
         // The arrow that goes back points back, always: it does not turn.
         assert.include(
@@ -488,7 +494,7 @@ describe("Ui", () => {
         assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
         assert.include(
           css,
-          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 3.75rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
         )
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
@@ -669,11 +675,11 @@ const Beside = Ui.component(
           brand: { name: "App", colour: "blue" },
           place: "top",
           open: true,
-          mode: "sheet",
           tone: "accent",
           shown: 0,
           onShow: () => "Closed",
-          toggle: { label: "Menu", onToggle: () => "Closed" },
+          onClose: () => "Closed",
+          home: { label: "Home", href: "/" },
           groups: []
         },
         s.section({ as: "main" }, s.text("body", s.flap("c 07")))
@@ -700,7 +706,8 @@ const Underfoot = Ui.component(
           place: "bottom",
           shown: 0,
           onShow: () => "Pressed",
-          toggle: { label: "Menu", onToggle: () => "Pressed" },
+          onClose: () => "Pressed",
+          home: { label: "Home", href: "/" },
           groups: []
         },
         s.section({ as: "main" }, s.text("body", "Over the tabs."))
@@ -721,7 +728,8 @@ const Wayfinding = Ui.component(
           label: "Lines",
           shown: 1,
           onShow: () => "Pressed",
-          toggle: { label: "Contents", onToggle: () => "Pressed" },
+          onClose: () => "Pressed",
+          home: { label: "Home", href: "/" },
           groups: [
             {
               label: "Lines",

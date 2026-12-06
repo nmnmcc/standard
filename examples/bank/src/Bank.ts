@@ -543,7 +543,8 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
         onShow: (index, as) => Message.ShowedGroup({ index, as }),
         place: model.place,
         open: model.pane !== null,
-        toggle: { label: "Menu", onToggle: (open, as) => Message.ToggledPane({ open, as }) },
+        onClose: (as) => Message.ToggledPane({ open: false, as }),
+        home: { label: "Home", href: BankRoute.Overview.href() },
         groups: all.map((group) => ({
           ...group,
           links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
