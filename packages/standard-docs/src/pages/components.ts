@@ -980,7 +980,7 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
-      "On a narrow screen its button is across the bottom, where a thumb is, and stays there whatever the sheet is scrolled to; its actions are over that button.",
+      "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
       "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. The sheet is never over the navigator: it comes out from under the navigator's bar. A page with no navigator slides away by exactly as much as the sheet slides in."

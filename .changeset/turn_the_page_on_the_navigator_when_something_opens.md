@@ -8,6 +8,8 @@ The navigator is now the post of a revolving door, and the page is a leaf of tha
 
 What comes in is the next leaf of the door. A `sheet`, a `dialog` and the navigator's pane do not slide in any more: each turns in on the navigator, from half a turn out of the window, and turns out the same way. A `sheet` and a `dialog` are never over the navigator: they keep to the part of the window that is not the navigator's, and come out from under its bar. The pane, which is the navigator's own, comes round in front of the bar. A `menu` and a `popover` are still drawn out of their button.
 
+On a narrow screen the button that closes a `sheet` is at its top, beside its title, as on a wide one. It is not across the bottom any more.
+
 In the markup, the `dialog` element of a `sheet` or a `dialog` is now a frame (`s-ui-modal-frame`) that is not seen, and the classes `s-ui-modal`, `s-ui-sheet` and `s-ui-dialog` are on a `div` inside it.
 
 The page does not slide any more for a `sheet` or for a navigator that is a sheet. The veil behind a `dialog` is gone where there is a navigator. A page with no navigator is as it was.
