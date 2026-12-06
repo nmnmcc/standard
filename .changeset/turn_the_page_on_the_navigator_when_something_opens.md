@@ -20,6 +20,8 @@ A navigator along the top now turns the page when its menu is open.
 
 While Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. A link of the app that is pressed with Shift down is followed in this window, and is not opened in a new one. A link that goes somewhere else is left to the browser. `s.page` does this.
 
+`toasts` are now in the top corner of the window, at the end of the line, and not at the bottom. They are one under another with no room between them: a hairline tells one from the next. A toast turns in on the window's edge, and turns out the same way when the Model takes it away.
+
 ## A change of view
 
 A change of view is the same door turning, by a quarter of a turn, and it is now one movement, the same every time. Which way it turns is said by the history. When the history goes on, the new view turns in from in front of the window, and the view that is left turns on the same way, back from the window. When the history goes back, the door turns the other way. The views do not slide across, up or down any more, and nothing moves at an angle.

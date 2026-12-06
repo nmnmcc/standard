@@ -1,33 +1,69 @@
-/* toasts: what just happened, at the bottom of the window. */
+/* toasts: what just happened, in the top corner of the window. */
 
 @layer standard.ui {
-  /* The last child of the page: it takes up no room, and stays at the bottom of the window. */
+  /*
+   * The last child of the page, and the first thing in it: it takes up no
+   * room, and stays at the top of the window, under a bar along the top if
+   * there is one.
+   */
   .toasts {
     position: sticky;
-    inset-block-end: 0;
+    order: -1;
+    inset-block-start: var(--s-ui-clear-top, 0px);
     z-index: 1;
     block-size: 0;
-    margin-block-start: auto;
     /* What was just said stays in the window while the page under it changes. */
     view-transition-name: s-ui-toasts;
   }
 
+  /*
+   * In the corner at the end of the line, against the window's edges. The
+   * toasts are one under another with no room between them: a hairline
+   * tells one from the next.
+   */
   .toasts-list {
     position: absolute;
-    inset-block-end: max(calc(2 * var(--s-unit)), env(safe-area-inset-bottom));
-    inset-inline-start: var(--s-margin);
+    inset-block-start: 0;
+    inset-inline-end: 0;
     display: grid;
-    row-gap: var(--s-unit);
-    inline-size: min(26rem, 100% - 2 * var(--s-margin));
+    inline-size: min(26rem, 100%);
 
     & > :global(.s-ui-notice) {
-      /* Up from under the bottom of the window. */
-      transition: translate var(--s-move) var(--s-ease);
+      max-inline-size: none;
+      /*
+       * It turns in on the window's edge, as a small door does: from a
+       * quarter of a turn out of the window, where none of it is seen, to
+       * flat. It is seen from in front of the middle of the window.
+       */
+      transform-origin: 100% 50%;
+      transition: transform var(--s-travel) var(--s-glide);
 
       @starting-style {
-        translate: 0 calc(100% + 6 * var(--s-unit));
+        transform: translateX(-50vi) perspective(150vmax) translateX(50vi) rotateY(90deg);
       }
     }
+
+    /* The rule between one toast and the next: a hairline across the top of every toast but the first. It is drawn on the toast, so it turns with it. */
+    & > :global(.s-ui-notice) + :global(.s-ui-notice) {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        block-size: var(--s-hair);
+        background: color-mix(in oklch, var(--s-fg) 28%, transparent);
+      }
+    }
+  }
+
+  /* The picture of a toast that was taken away, where the toast was: the script turns it out. It is not a toast any more. */
+  .toast-gone {
+    position: absolute;
+    max-inline-size: none;
+    transform-origin: 100% 50%;
+    pointer-events: none;
   }
 }
 

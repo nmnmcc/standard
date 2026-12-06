@@ -1253,7 +1253,7 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "toasts",
     title: "Toasts",
-    summary: "What just happened, said at the bottom of the window.",
+    summary: "What just happened, said in the top corner of the window.",
     when: "Use them to confirm something a person just did. They are notices the Model holds, so the Model decides how long they stay. Never put in one something a person must read.",
     code: `s.page({},\n  …,\n  // the last child of the page\n  s.toasts({ label: "Notifications" },\n    ...model.toasts.map((toast) =>\n      s.notice({ title: toast.text, dismiss: { label: "Dismiss", onPress: Message.Dismissed({ id: toast.id }) } })\n    )\n  )\n)`,
     shown: (s, d) => [s.button({ onClick: d.toast("Saved to your files") }, "Save")],
@@ -1263,7 +1263,8 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "They sit at the bottom left, clear of the home indicator, and take no room in the page.",
-      "Each one slides up from the bottom of the window.",
+      "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
+      "Each one turns in on the window's edge, as a small door does, and turns out the same way when it is taken away.",
       "The button that dismisses one is reached by Tab like any other."
     ]
   }),

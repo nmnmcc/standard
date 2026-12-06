@@ -505,7 +505,9 @@ describe("Ui", () => {
           "rotateY(-90deg)",
           "rotateY(90deg)",
           "rotateX(90deg)",
-          "rotateX(-90deg)"
+          "rotateX(-90deg)",
+          // And a toast, on the edge of the window at the end of the line.
+          "rotateY(90deg)"
         ])
         assert.include(css, "&.state-open .nav-pane { transform: none; }")
         assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")

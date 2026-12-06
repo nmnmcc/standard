@@ -863,7 +863,7 @@ Navigated: ($, { route, at }) =>
           },
           s.text(
             "body",
-            "This is in front of the page, and the page has turned away from it on the navigator. Closing turns the page back. A menu slides down out of its button, a toast slides up from below the foot of the window, a disclosure down from its heading."
+            "This is in front of the page, and the page has turned away from it on the navigator. Closing turns the page back. A menu slides down out of its button, a toast turns in on the edge of the window, a disclosure down from its heading."
           )
         )
       ),
