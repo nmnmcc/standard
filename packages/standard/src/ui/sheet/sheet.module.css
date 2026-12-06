@@ -186,24 +186,24 @@
   }
 
   /*
-   * With a navigator it does not slide in: it turns in on the navigator,
-   * and nothing is cut off it on the way. This is where the post is, from
-   * its own corner.
+   * With a navigator it does not slide in: it turns in on the navigator.
+   * This is where the post is, from its own corner.
    */
   :global(.s-ui-shell) .sheet.sheet {
-    transform-origin: calc(100% + var(--s-ui-hinge-x) - 100vi) var(--s-ui-hinge-y);
+    --s-ui-post-x: calc(100% + var(--s-ui-hinge-x) - 100vi);
+    --s-ui-post-y: var(--s-ui-hinge-y);
+
     translate: none;
-    clip-path: none;
 
     @media (width >= 48rem) {
       &.side-start {
-        transform-origin: var(--s-ui-hinge-x) var(--s-ui-hinge-y);
+        --s-ui-post-x: var(--s-ui-hinge-x);
       }
     }
 
     @media (width < 48rem) {
-      transform-origin: var(--s-ui-hinge-x)
-        calc(var(--s-ui-hinge-y) - var(--s-ui-top, 0px) - env(safe-area-inset-top, 0px));
+      --s-ui-post-x: var(--s-ui-hinge-x);
+      --s-ui-post-y: calc(var(--s-ui-hinge-y) - var(--s-ui-top, 0px) - env(safe-area-inset-top, 0px));
     }
   }
 }

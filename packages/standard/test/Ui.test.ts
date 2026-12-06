@@ -485,20 +485,20 @@ describe("Ui", () => {
         // When the window moves, the arrow goes with the page, seen through its button, and the next one comes in turned already.
         assert.include(css, "view-transition-name: s-ui-navigator-back;")
         assert.include(css, ":root:active-view-transition-type(forward, back, down, up) .nav-way { transition: none; }")
-        // The pane does not slide in and the page does not slide out: the pane turns in on the middle of the bar, a quarter of a turn, in the time the page takes to turn away.
+        // The pane does not slide in and the page does not slide out: the pane turns in on the middle of the bar, half a turn, in the time the page takes to turn away.
         assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
-        assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
-          "rotateX(-90deg)",
-          "rotateX(-90deg)",
-          "rotateY(-90deg)",
-          "rotateY(-90deg)",
-          "rotateX(90deg)",
-          "rotateX(90deg)"
+        assert.deepStrictEqual(css.match(/rotate[XY]\(-?180deg\)/g), [
+          "rotateX(-180deg)",
+          "rotateX(-180deg)",
+          "rotateY(-180deg)",
+          "rotateY(-180deg)",
+          "rotateX(180deg)",
+          "rotateX(180deg)"
         ])
         assert.include(css, "&.state-open .nav-pane { transform: none; }")
         assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
         // A sheet and a dialog turn in on the same post, each from where it is itself.
-        assert.include(css, ":global(.s-ui-shell) .modal { transform: var(--s-ui-flip);")
+        assert.include(css, "transform: var(--s-ui-flip); clip-path: var(--s-ui-gone);")
       })
   )
 

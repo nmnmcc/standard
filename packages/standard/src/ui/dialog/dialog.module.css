@@ -43,7 +43,9 @@
 
   /* With a navigator it is not let down from above: it turns in on the navigator. This is where the post is, from its own corner. */
   :global(.s-ui-shell) .dialog.dialog {
-    transform-origin: calc(var(--s-ui-hinge-x) - var(--s-margin)) calc(var(--s-ui-hinge-y) - 12dvb);
+    --s-ui-post-x: calc(var(--s-ui-hinge-x) - var(--s-margin));
+    --s-ui-post-y: calc(var(--s-ui-hinge-y) - 12dvb);
+
     translate: none;
   }
 

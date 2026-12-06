@@ -44,25 +44,37 @@
 
   /*
    * With a navigator, neither slides in. Each is the next leaf of the
-   * door: it turns in on the navigator, from a quarter of a turn out of
+   * door: it turns in on the navigator, from half a turn away, where none of it is in
    * the window, and turns out again the same way. The navigator says where
    * its post is and how a leaf stands before it comes in; a sheet and a
    * dialog each say where that post is from their own corner.
    */
   :global(.s-ui-shell) .modal {
+    /* Away: half a turn round the post, and with nothing left of it that would still be in the window there. */
+    --s-ui-gone: inset(
+      calc(var(--s-ui-under) * (var(--s-ui-post-y) + var(--s-ui-half))) 0
+        calc(var(--s-ui-over) * (100% - var(--s-ui-post-y) + var(--s-ui-half)))
+        calc(var(--s-ui-beside) * (var(--s-ui-post-x) + var(--s-ui-half)))
+    );
+
+    transform-origin: var(--s-ui-post-x) var(--s-ui-post-y);
     transform: var(--s-ui-flip);
+    clip-path: var(--s-ui-gone);
     transition:
       transform var(--s-travel) var(--s-glide),
+      clip-path var(--s-travel) var(--s-glide),
       display var(--s-travel) allow-discrete,
       overlay var(--s-travel) allow-discrete;
 
     &[open] {
       transform: none;
+      clip-path: inset(0);
     }
 
     @starting-style {
       &[open] {
         transform: var(--s-ui-flip);
+        clip-path: var(--s-ui-gone);
       }
     }
   }
