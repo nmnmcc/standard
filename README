@@ -68,6 +68,12 @@ TO USE IT
 The documentation is at https://nmnmcc.github.io/standard/
 It is built with the library and nothing else.
 
+It works in Safari 18.2 and later (on a Mac, an iPhone and an
+iPad), Chrome and Edge 131 and later, and Firefox 147 and later.
+In each, a page does all it does in the newest version of the same
+browser, and moves in the same way. The few finishing touches that
+came to these browsers later are on the Installation page.
+
 
 WHAT IS HERE
 

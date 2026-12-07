@@ -65,7 +65,9 @@
   "devDependencies": {
     "@effect/vitest": "^4.2.0",
     "@material-symbols/svg-700": "^0.50.0",
+    "@mdn/browser-compat-data": "^8.1.12",
     "effect": "^4.2.0",
+    "lightningcss": "^1.33.0",
     "typed-css-modules": "^0.9.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

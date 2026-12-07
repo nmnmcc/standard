@@ -770,6 +770,13 @@
         transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(90deg);
       }
 
+      /* Where the browser can't hang it from the group, a script says how far along the bar the group is. */
+      @supports not (anchor-name: --s-ui-group) {
+        & .nav-pane {
+          inset-inline: var(--s-ui-hang, 0px) auto;
+        }
+      }
+
       &.state-open .nav-pane {
         transform: none;
       }

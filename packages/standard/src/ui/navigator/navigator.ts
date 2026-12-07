@@ -85,6 +85,50 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
 )
 
 /**
+ * Along the top, the pane hangs under the group that is shown. Where the
+ * browser can't hang it from the group, this says where to put the pane:
+ * as far along the navigator as the start of the group. It looks again
+ * whenever the pane opens or shows another group, and while it is open,
+ * when the window changes size or anything is scrolled. It does not look
+ * while the pane is closed, so a pane that turns out stays where it was.
+ */
+const HangUnderGroup = Mount.make(
+  "HangUnderGroup",
+  { args: { open: Schema.Boolean, shown: Schema.Number } },
+  (pane: HTMLElement, _args, changes) =>
+    CSS.supports("anchor-name", "--s-ui-group")
+      ? Effect.succeed(Component.noop)
+      : changes.pipe(
+          Stream.switchMap(({ open }) =>
+            open
+              ? Stream.mergeAll(
+                  [
+                    Stream.succeed(undefined),
+                    Stream.fromEventListener(window, "resize", { passive: true }),
+                    Stream.fromEventListener(window, "scroll", { capture: true, passive: true })
+                  ],
+                  { concurrency: "unbounded" }
+                )
+              : Stream.empty
+          ),
+          Stream.runForEach(() =>
+            Effect.sync(() => {
+              const group = pane.parentElement?.querySelector(`.${styles["nav-bar"]} > [aria-pressed="true"]`)
+              const room = pane.offsetParent
+              if (group === null || group === undefined || !(room instanceof HTMLElement)) return
+              // What the stylesheet says where it can: from the start edge of the navigator to the left edge of the group.
+              const left = room.getBoundingClientRect().left + room.clientLeft
+              const right = left + room.clientWidth
+              const at = group.getBoundingClientRect().left
+              const start = getComputedStyle(room).direction === "rtl" ? right - at : at - left
+              pane.style.setProperty("--s-ui-hang", `${start}px`)
+            })
+          ),
+          Effect.as(Component.noop)
+        )
+)
+
+/**
  * Says when the navigator is left: when a press, or the focus, lands on
  * something that is not in it. It says how the navigator is held in the
  * window, as a press on a group does. It listens only while there is
@@ -334,6 +378,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
               h.div
                 .class(styles["nav-pane"])
                 .attr("id", id)
+                .onMount(HangUnderGroup({ open, shown: options.shown }))
                 .children(
                   // At the side, the row that goes back to the groups: the places turn out, and the groups are there as they were.
                   here !== undefined &&

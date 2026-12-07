@@ -51,6 +51,23 @@ const heightOf = (root: HTMLElement, popover: HTMLElement): number => {
 }
 
 /**
+ * Where a browser can't place a popover against its button, the root says
+ * where the button is in the window, and the stylesheet places the popover
+ * by that, as the browser would: from the start edge of the button, at
+ * least as wide as it, and no wider than the room from there to the edge
+ * of the window.
+ */
+const hang = (root: HTMLElement, at: DOMRect): void => {
+  // The part of the window the page is in, without its scroll bars.
+  const seen = document.documentElement
+  const start = getComputedStyle(root).direction === "rtl" ? seen.clientWidth - at.right : at.left
+  root.style.setProperty("--s-ui-hang-start", `${start}px`)
+  root.style.setProperty("--s-ui-hang-width", `${at.width}px`)
+  root.style.setProperty("--s-ui-hang-top", `${at.bottom}px`)
+  root.style.setProperty("--s-ui-hang-bottom", `${seen.clientHeight - at.top}px`)
+}
+
+/**
  * Says which way a popover will open, before it does: `down`, unless there
  * is no room for it under its button and more room over it. The stylesheet
  * reads what it says, and by it places the popover, points the arrow and
@@ -64,9 +81,13 @@ const heightOf = (root: HTMLElement, popover: HTMLElement): number => {
  * scrolling, the window changing size, the page turning away from something
  * that opens and turning back; when a pointer or the focus
  * reaches the button; and when the popover opens or closes.
+ *
+ * Where the browser can't place the popover against its button, it says
+ * where the button is as well, at the same times.
  */
-const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) =>
-  Stream.mergeAll(
+const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) => {
+  const anchors = CSS.supports("position-area", "block-end")
+  return Stream.mergeAll(
     [
       Stream.succeed(undefined),
       // The page is rarely at rest when this starts: its typefaces and its pictures are still loading.
@@ -95,6 +116,8 @@ const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) 
         const popover = root.querySelector<HTMLElement>("[popover]")
         if (button === null || popover === null) return
         const at = button.getBoundingClientRect()
+        // Where it is placed is said first: how wide it can be, and so how high it is, depends on that.
+        if (!anchors) hang(root, at)
         const below = window.innerHeight - at.bottom
         // The room it needs: itself, and the gap it keeps from its button and from the edge of the window.
         const needed = heightOf(root, popover) + 8
@@ -103,7 +126,7 @@ const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) 
     ),
     Effect.as(Component.noop)
   )
-)
+})
 
 /** A button that opens the popover after it. It opens under the button, or over it when that is where the room is. */
 export const anchored = <Msg, R>(
