@@ -102,6 +102,7 @@ export const Message = UiSchema.TaggedEnum({
   WentBack: {},
   ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
   ShowedGroup: { index: Schema.Number, as: Ui.Hold },
+  LeftNavigator: { as: Ui.Hold },
 
   TypedSignIn: { field: Schema.Literals(["customer", "pin"]), value: Schema.String },
   SubmittedSignIn: {},

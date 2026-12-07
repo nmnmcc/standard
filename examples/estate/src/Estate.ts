@@ -194,6 +194,8 @@ const EstateLogic = Component.define({
     WentBackPage: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
+    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
+    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
     ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
 
@@ -412,6 +414,7 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
         place: model.place,
         open: model.pane !== null,
         onClose: (as) => Message.ToggledPane({ open: false, as }),
+        onLeave: (as) => Message.LeftNavigator({ as }),
         home: { label: "Home", href: EstateRoute.Search.href() },
         groups: all.map((group) => ({
           ...group,

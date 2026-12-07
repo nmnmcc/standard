@@ -522,6 +522,12 @@ describe("Ui", () => {
           css,
           ":global(.s-ui-shell) .modal { transform-origin: var(--s-ui-post-x) var(--s-ui-post-y); transform: var(--s-ui-flip);"
         )
+        // A navigator that closes and shows another group in one update turns out the places it had: the lists change places after.
+        assert.match(
+          css,
+          /\.shell:not\(\.state-open\) \.nav-list \{\s+transition:\s+display 0s var\(--s-travel\) allow-discrete,/
+        )
+        assert.include(css, "transition: anchor-name 0s var(--s-travel) allow-discrete;")
       })
   )
 
@@ -735,6 +741,7 @@ const Wayfinding = Ui.component(
           shown: 1,
           onShow: () => "Pressed",
           onClose: () => "Pressed",
+          onLeave: () => "Pressed",
           home: { label: "Home", href: "/" },
           groups: [
             {

@@ -30,6 +30,7 @@ export const Message = UiSchema.TaggedEnum({
   WentBack: {},
   ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
   ShowedGroup: { index: Schema.Number, as: Ui.Hold },
+  LeftNavigator: { as: Ui.Hold },
   SetFlag: { key: Schema.String, on: Schema.Boolean },
   SetText: { key: Schema.String, value: Schema.String },
   SetNumber: { key: Schema.String, value: Schema.Number },

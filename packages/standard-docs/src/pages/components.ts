@@ -642,7 +642,7 @@ export const components: ReadonlyArray<Page> = [
     summary:
       "Everywhere you can go, in two layers: a bar of groups, and a pane with the places of one of them. At the side, along the top, or along the bottom.",
     when: "Use one for an app or a site with more places than a row can hold. It has two layers: the groups, each by a pictogram and its name, and the places of the group that was pressed. It takes one of three places. Along the top, the groups are a row and the places hang under the group that is shown, in a list that reads down, like a menu. Along the bottom, where a thumb is, the groups are a row of tabs and the places turn up over it; a narrow window always has it there. At the side it is one column, always there, and the two layers are one in front of the other: the places of a group turn in over the groups, as the next leaf of a door, and the row at their head turns them out again. The group shown, and its places, are a block of colour: the group's own colour if it has one, the accent if not. The place you are at has the two colours swapped: a block of the text colour, with its name in the group's colour. The one around this page is the example.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // only the groups until one is pressed\n      onClose: (as) => Message.ToggledPane({ open: false, as }),\n      home: { label: "Home", href: "/inbox" },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail", colour: "blue" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),\n      open: model.pane !== null, // only the groups until one is pressed\n      onClose: (as) => Message.ToggledPane({ open: false, as }),\n      onLeave: (as) => Message.LeftNavigator({ as }), // show the group of the current place again, and close a sheet or a menu\n      home: { label: "Home", href: "/inbox" },\n      groups: [\n        { label: "Folders", icon: "folder", colour: "blue", links: [{ label: "Inbox", href: "/inbox", current: true }, { label: "Drafts", href: "/drafts" }] },\n        { label: "Calendar", icon: "calendar-today", colour: "green", links: [{ label: "Week", href: "/week" }] }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -713,6 +713,11 @@ export const components: ReadonlyArray<Page> = [
         "Sent when the places are to go: by the row that goes back at the side, and by a press on the group that is shown along the top and the bottom. Like onShow, it is told how the navigator is held in the window it was pressed in: docked at the side, a sheet along the bottom, a menu along the top."
       ],
       [
+        "onLeave",
+        "((as) => Msg)?",
+        "Sent when a press or the focus lands outside the navigator, while it shows a group that the current place is not in, or while its places are open as a sheet or a menu. Like onClose, it is told how the navigator is held. Have the Model show the group of the current place again, and close the navigator unless it is docked."
+      ],
+      [
         "home",
         "{ label, href }",
         "The link to the page the app starts at, at the start of the bar: a house, or with a brand the app's mark and name."
@@ -722,6 +727,7 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "Pressing a group shows its places and goes nowhere; when the navigator is closed, it opens it. Pressing the group that is shown, while it is open, closes it. Pressing a place goes to it.",
+      "A group that is shown and not gone into does not stay. When a press or the focus lands outside the navigator, it shows the group of the current place again. Along the top and the bottom its places close as well: the places that were open turn back as they are, and no other list is shown on the way. At the side they stay.",
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
       "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
