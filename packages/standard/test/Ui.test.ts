@@ -735,7 +735,7 @@ const Wayfinding = Ui.component(
           shown: 1,
           onShow: () => "Pressed",
           onClose: () => "Pressed",
-          onLeave: "Pressed",
+          onLeave: () => "Pressed",
           home: { label: "Home", href: "/" },
           groups: [
             {

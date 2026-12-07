@@ -133,7 +133,7 @@ export const Message = UiSchema.TaggedEnum({
   Went: { to: Schema.Literals(["menu", "basket", "checkout", "orders"]) },
   ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
   ShowedGroup: { index: Schema.Number, as: Ui.Hold },
-  LeftNavigator: {},
+  LeftNavigator: { as: Ui.Hold },
   ChoseScheme: { scheme: Standard.Scheme },
   ChosePlace: { place: Ui.Place },
 

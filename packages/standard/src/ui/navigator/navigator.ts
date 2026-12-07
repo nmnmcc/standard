@@ -86,29 +86,37 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
 
 /**
  * Says when the navigator is left: when a press, or the focus, lands on
- * something that is not in it. It listens only while the navigator shows a
- * group that the current place is not in. At any other time there is
- * nothing to go back to, and nothing is said.
+ * something that is not in it. It says how the navigator is held in the
+ * window, as a press on a group does. It listens only while there is
+ * something to put back: a group shown that the current place is not in,
+ * or places that are open. And of open places at the side it says
+ * nothing, because those stay.
  */
 const TellWhenLeft = Mount.makeStream(
   "TellWhenLeft",
-  { args: { away: Schema.Boolean } },
+  { args: { away: Schema.Boolean, open: Schema.Boolean, hold: Hold } },
   (shell: HTMLElement, _args, changes) =>
     changes.pipe(
-      Stream.switchMap(({ away }) =>
-        away
+      Stream.switchMap(({ away, hold, open }) =>
+        away || open
           ? Stream.merge(
               // A press does not always move the focus: in some browsers a button that is pressed does not take it.
               Stream.fromEventListener<Event>(document, "pointerdown", { capture: true, passive: true }),
               Stream.fromEventListener<Event>(document, "focusin", { passive: true })
+            ).pipe(
+              Stream.filter(({ target }) => {
+                const bar = shell.querySelector(`.${styles.navigator}`)
+                return bar !== null && target instanceof Element && !bar.contains(target)
+              }),
+              // A window that has the tabs along its bottom holds it as a sheet, whatever was asked for.
+              Stream.map((): Hold => {
+                const tabs = shell.querySelector(`.${styles["nav-tabs"]}`)
+                return tabs !== null && tabs.getClientRects().length > 0 ? "sheet" : hold
+              }),
+              Stream.filter((as) => away || as !== "docked")
             )
           : Stream.never
-      ),
-      Stream.filter(({ target }) => {
-        const bar = shell.querySelector(`.${styles.navigator}`)
-        return bar !== null && target instanceof Element && !bar.contains(target)
-      }),
-      Stream.map(() => "left" as const)
+      )
     )
 )
 
@@ -153,9 +161,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * own room; a `"sheet"` along the bottom; a `"menu"` along the top,
    * where it hangs in front of the page.
    *
-   * A group can be shown while the current place is in another. When a
-   * press or the focus then lands outside the navigator, `onLeave` is
-   * sent: have the Model show the group of the current place again.
+   * `onLeave` is sent when a press or the focus lands outside the
+   * navigator, while it shows a group that the current place is not in,
+   * or while its places are in front of the page as a sheet or a menu.
+   * Have the Model show the group of the current place again, and close
+   * the navigator unless it is docked.
    *
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. Whenever something is in front of the page (the places
@@ -197,11 +207,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       /** Sent when the places are to go, with how the navigator is held in the window it was pressed in. */
       readonly onClose: (as: Hold) => Msg
       /**
-       * Sent when a press or the focus lands outside the navigator while
-       * it shows a group that the current place is not in. Have the Model
-       * show the group of the current place again.
+       * Sent when a press or the focus lands outside the navigator, while
+       * it shows a group that the current place is not in, or while its
+       * places are open as a sheet or a menu. It is told how the navigator
+       * is held, as `onClose` is. Have the Model show the group of the
+       * current place again, and close the navigator unless it is docked.
        */
-      readonly onLeave?: Msg
+      readonly onLeave?: (as: Hold) => Msg
       /** The link to the page the app starts at, at the start of the bar. */
       readonly home: {
         /** The link's name, for anyone who can't see its pictogram. */
@@ -290,9 +302,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           open && styles["state-open"]
         )
         .onMount(
-          TellWhenLeft({ away: onLeave !== undefined && home >= 0 && home !== options.shown }).pipe(
-            Mount.map(() => onLeave ?? Component.noop)
-          )
+          TellWhenLeft({
+            away: onLeave !== undefined && home >= 0 && home !== options.shown,
+            open: onLeave !== undefined && open,
+            hold
+          }).pipe(Mount.map((as) => (onLeave === undefined ? Component.noop : onLeave(as))))
         )
         .children(
           h.nav
