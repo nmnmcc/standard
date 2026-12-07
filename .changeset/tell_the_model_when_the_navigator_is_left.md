@@ -23,3 +23,7 @@ LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "d
 
 Without `onLeave` nothing is different: the group that was pressed stays
 shown, and the places stay open.
+
+A navigator that closes and shows another group in the same update now
+turns out the places it had. Before, the list of the other group was put in
+the pane at once, and that list was the one seen to turn out.

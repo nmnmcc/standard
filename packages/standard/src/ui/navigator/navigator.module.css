@@ -448,6 +448,25 @@
     }
   }
 
+  /*
+   * A navigator that closes and shows another group in the same moment
+   * turns out the places it had: the list that was there stays in the pane
+   * for as long as the pane turns, and the other takes its place after,
+   * when nothing of the pane is seen.
+   */
+  .shell:not(.state-open) .nav-list {
+    transition:
+      display 0s var(--s-travel) allow-discrete,
+      position 0s var(--s-travel) allow-discrete,
+      z-index 0s var(--s-travel) allow-discrete;
+
+    /* The list that comes takes no room in the pane, and is behind the other, until the other has gone. */
+    @starting-style {
+      position: absolute;
+      z-index: -1;
+    }
+  }
+
   .nav-places {
     list-style: none;
   }
@@ -728,6 +747,10 @@
       }
       & .nav-bar > .nav-cell[aria-pressed="true"] {
         anchor-name: --s-ui-group;
+      }
+      /* While it turns out, the pane hangs where it was: from the group it had, not from the one that is shown now. */
+      &:not(.state-open) .nav-bar > .nav-cell {
+        transition: anchor-name 0s var(--s-travel) allow-discrete;
       }
 
       /*

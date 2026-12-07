@@ -727,7 +727,7 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "Pressing a group shows its places and goes nowhere; when the navigator is closed, it opens it. Pressing the group that is shown, while it is open, closes it. Pressing a place goes to it.",
-      "A group that is shown and not gone into does not stay. When a press or the focus lands outside the navigator, it shows the group of the current place again. Along the top and the bottom its places close as well. At the side they stay.",
+      "A group that is shown and not gone into does not stay. When a press or the focus lands outside the navigator, it shows the group of the current place again. Along the top and the bottom its places close as well: the places that were open turn back as they are, and no other list is shown on the way. At the side they stay.",
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
       "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
