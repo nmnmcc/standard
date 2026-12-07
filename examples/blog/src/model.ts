@@ -99,6 +99,7 @@ export const Message = UiSchema.TaggedEnum({
   WentBack: {},
   ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
   ShowedGroup: { index: Schema.Number, as: Ui.Hold },
+  LeftNavigator: {},
   ChoseScheme: { scheme: Standard.Scheme },
   ChosePlace: { place: Ui.Place },
 

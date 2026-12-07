@@ -270,6 +270,8 @@ const BlogLogic = Component.define({
     WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
     ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
+    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again.
+    LeftNavigator: ($) => $.evolve({ group: null }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
     ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
 
@@ -514,6 +516,7 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
         place: model.place,
         open: model.pane !== null,
         onClose: (as) => Message.ToggledPane({ open: false, as }),
+        onLeave: Message.LeftNavigator(),
         home: { label: "Home", href: BlogRoute.Latest.href() },
         groups: sections.map((group) => ({
           ...group,

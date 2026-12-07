@@ -84,6 +84,34 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
   )
 )
 
+/**
+ * Says when the navigator is left: when a press, or the focus, lands on
+ * something that is not in it. It listens only while the navigator shows a
+ * group that the current place is not in. At any other time there is
+ * nothing to go back to, and nothing is said.
+ */
+const TellWhenLeft = Mount.makeStream(
+  "TellWhenLeft",
+  { args: { away: Schema.Boolean } },
+  (shell: HTMLElement, _args, changes) =>
+    changes.pipe(
+      Stream.switchMap(({ away }) =>
+        away
+          ? Stream.merge(
+              // A press does not always move the focus: in some browsers a button that is pressed does not take it.
+              Stream.fromEventListener<Event>(document, "pointerdown", { capture: true, passive: true }),
+              Stream.fromEventListener<Event>(document, "focusin", { passive: true })
+            )
+          : Stream.never
+      ),
+      Stream.filter(({ target }) => {
+        const bar = shell.querySelector(`.${styles.navigator}`)
+        return bar !== null && target instanceof Element && !bar.contains(target)
+      }),
+      Stream.map(() => "left" as const)
+    )
+)
+
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The navigator, and the page it leads you round. It has two layers.
@@ -125,6 +153,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * own room; a `"sheet"` along the bottom; a `"menu"` along the top,
    * where it hangs in front of the page.
    *
+   * A group can be shown while the current place is in another. When a
+   * press or the focus then lands outside the navigator, `onLeave` is
+   * sent: have the Model show the group of the current place again.
+   *
    * The navigator is the post of a revolving door, and the page is a leaf
    * of that door. Whenever something is in front of the page (the places
    * as a sheet or a menu, a `sheet` or a `dialog`), the page turns away by
@@ -164,6 +196,12 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       readonly open?: boolean
       /** Sent when the places are to go, with how the navigator is held in the window it was pressed in. */
       readonly onClose: (as: Hold) => Msg
+      /**
+       * Sent when a press or the focus lands outside the navigator while
+       * it shows a group that the current place is not in. Have the Model
+       * show the group of the current place again.
+       */
+      readonly onLeave?: Msg
       /** The link to the page the app starts at, at the start of the bar. */
       readonly home: {
         /** The link's name, for anyone who can't see its pictogram. */
@@ -222,6 +260,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     // At the side it has its own room. Along the bottom it is a sheet, and along the top it hangs over the page.
     const hold: Hold = place === "side" ? "docked" : place === "top" ? "menu" : "sheet"
     const here = options.groups[options.shown]
+    // The group the current place is in. With no current place there is none.
+    const home = options.groups.findIndex((group) => group.links.some((link) => link.current === true))
+    const { onLeave } = options
     // A group, in the bar of a wide window or among the tabs along the bottom. Each says how the window it is in holds the navigator.
     const cells = (as: Hold) =>
       options.groups.map((group, index) =>
@@ -247,6 +288,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           // Along the bottom is how the stylesheet has it until told otherwise.
           place !== "bottom" && styles[`place-${place}`],
           open && styles["state-open"]
+        )
+        .onMount(
+          TellWhenLeft({ away: onLeave !== undefined && home >= 0 && home !== options.shown }).pipe(
+            Mount.map(() => onLeave ?? Component.noop)
+          )
         )
         .children(
           h.nav
