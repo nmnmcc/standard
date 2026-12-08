@@ -561,6 +561,48 @@ export const components: ReadonlyArray<Page> = [
     ]
   }),
   component({
+    slug: "fullscreen",
+    title: "Full screen",
+    summary: "One thing given the whole window, and given back.",
+    when: "Use it for a thing a person came to see, when its place on the page is too small for it: a picture, a map, a chart. Content comes before chrome: while it has the window, the navigator steps aside, and only the way out stays.",
+    code: `s.fullscreen(\n  {\n    open,\n    label: "Line 4",\n    enter: { label: "Full screen", onPress: Message.Entered() },\n    leave: { label: "Back to the page", onPress: Message.Left() },\n    ratio: "16/9"\n  },\n  s.image({ src, alt })   // or a map, with s.child\n)`,
+    shown: (s, d) => [
+      s.fullscreen(
+        {
+          open: d.flag("fullscreen"),
+          label: "Line 4",
+          enter: { label: "Full screen", onPress: d.setFlag("fullscreen")(true) },
+          leave: { label: "Back to the page", onPress: d.setFlag("fullscreen")(false) }
+        },
+        s.card(
+          { colour: "green" },
+          s.text("label", "Line 4"),
+          s.text("display", "Harbour"),
+          s.text("body", "Every six minutes, from the depot by way of the market.")
+        )
+      )
+    ],
+    options: [
+      ["open", "boolean", "Held by the Model. While it is true, what is in it has the whole window."],
+      ["label", "string", "What it is. A screen reader is told this, on the page and over the window."],
+      ["enter", "{ label, onPress }", "The way in: a button in the corner where the page starts."],
+      ["leave", "{ label, onPress }", "The way out: the same button, in the corner of the window. It never hides."],
+      [
+        "ratio",
+        '"1/1" | "4/3" | "3/2" | "16/9" | "3/4" | "2/3"',
+        "The shape of its place on the page. 16/9 by default."
+      ]
+    ],
+    input: [
+      "One button is the way in and the way out. A mouse, a finger and the keyboard all press it, and it is in the same corner of what it gives the window to.",
+      "Escape asks to leave. So may the browser's back button: to have it do so, put an entry in the history when it opens, as for a sheet.",
+      "Over the window it is a modal dialog: the focus goes to the way out and is kept inside, and goes back to where it was when it leaves. On the page it is a part of the page, and is not said to be a dialog.",
+      "It is one element all the time, so what is in it is never made again. A map or a chart only gets a new size: one that draws on a canvas should watch the size of its box, as MapLibre does.",
+      "It moves and grows, whole, from its place to the edges of the window, and goes back the same way. Nothing fades, and the page behind does not turn. With the system's “reduce motion” setting on, it changes at once.",
+      "Over the window a picture is seen whole. On the page it is cropped to the place."
+    ]
+  }),
+  component({
     slug: "item",
     title: "Item",
     summary: "One thing in a list, and what can be done to it.",

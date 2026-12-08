@@ -31,7 +31,8 @@ THE LANGUAGE
 
 6. The app is a revolving door.
    The navigator is the post. It stays where it is, along the top,
-   along the bottom, or down the side. Every view is a leaf of the
+   along the bottom, or down the side. Only when one thing is given
+   the whole window does it step aside, and the way out stays in view. Every view is a leaf of the
    door, and turns on the edge of the window the navigator is at.
 
    When you go on, the new view turns in from the front and the old

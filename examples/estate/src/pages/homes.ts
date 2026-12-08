@@ -215,7 +215,17 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
           s.carousel(
             { label: "Pictures of the home" },
             s.image({ src: facade(listing.shape, listing.colour), alt: "The building from the street", ratio: "3/2" }),
-            s.image({ src: plan(listing.rooms, listing.colour), alt: "The floor plan", ratio: "3/2" }),
+            // The plan is what is looked at closely: it can be given the whole window.
+            s.fullscreen(
+              {
+                open: model.plan,
+                label: "The floor plan",
+                enter: { label: "Full screen", onPress: Message.ShowedPlan({ open: true }) },
+                leave: { label: "Back to the home", onPress: Message.ShowedPlan({ open: false }) },
+                ratio: "3/2"
+              },
+              s.image({ src: plan(listing.rooms, listing.colour), alt: "The floor plan" })
+            ),
             s.image({ src: street(listing.colour), alt: "The street it stands in", ratio: "3/2" })
           ),
           // On a narrow page the column with the price and the booking comes last, so what most people came to do is offered here too.

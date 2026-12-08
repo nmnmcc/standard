@@ -33,6 +33,7 @@ import { choice } from "./ui/choice/choice.ts"
 import { dialog } from "./ui/dialog/dialog.ts"
 import { disclosure } from "./ui/disclosure/disclosure.ts"
 import { flap } from "./ui/flap/flap.ts"
+import { fullscreen } from "./ui/fullscreen/fullscreen.ts"
 import { item } from "./ui/item/item.ts"
 import { key } from "./ui/key/key.ts"
 import { menu } from "./ui/menu/menu.ts"
@@ -97,6 +98,7 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   ...progress(h),
   ...skeleton(h),
   ...carousel(h),
+  ...fullscreen(h),
 
   // More, on request, and what a person is told.
   ...disclosure(h),

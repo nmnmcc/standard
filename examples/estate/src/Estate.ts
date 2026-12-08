@@ -158,6 +158,7 @@ const EstateLogic = Component.define({
     filtering: false,
     saved: ["kreis5-loft", "gundeli-3"],
     viewings: [{ id: "v0", home: "gundeli-3", date: "2026-12-09", time: "11:30", name: "Mia Keller", confirmed: true }],
+    plan: false,
     booking: false,
     book: blankBooking,
     bookErrors: { name: null, phone: null },
@@ -181,6 +182,7 @@ const EstateLogic = Component.define({
         seen: { ...$.model.seen, [at]: route },
         group: null,
         filtering: false,
+        plan: false,
         booking: false
       })
       // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
@@ -227,6 +229,7 @@ const EstateLogic = Component.define({
         saved: (saved) => (on ? [...saved.filter((other) => other !== id), id] : saved.filter((other) => other !== id))
       }),
 
+    ShowedPlan: ($, { open }) => $.evolve({ plan: open }),
     OpenedBooking: ($) => $.evolve({ booking: true, bookErrors: { name: null, phone: null } }),
     ClosedBooking: ($) => $.evolve({ booking: false }),
     TypedBooking: ($, { field, value }) =>
