@@ -170,8 +170,8 @@ export const market: Record<
   }
 }
 
-/** A number for a chart: in thousands, with a space between, which the split flaps of a readout can show. */
-export const counted = (value: number): string => Math.round(value).toLocaleString("en").replaceAll(",", " ")
+/** A number for a chart, whole, with a comma between the thousands. */
+export const counted = (value: number): string => Math.round(value).toLocaleString("en")
 
 const tram = (line: string, colour: Standard.Colour, name: string, minutes: number): Stop => ({
   line,

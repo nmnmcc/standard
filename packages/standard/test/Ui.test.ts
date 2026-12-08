@@ -657,6 +657,15 @@ describe("Ui", () => {
       assert.include(html, `class="s-ui-flap-cell s-ui-g-0"`)
       assert.include(html, `class="s-ui-flap-cell s-ui-g-8"`)
       assert.strictEqual((html.match(/s-ui-flap-cell/g) ?? []).length, 4)
+      // A number is written with more than figures: the thousands, money, a rise and the per cent are on the drum too.
+      assert.include(css, '.g-41 { --s-ui-glyph: ","; }')
+      assert.include(css, '.g-42 { --s-ui-glyph: "%"; }')
+      assert.include(css, '.g-43 { --s-ui-glyph: "$"; }')
+      assert.include(css, '.g-44 { --s-ui-glyph: "+"; }')
+      const { html: price } = yield* HtmlServer.renderToHtml(Charts, {})
+      assert.include(price, `<span class="s-ui-flap" role="img" aria-label="HK$12,300 +3.2%">`)
+      for (const glyph of ["g-43", "g-41", "g-44", "g-42"])
+        assert.include(price, `class="s-ui-flap-cell s-ui-${glyph}"`)
     })
   )
 
@@ -687,9 +696,14 @@ describe("Ui", () => {
       assert.match(html, /<div class="s-ui-plot-points" role="radiogroup" aria-label="Price a square foot">/)
       assert.strictEqual(
         (html.match(/type="radio" name="[^"]+" value="\d" aria-label="(?:Jan|Feb|Mar)"/g) ?? []).length,
-        3
+        6
       )
       assert.match(html, /value="1" aria-label="Feb" checked/)
+      // Each chart's points are a group of their own, so two charts on a page each keep their own point.
+      const names = [...html.matchAll(/type="radio" name="([^"]+)"/g)].map(([, name]) => name)
+      assert.strictEqual(names.length, 6)
+      assert.strictEqual(new Set(names).size, 2)
+      assert.strictEqual((html.match(/value="1" aria-label="Feb" checked/g) ?? []).length, 2)
       // Two series: each has its name beside its end, in its colour, and a stop marks the point chosen.
       assert.match(html, /<text class="s-ui-plot-name s-ui-plot-series s-accent-orange s-ui-lined"[^>]*>Island<\/text>/)
       assert.strictEqual((html.match(/<circle class="s-ui-lines-stop"/g) ?? []).length, 2)
@@ -918,7 +932,9 @@ const Charts = Ui.component(
           label: "Sales by month",
           points: { title: "Month", names: ["Jan", "Feb", "Mar"] },
           series: [{ name: "Sales", values: [3, 5, 4] }],
-          numbers: "The numbers"
+          numbers: "The numbers",
+          at,
+          onSelect: () => "Chose"
         }),
         s.bars({
           label: "Sales",
@@ -938,6 +954,7 @@ const Charts = Ui.component(
           numbers: "The numbers"
         }),
         s.radial({ label: "Deposit saved", value: 0.4 }),
+        s.text("body", s.flap("HK$12,300 +3.2%")),
         s.radar({
           label: "Two homes",
           axes: { title: "Measure", names: ["Light", "Space", "Quiet", "Price"] },

@@ -9,6 +9,7 @@ import {
   colourOf,
   frame,
   heightOf,
+  MoveTheShape,
   percent,
   plain,
   type Points,
@@ -84,12 +85,13 @@ export const lines = <Msg>(h: Html.H<Msg>) => ({
           .attrs({ width: "100%", height: "100%", viewBox: "0 0 100 100", preserveAspectRatio: "none" })
           .class(styles["lines-shape"])
           .children(
-            series.map((_, index) =>
-              h.path.class(fill ? styles["lines-area"] : styles["lines-line"], ...seriesClass(colours[index])).attrs({
-                d: fill ? areaOf(tops[index] ?? [], bottoms[index] ?? []) : pathOf(tops[index] ?? []),
-                "vector-effect": "non-scaling-stroke"
-              })
-            )
+            series.map((_, index) => {
+              const d = fill ? areaOf(tops[index] ?? [], bottoms[index] ?? []) : pathOf(tops[index] ?? [])
+              return h.path
+                .class(fill ? styles["lines-area"] : styles["lines-line"], ...seriesClass(colours[index]))
+                .attrs({ d, "vector-effect": "non-scaling-stroke" })
+                .onMount(MoveTheShape({ d }))
+            })
           ),
         // At the point chosen, a stop on each line, as on a `route`.
         shown !== undefined &&

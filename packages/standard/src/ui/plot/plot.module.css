@@ -182,10 +182,12 @@
   }
 
   /* The points: one column of the chart each, under the marks. The one chosen is a block a step from the ground, the full height of the chart. */
+  /* A finger moved along the chart moves the point chosen, so the chart keeps sideways moves for itself; up and down still scroll the page. */
   .plot-points {
     position: absolute;
     inset: 0;
     display: flex;
+    touch-action: pan-y;
   }
 
   .plot-point {

@@ -28,13 +28,20 @@ const prices = {
   island: [17.8, 17.6, 17.9, 18.3, 18.1, 18.6, 18.9, 18.7, 19.2, 19.5, 19.3, 19.8]
 }
 const sales = [212, 198, 241, 263, 250, 288, 301, 276, 259, 270, 233, 219]
+/** The same prices a year before: a chart whose values change, to show its lines move to the new ones. */
+const earlier = {
+  kowloon: [12.1, 12.0, 12.4, 12.3, 12.7, 12.6, 12.9, 13.0, 12.8, 13.1, 13.3, 13.2],
+  island: [16.9, 17.1, 16.8, 17.0, 17.4, 17.2, 17.5, 17.3, 17.6, 17.4, 17.7, 17.8]
+}
 /** The rules every chart keeps, said once for each page. */
 const chartRules = [
-  "Nothing happens on hover. With onSelect, a press anywhere in a column chooses its point, the same for a finger, a mouse and a keyboard; the arrow keys move from point to point, as in tabs.",
+  "Nothing happens on hover. With onSelect, a press anywhere in a column chooses its point, the same for a finger and a mouse.",
+  "Held down and moved along the chart, a finger or a mouse takes the chosen point with it, and the point it stops on stays chosen. So a column narrower than a finger never has to be hit: the finger only has to be on the chart. Up and down, a finger still scrolls the page.",
+  "The arrow keys move from point to point, as in tabs: the points are native radio buttons.",
   "The values at the point chosen are in the readout over the chart, on split flaps. A readout is in one place: it never covers the data, and it does not follow a pointer.",
   "The numbers are under the chart as a table, behind a heading that opens it. A screen reader reads the table; the chart itself is hidden from it.",
   "Every series has its name on the data, in its colour as text, and there is no legend: colour helps, the name says which.",
-  "When the values change, the marks move to the new ones. Nothing is drawn in when the page opens, and with reduced motion nothing moves."
+  "When the values change, the marks move to the new ones, in every browser, and slowly while Shift is held down. Nothing is drawn in when the page opens, and with reduced motion nothing moves."
 ]
 
 export const components: ReadonlyArray<Page> = [
@@ -93,7 +100,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "format",
         "(value) => string",
-        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . show; anything else is a blank."
+        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . , % $ + show; anything else is a blank."
       ],
       ["at", "number?", "The point chosen. Without it, the last."],
       ["onSelect", "(index) => Msg", "Makes the points something to choose, and shows the readout."],
@@ -604,6 +611,12 @@ export const components: ReadonlyArray<Page> = [
         " min ",
         s.flap(["OPEN   ", "PACKED ", "SENT   ", "ARRIVED"][d.number("flap", 7) % 4] ?? "")
       ),
+      s.text(
+        "title",
+        s.flap(
+          ["HK$12,300 +3.2%", "HK$12,450 +1.2%", "HK$11,980 -3.8%", "HK$12,010 +0.3%"][d.number("flap", 7) % 4] ?? ""
+        )
+      ),
       s.row(
         { gap: 2 },
         s.button({ onClick: d.setNumber("flap")(Math.max(0, d.number("flap", 7) - 1)) }, "A minute passes"),
@@ -614,7 +627,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "text",
         "string",
-        "Digits, capital letters, space and / : - . are on the drum. Keep the number of glyphs the same from one value to the next."
+        "Digits, capital letters, space and / : - . , % $ + are on the drum: enough for a time, a code, a price or a per cent. Anything else is a blank. Keep the number of glyphs the same from one value to the next."
       ]
     ],
     input: [
@@ -672,13 +685,14 @@ export const components: ReadonlyArray<Page> = [
     when: "Use it for how something changes over time, such as a price month by month. With fill, the series are areas, each on the one before, so the top is the sum: areas are never laid over one another. With compact, it is a line to be read at a glance beside a number.",
     code: `s.lines({\n  label: "Price a square foot", numbers: "The numbers",\n  points: { title: "Month", names: ["Jan", "Feb", …] },\n  series: [\n    { name: "Kowloon", values: [13.2, 13.4, …] },\n    { name: "Island", values: [17.8, 17.6, …] }\n  ],\n  format: (value) => value.toFixed(1),\n  at: model.month, onSelect: (month) => Message.ChoseMonth({ month })\n})`,
     shown: (s, d) => [
+      s.toggle({ label: "A year before", on: d.flag("lines-before"), onChange: d.setFlag("lines-before") }),
       s.lines({
         label: "Price a square foot",
         numbers: "The numbers",
         points: months,
         series: [
-          { name: "Kowloon", values: prices.kowloon },
-          { name: "Island", values: prices.island }
+          { name: "Kowloon", values: d.flag("lines-before") ? earlier.kowloon : prices.kowloon },
+          { name: "Island", values: d.flag("lines-before") ? earlier.island : prices.island }
         ],
         format: (value) => value.toFixed(1),
         at: d.number("lines", 11),
@@ -715,7 +729,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "format",
         "(value) => string",
-        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . show; anything else is a blank."
+        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . , % $ + show; anything else is a blank."
       ],
       ["at", "number?", "The point chosen. Without it, the last."],
       [

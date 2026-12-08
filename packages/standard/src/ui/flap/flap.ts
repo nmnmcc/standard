@@ -51,7 +51,12 @@ const reel = [
   ["/", styles["g-37"]],
   [":", styles["g-38"]],
   ["-", styles["g-39"]],
-  [".", styles["g-40"]]
+  [".", styles["g-40"]],
+  // What a number is written with besides its figures: the thousands, the per cent, money, and a rise.
+  [",", styles["g-41"]],
+  ["%", styles["g-42"]],
+  ["$", styles["g-43"]],
+  ["+", styles["g-44"]]
 ] as const
 
 /** Where on the drum the figures are: from the first of them to the last. */
@@ -172,7 +177,9 @@ export const flap = <Msg>(h: Html.H<Msg>) => ({
    * ten figures; any other has every glyph. Each cell turns by itself, and they come to rest one after
    * another. For a value that changes while it is watched, such as minutes,
    * a count, or a gate. Keep the text the same length, so each cell keeps
-   * its place. Anything not on the drum shows as a blank.
+   * its place. On the drum are the figures, the capital letters, the space,
+   * and / : - . , % $ +: enough for a time, a code, a price or a per cent.
+   * Anything not on the drum shows as a blank.
    */
   flap: (text: string): Node<"inline", Msg> =>
     node(

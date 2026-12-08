@@ -12,4 +12,6 @@ Five new components show numbers, in the same language as the rest:
 - `s.radial`: how far along one thing is, as a ring.
 - `s.radar`: one to three things, measured on the same few scales, in the order you give.
 
-There is no tooltip and no legend. Each series has its name on the data. With `onSelect`, a press in a column, or the arrow keys, chooses a point, and the readout over the chart gives the values there on split flaps. Every chart also has its numbers as a table, behind a heading that opens it. `lines` and `bars` have a `compact` form, to be read at a glance beside a number.
+There is no tooltip and no legend. Each series has its name on the data. With `onSelect`, a press in a column, a press moved along the chart, or the arrow keys choose a point, and the readout over the chart gives the values there on split flaps. Every chart also has its numbers as a table, behind a heading that opens it. `lines` and `bars` have a `compact` form, to be read at a glance beside a number. When the values change, the marks move to the new ones in every browser, Safari too.
+
+`flap` has four more glyphs on its drum: `,` `%` `$` and `+`, after `.`. So a readout can show a price or a per cent, such as "HK$12,300" or "+3.2%". A cell that goes from a figure to a figure still turns through the ten figures only.

@@ -11,7 +11,8 @@
  *
  * @since 0.6.0
  */
-import type { View } from "effect/ui"
+import { Effect, Schema, Stream } from "effect"
+import { Component, Mount, type View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { content, node, type Node } from "../../Node.ts"
 import { table } from "../../standard/table/table.ts"
@@ -176,6 +177,93 @@ export const readout = <Msg>(
       readings.map((one) => reading(h, one.name, one.colour, one.value))
     )
 
+/** A time of the stylesheet, such as `140ms` or `0s`, in milliseconds. */
+const millisecondsOf = (time: string): number => {
+  const amount = Number.parseFloat(time)
+  if (Number.isNaN(amount)) return 0
+  return time.trim().endsWith("ms") ? amount : amount * 1000
+}
+
+/** The numbers in the shape of a path, and what is between them. */
+const partsOf = (d: string) => ({
+  numbers: [...d.matchAll(/-?[\d.]+(?:e-?\d+)?/g)].map(([n]) => Number(n)),
+  letters: d.replace(/-?[\d.]+(?:e-?\d+)?/g, "#")
+})
+
+/**
+ * Moves the shape of a line, an area or a radar from where it was to where
+ * it now is, in a browser that cannot do it from the stylesheet. Where the
+ * stylesheet can (its `d` property moves, as a bar's height does), this does
+ * nothing. Elsewhere (Safari has no `d` in its stylesheets) it moves each
+ * point of the shape to its new place itself, in the time and on the curve
+ * a thing on the page takes, `--s-move` and `--s-ease`. That time is none
+ * for anyone who asks for reduced motion, and then the shape changes at
+ * once. It keeps time by an animation of the browser's that changes
+ * nothing that is seen, so holding Shift down slows it as it slows every
+ * other movement.
+ *
+ * A shape is moved only to one with the same points, which is what a chart
+ * gives when its values change. Another shape is put in place at once.
+ */
+export const MoveTheShape = Mount.make(
+  "MoveTheShape",
+  { args: { d: Schema.String } },
+  (path: Element, _args, changes) => {
+    const moves = typeof CSS !== "undefined" && CSS.supports("d", "path('M0 0')")
+    let shown: string | undefined
+    let clock: Animation | undefined
+    let frame: number | undefined
+    const stop = () => {
+      clock?.cancel()
+      clock = undefined
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = undefined
+    }
+    const go = (to: string) => {
+      const from = shown
+      shown = to
+      if (moves || from === undefined || from === to || typeof path.animate !== "function") return
+      const start = partsOf(from)
+      const end = partsOf(to)
+      if (start.letters !== end.letters || start.numbers.length !== end.numbers.length) return
+      const style = getComputedStyle(path)
+      const time = millisecondsOf(style.getPropertyValue("--s-move"))
+      if (!(time > 0)) return
+      stop()
+      // No keyframes: it changes nothing, and only keeps the time.
+      const timer = path.animate([], {
+        duration: time,
+        easing: style.getPropertyValue("--s-ease").trim() || "ease-out"
+      })
+      clock = timer
+      const step = () => {
+        const progress = timer.effect?.getComputedTiming().progress ?? null
+        if (timer.playState === "finished" || progress === null) {
+          path.setAttribute("d", to)
+          frame = undefined
+          return
+        }
+        let index = 0
+        path.setAttribute(
+          "d",
+          end.letters.replace(/#/g, () => {
+            const a = start.numbers[index] ?? 0
+            const b = end.numbers[index] ?? 0
+            index += 1
+            return String(Math.round((a + (b - a) * progress) * 1000) / 1000)
+          })
+        )
+        frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }
+    return Stream.runForEach(changes, ({ d }) => Effect.sync(() => go(d))).pipe(
+      Effect.ensuring(Effect.sync(stop)),
+      Effect.as(Component.noop)
+    )
+  }
+)
+
 /** The values of a chart, each as text and all as long as the longest, so a split-flap readout keeps its cells. */
 export const evenly = (texts: ReadonlyArray<string>): ((text: string) => string) => {
   const width = Math.max(0, ...texts.map((text) => text.length))
@@ -183,10 +271,88 @@ export const evenly = (texts: ReadonlyArray<string>): ((text: string) => string)
 }
 
 /**
+ * A press that moves along a chart takes the chosen point with it. A
+ * finger or a mouse held down on the chart and moved to the side chooses
+ * each point it passes, as a finger moves along a slider: so a column
+ * narrower than a finger is never a thing that has to be hit, since the
+ * finger only needs to be on the chart. The point it comes to rest on is
+ * the one chosen. The press itself chooses the column it lands on, as it
+ * does with no script, where each column is a label.
+ *
+ * Each point is chosen the way the keyboard chooses it: its radio button
+ * is checked and says it has changed, so the Model hears one message for
+ * each. A press that has moved to another point is not also a click on
+ * the first. Where there are no pointer events, the labels take presses as
+ * they do with no script.
+ */
+const FollowThePress = Mount.make("FollowThePress", { args: {} }, (group: HTMLElement) =>
+  Stream.callback<void>(() =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        if (typeof PointerEvent !== "function") return () => {}
+        let pressed: number | undefined
+        let moved = false
+        let first: number | undefined
+        const radios = () => [...group.querySelectorAll("input")].filter((input) => input.type === "radio")
+        const choose = (event: PointerEvent) => {
+          const all = radios()
+          const box = group.getBoundingClientRect()
+          if (all.length === 0 || box.width === 0) return
+          const along = (event.clientX - box.left) / box.width
+          const at = Math.min(all.length - 1, Math.max(0, Math.floor(along * all.length)))
+          const index = getComputedStyle(group).direction === "rtl" ? all.length - 1 - at : at
+          if (first === undefined) first = index
+          else if (index !== first) moved = true
+          const radio = all[index]
+          if (radio === undefined || radio.checked) return
+          radio.checked = true
+          radio.dispatchEvent(new Event("change", { bubbles: true }))
+        }
+        const down = (event: PointerEvent) => {
+          if (!event.isPrimary || event.button !== 0) return
+          pressed = event.pointerId
+          moved = false
+          first = undefined
+          choose(event)
+        }
+        const move = (event: PointerEvent) => {
+          if (event.pointerId === pressed) choose(event)
+        }
+        const up = (event: PointerEvent) => {
+          if (event.pointerId === pressed) pressed = undefined
+        }
+        // Moved from one point to another, the press is not a click on the one it started on.
+        const click = (event: MouseEvent) => {
+          if (!moved) return
+          moved = false
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        group.addEventListener("pointerdown", down, { passive: true })
+        group.addEventListener("pointermove", move, { passive: true })
+        group.addEventListener("pointerup", up, { passive: true })
+        group.addEventListener("pointercancel", up, { passive: true })
+        group.addEventListener("click", click, { capture: true })
+        return () => {
+          group.removeEventListener("pointerdown", down)
+          group.removeEventListener("pointermove", move)
+          group.removeEventListener("pointerup", up)
+          group.removeEventListener("pointercancel", up)
+          group.removeEventListener("click", click, { capture: true })
+        }
+      }),
+      (stop) => Effect.sync(stop)
+    )
+  ).pipe(Stream.runDrain, Effect.as(Component.noop))
+)
+
+/**
  * The points of a chart, as native radio buttons, one column of the chart
  * each: a press anywhere in a column chooses its point, and the arrow keys
  * move from point to point, as they do in `tabs` and `options`. They are
- * under the marks, and take the press the marks let through.
+ * under the marks, and take the press the marks let through. The buttons
+ * of each chart are a group of their own, named by its label, so two charts
+ * on a page each keep their own point.
  */
 export const pointsOf = <Msg>(
   h: Html.H<Msg>,
@@ -195,11 +361,12 @@ export const pointsOf = <Msg>(
   at: number,
   onSelect: (index: number) => Msg
 ): View.Content<Msg> => {
-  const name = h.id("s-ui-plot")
+  const name = h.id(`s-ui-plot-${label}`)
   return h.div
     .class(styles["plot-points"])
     .attr("role", "radiogroup")
     .attr("aria-label", label)
+    .onMount(FollowThePress({}))
     .children(
       names.map((point, index) =>
         h.label.class(control.control, styles["plot-point"]).children(

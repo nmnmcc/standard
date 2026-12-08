@@ -8,6 +8,7 @@ import { node, type Node } from "../../Node.ts"
 import {
   around,
   colourOf,
+  MoveTheShape,
   numbers,
   plain,
   type Points,
@@ -100,12 +101,13 @@ export const radar = <Msg>(h: Html.H<Msg>) => ({
                     "vector-effect": "non-scaling-stroke"
                   })
                 ),
-                series.map((one, index) =>
-                  h.path.class(styles["radar-line"], ...seriesClass(colours[index])).attrs({
-                    d: shapeOf(options.axes.names.map((__, axis) => distance(one.values[axis] ?? 0))),
-                    "vector-effect": "non-scaling-stroke"
-                  })
-                )
+                series.map((one, index) => {
+                  const d = shapeOf(options.axes.names.map((__, axis) => distance(one.values[axis] ?? 0)))
+                  return h.path
+                    .class(styles["radar-line"], ...seriesClass(colours[index]))
+                    .attrs({ d, "vector-effect": "non-scaling-stroke" })
+                    .onMount(MoveTheShape({ d }))
+                })
               ),
             // The name of each thing, where its line is furthest out. It is set on the size of the chart, not drawn on its square, so its type keeps its size.
             h.svg
