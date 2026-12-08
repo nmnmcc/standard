@@ -469,7 +469,11 @@ export const components: ReadonlyArray<Page> = [
     ],
     options: [
       ["name, label", "string", "The name it is sent under, and the label shown on it."],
-      ["value, onInput", "string, (value) => Msg", "Held by the Model."],
+      [
+        "value, onInput",
+        "string, (value) => Msg",
+        "Held by the Model. onInput is sent for every change, but not for each key while an input method is putting together a word: then it is sent once, when the word is done."
+      ],
       ["type", '"text" | "email" | "date" | …', "Dates and times use the browser's own picker."],
       [
         "required",
@@ -522,7 +526,8 @@ export const components: ReadonlyArray<Page> = [
       "On a phone the type chooses the keyboard, and a date or a select opens the system's own wheel.",
       "The suggestions are the browser's: arrow keys and Enter with a keyboard, a list above the keyboard under a finger.",
       "The focus is shown by a frame, the only one there is: it appears with the caret, double, in the accent.",
-      "The button at the end of the box is its own tab stop, after the input."
+      "The button at the end of the box is its own tab stop, after the input.",
+      "With an input method, as for Chinese, Japanese or Korean, the letters being put together are not sent one by one. The word is sent when it is done, so a search does not start on half of it."
     ]
   }),
   component({

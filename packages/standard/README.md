@@ -209,6 +209,7 @@ Anyone who imports this entry point is responsible for keeping the result in Swi
 
 There are no hover styles: when the pointer rests on a control, nothing changes. A press gives the `:active` feedback, the same for a mouse and a finger.
 The smallest touch target of a control is `--s-target` (44px for a fine pointer, 48px for a coarse one, `pointer: coarse`). `touch-action: manipulation` removes the tap delay.
+With an input method (for Chinese, Japanese or Korean), `s.field` and `s.textarea` do not send `onInput` for each key while a word is being put together: they send it once, when the word is done. So a search does not start on half a word. While the word is being put together, the field keeps what is typed in it, whatever the Model says.
 
 ### A change of view
 
