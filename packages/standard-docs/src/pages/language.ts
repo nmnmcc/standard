@@ -1,10 +1,24 @@
-import { Standard } from "@nmnmcc/standard"
+import { Palette, Standard } from "@nmnmcc/standard"
 import { browsers, touches } from "../../../standard/browsers.ts"
 import type { Block, Page, S } from "../model.ts"
 import { example, options, part, points } from "../parts.ts"
 import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
+
+/** A drawing of a grid, as a data URL: twelve columns in the given number of pixels across. */
+const gridPicture = (width: number): string => {
+  const red = Palette.swatch(Palette.hues.red).fill
+  const fill = Palette.hex(red)
+  const ground = Palette.hex(Palette.between(red, Palette.white, 0.82))
+  const height = (width * 2) / 3
+  const column = width / 12
+  const columns = Array.from(
+    { length: 6 },
+    (_, index) => `<rect x="${index * 2 * column}" y="0" width="${column}" height="${height}" fill="${fill}"/>`
+  )
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${ground}"/>${columns.join("")}</svg>`)}`
+}
 
 /** One of the five ideas: what it means, where Metro went wrong with it, what Standard does, and the rules that carry it out. */
 const idea = (
@@ -637,6 +651,26 @@ s.page({},
             ["Zürich", "8"]
           ]
         })
+      ),
+      example(
+        s,
+        "A picture",
+        `s.image({\n  src: "/grid-600.png",\n  alt: "Twelve columns",\n  ratio: "3/2",\n  caption: "The grid",\n  srcset: [\n    { src: "/grid-600.png", width: 600 },\n    { src: "/grid-1200.png", width: 1200 }\n  ],\n  sizes: "(min-width: 48rem) 50vw, 100vw"\n})`,
+        s.image({
+          src: gridPicture(600),
+          alt: "Twelve columns, every other one in red",
+          ratio: "3/2",
+          caption: "The grid",
+          srcset: [
+            { src: gridPicture(600), width: 600 },
+            { src: gridPicture(1200), width: 1200 }
+          ],
+          sizes: "(min-width: 48rem) 50vw, 100vw"
+        }),
+        s.text(
+          "caption",
+          "A picture is cropped to a ratio, and loaded only when it comes near the window. Give the same picture at other widths in srcset, and the browser loads the smallest that fills its place on that screen. Say how wide it is on the page in sizes; where the browser can see that for itself, it does."
+        )
       ),
       example(
         s,
