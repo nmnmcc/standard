@@ -23,7 +23,9 @@
    * turns down it goes under the navigator, as a thing that falls goes
    * behind the bar it falls past: it is cut off at the frame. The
    * navigator says which way it turns as it comes in and as it goes out.
-   * With no navigator the frame is the whole window.
+   * Along the top it turns down as it comes in, so there it is cut off at
+   * the frame for as long as it is open: at rest nothing of it is past the
+   * frame. With no navigator the frame is the whole window.
    */
   .modal-frame {
     position: fixed;

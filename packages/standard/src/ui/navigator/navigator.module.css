@@ -102,10 +102,13 @@
      * falls past. Along the bottom a leaf turns up as it comes in, and down
      * as it goes out. A sheet and a dialog are over everything, so they are
      * cut off at the navigator's edges while they turn down: these say how
-     * they are cut while they come in and while they go out.
+     * they are cut while they are open, which is when they come in, and
+     * while they go out.
      */
     --s-ui-cut-in: none;
     --s-ui-cut-out: inset(0);
+    /* Where the navigator is, for the script to put on the root. */
+    --s-ui-where: bottom;
     --s-ui-bare: 0;
     --s-ui-flip: translate(calc(50vi - var(--s-ui-hinge-x)), calc(50dvb - var(--s-ui-hinge-y)))
       perspective(var(--s-ui-eye)) translate(calc(var(--s-ui-hinge-x) - 50vi), calc(var(--s-ui-hinge-y) - 50dvb))
@@ -575,6 +578,7 @@
       --s-ui-swing: rotateY(-90deg);
       /* A leaf turns across the column, not up or down it: it is over the column both ways. */
       --s-ui-cut-out: none;
+      --s-ui-where: side;
       --s-ui-clear-top: 0px;
       --s-ui-clear-bottom: 0px;
       /* How far the page's edge is from the edge of the window, which is what everything turns on: as far as the column is wide. */
@@ -700,6 +704,7 @@
       /* Along the top a leaf turns down as it comes in, and up as it goes out. */
       --s-ui-cut-in: inset(0);
       --s-ui-cut-out: none;
+      --s-ui-where: top;
       --s-ui-clear-top: var(--s-ui-row);
       --s-ui-clear-bottom: 0px;
 
@@ -870,30 +875,35 @@
   --s-clear-top: calc(3.75rem + env(safe-area-inset-top, 0px));
 }
 
-@media (width >= 48rem) {
-  /* At the side a view turns across the column, not up or down it: it is over the column both ways. */
-  :root:has(.shell.place-side) {
-    --s-out-layer: 3;
-    --s-clear: inset(0 0 0 14.25rem);
-    --s-post-x: 0px;
-    --s-post-y: 50dvb;
-    --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
-      rotateY(-90deg);
-    --s-turn-away: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax)
-      translateX(calc(var(--s-post-x) - 50vi)) rotateY(90deg);
-  }
+/*
+ * Where the navigator is comes from how wide the page is, which the root
+ * can't see. The window can be wider by its scroll bar. So the navigator's
+ * script puts it on the root.
+ *
+ * At the side a view turns across the column, not up or down it: it is
+ * over the column both ways.
+ */
+:root.turn-side:has(.shell) {
+  --s-out-layer: 3;
+  --s-clear: inset(0 0 0 14.25rem);
+  --s-post-x: 0px;
+  --s-post-y: 50dvb;
+  --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
+    rotateY(-90deg);
+  --s-turn-away: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
+    rotateY(90deg);
+}
 
-  /* Along the top it turns down as it comes in, and up as it goes out. */
-  :root:has(.shell.place-top) {
-    --s-in-layer: 1;
-    --s-out-layer: 3;
-    --s-clear: inset(3.75rem 0 0 0);
-    --s-post-y: 0px;
-    --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
-      rotateX(90deg);
-    --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
-      translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
-  }
+/* Along the top it turns down as it comes in, and up as it goes out. */
+:root.turn-top:has(.shell) {
+  --s-in-layer: 1;
+  --s-out-layer: 3;
+  --s-clear: inset(3.75rem 0 0 0);
+  --s-post-y: 0px;
+  --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
+    rotateX(90deg);
+  --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
+    translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
 }
 
 /* In a change of view the navigator is between a view that turns up and one that turns down. */

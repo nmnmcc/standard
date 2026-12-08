@@ -151,7 +151,7 @@
  * it. When the history goes back the door turns the other way: the view
  * that is left turns out to the front, and the one before it comes back
  * from behind. It is one movement, the same for every change of view:
- * there is no across, no up or down, and nothing at an angle.
+ * nothing slides across, up or down, and nothing is at an angle.
  *
  * What turns is a snapshot of the window itself, so it is right wherever
  * the page was scrolled to, and whatever was in front of the page goes
