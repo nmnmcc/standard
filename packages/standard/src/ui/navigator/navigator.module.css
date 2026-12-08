@@ -171,7 +171,7 @@
     transition: visibility 0s var(--s-travel);
   }
 
-  .shell:is(.state-open, :has(:modal)) > .shell-body::after {
+  .shell:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body::after {
     visibility: visible;
     transition: none;
   }
@@ -196,8 +196,11 @@
    * Only the part of the page that is near the window is drawn while it is
    * turned: a long page has parts a long way past the edge it turns on,
    * and those would come out in front of the window.
+   *
+   * A `fullscreen` is not in front of the page: it is a part of the page
+   * that takes the window and gives it back. The page does not turn for it.
    */
-  .shell:is(.state-open, :has(:modal)) > .shell-body {
+  .shell:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {
     --s-ui-far: 1;
 
     transform: translateY(calc(50dvb - var(--s-ui-axis))) perspective(var(--s-ui-eye))
@@ -612,7 +615,7 @@
         transform-origin: calc(-1 * var(--s-ui-arm)) calc(var(--s-ui-seen) + 50dvb);
       }
 
-      &:has(:modal) > .shell-body {
+      &:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {
         transform: translateX(calc(50% + var(--s-ui-arm))) perspective(var(--s-ui-eye))
           translateX(calc(-50% - var(--s-ui-arm))) rotateY(15deg);
       }
@@ -622,14 +625,14 @@
       }
 
       /* The navigator's own places are in its column, not in front of the page: for them the page stays flat. */
-      &:not(:has(:modal)) > .shell-body {
+      &:not(:has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {
         --s-ui-far: 0;
 
         transform: none;
         clip-path: none;
       }
 
-      &:not(:has(:modal)) > .shell-body::after {
+      &:not(:has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body::after {
         visibility: hidden;
       }
 
@@ -734,7 +737,7 @@
         transform-origin: 50% var(--s-ui-seen);
       }
 
-      &:is(.state-open, :has(:modal)) > .shell-body {
+      &:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {
         transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(-15deg);
       }
 

@@ -346,4 +346,10 @@
   .icon-edit-note {
     --s-icon: url("@material-symbols/svg-700/sharp/edit_note-fill.svg");
   }
+  .icon-open-in-full {
+    --s-icon: url("@material-symbols/svg-700/sharp/open_in_full-fill.svg");
+  }
+  .icon-close-fullscreen {
+    --s-icon: url("@material-symbols/svg-700/sharp/close_fullscreen-fill.svg");
+  }
 }

@@ -173,6 +173,16 @@ const Station = Ui.component(
           },
           s.text("body", "Engineering works between Market and Harbour.")
         ),
+        s.fullscreen(
+          {
+            open: false,
+            label: "The line on a map",
+            enter: { label: "Full screen", onPress: Message.ClosedSheet() },
+            leave: { label: "Back to the page", onPress: Message.ClosedSheet() },
+            ratio: "4/3"
+          },
+          s.image({ src: "line.svg", alt: "Line 4 on a map" })
+        ),
         s.sheet(
           {
             open: model.open,
@@ -704,12 +714,41 @@ describe("Ui", () => {
     )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
     // the bottom of the window, the side where the page starts, or the top. It does not slide.
-    assert.include(css, ".shell:is(.state-open, :has(:modal)) > .shell-body {")
+    assert.include(css, ".shell:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
     // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
     assert.include(css, "--s-ui-far var(--s-travel) var(--s-glide)")
   })
+
+  it.effect("gives one thing the whole window, and gives it back, from the same element", () =>
+    Effect.gen(function* () {
+      // On the page: a place of a ratio, and a dialog element in it that is a part of the page, with the way in at its start.
+      const { html } = yield* render
+      assert.include(
+        html,
+        `<div class="s-ui-fullscreen s-ui-ratio-4x3"><dialog class="s-ui-fullscreen-frame" role="group" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-open-in-full s-leads" aria-hidden="true"></span> Full screen</button></div><div class="s-ui-fullscreen-content"><img class="s-image" src="line.svg" alt="Line 4 on a map" loading="lazy"></div></dialog></div>`
+      )
+      // Given the window, the same element is a dialog, and the same button is the way out. The script shows it as a modal: nothing on the server says it is open.
+      const open = yield* HtmlServer.renderToHtml(Beside, {})
+      assert.include(
+        open.html,
+        `<div class="s-ui-fullscreen s-ui-ratio-16x9"><dialog class="s-ui-fullscreen-frame s-ui-fullscreen-open" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close-fullscreen s-leads" aria-hidden="true"></span> Back to the page</button></div>`
+      )
+      // On the page it is seen in its place; over the window it fills the window, over the navigator too. The page does not turn for it, and does not scroll under it.
+      assert.match(
+        css,
+        /\.fullscreen-frame \{ position: absolute; inset: 0; display: block;[^}]*&:modal \{ position: fixed;/
+      )
+      assert.include(css, ":root:has(.fullscreen-frame:modal) { overflow: hidden; }")
+      // Over the window the way out has a row of its own, and what is shown is under it: nothing is covered.
+      assert.include(
+        css,
+        ".fullscreen-open > & { inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px)); }"
+      )
+      assert.notInclude(css, ".shell:is(.state-open, :has(:modal)) >")
+    })
+  )
 
   it.effect("builds a readout of split flaps, and says its value as text", () =>
     Effect.gen(function* () {
@@ -765,7 +804,19 @@ const Beside = Ui.component(
           home: { label: "Home", href: "/" },
           groups: []
         },
-        s.section({ as: "main" }, s.text("body", s.flap("c 07")))
+        s.section(
+          { as: "main" },
+          s.text("body", s.flap("c 07")),
+          s.fullscreen(
+            {
+              open,
+              label: "The line on a map",
+              enter: { label: "Full screen", onPress: "Closed" },
+              leave: { label: "Back to the page", onPress: "Closed" }
+            },
+            s.text("body", "A map.")
+          )
+        )
       ),
       s.sheet(
         { open, side: "start", title: "Contents", close: { label: "Close", onPress: "Closed" } },
