@@ -1,0 +1,210 @@
+/*
+ * plot: what the charts share. The frame of a chart with a value axis, the
+ * rules across it, the names set on the data, the readout, and the points
+ * that can be chosen.
+ *
+ * A chart is SVG. Its marks are scaled to the size of the chart; what is
+ * written in it is not, and stays on the type scale.
+ */
+
+@layer standard.ui {
+  /* A chart is measured on its own width, not the page's: it may be in a narrow column of a wide page. */
+  .plot {
+    container: s-ui-plot / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(2 * var(--s-unit));
+  }
+
+  /* A series: with no colour of its own, the accent. Its colour as a block, and as text on the ground it is on, the way a group of the navigator is written in its colour. */
+  :where(.plot-series) {
+    --s-line: var(--s-mark);
+    --s-on-line: var(--s-on-mark);
+  }
+
+  .plot-series {
+    --s-ui-ink: color-mix(
+      in srgb,
+      var(--s-fg) calc(var(--s-flat) * 100%),
+      color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white))
+    );
+  }
+
+  /*
+   * The values up the side, the chart, the names at its end, and the names
+   * of the points under it. How wide the side is follows from how long the
+   * longest value is.
+   */
+  .plot-frame {
+    --s-ui-gutter: 3rem;
+
+    display: grid;
+    grid-template-columns: var(--s-ui-gutter) minmax(0, 1fr);
+    grid-template-rows: calc(24 * var(--s-unit)) calc(3 * var(--s-unit));
+    column-gap: var(--s-unit);
+  }
+
+  .plot-gutter-4 {
+    --s-ui-gutter: 3rem;
+  }
+  .plot-gutter-7 {
+    --s-ui-gutter: 4.5rem;
+  }
+  .plot-gutter-10 {
+    --s-ui-gutter: 6rem;
+  }
+
+  /* With more than one series, their names are beside the end. */
+  .plot-named {
+    grid-template-columns: var(--s-ui-gutter) minmax(0, 1fr) 8rem;
+  }
+
+  .plot-axis,
+  .plot-names,
+  .plot-foot,
+  .plot-rules,
+  .plot-side {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .plot-axis {
+    grid-area: 1 / 1;
+  }
+
+  .plot-area {
+    position: relative;
+    grid-area: 1 / 2;
+  }
+
+  .plot-names {
+    grid-area: 1 / 3;
+  }
+
+  .plot-foot {
+    grid-area: 2 / 2;
+  }
+
+  /* The rules and the marks fill the chart; the marks let a press through to the points under them. */
+  .plot-area > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* A rule at each value on the axis: a hairline, as light as the track of a progress bar. */
+  .plot-rule {
+    stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
+    stroke-width: var(--s-hair);
+  }
+
+  /* What is written in a chart: the type of a caption, in tabular figures, so the values in a column line up as in a board. */
+  .plot-value,
+  .plot-point-name,
+  .plot-name {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A value on the axis is set flush right against the chart, as a number in a table is. */
+  .plot-value,
+  .plot-point-name {
+    fill: var(--s-muted);
+  }
+
+  .plot-value {
+    text-anchor: end;
+    dominant-baseline: central;
+  }
+
+  /* The name of a point starts where its point is. */
+  .plot-point-name {
+    dominant-baseline: central;
+  }
+
+  /* Of many points, only some are named; fewer still on a narrow chart. */
+  .plot-many {
+    display: none;
+  }
+
+  @container s-ui-plot (inline-size < 40rem) {
+    .plot-wide {
+      display: none;
+    }
+  }
+
+  /* The name of a series, in its colour as text. A name that is not a series' (the axis of a radar) is in the text's colour. */
+  .plot-name {
+    font-weight: 700;
+    fill: var(--s-ui-ink, var(--s-fg));
+    dominant-baseline: central;
+  }
+
+  /*
+   * Names round a circle: a column on each side. Those on the left end at
+   * the circle, those on the right start at it.
+   */
+  .plot-side-start .plot-name {
+    text-anchor: end;
+  }
+
+  /* The readout: the point chosen, and the value of each series there, on split flaps. */
+  .plot-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-unit) calc(3 * var(--s-unit));
+    min-block-size: var(--s-target);
+  }
+
+  .plot-at {
+    flex-basis: 100%;
+  }
+
+  .plot-reading {
+    display: inline-flex;
+    align-items: center;
+    column-gap: var(--s-unit);
+    font-weight: 700;
+  }
+
+  /* A square of the series' colour before its name: the name says which, the colour only helps. */
+  .plot-key {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    background: var(--s-line);
+    forced-color-adjust: none;
+  }
+
+  /* The points: one column of the chart each, under the marks. The one chosen is a block a step from the ground, the full height of the chart. */
+  .plot-points {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+
+  .plot-point {
+    position: relative;
+    flex: 1 1 0;
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+
+    &:has(:checked) {
+      background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), transparent);
+    }
+  }
+
+  /* A small chart, to be read at a glance beside a figure: the marks alone. */
+  .plot-compact .plot-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: calc(6 * var(--s-unit));
+  }
+
+  .plot-compact .plot-area {
+    grid-area: 1 / 1;
+  }
+}

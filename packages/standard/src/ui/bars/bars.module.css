@@ -1,0 +1,19 @@
+/* bars: how large a value is at each point. */
+
+@layer standard.ui {
+  .bars {
+    display: grid;
+  }
+
+  .bars-marks {
+    overflow: visible;
+  }
+
+  /* A bar: a block of flat colour, square at both ends. When the values change, it grows or shrinks to the new one. */
+  .bar {
+    fill: var(--s-line);
+    transition:
+      y var(--s-move) var(--s-ease),
+      height var(--s-move) var(--s-ease);
+  }
+}
