@@ -35,4 +35,35 @@
     line-height: 1.5rem;
     font-weight: 700;
   }
+
+  /* A finger's pull is taken by the pager: the browser does not also load the page again, or pull the page off its edge. A wheel and a trackpad keep the browser's own edge. */
+  @media (any-pointer: coarse) {
+    :root:has(.pager-pulls) {
+      overscroll-behavior-y: none;
+    }
+  }
+}
+
+/*
+ * With pull, the finger holds the change of view to the page it goes to:
+ * the two views are as far round as `--s-ui-pull` on the root says, from
+ * 0 to 1, which the pager's script sets as the finger moves. When the
+ * finger lets go past half way, the change goes on from there, at the
+ * same speed all the way. When it lets go before, the views turn back to
+ * where they started; then the page under them is the one they started
+ * from again, and the change ends at once, with nothing to be seen.
+ */
+:root[data-s-ui-pull]:active-view-transition-type(in, out)::view-transition-old(root),
+:root[data-s-ui-pull]:active-view-transition-type(in, out)::view-transition-new(root) {
+  animation-play-state: paused;
+  animation-delay: calc(var(--s-ui-pull, 0) * -260ms);
+  animation-timing-function: linear;
+}
+:root[data-s-ui-pull][data-s-ui-let]:active-view-transition-type(in, out)::view-transition-old(root),
+:root[data-s-ui-pull][data-s-ui-let]:active-view-transition-type(in, out)::view-transition-new(root) {
+  animation-play-state: running;
+}
+:root[data-s-ui-pull][data-s-ui-done]:active-view-transition-type(in, out)::view-transition-old(root),
+:root[data-s-ui-pull][data-s-ui-done]:active-view-transition-type(in, out)::view-transition-new(root) {
+  animation: none;
 }

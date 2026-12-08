@@ -62,6 +62,11 @@ export const touches = [
     seen: "Scrolling sideways on a row with its own scroll, such as tabs or a carousel, goes on to the page when the row is short enough to have nothing to scroll."
   },
   {
+    feature: "css.properties.overscroll-behavior-y",
+    in: "Chrome before 144 and Firefox before 150",
+    seen: "On a touch screen, on a page with a pager that turns when it is pulled, the page may also be pulled off its edge, or the page may load again, while a finger pulls past its top or bottom."
+  },
+  {
     feature: "css.types.attr.type_function",
     in: "Safari before 27.3, Chrome before 133 and Firefox before 155",
     seen: "In the navigator, the block that marks the current place does not move from row to row: the row of that place is marked."

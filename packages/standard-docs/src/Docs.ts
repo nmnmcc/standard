@@ -159,10 +159,11 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
         { as: "main", pad: 8, gap: 6, select: true },
         s.grid({}, s.col({ span: 10, gap: 6 }, ...entry.body(s, demo(model))))
       ),
-      // Where you can go from here, by name: the page above and the page below.
+      // Where you can go from here, by name: the page above and the page below. On a touch screen, pulling the page on past its top or its bottom goes there too.
       s.pager({
         label: "Previous and next page",
         axis: "vertical",
+        pull: true,
         ...pipe(
           neighbour(-1),
           Option.map((to) => ({ previous: { label: "Previous", title: to.title, href: href(to) } })),

@@ -466,6 +466,8 @@ describe("Ui", () => {
         /rel="prev"><span class="s-ui-legend">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
       )
       assert.match(html, /rel="next">.*s-ui-dir-right.*Oper/)
+      // and with pull, the pager says so: a finger that pulls the page past its edge turns it, which the stylesheet makes room for
+      assert.include(html, `<nav class="s-ui-pager s-ui-pager-pulls" aria-label="Stops">`)
     })
   )
 
@@ -991,6 +993,7 @@ const Wayfinding = Ui.component(
           s.trail({ label: "You are here", steps: [{ label: "Network", href: "/" }], here: "Line 4" }),
           s.pager({
             label: "Stops",
+            pull: true,
             previous: { label: "Previous", title: "Bahnhof", href: "/a" },
             next: { label: "Next", title: "Oper", href: "/b" }
           }),

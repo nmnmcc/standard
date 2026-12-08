@@ -1056,9 +1056,21 @@ export const components: ReadonlyArray<Page> = [
     options: [
       ["label", "string", "The name of the landmark."],
       ["previous, next", "{ label, title, href }?", "Left out at either end of the line."],
-      ["axis", '"horizontal" | "vertical"', "Which way the arrows point: along the line, or up and down a list."]
+      ["axis", '"horizontal" | "vertical"', "Which way the arrows point: along the line, or up and down a list."],
+      [
+        "pull",
+        "boolean?",
+        "On a touch screen, pulling the page on past its top turns it to the previous page, and past its bottom to the next, with the finger. The pager at the bottom of this page has it."
+      ]
     ],
-    input: ["Each half is one large link.", "The arrow says which way the page is."]
+    input: [
+      "Each half is one large link.",
+      "The arrow says which way the page is.",
+      "With pull, on a touch screen: at the top or the bottom of the page, go on pulling it with a finger. The page turns with the finger, the same turn as when a link is pressed: this page turns away, and the page it goes to turns in over it. Go back, and it turns back.",
+      "Nothing is decided while the finger is on the page: pulled all the way, it waits. When the finger comes up past half way, or comes up going fast that way, the turn goes on to the new page from where it is. Before half way, it turns back, and the page is as it was, scrolled to where it was. While it turns back, it can be taken hold of again.",
+      "Only a pull that starts at the edge turns the page. A finger that scrolls the page to its end does not go on to the next page.",
+      "A wheel and a trackpad do not turn the page: they do not say when the hand lets go, so the page would be turned for the hand. With reduced motion there is no turn to pull. Use the links."
+    ]
   }),
   component({
     slug: "pagination",
