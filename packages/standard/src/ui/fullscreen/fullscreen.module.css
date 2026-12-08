@@ -62,12 +62,24 @@
     }
   }
 
-  /* What is in it fills it, on the page and over the window. */
+  /*
+   * What is in it fills it on the page. Over the window the way out has a
+   * row of its own along the top, and what is in it has all the room under
+   * that row: there is room to give, and nothing that is looked at is under
+   * a button. It gets that room as the frame grows, and gives it back as
+   * the frame goes back.
+   */
   .fullscreen-content {
     position: absolute;
     inset: 0;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    transition: inset-block-start var(--s-travel) var(--s-glide);
+
+    /* The row is as high as the button in it: a line of its type and the room over and under it. */
+    .fullscreen-open > & {
+      inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px));
+    }
 
     & > :global(.s-image) {
       block-size: 100%;

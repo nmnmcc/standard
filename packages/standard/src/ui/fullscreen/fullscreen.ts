@@ -178,7 +178,9 @@ export const fullscreen = <Msg>(h: Html.H<Msg>) => ({
    *
    * The way in and the way out are one button, in the corner where a page
    * starts: on the page it says `enter`, and over the whole window it says
-   * `leave`. It never hides. Escape asks to leave too. The Model decides: it
+   * `leave`. It never hides. On the page it is on the corner of the place,
+   * so the place keeps its ratio. Over the window it has a row of its own,
+   * and what is shown is under that row, with nothing over it. Escape asks to leave too. The Model decides: it
    * is open while `open` is true.
    */
   fullscreen: <R = never>(
@@ -195,7 +197,7 @@ export const fullscreen = <Msg>(h: Html.H<Msg>) => ({
     return node(
       h.div.class(styles.fullscreen, styles[`ratio-${ratios[options.ratio ?? "16/9"]}`]).children(
         h.dialog
-          .class(styles["fullscreen-frame"])
+          .class(styles["fullscreen-frame"], options.open && styles["fullscreen-open"])
           // On the page it is a part of the page, and is not said to be a dialog. Over the window it is one.
           .attr("role", options.open ? undefined : "group")
           .attr("aria-label", options.label)

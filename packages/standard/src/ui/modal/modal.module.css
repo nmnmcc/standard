@@ -18,9 +18,14 @@
    * The `dialog` element is a frame, and nothing of it is seen. It is the
    * part of the window that is not the navigator's, and what is in it is
    * placed in that: at rest, a sheet or a dialog is beside the navigator's
-   * bar and never over it. While it turns in or out it is over everything,
-   * the navigator too, as a modal `dialog` is: nothing is cut off it. With
-   * no navigator the frame is the whole window.
+   * bar and never over it. While it turns up it is over everything, the
+   * navigator too, as a modal `dialog` is: nothing is cut off it. While it
+   * turns down it goes under the navigator, as a thing that falls goes
+   * behind the bar it falls past: it is cut off at the frame. The
+   * navigator says which way it turns as it comes in and as it goes out.
+   * Along the top it turns down as it comes in, so there it is cut off at
+   * the frame for as long as it is open: at rest nothing of it is past the
+   * frame. With no navigator the frame is the whole window.
    */
   .modal-frame {
     position: fixed;
@@ -40,6 +45,11 @@
 
     &[open] {
       display: block;
+      clip-path: var(--s-ui-cut-in, none);
+    }
+
+    &:not([open]) {
+      clip-path: var(--s-ui-cut-out, none);
     }
 
     /* It shows nothing. */

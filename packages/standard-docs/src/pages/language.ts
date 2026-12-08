@@ -1,10 +1,33 @@
 import { Standard } from "@nmnmcc/standard"
 import { browsers, touches } from "../../../standard/browsers.ts"
-import type { Page } from "../model.ts"
-import { example, options, part, points } from "../parts.ts"
+import type { Block, Page, S } from "../model.ts"
+import { example, gridPicture, options, part, points } from "../parts.ts"
 import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
+
+/** One of the five ideas: what it means, where Metro went wrong with it, what Standard does, and the rules that carry it out. */
+const idea = (
+  s: S,
+  spec: {
+    readonly title: string
+    readonly meaning: string
+    readonly wrong: string
+    readonly here: string
+    readonly rules: string
+  }
+): Block =>
+  part(
+    s,
+    spec.title,
+    s.text("body", spec.meaning),
+    s.facts(
+      {},
+      { name: "Where Metro went wrong", value: spec.wrong },
+      { name: "What Standard does", value: spec.here },
+      { name: "The rules that carry it out", value: spec.rules }
+    )
+  )
 
 /** The names of the browsers, as `browsers.ts` gives them. */
 const browserNames: Readonly<Record<string, string>> = {
@@ -30,7 +53,7 @@ export const language: ReadonlyArray<Page> = [
     body: (s) => [
       s.text(
         "lead",
-        "Standard is the Swiss Style of graphic design, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. An app built with it is a revolving door, with the navigator as its post and every view a leaf of it; its components are built around what a person does; and nobody in it gets lost."
+        "Standard is the Swiss Style of graphic design, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. Its ideas are the five of Metro, worked out again for today. An app built with it is a revolving door, with the navigator as its post and every view a leaf of it; its components are built around what a person does; and nobody in it gets lost."
       ),
       s.grid(
         {},
@@ -40,7 +63,7 @@ export const language: ReadonlyArray<Page> = [
             { colour: "red" },
             s.text("label", "01"),
             s.text("heading", "Principles"),
-            s.text("body", "What Standard holds to, and why: four from the Swiss style, four that an interface adds.")
+            s.text("body", "Five ideas from Metro, worked out again, and the eight rules that carry them out.")
           ),
           s.text("body", s.link({ href: doc("principles") }, "Read the principles"))
         ),
@@ -158,9 +181,72 @@ export const language: ReadonlyArray<Page> = [
     slug: "principles",
     group: "Introduction",
     title: "Principles",
-    summary:
-      "Eight things Standard holds to. The first four are the Swiss style; the last four are what an interface adds to a poster.",
+    summary: "Five ideas, where Metro went wrong with them, and the eight rules that carry them out here.",
     body: (s) => [
+      s.text(
+        "lead",
+        "Standard starts from five ideas. They are the ideas of Metro, the design language of Windows Phone. The ideas were right; the way Metro carried them out was not. Standard keeps the ideas, leaves the look, and works each idea out again for today: for a finger, a mouse and a keyboard at the same time, for a window of any size, for light and dark, for people who use a screen reader, and with a type system that keeps every page to them."
+      ),
+      idea(s, {
+        title: "Clean, light, open, fast",
+        meaning: "Nothing is on a page that does not need to be there, and what is there answers at once.",
+        wrong:
+          "Its panoramas and hubs were open, but they kept the structure out of sight. A few screens in, a person no longer knew where they were, or the way back.",
+        here: "Open does not mean hidden. The grid and the door make the structure plain, and the navigator, the pager and the trail say it in words. A press answers at once, with no wait for a second tap. One stylesheet, Effect as the only dependency, and pages that can be made on the server keep it fast.",
+        rules: "1. Everything sits on the grid. 4. No ornament. 7. Nobody gets lost."
+      }),
+      idea(s, {
+        title: "Celebrate typography",
+        meaning: "Type is the picture. A page gets its force from the size and the weight of its letters.",
+        wrong:
+          "It used type as an ornament: thin weights, every word in small letters, and headings cut off at the edge of the screen. That was hard to read, and every app had to use the same typeface.",
+        here: "Type is celebrated by being read. There are two weights, regular and bold, and no thin one; there are seven sizes and no others. Text is flush left, and a line has 68 characters at most. Every app chooses its own family.",
+        rules: "2. One typeface, two weights, a fixed scale."
+      }),
+      idea(s, {
+        title: "Alive in motion",
+        meaning: "Movement says what happened, and where things went.",
+        wrong:
+          "Every screen had a show of its own. Live tiles moved all the time so that they would be looked at, and things faded in and out.",
+        here: "A change of view is one movement, the same everywhere, and which way it goes comes from the history. A thing moves only when it changes place, and nothing fades. Hold Shift down to see a movement slowly; with reduced motion there is none.",
+        rules: "6. The app is a revolving door. 8. Things move. Nothing fades."
+      }),
+      idea(s, {
+        title: "Content, not chrome",
+        meaning:
+          "What a person came for comes first. The parts of the interface that are not content, the chrome, are kept to what is needed.",
+        wrong:
+          "In taking the chrome away, it took away the signs of what can be pressed. Commands were behind “…”, the charms were behind the corners and the edges of the screen, and words that could be pressed looked like any other words.",
+        here: "Less chrome, but never less of what says that a thing can be pressed. A control is a solid block, one step from its ground. What can be done to a thing is part of its surface. Nothing is behind a hover, a long press, a corner or a swipe. The navigator is the one piece of chrome that stays in the window.",
+        rules: "5. Around the component, not the screen. 6. The app is a revolving door."
+      }),
+      idea(s, {
+        title: "Authentically digital",
+        meaning: "A screen is not paper, leather or glass, and does not act as if it were.",
+        wrong:
+          "It went so flat that it lost depth and contrast together. Its colours were picked by eye, and an accent used as text was often too light to read.",
+        here: "Digital means worked out and checked. Every colour comes from a hue by an algorithm, and can be read at 4.5 to 1, in light and in dark. Depth is used only where it is true: a page that turns back on the door is seen in depth, and its shade says how far back it is.",
+        rules: "3. Colour is flat, and means something. 4. No ornament."
+      }),
+      s.text(
+        "body",
+        "One thing copies a real object, on purpose: the ",
+        s.link({ href: doc("flap") }, "flap"),
+        " readout. It is the split-flap board of a station or an airport, and it is the bridge between the things people know from life and the digital system. Nothing else copies a real object."
+      ),
+      part(
+        s,
+        "Across all five",
+        s.text(
+          "body",
+          "Metro was made for phones of a few fixed sizes, and for a finger. Its rules were advice, and an app kept them or did not. Standard is made for a window of any size, and a finger, a mouse and a keyboard get the same states from it. Its rules are kept by the types and the tests: a page made with s cannot break them."
+        )
+      ),
+      s.rule({}),
+      s.text(
+        "lead",
+        "The eight rules that carry out the five ideas. The first four are the Swiss style; the last four are what an interface adds to a poster."
+      ),
       part(
         s,
         "1. Everything sits on the grid",
@@ -360,7 +446,7 @@ export const Unread = Ui.component(Logic, (s, on) =>
         points(s, [
           "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and turns with it. There is no second bar along another edge.",
           "One thing can be given the whole window: a picture, a map, a chart. It moves and grows from its place on the page to the edges of the window, over the navigator too, and goes back the same way. It is not in front of the page but a part of it, so the page does not turn. Its way out never hides.",
-          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns is over the navigator for as long as it turns. There is no across, no up or down, and nothing at an angle. Nothing fades.",
+          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns up is over the navigator for as long as it turns, and what turns down goes under it, as a thing that falls goes behind the bar it falls past. Nothing slides across, up or down, and nothing is at an angle. Nothing fades.",
           "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
           "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
           "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Along the top and the bottom the pane comes out in front of the page, and the page turns away on it. At the side the navigator is one column with its two layers one in front of the other: the pane turns in over the groups.",
@@ -552,6 +638,26 @@ s.page({},
             ["Zürich", "8"]
           ]
         })
+      ),
+      example(
+        s,
+        "A picture",
+        `s.image({\n  src: "/grid-600.png",\n  alt: "Twelve columns",\n  ratio: "3/2",\n  caption: "The grid",\n  srcset: [\n    { src: "/grid-600.png", width: 600 },\n    { src: "/grid-1200.png", width: 1200 }\n  ],\n  sizes: "(min-width: 48rem) 50vw, 100vw"\n})`,
+        s.image({
+          src: gridPicture(600),
+          alt: "Twelve columns, every other one in red",
+          ratio: "3/2",
+          caption: "The grid",
+          srcset: [
+            { src: gridPicture(600), width: 600 },
+            { src: gridPicture(1200), width: 1200 }
+          ],
+          sizes: "(min-width: 48rem) 50vw, 100vw"
+        }),
+        s.text(
+          "caption",
+          "A picture is cropped to a ratio, and loaded only when it comes near the window. Give the same picture at other widths in srcset, and the browser loads the smallest that fills its place on that screen. Say how wide it is on the page in sizes; where the browser can see that for itself, it does."
+        )
       ),
       example(
         s,
@@ -908,12 +1014,12 @@ Navigated: ($, { route, at }) =>
         s.fullscreen(
           {
             open: d.flag("motion-fullscreen"),
-            label: "Line 4",
+            label: "The grid",
             enter: { label: "Full screen", onPress: d.setFlag("motion-fullscreen")(true) },
             leave: { label: "Back to the page", onPress: d.setFlag("motion-fullscreen")(false) },
             ratio: "3/2"
           },
-          s.card({ colour: "blue" }, s.text("display", "Harbour"))
+          s.image({ src: gridPicture(1200), alt: "Twelve columns, every other one in red" })
         ),
         s.text(
           "caption",

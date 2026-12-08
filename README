@@ -6,7 +6,27 @@ needs. A page built with it keeps the rules by the way it is made:
 the builders take nothing but tokens.
 
 
+THE IDEAS
+
+Standard starts from the five ideas of Metro:
+
+    clean, light, open, fast
+    celebrate typography
+    alive in motion
+    content, not chrome
+    authentically digital
+
+The ideas were right. The way Metro carried them out was not: it
+kept the structure out of sight, put commands behind corners and
+"...", cut type off at the edge of the screen, and moved things so
+that they would be looked at. Standard keeps the ideas, leaves the
+look, and works each idea out again for today. The Principles page
+of the documentation says how.
+
+
 THE LANGUAGE
+
+The eight rules that carry out the five ideas.
 
 1. Everything sits on the grid.
    A page has twelve columns. A thing takes a whole number of them

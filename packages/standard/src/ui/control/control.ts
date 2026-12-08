@@ -22,15 +22,25 @@ export interface Item<A extends string> {
   readonly disabled?: boolean
 }
 
+/**
+ * An item of a list down the page, which may say how many there are of it:
+ * how many results choosing it gives, for example. The app writes the
+ * number, so it is written the way its language writes numbers.
+ */
+export interface Counted<A extends string> extends Item<A> {
+  /** A number at the end of the row, such as `"1,204"`, in figures that are all as wide. */
+  readonly count?: string
+}
+
 /** Native radio buttons under one name: the browser moves between them with the arrow keys. */
 export const radios = <Msg, A extends string>(
   h: Html.H<Msg>,
-  look: { readonly group: string; readonly item: string },
+  look: { readonly group: string; readonly item: string; readonly count?: string },
   options: {
     readonly name: string
     readonly value: A
     readonly onChange: (value: A) => Msg
-    readonly items: ReadonlyArray<Item<A>>
+    readonly items: ReadonlyArray<Counted<A>>
   }
 ) => {
   const name = h.id(`s-ui-${options.name}`)
@@ -48,7 +58,8 @@ export const radios = <Msg, A extends string>(
             .checked(item.value === options.value)
             .disabled(item.disabled === true)
             .on("change", () => options.onChange(item.value)),
-          h.span.children(leading(h, item.icon), item.label)
+          h.span.children(leading(h, item.icon), item.label),
+          item.count !== undefined && h.span.class(look.count).children(item.count)
         )
       )
     )
