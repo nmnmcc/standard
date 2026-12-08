@@ -254,6 +254,45 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
               ),
               s.stack(
                 { gap: 3 },
+                s.text("heading", `Prices in ${listing.city}`),
+                s.text(
+                  "body",
+                  "What a square metre sold for, month by month, against all four cities. Choose a month to see both."
+                ),
+                s.lines({
+                  label: `Francs a square metre in ${listing.city}`,
+                  numbers: "The numbers",
+                  points: { title: "Month", names: Data.months },
+                  series: [
+                    { name: listing.city, values: Data.market[listing.city].perSquareMetre },
+                    {
+                      name: "All four",
+                      colour: "grey",
+                      values: Data.months.map(
+                        (_, month) =>
+                          Data.City.literals.reduce(
+                            (sum, city) => sum + (Data.market[city].perSquareMetre[month] ?? 0),
+                            0
+                          ) / Data.City.literals.length
+                      )
+                    }
+                  ],
+                  format: Data.counted,
+                  at: model.month,
+                  onSelect: (month) => Message.ChoseMonth({ month })
+                }),
+                s.bars({
+                  label: `Homes sold a month in ${listing.city}`,
+                  numbers: "The numbers",
+                  points: { title: "Month", names: Data.months },
+                  series: [{ name: "Homes sold", values: Data.market[listing.city].sold }],
+                  format: Data.counted,
+                  at: model.month,
+                  onSelect: (month) => Message.ChoseMonth({ month })
+                })
+              ),
+              s.stack(
+                { gap: 3 },
                 s.text("heading", "Getting there"),
                 s.list(
                   { marker: "none", ruled: true },

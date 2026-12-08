@@ -61,6 +61,8 @@ export const Model = Schema.Struct({
 
   filters: Filters,
   page: Schema.Number,
+  /** The month chosen on the charts of a city's prices, from 0, the oldest, to 11, the last. */
+  month: Schema.Number,
   /** The filters, in a sheet: how a narrow window shows them. */
   filtering: Schema.Boolean,
 
@@ -118,6 +120,7 @@ export const Message = UiSchema.TaggedEnum({
   CheckedFeature: { feature: Data.Feature, on: Schema.Boolean },
   ClearedFilters: {},
   ChosePage: { page: Schema.Number },
+  ChoseMonth: { month: Schema.Number },
   ToggledFilters: { open: Schema.Boolean },
 
   ToggledSaved: { id: Schema.String, on: Schema.Boolean },

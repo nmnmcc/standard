@@ -18,6 +18,25 @@ const stops = [
   { name: "Done", note: "Confirmation by email" }
 ]
 
+/** The months, and two prices a square foot, for the charts. */
+const months = {
+  title: "Month",
+  names: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+}
+const prices = {
+  kowloon: [13.2, 13.4, 13.1, 13.6, 13.9, 14.2, 14.1, 14.5, 14.4, 14.8, 15.1, 15.0],
+  island: [17.8, 17.6, 17.9, 18.3, 18.1, 18.6, 18.9, 18.7, 19.2, 19.5, 19.3, 19.8]
+}
+const sales = [212, 198, 241, 263, 250, 288, 301, 276, 259, 270, 233, 219]
+/** The rules every chart keeps, said once for each page. */
+const chartRules = [
+  "Nothing happens on hover. With onSelect, a press anywhere in a column chooses its point, the same for a finger, a mouse and a keyboard; the arrow keys move from point to point, as in tabs.",
+  "The values at the point chosen are in the readout over the chart, on split flaps. A readout is in one place: it never covers the data, and it does not follow a pointer.",
+  "The numbers are under the chart as a table, behind a heading that opens it. A screen reader reads the table; the chart itself is hidden from it.",
+  "Every series has its name on the data, in its colour as text, and there is no legend: colour helps, the name says which.",
+  "When the values change, the marks move to the new ones. Nothing is drawn in when the page opens, and with reduced motion nothing moves."
+]
+
 export const components: ReadonlyArray<Page> = [
   component({
     slug: "avatar",
@@ -34,6 +53,53 @@ export const components: ReadonlyArray<Page> = [
       ["src", "string?", "A picture, cropped to the square."]
     ],
     input: ["It is not interactive. Put it in a link or a tile to make it so."]
+  }),
+  component({
+    slug: "bars",
+    title: "Bars",
+    summary: "How large a value is at each point.",
+    when: "Use it to compare amounts, such as the sales of each month. Bars start at 0, so their lengths can be compared; for how a value goes over time, use lines. With compact, it is a small chart to be read at a glance beside a number.",
+    code: `s.bars({\n  label: "Homes sold", numbers: "The numbers",\n  points: { title: "Month", names: ["Jan", "Feb", …] },\n  series: [{ name: "Homes sold", values: [212, 198, …] }],\n  at: model.month, onSelect: (month) => Message.ChoseMonth({ month })\n})\ns.bars({ label: "Homes sold", numbers: "The numbers", compact: true, points, series: [sold] })`,
+    shown: (s, d) => [
+      s.bars({
+        label: "Homes sold",
+        numbers: "The numbers",
+        points: months,
+        series: [{ name: "Homes sold", values: sales }],
+        at: d.number("bars", 11),
+        onSelect: d.setNumber("bars")
+      }),
+      s.bars({
+        label: "Homes sold",
+        numbers: "The numbers",
+        compact: true,
+        points: months,
+        series: [{ name: "Homes sold", values: sales, colour: "green" }]
+      })
+    ],
+    options: [
+      ["label", "string", "What the chart shows. A screen reader says it."],
+      [
+        "points",
+        "{ title, names }",
+        "The points in order, such as months, and what they are: the head of the table's first column."
+      ],
+      [
+        "series",
+        "{ name, values, colour? }[]",
+        "One to eight. The type refuses a ninth: there are eight colours. Side by side at each point."
+      ],
+      ["numbers", "string", "The heading that opens the table of the numbers."],
+      [
+        "format",
+        "(value) => string",
+        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . show; anything else is a blank."
+      ],
+      ["at", "number?", "The point chosen. Without it, the last."],
+      ["onSelect", "(index) => Msg", "Makes the points something to choose, and shows the readout."],
+      ["compact", "true?", "The bars alone, one series, to be read at a glance. A screen reader is told its numbers."]
+    ],
+    input: chartRules
   }),
   component({
     slug: "board",
@@ -600,6 +666,68 @@ export const components: ReadonlyArray<Page> = [
     ]
   }),
   component({
+    slug: "lines",
+    title: "Lines",
+    summary: "How values go from point to point.",
+    when: "Use it for how something changes over time, such as a price month by month. With fill, the series are areas, each on the one before, so the top is the sum: areas are never laid over one another. With compact, it is a line to be read at a glance beside a number.",
+    code: `s.lines({\n  label: "Price a square foot", numbers: "The numbers",\n  points: { title: "Month", names: ["Jan", "Feb", …] },\n  series: [\n    { name: "Kowloon", values: [13.2, 13.4, …] },\n    { name: "Island", values: [17.8, 17.6, …] }\n  ],\n  format: (value) => value.toFixed(1),\n  at: model.month, onSelect: (month) => Message.ChoseMonth({ month })\n})`,
+    shown: (s, d) => [
+      s.lines({
+        label: "Price a square foot",
+        numbers: "The numbers",
+        points: months,
+        series: [
+          { name: "Kowloon", values: prices.kowloon },
+          { name: "Island", values: prices.island }
+        ],
+        format: (value) => value.toFixed(1),
+        at: d.number("lines", 11),
+        onSelect: d.setNumber("lines")
+      }),
+      s.lines({
+        label: "Homes sold, by district",
+        numbers: "The numbers",
+        fill: true,
+        points: months,
+        series: [
+          { name: "Kowloon", values: sales.map((n) => Math.round(n * 0.6)) },
+          { name: "Island", values: sales.map((n) => Math.round(n * 0.4)) }
+        ]
+      }),
+      s.lines({
+        label: "Price a square foot, Kowloon",
+        numbers: "The numbers",
+        compact: true,
+        points: months,
+        series: [{ name: "Kowloon", values: prices.kowloon }]
+      })
+    ],
+    options: [
+      ["label", "string", "What the chart shows. A screen reader says it."],
+      [
+        "points",
+        "{ title, names }",
+        "The points in order, such as months, and what they are: the head of the table's first column."
+      ],
+      ["series", "{ name, values, colour? }[]", "One to eight. The type refuses a ninth: there are eight colours."],
+      ["numbers", "string", "The heading that opens the table of the numbers."],
+      ["fill", "boolean?", "Areas, each on the one before it. The axis then starts at 0."],
+      [
+        "format",
+        "(value) => string",
+        "How a value is written. The readout is a split-flap board: figures, capital letters and / : - . show; anything else is a blank."
+      ],
+      ["at", "number?", "The point chosen. Without it, the last."],
+      [
+        "onSelect",
+        "(index) => Msg",
+        "Makes the points something to choose, and shows the readout and a stop on each line."
+      ],
+      ["compact", "true?", "The line alone, one series, to be read at a glance. A screen reader is told its numbers."]
+    ],
+    input: chartRules
+  }),
+  component({
     slug: "menu",
     title: "Menu",
     summary: "A few things to do, behind one button.",
@@ -872,6 +1000,37 @@ export const components: ReadonlyArray<Page> = [
     ]
   }),
   component({
+    slug: "pie",
+    title: "Pie",
+    summary: "How a whole is shared out, in five parts at most.",
+    when: "Use it only for the parts of one whole, and only when there are few: five at most, and the type refuses a sixth. Past that, sizes can no longer be told apart, and bars say it better. The largest part is first, from twelve o'clock, and each part has its name and value beside it.",
+    code: `s.pie({\n  label: "Homes sold", title: "District", numbers: "The numbers",\n  parts: [\n    { name: "Kowloon", value: 1204 },\n    { name: "New Territories", value: 860 },\n    { name: "Island", value: 512 }\n  ]\n})`,
+    shown: (s) => [
+      s.pie({
+        label: "Homes sold",
+        title: "District",
+        numbers: "The numbers",
+        parts: [
+          { name: "Island", value: 512 },
+          { name: "Kowloon", value: 1204 },
+          { name: "New Territories", value: 860 }
+        ]
+      })
+    ],
+    options: [
+      ["label", "string", "What the whole is. A screen reader says it, and it heads the table's column of values."],
+      ["title", "string", "What the parts are: the head of the table's first column."],
+      ["parts", "{ name, value, colour? }[]", "One to five, in any order: the largest is put first."],
+      ["numbers", "string", "The heading that opens the table of the numbers."],
+      ["format", "(value) => string", "How a value is written."]
+    ],
+    input: [
+      "It is not interactive: each value is written beside its part.",
+      "A circle is the one curve the language has. It is whole, with no hole in it, and a hairline of the ground is between two parts.",
+      ...chartRules.slice(2)
+    ]
+  }),
+  component({
     slug: "popover",
     title: "Popover",
     summary: "More about something, behind one button, next to it.",
@@ -919,6 +1078,77 @@ export const components: ReadonlyArray<Page> = [
       ["colour", "Colour?", "The colour of the part that is done, for telling several apart. By default, the accent."]
     ],
     input: ["It is not interactive.", "The bar slides to a new value; it does not jump to it."]
+  }),
+  component({
+    slug: "radar",
+    title: "Radar",
+    summary: "One to three things, measured on the same few scales.",
+    when: "Use it seldom: for two or three things on four to eight scales of the same kind, such as homes on light, space, quiet and price. The shape it draws hangs on the order of the axes, so give them in an order that means something, and keep it. For an exact answer, the table is the way to read it.",
+    code: `s.radar({\n  label: "Two homes", numbers: "The numbers", max: 5,\n  axes: { title: "Measure", names: ["Light", "Space", "Quiet", "Transport", "Price"] },\n  series: [\n    { name: "Flat A", values: [4, 3, 5, 2, 3] },\n    { name: "Flat B", values: [2, 5, 3, 4, 4] }\n  ]\n})`,
+    shown: (s) => [
+      s.radar({
+        label: "Two homes",
+        numbers: "The numbers",
+        max: 5,
+        axes: { title: "Measure", names: ["Light", "Space", "Quiet", "Transport", "Price"] },
+        series: [
+          { name: "Flat A", values: [4, 3, 5, 2, 3] },
+          { name: "Flat B", values: [2, 5, 3, 4, 4] }
+        ]
+      })
+    ],
+    options: [
+      ["label", "string", "What the chart shows. A screen reader says it."],
+      [
+        "axes",
+        "{ title, names }",
+        "The scales, in the order they go round, clockwise from twelve o'clock. Nothing changes the order."
+      ],
+      [
+        "series",
+        "{ name, values, colour? }[]",
+        "One to three. The type refuses a fourth: more lines cross until none can be followed."
+      ],
+      ["numbers", "string", "The heading that opens the table of the numbers."],
+      ["max", "number?", "The value at the end of every axis. By default, a round number past the largest value."],
+      ["format", "(value) => string", "How a value is written in the table."]
+    ],
+    input: [
+      "It is not interactive.",
+      "The things are lines, not areas: flat colours are never laid over one another.",
+      ...chartRules.slice(2)
+    ]
+  }),
+  component({
+    slug: "radial",
+    title: "Radial",
+    summary: "How far along one thing is, as a ring.",
+    when: "Use it for one value out of a whole that is read at a glance beside others, such as how much of a deposit is saved. It is a progress bar bent into a ring, and has one value: rings inside rings cannot be read against each other. For work the page is doing, use progress.",
+    code: `s.radial({ label: "Deposit saved", value: 0.62 })\ns.radial({ label: "Viewings booked", value: 0.3, text: "3 of 10", colour: "green" })`,
+    shown: (s, d) => [
+      s.radial({ label: "Deposit saved", value: d.number("radial", 62) / 100 }),
+      s.slider({
+        name: "radial",
+        label: "Set it to",
+        value: d.number("radial", 62),
+        min: 0,
+        max: 100,
+        onInput: d.setNumber("radial"),
+        shown: `${d.number("radial", 62)}%`
+      }),
+      s.radial({ label: "Viewings booked", value: 0.3, text: "3 of 10", colour: "green" })
+    ],
+    options: [
+      ["label", "string", "What it measures, written under the value."],
+      ["value", "number", "From 0 to 1."],
+      ["text", "string?", "The value in words, beside the ring. By default, the per cent."],
+      ["colour", "Colour?", "The colour of the part that is done. By default, the accent."]
+    ],
+    input: [
+      "It is not interactive.",
+      "A screen reader hears it as a progress bar, with its value in words.",
+      "The ring starts at twelve o'clock and goes clockwise. It moves to a new value; it does not jump to it."
+    ]
   }),
   component({
     slug: "route",

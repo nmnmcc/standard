@@ -140,6 +140,39 @@ export const agents: ReadonlyArray<Agent> = [
 /** What a square metre sells for in each city, in francs: the start of a valuation. */
 export const perSquareMetre: Record<City, number> = { Zürich: 15200, Basel: 10800, Bern: 9600, Luzern: 11400 }
 
+/** The last twelve months, the oldest first, for the charts of the market. */
+export const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+/**
+ * What a square metre sold for in each city, month by month, and how many
+ * homes were sold there: made up, as all the homes here are, but the same
+ * every time.
+ */
+export const market: Record<
+  City,
+  { readonly perSquareMetre: ReadonlyArray<number>; readonly sold: ReadonlyArray<number> }
+> = {
+  Zürich: {
+    perSquareMetre: [14650, 14700, 14820, 14790, 14900, 15010, 14980, 15060, 15120, 15090, 15160, 15200],
+    sold: [212, 198, 241, 263, 250, 288, 301, 276, 259, 270, 233, 219]
+  },
+  Basel: {
+    perSquareMetre: [10500, 10480, 10560, 10610, 10590, 10650, 10700, 10680, 10740, 10760, 10790, 10800],
+    sold: [96, 88, 104, 117, 121, 130, 126, 119, 111, 108, 99, 92]
+  },
+  Bern: {
+    perSquareMetre: [9420, 9450, 9430, 9480, 9510, 9500, 9540, 9560, 9550, 9580, 9590, 9600],
+    sold: [74, 70, 82, 90, 95, 101, 97, 93, 88, 84, 79, 72]
+  },
+  Luzern: {
+    perSquareMetre: [11020, 11060, 11110, 11090, 11180, 11230, 11260, 11240, 11300, 11330, 11380, 11400],
+    sold: [41, 38, 46, 52, 55, 60, 58, 54, 50, 48, 44, 40]
+  }
+}
+
+/** A number for a chart: in thousands, with a space between, which the split flaps of a readout can show. */
+export const counted = (value: number): string => Math.round(value).toLocaleString("en").replaceAll(",", " ")
+
 const tram = (line: string, colour: Standard.Colour, name: string, minutes: number): Stop => ({
   line,
   colour,

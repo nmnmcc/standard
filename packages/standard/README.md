@@ -425,9 +425,22 @@ export const StepFree = Ui.component(Logic, (s, on) =>
 | Wayfinding            | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress) |
 | Grouped content       | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it)                                                                           |
 | Signs                 | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key`                                                                                    |
+| Show numbers          | `lines` (and areas), `bars`, `pie` (five parts at most), `radial` (one value, as a ring), `radar` (three series at most)                                    |
 
-For the demo of every component, its options and its behaviour under the three kinds of input, see the docs site. For things that are not provided (tooltips, custom-drawn dropdowns, date pickers,
+For the demo of every component, its options and its behaviour under the three kinds of input, see the docs site. For things that are not provided (tooltips, donuts, custom-drawn dropdowns, date pickers,
 context menus and so on) and what to use instead, see the Not provided page of the docs site.
+
+### Charts
+
+`lines`, `bars`, `pie`, `radial` and `radar` show numbers. They are SVG, made on the server and drawn with no script, and they keep the rules of every other component:
+
+- **What is written in them keeps its size.** The marks are scaled to the size of the chart; the values on an axis and the names of the series are on the type scale, in tabular figures, and are never scaled with it.
+- **Names are on the data, and there is no legend.** The name of each series is beside its end, in its colour as text, as a group of the navigator is written in its colour. Colour helps; the name says which.
+- **No tooltip.** With `onSelect`, a press anywhere in a column chooses its point, the same for a finger, a mouse and a keyboard; the arrow keys move from point to point, because the points are native radio buttons, as in `tabs`. The values there are in the readout over the chart, on split flaps (`flap`), and a stop marks the point on each line. `at` is the point chosen, and the Model keeps it.
+- **The numbers are a table.** Under every chart is `s.table` of its numbers, in a `disclosure`. A screen reader reads the table; the chart itself is hidden from it. A `compact` chart, to be read at a glance beside a number, has no table: its name, said to a screen reader, gives the numbers.
+- **The type keeps them readable.** Eight series at most (there are eight colours), five parts in a `pie`, one value in a `radial`, three series in a `radar`. A `compact` chart has one series.
+- **Flat colour, never laid over itself.** Areas are stacked, a radar's series are lines, a pie is a whole circle with no hole, and a bar has square ends.
+- **They move, and nothing is drawn in.** When the values change, the marks move to the new ones on `--s-move`; nothing moves when the page opens, and with reduced motion nothing moves at all. A line and a radar move in Chrome and Firefox; Safari has no way to move the shape of a path, and there they change at once.
 
 ### The navigator, and a block of colour for “selected”
 
@@ -507,5 +520,5 @@ All the components share one `.control` in the stylesheet, so the mouse, the fin
 
 ### Still Swiss Style
 
-The stylesheet holds the same line as `Standard`: no shadows, no centred text. The only curves are the true circles of the line roundels and of the station markers.
+The stylesheet holds the same line as `Standard`: no shadows, no centred text. The only curves are true circles: the line roundels, the station markers, and the circle of a `pie` or a `radial`.
 The class names come from typed CSS Modules (and are built as `s-ui-*`); the builders take no `class` / `style`.

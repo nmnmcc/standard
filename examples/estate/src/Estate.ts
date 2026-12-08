@@ -155,6 +155,7 @@ const EstateLogic = Component.define({
     place: "side",
     filters: { deal: "buy", ...blankFilters, sort: "newest" },
     page: 1,
+    month: 11,
     filtering: false,
     saved: ["kreis5-loft", "gundeli-3"],
     viewings: [{ id: "v0", home: "gundeli-3", date: "2026-12-09", time: "11:30", name: "Mia Keller", confirmed: true }],
@@ -220,6 +221,7 @@ const EstateLogic = Component.define({
       }),
     ClearedFilters: ($) => $.evolve({ page: 1, filters: (filters) => ({ ...filters, ...blankFilters }) }),
     ChosePage: ($, { page }) => $.evolve({ page }),
+    ChoseMonth: ($, { month }) => $.evolve({ month }),
     ToggledFilters: ($, { open }) => $.evolve({ filtering: open }),
 
     ToggledSaved: ($, { id, on }) =>
