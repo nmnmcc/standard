@@ -270,13 +270,21 @@
     display: none;
   }
 
-  /* The bar along the bottom: a tab for each group. */
+  /*
+   * The bar along the bottom: a tab for each group. It is made for four or
+   * five. When more are given than fit, the bar scrolls sideways, as tabs
+   * do. Nothing is put away behind a "More" tab.
+   */
   .nav-tabs {
     position: relative;
     z-index: 1;
     display: flex;
     padding-block-end: env(safe-area-inset-bottom);
     background: var(--s-ui-bar);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: none;
   }
 
   /* A group, by a pictogram and its name. */
@@ -316,19 +324,28 @@
     font-weight: 700;
   }
 
-  /* A tab: the pictogram over the name, flush with the edge where the page starts, and each tab as wide as the others. */
+  /*
+   * A tab: the pictogram over the name, flush with the edge where the page
+   * starts. The tabs are as wide as each other while they fit. A name is
+   * never cut off: a tab is never narrower than the longest word of its
+   * name, and a name of two words goes onto two lines, as even as they can
+   * be. The pictogram and two lines are as high as the bar.
+   */
   .nav-tabs > .nav-cell {
-    flex: 1 1 0;
+    flex: 1 0 0;
     flex-direction: column;
     align-items: start;
     justify-content: center;
-    row-gap: calc(var(--s-unit) / 4);
+    min-inline-size: min-content;
     min-block-size: var(--s-ui-tabs);
     padding-inline: calc(1.5 * var(--s-unit));
+    white-space: normal;
+    scroll-snap-align: start;
 
     & > .nav-name {
       font-size: 0.75rem;
       line-height: 1rem;
+      text-wrap: balance;
     }
   }
 
