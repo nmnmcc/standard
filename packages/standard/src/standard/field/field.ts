@@ -150,7 +150,9 @@ export const field = <Msg>(h: Html.H<Msg>) => {
         .attr("list", options.suggestions === undefined ? undefined : `${id}-list`)
         .disabled(options.disabled === true)
         .value(options.value)
-        .on("input", ({ value }) => options.onInput(value))
+        .on("input", ({ composing, value }) => (composing ? undefined : options.onInput(value)))
+        // What an input method composes is sent once, when it is done.
+        .on("compositionend", ({ value }) => options.onInput(value))
       return node(
         h.div
           .class(styles.field)
@@ -202,7 +204,9 @@ export const field = <Msg>(h: Html.H<Msg>) => {
         .attr("aria-describedby", described)
         .disabled(options.disabled === true)
         .value(options.value)
-        .on("input", ({ value }) => options.onInput(value))
+        .on("input", ({ composing, value }) => (composing ? undefined : options.onInput(value)))
+        // What an input method composes is sent once, when it is done.
+        .on("compositionend", ({ value }) => options.onInput(value))
       return node(
         h.div
           .class(styles.field)

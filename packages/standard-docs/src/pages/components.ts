@@ -542,7 +542,11 @@ export const components: ReadonlyArray<Page> = [
     ],
     options: [
       ["name, label", "string", "The name it is sent under, and the label shown on it."],
-      ["value, onInput", "string, (value) => Msg", "Held by the Model."],
+      [
+        "value, onInput",
+        "string, (value) => Msg",
+        "Held by the Model. onInput is sent for every change, but not for each key while an input method is putting together a word: then it is sent once, when the word is done."
+      ],
       ["type", '"text" | "email" | "date" | …', "Dates and times use the browser's own picker."],
       [
         "required",
@@ -595,7 +599,8 @@ export const components: ReadonlyArray<Page> = [
       "On a phone the type chooses the keyboard, and a date or a select opens the system's own wheel.",
       "The suggestions are the browser's: arrow keys and Enter with a keyboard, a list above the keyboard under a finger.",
       "The focus is shown by a frame, the only one there is: it appears with the caret, double, in the accent.",
-      "The button at the end of the box is its own tab stop, after the input."
+      "The button at the end of the box is its own tab stop, after the input.",
+      "With an input method, as for Chinese, Japanese or Korean, the letters being put together are not sent one by one. The word is sent when it is done, so a search does not start on half of it."
     ]
   }),
   component({
@@ -825,7 +830,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "groups",
         "{ label, icon, colour?, links }[]",
-        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown."
+        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown. Give four or five groups, each named in one or two short words: that is what the tabs along the bottom are made for."
       ],
       [
         "brand",
@@ -878,7 +883,8 @@ export const components: ReadonlyArray<Page> = [
       "Going to a place is always the same movement: the new page turns in as the old one turns away. At the side the navigator stays as it is. Along the bottom and the top it closes in the same movement: its places were in front of the old page, and go with it.",
       "A change of group, while the pane is open, changes the list at once: nothing moves.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
-      "A list longer than its pane scrolls by itself, and keeps the place you are at in view."
+      "A list longer than its pane scrolls by itself, and keeps the place you are at in view.",
+      "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more groups are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab: the places are already one press behind each group."
     ]
   }),
   component({
