@@ -1,7 +1,7 @@
 import { Standard } from "@nmnmcc/standard"
 import { browsers, touches } from "../../../standard/browsers.ts"
 import type { Block, Page, S } from "../model.ts"
-import { example, options, part, points } from "../parts.ts"
+import { example, gridPicture, options, part, points } from "../parts.ts"
 import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
@@ -292,7 +292,7 @@ export const language: ReadonlyArray<Page> = [
         "6. The app is a revolving door",
         s.text(
           "body",
-          "One thing stays where it is in the window: the navigator, which says where you are and holds everywhere else you can go. It is the post of a revolving door, and every view is a leaf of that door. A change of view is one movement, always the same: the new view turns in on the navigator, over the one you leave, or the one you leave turns out, off the one that was under it. Nothing slides across, up or down. What opens comes in front of the page the same way, and the page turns away from it on the navigator: its far edge goes back, and the further back a part of it is, the smaller it is seen and the more of the page's ground it takes."
+          "One thing stays where it is in the window: the navigator, which says where you are and holds everywhere else you can go. Only when one thing is given the whole window does it step aside, and the way out stays in view. It is the post of a revolving door, and every view is a leaf of that door. A change of view is one movement, always the same: the new view turns in on the navigator, over the one you leave, or the one you leave turns out, off the one that was under it. Nothing slides across, up or down. What opens comes in front of the page the same way, and the page turns away from it on the navigator: its far edge goes back, and the further back a part of it is, the smaller it is seen and the more of the page's ground it takes."
         ),
         s.text("body", s.link({ href: doc("canvas") }, "Door"), " sets out what follows from this.")
       ),
@@ -445,7 +445,8 @@ export const Unread = Ui.component(Logic, (s, on) =>
         "What follows from it",
         points(s, [
           "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and turns with it. There is no second bar along another edge.",
-          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns is over the navigator for as long as it turns. There is no across, no up or down, and nothing at an angle. Nothing fades.",
+          "One thing can be given the whole window: a picture, a map, a chart. It moves and grows from its place on the page to the edges of the window, over the navigator too, and goes back the same way. It is not in front of the page but a part of it, so the page does not turn. Its way out never hides.",
+          "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns up is over the navigator for as long as it turns, and what turns down goes under it, as a thing that falls goes behind the bar it falls past. Nothing slides across, up or down, and nothing is at an angle. Nothing fades.",
           "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
           "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
           "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Along the top and the bottom the pane comes out in front of the page, and the page turns away on it. At the side the navigator is one column with its two layers one in front of the other: the pane turns in over the groups.",
@@ -637,6 +638,26 @@ s.page({},
             ["Zürich", "8"]
           ]
         })
+      ),
+      example(
+        s,
+        "A picture",
+        `s.image({\n  src: "/grid-600.png",\n  alt: "Twelve columns",\n  ratio: "3/2",\n  caption: "The grid",\n  srcset: [\n    { src: "/grid-600.png", width: 600 },\n    { src: "/grid-1200.png", width: 1200 }\n  ],\n  sizes: "(min-width: 48rem) 50vw, 100vw"\n})`,
+        s.image({
+          src: gridPicture(600),
+          alt: "Twelve columns, every other one in red",
+          ratio: "3/2",
+          caption: "The grid",
+          srcset: [
+            { src: gridPicture(600), width: 600 },
+            { src: gridPicture(1200), width: 1200 }
+          ],
+          sizes: "(min-width: 48rem) 50vw, 100vw"
+        }),
+        s.text(
+          "caption",
+          "A picture is cropped to a ratio, and loaded only when it comes near the window. Give the same picture at other widths in srcset, and the browser loads the smallest that fills its place on that screen. Say how wide it is on the page in sizes; where the browser can see that for itself, it does."
+        )
       ),
       example(
         s,
@@ -988,6 +1009,25 @@ Navigated: ($, { route, at }) =>
       ),
       example(
         s,
+        "One thing takes the window",
+        `s.fullscreen({ open, label, enter, leave }, s.image({ src, alt }))`,
+        s.fullscreen(
+          {
+            open: d.flag("motion-fullscreen"),
+            label: "The grid",
+            enter: { label: "Full screen", onPress: d.setFlag("motion-fullscreen")(true) },
+            leave: { label: "Back to the page", onPress: d.setFlag("motion-fullscreen")(false) },
+            ratio: "3/2"
+          },
+          s.image({ src: gridPicture(1200), alt: "Twelve columns, every other one in red" })
+        ),
+        s.text(
+          "caption",
+          "It is one thing changing place, so it moves: whole, from its place to the edges of the window, and back the same way. Nothing else moves for it."
+        )
+      ),
+      example(
+        s,
         "A value counts",
         `s.flap("C 12/31")`,
         s.text("title", s.flap(String(d.number("motion-flap", 12)).padStart(2, "0")), " min"),
@@ -1006,7 +1046,11 @@ Navigated: ($, { route, at }) =>
         options(s, [
           ["--s-quick", "60ms", "A part of a control moving: a block along its track, a box filling."],
           ["--s-move", "140ms", "A thing changing place on the page: a toast, a menu, a disclosure."],
-          ["--s-travel", "260ms", "A leaf of the door turning: a change of view, a sheet, a page turning away."],
+          [
+            "--s-travel",
+            "260ms",
+            "A leaf of the door turning: a change of view, a sheet, a page turning away; and one thing taking the window."
+          ],
           ["--s-ease", "cubic-bezier(0.2, 0, 0, 1)", "Starts fast and settles slowly: a thing arriving."],
           [
             "--s-glide",

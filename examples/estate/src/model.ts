@@ -68,6 +68,9 @@ export const Model = Schema.Struct({
 
   saved: Schema.Array(Schema.String),
 
+  /** The floor plan of the home shown, given the whole window. */
+  plan: Schema.Boolean,
+
   viewings: Schema.Array(Data.Viewing),
   booking: Schema.Boolean,
   book: Booking,
@@ -124,6 +127,8 @@ export const Message = UiSchema.TaggedEnum({
   ToggledFilters: { open: Schema.Boolean },
 
   ToggledSaved: { id: Schema.String, on: Schema.Boolean },
+
+  ShowedPlan: { open: Schema.Boolean },
 
   OpenedBooking: {},
   ClosedBooking: {},

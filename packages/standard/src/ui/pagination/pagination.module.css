@@ -1,6 +1,11 @@
 /* pagination: which page of several, by number. */
 
 @layer standard.ui {
+  /* It is measured on the width of what it is in, not of the page. */
+  .page-frame {
+    container: s-ui-pagination / inline-size;
+  }
+
   /* Which page of several, by number. */
   .pagination {
     display: flex;
@@ -17,6 +22,7 @@
     /* A page that can be gone to is in the text's colour; only an arrow with nowhere to go is muted. */
     color: var(--s-fg);
     font-weight: 700;
+    text-decoration: none;
     font-variant-numeric: tabular-nums;
 
     &[aria-current="page"] {
@@ -34,5 +40,25 @@
     place-items: center;
     min-inline-size: calc(3 * var(--s-unit));
     color: var(--s-muted);
+  }
+
+  /* A gap that is only there in a narrow place. */
+  .gap-narrow {
+    display: none;
+  }
+
+  /*
+   * In a narrow place, as on a phone, the row is the two arrows, the first
+   * page, the current page and the last page: the pages next to the current
+   * one are left out, so the row is one row and nothing in it gets smaller.
+   */
+  @container s-ui-pagination (inline-size < 24rem) {
+    .page-near {
+      display: none;
+    }
+
+    .gap-narrow {
+      display: grid;
+    }
   }
 }

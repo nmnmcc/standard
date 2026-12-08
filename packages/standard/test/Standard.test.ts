@@ -180,6 +180,11 @@ describe("Standard", () => {
         html,
         /<figure class="s-figure"><img class="s-image s-ratio-3x2" src="\/grid.svg" alt="A grid" loading="lazy"\s?\/?><figcaption>Fig. 1<\/figcaption><\/figure>/
       )
+      // Other widths of the same picture: the browser loads the one that fits, and takes the width it is laid out at when it can.
+      assert.include(
+        html,
+        `src="/grid-600.png" srcset="/grid-600.png 600w, /grid-1200.png 1200w" sizes="auto, (min-width: 48rem) 75vw, 100vw" alt="A grid, in pixels"`
+      )
     })
   )
 
@@ -233,14 +238,15 @@ describe("Standard", () => {
     )
     assert.match(
       css,
-      /type\(in\)::view-transition-new\(root\) \{\s+z-index: 1;\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(in\)::view-transition-new\(root\) \{\s+z-index: var\(--s-in-layer, 1\);\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
     assert.match(
       css,
-      /type\(out\)::view-transition-old\(root\) \{\s+z-index: 1;\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(out\)::view-transition-old\(root\) \{\s+z-index: var\(--s-out-layer, 1\);\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
-    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over everything that stays, and the one behind is under it all.
-    assert.match(css, /type\(in\)::view-transition-new\(root\) \{\s+z-index: 1;\s+animation: turn-in 260ms/)
+    // The two views are not kept together in one layer, so the navigator can be between them.
+    assert.include(css, "type(in, out)::view-transition-group(root) { animation: none; transform: none; }")
+    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over every other named thing, and the one behind is under it all.
     assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+z-index: -1;\s+animation: turn-away 260ms/)
     assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+z-index: -1;\s+animation: turn-back 260ms/)
     assert.include(css, "::view-transition-image-pair(root) { isolation: auto; }")
@@ -269,6 +275,8 @@ describe("Standard", () => {
     ]) {
       assert.notInclude(css, banned)
     }
+    // What a fact says is text: a line of it has 68 characters at most.
+    assert.match(css, /& dd \{\s+max-inline-size: 68ch;/)
     // No colour is a gradient.
     assert.notMatch(css, /(?:background|color|border)[a-z-]*:[^;]*gradient\(/)
   })
@@ -346,6 +354,15 @@ const Travelling = Standard.component(
             s.quote({ by: "Emil Ruder", from: "Typographie" }, "Typography has one plain duty."),
             s.quote({}, "Anonymous."),
             s.image({ src: "/grid.svg", alt: "A grid", ratio: "3/2", caption: "Fig. 1" }),
+            s.image({
+              src: "/grid-600.png",
+              alt: "A grid, in pixels",
+              srcset: [
+                { src: "/grid-600.png", width: 600 },
+                { src: "/grid-1200.png", width: 1200 }
+              ],
+              sizes: "(min-width: 48rem) 75vw, 100vw"
+            }),
             s.select({
               name: "zone",
               label: "Zone",

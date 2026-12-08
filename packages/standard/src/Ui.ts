@@ -34,6 +34,7 @@ import { choice } from "./ui/choice/choice.ts"
 import { dialog } from "./ui/dialog/dialog.ts"
 import { disclosure } from "./ui/disclosure/disclosure.ts"
 import { flap } from "./ui/flap/flap.ts"
+import { fullscreen } from "./ui/fullscreen/fullscreen.ts"
 import { item } from "./ui/item/item.ts"
 import { key } from "./ui/key/key.ts"
 import { lines } from "./ui/lines/lines.ts"
@@ -104,6 +105,7 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   ...progress(h),
   ...skeleton(h),
   ...carousel(h),
+  ...fullscreen(h),
 
   // What numbers look like: charts, each with its numbers as a table.
   ...lines(h),

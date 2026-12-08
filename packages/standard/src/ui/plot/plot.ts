@@ -304,10 +304,7 @@ const FollowThePress = Mount.make("FollowThePress", { args: {} }, (group: HTMLEl
           if (first === undefined) first = index
           else if (index !== first) moved = true
           const radio = all[index]
-          if (radio === undefined) return
-          // The keyboard goes on from the point the press chose, so that point has the focus.
-          radio.focus({ preventScroll: true })
-          if (radio.checked) return
+          if (radio === undefined || radio.checked) return
           radio.checked = true
           radio.dispatchEvent(new Event("change", { bubbles: true }))
         }
@@ -324,19 +321,27 @@ const FollowThePress = Mount.make("FollowThePress", { args: {} }, (group: HTMLEl
         const up = (event: PointerEvent) => {
           if (event.pointerId === pressed) pressed = undefined
         }
+        // The keyboard goes on from the point the press chose, so that point has the focus when the press is over. A browser may give it to the point the press started on, or to none.
+        const focus = () => {
+          const chosen = radios().find((radio) => radio.checked)
+          if (chosen !== undefined && document.activeElement !== chosen) chosen.focus({ preventScroll: true })
+        }
         // Moved from one point to another, the press is not a click on the one it started on.
         const click = (event: MouseEvent) => {
           if (!moved) return
           moved = false
           event.preventDefault()
           event.stopPropagation()
+          focus()
         }
         group.addEventListener("pointerdown", down, { passive: true })
         group.addEventListener("pointermove", move, { passive: true })
         group.addEventListener("pointerup", up, { passive: true })
         group.addEventListener("pointercancel", up, { passive: true })
         group.addEventListener("click", click, { capture: true })
+        group.addEventListener("click", focus)
         return () => {
+          group.removeEventListener("click", focus)
           group.removeEventListener("pointerdown", down)
           group.removeEventListener("pointermove", move)
           group.removeEventListener("pointerup", up)

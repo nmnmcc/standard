@@ -120,7 +120,9 @@ export const Icon = Schema.Literals([
   "sell",
   "rss-feed",
   "inventory-2",
-  "edit-note"
+  "edit-note",
+  "open-in-full",
+  "close-fullscreen"
 ])
 export type Icon = typeof Icon.Type
 

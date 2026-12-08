@@ -1,0 +1,119 @@
+/* fullscreen: one thing given the whole window, and given back. */
+
+@layer standard.ui {
+  /*
+   * Its place on the page: a box of a fixed ratio. The place stays while
+   * what is in it has the window, so nothing on the page moves up into it.
+   */
+  .fullscreen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+
+    &.ratio-1x1 {
+      aspect-ratio: 1 / 1;
+    }
+    &.ratio-4x3 {
+      aspect-ratio: 4 / 3;
+    }
+    &.ratio-3x2 {
+      aspect-ratio: 3 / 2;
+    }
+    &.ratio-16x9 {
+      aspect-ratio: 16 / 9;
+    }
+    &.ratio-3x4 {
+      aspect-ratio: 3 / 4;
+    }
+    &.ratio-2x3 {
+      aspect-ratio: 2 / 3;
+    }
+  }
+
+  /*
+   * A `dialog` element that is seen when it is not open: on the page it
+   * fills its place. Given the window, it is a modal `dialog`, over
+   * everything there is, the navigator too, and it fills the window. The
+   * script moves it from the one to the other, whole.
+   */
+  .fullscreen-frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: clip;
+
+    &:modal {
+      position: fixed;
+      background: var(--s-bg);
+      color: var(--s-fg);
+    }
+
+    /* It shows nothing: the frame itself covers the window. */
+    &::backdrop {
+      background: transparent;
+    }
+  }
+
+  /*
+   * What is in it fills it on the page. Over the window the way out has a
+   * row of its own along the top, and what is in it has all the room under
+   * that row: there is room to give, and nothing that is looked at is under
+   * a button. It gets that room as the frame grows, and gives it back as
+   * the frame goes back.
+   */
+  .fullscreen-content {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    transition: inset-block-start var(--s-travel) var(--s-glide);
+
+    /* The row is as high as the button in it: a line of its type and the room over and under it. */
+    .fullscreen-open > & {
+      inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px));
+    }
+
+    & > :global(.s-image) {
+      block-size: 100%;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Over the window a picture is seen whole, on the ground. */
+  .fullscreen-frame:modal :global(.s-image) {
+    object-fit: contain;
+    background: transparent;
+  }
+
+  /*
+   * The way in and the way out: one button, in the corner where a page
+   * starts, on what it gives the window to. Over the window that is the
+   * corner of the window, clear of the edges a device keeps for itself.
+   */
+  .fullscreen-way {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    /* The button is a step from the ground, so the ground is under it: a picture never shows through it. */
+    background: var(--s-bg);
+  }
+
+  .fullscreen-frame:modal > .fullscreen-way {
+    inset-block-start: env(safe-area-inset-top, 0px);
+    inset-inline-start: env(safe-area-inset-left, 0px);
+  }
+
+  /* While one thing has the window, the page under it does not scroll. */
+  :root:has(.fullscreen-frame:modal) {
+    overflow: hidden;
+  }
+}

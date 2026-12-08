@@ -104,6 +104,11 @@ const Station = Ui.component(
         }),
         s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
         s.tile({ label: "Depot", image: { src: "depot.svg", alt: "The depot from the street" }, href: "#/depot" }),
+        s.tile({
+          label: "Yard",
+          image: { src: "yard-400.png", alt: "The yard", srcset: [{ src: "yard-800.png", width: 800 }] },
+          href: "#/yard-picture"
+        }),
         s.card(
           { actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] },
           s.text("body", "To pay")
@@ -168,6 +173,16 @@ const Station = Ui.component(
           },
           s.text("body", "Engineering works between Market and Harbour.")
         ),
+        s.fullscreen(
+          {
+            open: false,
+            label: "The line on a map",
+            enter: { label: "Full screen", onPress: Message.ClosedSheet() },
+            leave: { label: "Back to the page", onPress: Message.ClosedSheet() },
+            ratio: "4/3"
+          },
+          s.image({ src: "line.svg", alt: "Line 4 on a map" })
+        ),
         s.sheet(
           {
             open: model.open,
@@ -214,6 +229,45 @@ describe("Ui", () => {
         Array.dedupe
       )
       assert.strictEqual(names.length, 2)
+    })
+  )
+
+  it.effect("makes every page a link when the pages have addresses, and a button when they don't", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Paged, {})
+      // The arrow back has nowhere to go: it is a button that can't be pressed, not a link.
+      assert.include(
+        html,
+        `<li><button class="s-ui-control s-ui-page-item" type="button" aria-label="Previous page" disabled>`
+      )
+      assert.include(
+        html,
+        `<li><a class="s-ui-control s-ui-page-item" href="/homes?page=1" aria-current="page">1</a></li><li class="s-ui-page-near"><a class="s-ui-control s-ui-page-item" href="/homes?page=2">2</a></li>`
+      )
+      assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=2" aria-label="Next page">`)
+      assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=9">9</a>`)
+      // In a narrow place the page next to the current one is left out, and a gap says so: it stays one row.
+      assert.include(
+        css,
+        "@container s-ui-pagination (inline-size < 24rem) { .page-near { display: none; } .gap-narrow { display: grid; } }"
+      )
+    })
+  )
+
+  it.effect("puts how many there are of an option at the end of its row, as the app writes it", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Counted, {})
+      assert.include(
+        html,
+        `<span>3 rooms</span><span class="s-ui-option-count">1,204</span></label><label class="s-ui-control s-ui-option">`
+      )
+      // An option with no count has no empty place for one.
+      assert.match(html, /<span>Any<\/span><\/label>/)
+      assert.include(
+        html,
+        `<label class="s-ui-control s-ui-check s-ui-check-counted"><input class="s-ui-native" type="checkbox" name="lift">`
+      )
+      assert.include(html, `<span>A lift</span><span class="s-ui-check-count">812</span></label>`)
     })
   )
 
@@ -264,6 +318,8 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`
         )
+        // Without sizes, the picture of a tile is as wide as the window, unless the browser can see its width.
+        assert.include(html, `src="yard-400.png" srcset="yard-800.png 800w" sizes="auto, 100vw" alt="The yard"`)
         // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
         assert.include(
           html,
@@ -490,12 +546,36 @@ describe("Ui", () => {
         assert.notInclude(css, "nav-way")
         assert.notInclude(css, "s-ui-navigator-back")
         // The root says where the navigator's post is, for a change of view to turn on.
-        // What turns is over the navigator for as long as it turns. The pane in front of a page has no name: it goes with the view it was opened over.
+        // The pane in front of a page has no name: it goes with the view it was opened over.
         assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
         assert.include(
           css,
-          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+          ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
         )
+        // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
+        assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
+        assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
+        // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
+        assert.notInclude(css, "@media (width >= 48rem) { :root")
+        assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
+        assert.include(css, "--s-ui-where: side;")
+        assert.include(css, "--s-ui-where: top;")
+        assert.include(
+          css,
+          "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top), ::view-transition-group(s-ui-navigator-pane) { z-index: 2; }"
+        )
+        // A sheet and a dialog are cut off at the navigator's edges while they turn down.
+        assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
+        assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
+        assert.match(
+          css,
+          /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
+        )
+        assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
+        assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
+        // The pane is over the bar while it turns up, and behind it while it turns down.
+        assert.include(css, ".shell.state-open .nav-pane { z-index: 2; transform: none; visibility: visible; }")
+        assert.include(css, "&.state-open .nav-pane { z-index: 0; transform: none; }")
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         // Along the top it hangs from the start of its group, or from its end where there is no room after the start.
         assert.include(css, "--s-ui-start: anchor(--s-ui-group start, 0px); --s-ui-end: anchor(--s-ui-group end, 0px);")
@@ -634,12 +714,41 @@ describe("Ui", () => {
     )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
     // the bottom of the window, the side where the page starts, or the top. It does not slide.
-    assert.include(css, ".shell:is(.state-open, :has(:modal)) > .shell-body {")
+    assert.include(css, ".shell:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
     // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
     assert.include(css, "--s-ui-far var(--s-travel) var(--s-glide)")
   })
+
+  it.effect("gives one thing the whole window, and gives it back, from the same element", () =>
+    Effect.gen(function* () {
+      // On the page: a place of a ratio, and a dialog element in it that is a part of the page, with the way in at its start.
+      const { html } = yield* render
+      assert.include(
+        html,
+        `<div class="s-ui-fullscreen s-ui-ratio-4x3"><dialog class="s-ui-fullscreen-frame" role="group" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-open-in-full s-leads" aria-hidden="true"></span> Full screen</button></div><div class="s-ui-fullscreen-content"><img class="s-image" src="line.svg" alt="Line 4 on a map" loading="lazy"></div></dialog></div>`
+      )
+      // Given the window, the same element is a dialog, and the same button is the way out. The script shows it as a modal: nothing on the server says it is open.
+      const open = yield* HtmlServer.renderToHtml(Beside, {})
+      assert.include(
+        open.html,
+        `<div class="s-ui-fullscreen s-ui-ratio-16x9"><dialog class="s-ui-fullscreen-frame s-ui-fullscreen-open" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close-fullscreen s-leads" aria-hidden="true"></span> Back to the page</button></div>`
+      )
+      // On the page it is seen in its place; over the window it fills the window, over the navigator too. The page does not turn for it, and does not scroll under it.
+      assert.match(
+        css,
+        /\.fullscreen-frame \{ position: absolute; inset: 0; display: block;[^}]*&:modal \{ position: fixed;/
+      )
+      assert.include(css, ":root:has(.fullscreen-frame:modal) { overflow: hidden; }")
+      // Over the window the way out has a row of its own, and what is shown is under it: nothing is covered.
+      assert.include(
+        css,
+        ".fullscreen-open > & { inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px)); }"
+      )
+      assert.notInclude(css, ".shell:is(.state-open, :has(:modal)) >")
+    })
+  )
 
   it.effect("builds a readout of split flaps, and says its value as text", () =>
     Effect.gen(function* () {
@@ -796,7 +905,19 @@ const Beside = Ui.component(
           home: { label: "Home", href: "/" },
           groups: []
         },
-        s.section({ as: "main" }, s.text("body", s.flap("c 07")))
+        s.section(
+          { as: "main" },
+          s.text("body", s.flap("c 07")),
+          s.fullscreen(
+            {
+              open,
+              label: "The line on a map",
+              enter: { label: "Full screen", onPress: "Closed" },
+              leave: { label: "Back to the page", onPress: "Closed" }
+            },
+            s.text("body", "A map.")
+          )
+        )
       ),
       s.sheet(
         { open, side: "start", title: "Contents", close: { label: "Close", onPress: "Closed" } },
@@ -986,6 +1107,56 @@ const Charts = Ui.component(
     )
 )
 
+// Pages of results, each with an address.
+const Paged = Ui.component(
+  Component.define({ name: "Paged", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.pagination({
+          label: "Pages of homes",
+          page: 1,
+          count: 9,
+          href: (page) => `/homes?page=${page}`,
+          previous: "Previous page",
+          next: "Next page"
+        })
+      )
+    )
+)
+
+// Options and checks with a count, as a filter shows them.
+const Counted = Ui.component(
+  Component.define({ name: "Counted", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.options({
+          name: "rooms",
+          label: "Rooms",
+          value: "any",
+          onChange: () => "Pressed",
+          items: [
+            { value: "any", label: "Any" },
+            { value: "3", label: "3 rooms", count: "1,204" },
+            { value: "4", label: "4 rooms", count: "86" }
+          ]
+        }),
+        s.check({ name: "lift", label: "A lift", checked: false, count: "812", onChange: () => "Pressed" })
+      )
+    )
+)
+
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 // Rows built in a `map`, with a cell that is text or a node, require nothing.
@@ -1021,6 +1192,17 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // prettier-ignore
   // @ts-expect-error a value is one of the items'
   s.tabs({ name: "v", label: "V", value: "c", onChange: (_: "a" | "b") => "Pressed", items: [{ value: "a", label: "A" }] }),
+  // prettier-ignore
+  // @ts-expect-error a page is a link or a button, not both
+  s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">", onChange: () => "Pressed", href: (n: number) => `/${n}` }),
+  // @ts-expect-error a page goes somewhere: to an address, or by a message
+  s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">" }),
+  // prettier-ignore
+  // @ts-expect-error a tab names a view, and has no count: only an option in a list down the page does
+  s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
+  // prettier-ignore
+  // @ts-expect-error a segment of a choice is as wide as its word, and has no count
+  s.choice({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
   // @ts-expect-error there is no class to pass
   s.toggle({ label: "On", on: true, onChange: () => "Pressed", class: "mine" }),
   // @ts-expect-error a cell holds a run of text, not a block

@@ -1,3 +1,4 @@
+import { Palette } from "@nmnmcc/standard"
 import type { Block, Demo, Page, S } from "./model.ts"
 
 /** A live demo, on a card, above the code that makes it. */
@@ -43,3 +44,17 @@ export const component = (spec: {
     part(s, "Mouse, touch and keyboard", points(s, spec.input))
   ]
 })
+
+/** A drawing of a grid, as a data URL: twelve columns in the given number of pixels across. */
+export const gridPicture = (width: number): string => {
+  const red = Palette.swatch(Palette.hues.red).fill
+  const fill = Palette.hex(red)
+  const ground = Palette.hex(Palette.between(red, Palette.white, 0.82))
+  const height = (width * 2) / 3
+  const column = width / 12
+  const columns = Array.from(
+    { length: 6 },
+    (_, index) => `<rect x="${index * 2 * column}" y="0" width="${column}" height="${height}" fill="${fill}"/>`
+  )
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${ground}"/>${columns.join("")}</svg>`)}`
+}

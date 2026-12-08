@@ -52,7 +52,9 @@
       color: var(--s-muted);
     }
 
+    /* What a fact says is text, and a line of text has 68 characters at most. */
     & dd {
+      max-inline-size: 68ch;
       font-variant-numeric: tabular-nums;
     }
 
