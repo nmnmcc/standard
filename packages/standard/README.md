@@ -390,6 +390,8 @@ Like Metro, it learns from the signage of public transport. But what it takes is
 direction is shown by position and arrows; colour tells things of the same kind apart and never carries the meaning alone; at any time you know where you are and what comes next.
 It does **not** copy lines, stations and maps: an app is not a network of lines.
 
+From Metro itself it takes five ideas: clean, light, open, fast; celebrate typography; alive in motion; content, not chrome; authentically digital. The ideas were right, and the way Metro carried them out was not. Standard works each one out again for today. Where Metro went wrong with each, and what Standard does in its place, is on the Principles page of the docs site.
+
 ### Usage
 
 ```ts
