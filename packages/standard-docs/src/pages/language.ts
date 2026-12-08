@@ -1,9 +1,25 @@
 import { Standard } from "@nmnmcc/standard"
+import { browsers, touches } from "../../../standard/browsers.ts"
 import type { Page } from "../model.ts"
 import { example, options, part, points } from "../parts.ts"
 import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
+
+/** The names of the browsers, as `browsers.ts` gives them. */
+const browserNames: Readonly<Record<string, string>> = {
+  safari: "Safari on a Mac",
+  ios: "Safari on iPhone and iPad",
+  chrome: "Chrome",
+  edge: "Edge",
+  firefox: "Firefox"
+}
+
+/** Each browser Standard works in, by name, and its oldest version. */
+const oldest = browsers.map((target): readonly [string, string] => {
+  const [, name = target, version = ""] = /^([a-z]+)([\d.]+)$/.exec(target) ?? []
+  return [browserNames[name] ?? name, version]
+})
 
 export const language: ReadonlyArray<Page> = [
   {
@@ -308,6 +324,23 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "body",
           "From here on it is an ordinary Effect UI component: it can be placed in another, rendered on a server, and tested without a browser."
         )
+      ),
+      part(
+        s,
+        "Browsers",
+        s.text(
+          "body",
+          "Standard works in these browsers, and in every later version of them. In each, a page does all it does in the newest version of the same browser, and moves in the same way."
+        ),
+        s.table({ columns: [{ title: "Browser" }, { title: "From version", numeric: true }], rows: oldest }),
+        s.text(
+          "body",
+          "A few finishing touches came to these browsers later. Without one, nothing stops working and nothing is out of place. Something that is not in the newest version of a browser either is not on this list: there, every version is the same."
+        ),
+        s.table({
+          columns: [{ title: "Not in" }, { title: "What is seen in place of it" }],
+          rows: touches.map((touch) => [touch.in, touch.seen])
+        })
       )
     ]
   },

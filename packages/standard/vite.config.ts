@@ -1,9 +1,17 @@
+import { Features } from "lightningcss"
 import { defineConfig } from "vitest/config"
+import { browsers } from "./browsers.ts"
 
 export default defineConfig({
   // Published class names are stable and readable: `.col` of the language is `s-col`, `.toggle` of the components is `s-ui-toggle`.
-  css: { modules: { generateScopedName: (name, file) => (/\/src\/ui\//.test(file) ? `s-ui-${name}` : `s-${name}`) } },
+  css: {
+    modules: { generateScopedName: (name, file) => (/\/src\/ui\//.test(file) ? `s-ui-${name}` : `s-${name}`) },
+    // The published stylesheet has no nesting, though every browser in the list knows it, so that any tool an app builds it with can read it.
+    lightningcss: { include: Features.Nesting }
+  },
   build: {
+    // The script and the stylesheet are made for the oldest browsers Standard says it works in.
+    target: [...browsers],
     lib: {
       entry: {
         index: "src/index.ts",

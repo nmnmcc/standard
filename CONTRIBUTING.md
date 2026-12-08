@@ -49,6 +49,8 @@ The formatters are in `devenv.nix` (through treefmt-nix), and the settings of Pr
 
 A change that users will see is also shown on the documentation site (`packages/standard-docs`). Every new dependency needs a reason in the pull request. The library itself has `effect` as its only peer dependency and no other dependency at run time.
 
+Standard works in Safari 18.2, Chrome and Edge 131, and Firefox 147, and in every later version. In each, a page does all it does in the newest version of the same browser. The list is in `packages/standard/browsers.ts`, and `pnpm test` checks the stylesheets against it with MDN's browser-compat-data. When it says a stylesheet uses something that came later, give that a fallback in `@supports not (…)`, or, if it is only a finishing touch, put it on the list of finishing touches there. What a script uses is not checked: look for it before using it. The oldest versions only go up in a breaking change. How the check works is in [`packages/standard/README.md`](packages/standard/README.md#browsers).
+
 ## How changes get in
 
 `main` is the only long-lived branch. Nobody, not even a maintainer, pushes to it directly: every change comes in through a pull request.

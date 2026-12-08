@@ -1,8 +1,19 @@
 /* popover: more about something, next to the button that asked for it. */
 
 @layer standard.ui {
+  /*
+   * The button is named as what the popover is placed against. A browser
+   * takes the button that opens a popover for that by itself, but not
+   * every browser Standard works in does. The name is only seen inside
+   * the root, so every popover on a page has its own button.
+   */
   .popover-root {
     justify-self: start;
+    anchor-scope: --s-ui-trigger;
+  }
+
+  .trigger {
+    anchor-name: --s-ui-trigger;
   }
 
   .trigger > :global(.s-ui-arrow) {
@@ -27,6 +38,7 @@
    */
   .popover {
     inset: auto;
+    position-anchor: --s-ui-trigger;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-inline;
     min-inline-size: anchor-size(inline);
@@ -82,6 +94,25 @@
           clip-path: inset(100% 0 0 0);
         }
       }
+    }
+  }
+
+  /*
+   * Where the browser can't place it against its button, the root says
+   * where the button is, and it is placed by that: the same place, at least
+   * as wide as the button, under it or over it.
+   */
+  @supports not (position-area: block-end) {
+    .popover {
+      inset-block: var(--s-ui-hang-top) auto;
+      inset-inline: var(--s-ui-hang-start) auto;
+      min-inline-size: var(--s-ui-hang-width);
+      /* As high as what is in it. Placed this way, some browsers take the height a popover is given by default for the height of the window. */
+      block-size: auto;
+    }
+
+    .popover-root[data-face="up"] > .popover {
+      inset-block: auto var(--s-ui-hang-bottom);
     }
   }
 

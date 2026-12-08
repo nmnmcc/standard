@@ -22,6 +22,19 @@ import { Standard, Ui } from "@nmnmcc/standard"
 
 The documentation, written with the library itself, is at <https://nmnmcc.github.io/standard/>. The changes of every version are in the [changelog](https://github.com/nmnmcc/standard/blob/main/CHANGELOG.md).
 
+It works in Safari 18.2 and later (on a Mac, an iPhone and an iPad), Chrome and Edge 131 and later, and Firefox 147 and later. In each, a page does all it does in the newest version of the same browser, and moves in the same way. The few finishing touches that came to these browsers later are on the [Installation](https://nmnmcc.github.io/standard/#/docs/installation) page.
+
+## Browsers
+
+The list is kept in one place, [`browsers.ts`](browsers.ts): the oldest version of each browser, and the finishing touches that came later. The library, the documentation site and the examples are built for it, and the documentation site shows it.
+
+`test/Browsers.test.ts` reads what each stylesheet uses, and looks up in MDN's browser-compat-data from which version each browser has it. A stylesheet may use something that came later than the oldest version on the list only if it is one of these:
+
+- It has a fallback in the same stylesheet: an `@supports not (…)` block for something from the same specification. For example, `popover` places itself against its button with anchor positioning, and in `@supports not (position-area: block-end)` by where a script says the button is.
+- It is a finishing touch in `browsers.ts`: without it, nothing stops working, and nothing is out of place. The test makes certain that what the list says about it is true.
+
+What a script uses, and the HTML attributes a builder gives, are not checked by the test. Where a browser on the list does not have one, look for it before using it, as `PressOutside` in `ui/modal/modal.ts` does for `closedby`.
+
 ## Source layout
 
 Every component has its own folder, which holds the builder and its stylesheet together. The folder name is the name that comes after `s.`.
@@ -51,7 +64,9 @@ src/
     popover/ progress/ route/ sheet/ skeleton/ slider/ stepper/ tabs/
     tag/ tile/ toasts/ toggle/ trail/
 test/
-  Standard.test.ts  Ui.test.ts
+  Standard.test.ts  Ui.test.ts  Palette.test.ts
+  Browsers.test.ts  the stylesheets, against the browsers Standard works in
+browsers.ts         the browsers Standard works in (see "Browsers" below)
 ```
 
 For example, `s.navigator` is in `src/ui/navigator/navigator.ts`, and its styles are next to it in `navigator.module.css`.
