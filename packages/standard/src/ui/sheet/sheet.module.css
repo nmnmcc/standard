@@ -34,9 +34,14 @@
       margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
     }
 
-    /* They are at the bottom of the sheet however little is in it: what is over them is a column, and they take the room that is left above them. */
+    /*
+     * They are at the bottom of the sheet however little is in it: what is
+     * over them is a column, and they take the room that is left above them.
+     * This is so while it closes too, not only while it is open: the sheet
+     * keeps its form all the way out.
+     */
     @media (width >= 48rem) {
-      [open] > &:has(> .sheet-actions) {
+      dialog > &:has(> .sheet-actions) {
         display: flex;
         flex-direction: column;
 
@@ -77,10 +82,14 @@
         display var(--s-travel) allow-discrete,
         overlay var(--s-travel) allow-discrete;
 
-      [open] > & {
+      /* Its rows stay while it closes, not only while it is open, so nothing in it falls to the top on the way out. */
+      dialog > & {
         grid-template-rows: auto minmax(0, 1fr) auto;
         align-content: stretch;
         row-gap: 0;
+      }
+
+      [open] > & {
         clip-path: inset(0);
       }
 
