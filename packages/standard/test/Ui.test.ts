@@ -222,6 +222,28 @@ describe("Ui", () => {
     })
   )
 
+  it.effect("makes every page a link when the pages have addresses, and a button when they don't", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Paged, {})
+      // The arrow back has nowhere to go: it is a button that can't be pressed, not a link.
+      assert.include(
+        html,
+        `<li><button class="s-ui-control s-ui-page-item" type="button" aria-label="Previous page" disabled>`
+      )
+      assert.include(
+        html,
+        `<li><a class="s-ui-control s-ui-page-item" href="/homes?page=1" aria-current="page">1</a></li><li class="s-ui-page-near"><a class="s-ui-control s-ui-page-item" href="/homes?page=2">2</a></li>`
+      )
+      assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=2" aria-label="Next page">`)
+      assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=9">9</a>`)
+      // In a narrow place the page next to the current one is left out, and a gap says so: it stays one row.
+      assert.include(
+        css,
+        "@container s-ui-pagination (inline-size < 24rem) { .page-near { display: none; } .gap-narrow { display: grid; } }"
+      )
+    })
+  )
+
   it.effect("puts how many there are of an option at the end of its row, as the app writes it", () =>
     Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Counted, {})
@@ -871,6 +893,29 @@ const Wayfinding = Ui.component(
     )
 )
 
+// Pages of results, each with an address.
+const Paged = Ui.component(
+  Component.define({ name: "Paged", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.pagination({
+          label: "Pages of homes",
+          page: 1,
+          count: 9,
+          href: (page) => `/homes?page=${page}`,
+          previous: "Previous page",
+          next: "Next page"
+        })
+      )
+    )
+)
+
 // Options and checks with a count, as a filter shows them.
 const Counted = Ui.component(
   Component.define({ name: "Counted", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
@@ -930,6 +975,11 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // prettier-ignore
   // @ts-expect-error a value is one of the items'
   s.tabs({ name: "v", label: "V", value: "c", onChange: (_: "a" | "b") => "Pressed", items: [{ value: "a", label: "A" }] }),
+  // prettier-ignore
+  // @ts-expect-error a page is a link or a button, not both
+  s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">", onChange: () => "Pressed", href: (n: number) => `/${n}` }),
+  // @ts-expect-error a page goes somewhere: to an address, or by a message
+  s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">" }),
   // prettier-ignore
   // @ts-expect-error a tab names a view, and has no count: only an option in a list down the page does
   s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
