@@ -87,7 +87,8 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
 /**
  * Along the top, the pane hangs under the group that is shown. Where the
  * browser can't hang it from the group, this says where to put the pane:
- * as far along the navigator as the start of the group. It looks again
+ * as far along the navigator as the start of the group, or, where there is
+ * no room after that, as the end of the group less the pane. It looks again
  * whenever the pane opens or shows another group, and while it is open,
  * when the window changes size or anything is scrolled. It does not look
  * while the pane is closed, so a pane that turns out stays where it was.
@@ -116,12 +117,15 @@ const HangUnderGroup = Mount.make(
               const group = pane.parentElement?.querySelector(`.${styles["nav-bar"]} > [aria-pressed="true"]`)
               const room = pane.offsetParent
               if (group === null || group === undefined || !(room instanceof HTMLElement)) return
-              // What the stylesheet says where it can: from the start edge of the navigator to the left edge of the group.
+              // What the stylesheet works out where it can: from the start of the group, or, when that would go past the end of the navigator, from the end of the group.
               const left = room.getBoundingClientRect().left + room.clientLeft
               const right = left + room.clientWidth
-              const at = group.getBoundingClientRect().left
-              const start = getComputedStyle(room).direction === "rtl" ? right - at : at - left
-              pane.style.setProperty("--s-ui-hang", `${start}px`)
+              const at = group.getBoundingClientRect()
+              const rtl = getComputedStyle(room).direction === "rtl"
+              const start = rtl ? right - at.right : at.left - left
+              const end = rtl ? right - at.left : at.right - left
+              const hang = start + pane.offsetWidth > room.clientWidth ? end - pane.offsetWidth : start
+              pane.style.setProperty("--s-ui-hang", `${hang}px`)
             })
           ),
           Effect.as(Component.noop)
