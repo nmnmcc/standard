@@ -1,0 +1,65 @@
+/* radar: one to three things, measured on the same few scales. */
+
+@layer standard.ui {
+  .radar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(2 * var(--s-unit));
+  }
+
+  /* The names of the axes on the left, the chart, and those on the right, as a pie has its parts' names. */
+  .radar-chart {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 20rem) 6rem;
+    column-gap: var(--s-unit);
+    justify-content: start;
+
+    & > :first-child {
+      grid-area: 1 / 1;
+    }
+    & > :nth-child(2) {
+      grid-area: 1 / 3;
+    }
+  }
+
+  .radar-shape,
+  .radar-names {
+    grid-area: 1 / 2;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: visible;
+  }
+
+  /* The rules: hairlines, as light as the rules across a chart. */
+  .radar-rule {
+    fill: none;
+    stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
+    stroke-width: var(--s-hair);
+  }
+
+  /* A thing: a line through its values, as a line of a chart is drawn, and not filled. When the values change, it moves to the new ones. */
+  .radar-line {
+    fill: none;
+    stroke: var(--s-ui-ink);
+    stroke-width: calc(var(--s-unit) / 4);
+    stroke-linejoin: miter;
+    stroke-miterlimit: 2;
+    transition: d var(--s-move) var(--s-ease);
+  }
+
+  /* The name of a thing is beside where its line is furthest out, on the side towards the middle. */
+  .radar-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    fill: var(--s-ui-ink);
+    dominant-baseline: central;
+    translate: var(--s-unit) 0;
+  }
+
+  /* On the right half it ends just before its point. */
+  .radar-name-end {
+    text-anchor: end;
+    translate: calc(-1 * var(--s-unit)) 0;
+  }
+}

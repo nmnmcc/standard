@@ -1,0 +1,45 @@
+/* radial: how far along one thing is, as a ring. */
+
+@layer standard.ui {
+  /* The ring, and beside it what it says: flush left, the ring first. */
+  .radial {
+    display: inline-grid;
+    grid-template-columns: calc(8 * var(--s-unit)) auto;
+    column-gap: calc(2 * var(--s-unit));
+    align-items: center;
+  }
+
+  .radial-ring {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: visible;
+  }
+
+  /* The track and what is done: the track as light as a progress bar's. */
+  .radial-track {
+    fill: none;
+    stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
+  }
+
+  .radial-done {
+    fill: none;
+    stroke: var(--s-mark);
+    transition: stroke-dasharray var(--s-move) var(--s-ease);
+  }
+
+  .radial-text {
+    display: grid;
+  }
+
+  .radial-value {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer standard.ui {
+  /* Given a colour, what is done is a block of it. */
+  .radial:global(.s-ui-lined) {
+    --s-mark: var(--s-line);
+  }
+}
