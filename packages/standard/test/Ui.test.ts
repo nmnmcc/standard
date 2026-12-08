@@ -660,6 +660,76 @@ describe("Ui", () => {
     })
   )
 
+  it.effect("draws a chart with its names on the data, a readout of split flaps, and its numbers as a table", () =>
+    Effect.gen(function* () {
+      const { failures, html } = yield* HtmlServer.renderToHtml(Charts, {})
+      assert.deepStrictEqual(failures, [])
+      assert.deepStrictEqual(attributes(html, "style"), [])
+      const own = pipe(
+        attributes(html, "class"),
+        Array.flatMap((list) => list.split(" ")),
+        Array.dedupe,
+        Array.filter((name) => name.startsWith("s-ui-"))
+      )
+      assert.deepStrictEqual(Array.difference(own, defined), [])
+      // The figure is named, and its numbers are a table behind a disclosure.
+      assert.include(html, `<figure class="s-ui-plot s-ui-lines" aria-label="Price a square foot">`)
+      assert.match(html, /<summary[^>]*><span>The numbers<\/span>/)
+      assert.include(html, `<th scope="col">Month</th><th scope="col" class="s-numeric">Kowloon</th>`)
+      assert.include(html, `<td>Mar</td><td class="s-numeric">13</td>`)
+      // The readout says the values at the point chosen, each on split flaps, all written to the same length.
+      assert.match(
+        html,
+        /<div class="s-ui-plot-readout" aria-live="polite"><span class="s-ui-legend s-ui-plot-at">Feb<\/span>/
+      )
+      assert.include(html, `<span class="s-ui-flap" role="img" aria-label=" 9">`)
+      // The points are native radio buttons under one name: the arrow keys move between them.
+      assert.match(html, /<div class="s-ui-plot-points" role="radiogroup" aria-label="Price a square foot">/)
+      assert.strictEqual(
+        (html.match(/type="radio" name="[^"]+" value="\d" aria-label="(?:Jan|Feb|Mar)"/g) ?? []).length,
+        3
+      )
+      assert.match(html, /value="1" aria-label="Feb" checked/)
+      // Two series: each has its name beside its end, in its colour, and a stop marks the point chosen.
+      assert.match(html, /<text class="s-ui-plot-name s-ui-plot-series s-accent-orange s-ui-lined"[^>]*>Island<\/text>/)
+      assert.strictEqual((html.match(/<circle class="s-ui-lines-stop"/g) ?? []).length, 2)
+      // The lines are drawn on a square pulled to the chart's size, and are not made thicker by it.
+      assert.match(
+        html,
+        /<path class="s-ui-lines-line s-ui-plot-series s-accent-blue s-ui-lined" d="M0 [\d.]+ L33\.3+ [\d.]+ L66\.6+7 [\d.]+" vector-effect="non-scaling-stroke">/
+      )
+      // A bar starts at 0.
+      assert.match(html, /<rect class="s-ui-bar" x="0%" y="[\d.]+%" width="25%" height="[\d.]+%">/)
+      // A small chart is a picture whose name says its numbers.
+      assert.include(html, `role="img" aria-label="Sales: Jan 3, Feb 5, Mar 4"`)
+    })
+  )
+
+  it.effect("cuts a pie into five parts at most, the largest first from twelve o'clock, each named beside it", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Charts, {})
+      const parts = html.match(/<circle class="s-ui-pie-part[^>]*>/g) ?? []
+      assert.strictEqual(parts.length, 3)
+      assert.match(parts[0] ?? "", /s-accent-orange[^>]*stroke-dasharray="50 100" stroke-dashoffset="0"/)
+      assert.match(parts[1] ?? "", /stroke-dasharray="30 100" stroke-dashoffset="-50"/)
+      assert.include(html, `<g transform="rotate(-90 50 50)">`)
+      assert.match(html, /<text class="s-ui-plot-name[^>]*>Kowloon<tspan class="s-ui-pie-value"> 5<\/tspan><\/text>/)
+      // A ring for one value, which says its value to a screen reader.
+      assert.include(
+        html,
+        `<div class="s-ui-radial" role="progressbar" aria-label="Deposit saved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40%">`
+      )
+      assert.include(html, `stroke-dasharray="40 100"`)
+      // A radar keeps the order of its axes, and draws its things as lines, not areas.
+      assert.match(
+        html,
+        /<path class="s-ui-radar-line s-ui-plot-series s-accent-blue s-ui-lined" d="M50 [\d.]+ L[\d.]+ 50 L50 [\d.]+ L[\d.]+ 50 Z"/
+      )
+      assert.match(css, /\.radar-line \{ fill: none;/)
+      assert.match(css, /\.lines-area \{ fill: var\(--s-line\); stroke: none;/)
+    })
+  )
+
   it("changes nothing on hover, and sizes every control for a finger", () => {
     // Nothing has a hover state.
     assert.notInclude(css, ":hover")
@@ -823,6 +893,65 @@ const Wayfinding = Ui.component(
     )
 )
 
+const Charts = Ui.component(
+  Component.define({ name: "Charts", model: Schema.Number, message: Schema.Literal("Chose") }).logic({
+    init: () => 1,
+    update: ($) => $.model
+  }),
+  (s, at) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.lines({
+          label: "Price a square foot",
+          points: { title: "Month", names: ["Jan", "Feb", "Mar"] },
+          series: [
+            { name: "Kowloon", values: [10, 12, 13] },
+            { name: "Island", values: [8, 9, 11] }
+          ],
+          numbers: "The numbers",
+          at,
+          onSelect: () => "Chose"
+        }),
+        s.bars({
+          label: "Sales by month",
+          points: { title: "Month", names: ["Jan", "Feb", "Mar"] },
+          series: [{ name: "Sales", values: [3, 5, 4] }],
+          numbers: "The numbers"
+        }),
+        s.bars({
+          label: "Sales",
+          compact: true,
+          points: { title: "Month", names: ["Jan", "Feb", "Mar"] },
+          series: [{ name: "Sales", values: [3, 5, 4] }],
+          numbers: "The numbers"
+        }),
+        s.pie({
+          label: "Homes sold",
+          title: "District",
+          parts: [
+            { name: "Island", value: 2 },
+            { name: "Kowloon", value: 5 },
+            { name: "New Territories", value: 3 }
+          ],
+          numbers: "The numbers"
+        }),
+        s.radial({ label: "Deposit saved", value: 0.4 }),
+        s.radar({
+          label: "Two homes",
+          axes: { title: "Measure", names: ["Light", "Space", "Quiet", "Price"] },
+          series: [
+            { name: "Flat A", values: [4, 3, 5, 2] },
+            { name: "Flat B", values: [2, 5, 3, 4] }
+          ],
+          numbers: "The numbers",
+          max: 5
+        })
+      )
+    )
+)
+
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 // Rows built in a `map`, with a cell that is text or a node, require nothing.
@@ -843,6 +972,9 @@ const Mapped = Ui.component(
 )
 export const requiresNothing: Equals<Component.Requirements<typeof Mapped | typeof Station>, never> = true
 
+const nine: Ui.Series = { name: "S", values: [] }
+const part: Ui.Part = { name: "P", value: 1 }
+
 export const refused = (s: Ui.S<"Pressed">) => [
   // @ts-expect-error a class the stylesheet doesn't define can't be used
   styles["dir-north"],
@@ -859,6 +991,17 @@ export const refused = (s: Ui.S<"Pressed">) => [
   s.toggle({ label: "On", on: true, onChange: () => "Pressed", class: "mine" }),
   // @ts-expect-error a cell holds a run of text, not a block
   s.board({ label: "B", columns: [], rows: [{ cells: [s.stack({})] }] }),
+  // prettier-ignore
+  // @ts-expect-error a chart tells eight series apart at most
+  s.lines({ label: "L", points: { title: "P", names: [] }, numbers: "N", series: [nine, nine, nine, nine, nine, nine, nine, nine, nine] }),
+  // @ts-expect-error a small chart has one series
+  s.bars({ label: "B", points: { title: "P", names: [] }, numbers: "N", compact: true, series: [nine, nine] }),
+  // @ts-expect-error a pie has five parts at most
+  s.pie({ label: "P", title: "T", numbers: "N", parts: [part, part, part, part, part, part] }),
+  // @ts-expect-error a radar has three series at most
+  s.radar({ label: "R", axes: { title: "A", names: [] }, numbers: "N", series: [nine, nine, nine, nine] }),
+  // @ts-expect-error a radial has one value
+  s.radial({ label: "R", value: [0.2, 0.4] }),
   // the language's builders are all still here
   s.col({ span: 6 }, s.tile({ label: "Go", onPress: "Pressed" }))
 ]
