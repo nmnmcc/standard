@@ -178,6 +178,11 @@ describe("Standard", () => {
         html,
         /<figure class="s-figure"><img class="s-image s-ratio-3x2" src="\/grid.svg" alt="A grid" loading="lazy"\s?\/?><figcaption>Fig. 1<\/figcaption><\/figure>/
       )
+      // Other widths of the same picture: the browser loads the one that fits, and takes the width it is laid out at when it can.
+      assert.include(
+        html,
+        `src="/grid-600.png" srcset="/grid-600.png 600w, /grid-1200.png 1200w" sizes="auto, (min-width: 48rem) 75vw, 100vw" alt="A grid, in pixels"`
+      )
     })
   )
 
@@ -295,6 +300,15 @@ const Travelling = Standard.component(
             s.quote({ by: "Emil Ruder", from: "Typographie" }, "Typography has one plain duty."),
             s.quote({}, "Anonymous."),
             s.image({ src: "/grid.svg", alt: "A grid", ratio: "3/2", caption: "Fig. 1" }),
+            s.image({
+              src: "/grid-600.png",
+              alt: "A grid, in pixels",
+              srcset: [
+                { src: "/grid-600.png", width: 600 },
+                { src: "/grid-1200.png", width: 1200 }
+              ],
+              sizes: "(min-width: 48rem) 75vw, 100vw"
+            }),
             s.select({
               name: "zone",
               label: "Zone",

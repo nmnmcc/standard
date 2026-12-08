@@ -104,6 +104,11 @@ const Station = Ui.component(
         }),
         s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
         s.tile({ label: "Depot", image: { src: "depot.svg", alt: "The depot from the street" }, href: "#/depot" }),
+        s.tile({
+          label: "Yard",
+          image: { src: "yard-400.png", alt: "The yard", srcset: [{ src: "yard-800.png", width: 800 }] },
+          href: "#/yard-picture"
+        }),
         s.card(
           { actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] },
           s.text("body", "To pay")
@@ -264,6 +269,8 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`
         )
+        // Without sizes, the picture of a tile is as wide as the window, unless the browser can see its width.
+        assert.include(html, `src="yard-400.png" srcset="yard-800.png 800w" sizes="auto, 100vw" alt="The yard"`)
         // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
         assert.include(
           html,

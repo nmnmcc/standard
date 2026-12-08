@@ -10,6 +10,7 @@ import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import { type Actions, actions, line } from "../control/control.ts"
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
+import { type Sources, sourcesOf } from "../../standard/image/image.ts"
 import styles from "./tile.module.css"
 
 export const tile = <Msg>(h: Html.H<Msg>) => ({
@@ -23,8 +24,11 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
     readonly value?: string
     readonly note?: string
     readonly icon?: Icon
-    /** A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen. */
-    readonly image?: { readonly src: string; readonly alt: string }
+    /**
+     * A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen. With
+     * `srcset`, the browser loads the width that fits.
+     */
+    readonly image?: { readonly src: string; readonly alt: string } & Sources
     readonly colour?: Colour
     readonly tone?: Tone
     readonly disabled?: boolean
@@ -39,11 +43,14 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
     // The ground and the colour are those of the whole block: with an action they are set on what holds the two.
     const ground = [options.tone !== undefined && tone(options.tone), line(options.colour)]
     const look = [control.control, styles.tile, ...(list.length === 0 ? ground : [])]
+    const sources = options.image === undefined ? {} : sourcesOf(options.image)
     const body = [
       options.image !== undefined &&
         h.img
           .class(styles["tile-image"])
           .attr("src", options.image.src)
+          .attr("srcset", sources.srcset)
+          .attr("sizes", sources.sizes)
           .attr("alt", options.image.alt)
           .attr("loading", "lazy"),
       options.icon !== undefined && h.span.class(styles["tile-icon"]).children(iconOf(h, options.icon)),

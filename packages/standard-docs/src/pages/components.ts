@@ -1238,8 +1238,8 @@ export const components: ReadonlyArray<Page> = [
       ["icon", "Icon?", "A pictogram at its top."],
       [
         "image",
-        "{ src, alt }?",
-        "A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen."
+        "{ src, alt, srcset?, sizes? }?",
+        "A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen. srcset gives the same picture at other widths, as { src, width }, and the browser loads the one that fits."
       ],
       ["colour", "Colour?", "The colour it is filled with."],
       ["tone", "Tone?", "Its ground, when it has no colour. By default, the one it is on."],
