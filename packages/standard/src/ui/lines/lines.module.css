@@ -1,0 +1,45 @@
+/* lines: how values go from point to point. */
+
+@layer standard.ui {
+  .lines {
+    display: grid;
+  }
+
+  .lines-marks,
+  .lines-shape {
+    overflow: visible;
+  }
+
+  /*
+   * A line: the colour of its series as text, so it can be read on the
+   * ground it is on, as thick as the focus ring. Its corners are mitred,
+   * and cut short where they would be sharp: no curve and no round end.
+   * When the values change, it moves to the new ones.
+   */
+  .lines-line {
+    fill: none;
+    stroke: var(--s-ui-ink);
+    stroke-width: calc(var(--s-unit) / 4);
+    stroke-linejoin: miter;
+    stroke-miterlimit: 2;
+    transition: d var(--s-move) var(--s-ease);
+  }
+
+  /* An area: a flat block of the colour of its series. */
+  .lines-area {
+    fill: var(--s-line);
+    stroke: none;
+    transition: d var(--s-move) var(--s-ease);
+  }
+
+  /* A stop on the line at the point chosen: the marker of a stop on a route. */
+  .lines-stop {
+    r: var(--s-unit);
+    fill: var(--s-bg);
+    stroke: var(--s-fg);
+    stroke-width: calc(0.375 * var(--s-unit));
+    transition:
+      cx var(--s-move) var(--s-ease),
+      cy var(--s-move) var(--s-ease);
+  }
+}

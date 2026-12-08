@@ -24,6 +24,7 @@ import { component as define, type Node } from "./Node.ts"
 import * as Standard from "./Standard.ts"
 import { arrow } from "./ui/arrow/arrow.ts"
 import { avatar } from "./ui/avatar/avatar.ts"
+import { bars } from "./ui/bars/bars.ts"
 import { board } from "./ui/board/board.ts"
 import { bullet } from "./ui/bullet/bullet.ts"
 import { card } from "./ui/card/card.ts"
@@ -36,14 +37,18 @@ import { flap } from "./ui/flap/flap.ts"
 import { fullscreen } from "./ui/fullscreen/fullscreen.ts"
 import { item } from "./ui/item/item.ts"
 import { key } from "./ui/key/key.ts"
+import { lines } from "./ui/lines/lines.ts"
 import { menu } from "./ui/menu/menu.ts"
 import { navigator } from "./ui/navigator/navigator.ts"
 import { notice } from "./ui/notice/notice.ts"
 import { options } from "./ui/options/options.ts"
 import { pager } from "./ui/pager/pager.ts"
 import { pagination } from "./ui/pagination/pagination.ts"
+import { pie } from "./ui/pie/pie.ts"
 import { popover } from "./ui/popover/popover.ts"
 import { progress } from "./ui/progress/progress.ts"
+import { radar } from "./ui/radar/radar.ts"
+import { radial } from "./ui/radial/radial.ts"
 import { route } from "./ui/route/route.ts"
 import { sheet } from "./ui/sheet/sheet.ts"
 import { skeleton } from "./ui/skeleton/skeleton.ts"
@@ -60,6 +65,8 @@ export { Direction } from "./ui/arrow/arrow.ts"
 export type { Action, Actions, Item } from "./ui/control/control.ts"
 export { Hold, Place } from "./ui/navigator/navigator.ts"
 export { Level } from "./ui/notice/notice.ts"
+export type { Points, Series, UpToEight, UpToFive, UpToThree } from "./ui/plot/plot.ts"
+export type { Part } from "./ui/pie/pie.ts"
 
 /**
  * The language's builders and the components, bound to a view's `h`. Each
@@ -99,6 +106,13 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   ...skeleton(h),
   ...carousel(h),
   ...fullscreen(h),
+
+  // What numbers look like: charts, each with its numbers as a table.
+  ...lines(h),
+  ...bars(h),
+  ...pie(h),
+  ...radial(h),
+  ...radar(h),
 
   // More, on request, and what a person is told.
   ...disclosure(h),

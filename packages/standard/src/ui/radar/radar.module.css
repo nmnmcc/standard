@@ -1,0 +1,141 @@
+/* radar: one to three things, measured on the same few scales. */
+
+@layer standard.ui {
+  .radar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(2 * var(--s-unit));
+  }
+
+  /*
+   * The chart, and beside it the list of the things measured. Both start
+   * at the top left. In a narrow place the list is under the chart.
+   */
+  .radar {
+    container: s-ui-radar / inline-size;
+  }
+
+  .radar-frame {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: calc(2 * var(--s-unit)) calc(4 * var(--s-unit));
+    justify-content: start;
+    align-items: start;
+  }
+
+  @container s-ui-radar (inline-size < 36rem) {
+    .radar-frame {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /*
+   * The chart has room round it for the names of its axes: a line of type
+   * over and under it, and at each side as much as the longest name there
+   * needs. The shape and the names are in the same place, one on the other.
+   */
+  .radar-chart {
+    --s-ui-start: 8rem;
+    --s-ui-end: 8rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 14rem);
+    padding-block: calc(3 * var(--s-unit)) 0;
+    padding-inline: var(--s-ui-start) var(--s-ui-end);
+  }
+
+  /* With a name under the chart, there is a line of type for it. */
+  .radar-foot {
+    padding-block-end: calc(3 * var(--s-unit));
+  }
+
+  .radar-start-0 {
+    --s-ui-start: 0rem;
+  }
+  .radar-start-3 {
+    --s-ui-start: 3rem;
+  }
+  .radar-start-4 {
+    --s-ui-start: 4rem;
+  }
+  .radar-start-5 {
+    --s-ui-start: 5rem;
+  }
+  .radar-start-6 {
+    --s-ui-start: 6rem;
+  }
+  .radar-start-8 {
+    --s-ui-start: 8rem;
+  }
+  .radar-end-0 {
+    --s-ui-end: 0rem;
+  }
+  .radar-end-3 {
+    --s-ui-end: 3rem;
+  }
+  .radar-end-4 {
+    --s-ui-end: 4rem;
+  }
+  .radar-end-5 {
+    --s-ui-end: 5rem;
+  }
+  .radar-end-6 {
+    --s-ui-end: 6rem;
+  }
+  .radar-end-8 {
+    --s-ui-end: 8rem;
+  }
+
+  .radar-shape,
+  .radar-names {
+    grid-area: 1 / 1;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: visible;
+  }
+
+  /* The rules: hairlines, as light as the rules across a chart. */
+  .radar-rule {
+    fill: none;
+    stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
+    stroke-width: var(--s-hair);
+  }
+
+  /* A thing: a line through its values, as a line of a chart is drawn, and not filled. When the values change, it moves to the new ones. */
+  .radar-line {
+    fill: none;
+    stroke: var(--s-ui-ink);
+    stroke-width: calc(var(--s-unit) / 4);
+    stroke-linejoin: miter;
+    stroke-miterlimit: 2;
+    transition: d var(--s-move) var(--s-ease);
+  }
+
+  /* The name of an axis, in the type of a caption, just past the end of its axis: after it at the end side, before it at the start side, and on the middle over the top and under the bottom. */
+  .radar-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    fill: var(--s-fg);
+    dominant-baseline: central;
+  }
+
+  .radar-name-end {
+    translate: var(--s-unit) 0;
+  }
+
+  .radar-name-start {
+    text-anchor: end;
+    translate: calc(-1 * var(--s-unit)) 0;
+  }
+
+  .radar-name-top {
+    text-anchor: middle;
+    translate: 0 calc(-1.5 * var(--s-unit));
+  }
+
+  .radar-name-bottom {
+    text-anchor: middle;
+    translate: 0 calc(1.5 * var(--s-unit));
+  }
+}

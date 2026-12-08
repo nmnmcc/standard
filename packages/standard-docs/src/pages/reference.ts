@@ -35,7 +35,7 @@ export const reference: ReadonlyArray<Page> = [
         points(s, [
           "For every hue, one degree apart: a block of the colour is vivid, text on it reaches 4.5 to 1, and so does the colour as text on paper and on ink. The palette in the stylesheet is what the algorithm gives.",
           "No builder writes an inline style, or a class from outside the stylesheet.",
-          "The stylesheet contains no shadow and no centred or justified text. The only curves are the roundel and the stop marker.",
+          "The stylesheet contains no shadow and no centred or justified text. The only curves are true circles: the roundel, the stop marker, and the circle of a pie or a radial.",
           "No rule in it responds to a pointer at rest: there is no hover style."
         ])
       ),
@@ -67,8 +67,8 @@ export const reference: ReadonlyArray<Page> = [
         rows: [
           [
             "Tooltip, hover card, hover states",
-            "Popover, or a hint under a field",
-            "A finger cannot hover. Nothing is shown only to a resting pointer, and no control changes under one."
+            "The readout of a chart, a popover, or a hint under a field",
+            "A finger cannot hover. Nothing is shown only to a resting pointer, and no control changes under one. A chart says the values at the point chosen in its readout, in one place, the same for every kind of input."
           ],
           [
             "Combobox, command palette",
@@ -98,7 +98,11 @@ export const reference: ReadonlyArray<Page> = [
             "What is selected, current or set apart is filled, edge to edge. A line beside a word is an ornament."
           ],
           ["Drawer", "Sheet", "It is one: at the side when wide, from the bottom when narrow."],
-          ["Chart", "s.child", "Place a component of your own. Its inside is its own business."]
+          [
+            "Donut, stacked radial bars, 3D charts",
+            "Pie, radial, bars",
+            "A hole, rings inside rings and depth make sizes harder to compare, and only look good. A pie is whole, a radial has one value, and depth is never drawn."
+          ]
         ]
       }),
       part(

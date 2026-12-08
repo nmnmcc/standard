@@ -1,0 +1,52 @@
+/* pie: how a whole is shared out. */
+
+@layer standard.ui {
+  .pie {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(2 * var(--s-unit));
+  }
+
+  /*
+   * The circle, and beside it the list of its parts. Both start at the top
+   * left. In a narrow place the list is under the circle.
+   */
+  .pie {
+    container: s-ui-pie / inline-size;
+  }
+
+  .pie-chart {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) auto;
+    gap: calc(2 * var(--s-unit)) calc(4 * var(--s-unit));
+    justify-content: start;
+    align-items: start;
+  }
+
+  @container s-ui-pie (inline-size < 30rem) {
+    .pie-chart {
+      grid-template-columns: minmax(0, 14rem);
+    }
+  }
+
+  .pie-shape {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+  }
+
+  /* A part: a stretch of a line as wide as the circle's radius, in the flat colour of its part. When the values change, it moves to its new place. */
+  .pie-part {
+    fill: none;
+    stroke: var(--s-line);
+    transition:
+      stroke-dasharray var(--s-move) var(--s-ease),
+      stroke-dashoffset var(--s-move) var(--s-ease);
+  }
+
+  /* Between two parts, a hairline of the ground. */
+  .pie-rule {
+    stroke: var(--s-bg);
+    stroke-width: calc(var(--s-unit) / 4);
+  }
+}
