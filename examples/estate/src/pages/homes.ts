@@ -66,6 +66,10 @@ const filters = (s: S, model: Model, where: string) => {
       s.check({
         name: `${where}-${feature}`,
         label: feature,
+        // How many homes there are with it, and with everything else that is set.
+        count: String(
+          found({ ...filters, features: [...filters.features.filter((other) => other !== feature), feature] }).length
+        ),
         checked: filters.features.includes(feature),
         onChange: (on) => Message.CheckedFeature({ feature, on })
       })
