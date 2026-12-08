@@ -727,7 +727,13 @@ describe("Ui", () => {
       assert.match(parts[0] ?? "", /s-accent-orange[^>]*stroke-dasharray="50 100" stroke-dashoffset="0"/)
       assert.match(parts[1] ?? "", /stroke-dasharray="30 100" stroke-dashoffset="-50"/)
       assert.include(html, `<g transform="rotate(-90 50 50)">`)
-      assert.match(html, /<text class="s-ui-plot-name[^>]*>Kowloon<tspan class="s-ui-pie-value"> 5<\/tspan><\/text>/)
+      // It is a whole disc: a line as wide as the radius it is drawn at.
+      assert.match(parts[0] ?? "", /r="25" stroke-width="50"/)
+      // The parts are a list beside the circle, flush left, the largest first: a square of the colour, the name, the value.
+      assert.include(
+        html,
+        `<ul class="s-ui-plot-keys" aria-hidden="true"><li class="s-ui-plot-key-row s-ui-plot-series s-accent-orange s-ui-lined"><span class="s-ui-plot-key"></span><span class="s-ui-plot-key-name">Kowloon</span><span class="s-ui-plot-key-value">5</span></li>`
+      )
       // A ring for one value, which says its value to a screen reader.
       assert.include(
         html,
@@ -740,6 +746,17 @@ describe("Ui", () => {
         /<path class="s-ui-radar-line s-ui-plot-series s-accent-blue s-ui-lined" d="M50 [\d.]+ L[\d.]+ 50 L50 [\d.]+ L[\d.]+ 50 Z"/
       )
       assert.match(css, /\.radar-line \{ fill: none;/)
+      // The name of an axis is just past its end: over the top one, and after one on the end side. The room at each side is as wide as the longest name there needs.
+      assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-top" x="50%" y="0%">Light</text>`)
+      assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-end" x="100%" y="50%">Space</text>`)
+      assert.include(html, `<div class="s-ui-radar-chart s-ui-radar-start-3 s-ui-radar-end-3 s-ui-radar-foot">`)
+      // The last rule is at the end of the axes, and a small whole max has a rule at each whole number.
+      assert.strictEqual((html.match(/<path class="s-ui-radar-rule" d="M50 [\d.]+ L[\d.]+ 50 L/g) ?? []).length, 5)
+      // The things are a list beside the chart, each with a square of the colour of its line.
+      assert.include(
+        html,
+        `<span class="s-ui-plot-key s-ui-plot-key-ink"></span><span class="s-ui-plot-key-name">Flat A</span></li>`
+      )
       assert.match(css, /\.lines-area \{ fill: var\(--s-line\); stroke: none;/)
     })
   )

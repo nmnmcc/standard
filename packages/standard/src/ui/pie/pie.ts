@@ -1,12 +1,12 @@
 /**
  * `pie`: how a whole is shared out, in five parts at most.
  *
- * @since 0.6.0
+ * @since 0.5.3
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import type { Colour } from "../../standard/tokens/tokens.ts"
-import { around, colourOf, numbers, plain, seriesClass, short, type UpToFive } from "../plot/plot.ts"
+import { colourOf, keys, numbers, plain, seriesClass, short, type UpToFive } from "../plot/plot.ts"
 import styles from "./pie.module.css"
 
 /** A part of the whole, with its name. */
@@ -25,8 +25,10 @@ export const pie = <Msg>(h: Html.H<Msg>) => ({
    * apart by size, and a `bars` says it better. The largest part comes
    * first, from twelve o'clock, and the others follow it clockwise, each
    * smaller than the one before. A rule of the ground is between each
-   * part and the next. Each part has its name and its value beside it,
-   * in its colour as text, and there is no legend.
+   * part and the next. The parts are listed beside the circle in the same
+   * order, each with a square of its colour, its name and its value: the
+   * list is flush left, and no name is set on the circle, where a small
+   * part has no room for one.
    *
    * The numbers are under the chart as a table, behind a heading
    * (`numbers`) that opens it; `title` says what the parts are, and is the
@@ -56,14 +58,6 @@ export const pie = <Msg>(h: Html.H<Msg>) => ({
         .attr("aria-label", options.label)
         .children(
           h.div.class(styles["pie-chart"]).children(
-            around(
-              h,
-              parts.map(({ part, colour }, index) => ({
-                turn: (starts[index] ?? 0) + Math.max(0, part.value) / whole / 2,
-                classes: seriesClass(colour),
-                content: [part.name, h.tspan.class(styles["pie-value"]).children(` ${format(part.value)}`)]
-              }))
-            ),
             h.svg
               .class(styles["pie-shape"])
               .attrs({ viewBox: "0 0 100 100", "aria-hidden": "true" })
@@ -75,6 +69,7 @@ export const pie = <Msg>(h: Html.H<Msg>) => ({
                       cx: "50",
                       cy: "50",
                       r: "25",
+                      "stroke-width": "50",
                       pathLength: "100",
                       "stroke-dasharray": `${short(share(part.value))} 100`,
                       "stroke-dashoffset": short(-(starts[index] ?? 0) * 100)
@@ -91,7 +86,13 @@ export const pie = <Msg>(h: Html.H<Msg>) => ({
                       })
                     )
                 )
-              )
+              ),
+            // Beside the circle, the parts in the order they have round it: the largest first.
+            keys(
+              h,
+              parts.map(({ part, colour }) => ({ name: part.name, colour, value: format(part.value) })),
+              false
+            )
           ),
           numbers(
             h,

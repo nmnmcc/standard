@@ -1023,7 +1023,7 @@ export const components: ReadonlyArray<Page> = [
     slug: "pie",
     title: "Pie",
     summary: "How a whole is shared out, in five parts at most.",
-    when: "Use it only for the parts of one whole, and only when there are few: five at most, and the type refuses a sixth. Past that, sizes can no longer be told apart, and bars say it better. The largest part is first, from twelve o'clock, and each part has its name and value beside it.",
+    when: "Use it only for the parts of one whole, and only when there are few: five at most, and the type refuses a sixth. Past that, sizes can no longer be told apart, and bars say it better. The largest part is first, from twelve o'clock, and the parts are listed beside the circle in the same order, each with its name and value.",
     code: `s.pie({\n  label: "Homes sold", title: "District", numbers: "The numbers",\n  parts: [\n    { name: "Kowloon", value: 1204 },\n    { name: "New Territories", value: 860 },\n    { name: "Island", value: 512 }\n  ]\n})`,
     shown: (s) => [
       s.pie({
@@ -1045,9 +1045,11 @@ export const components: ReadonlyArray<Page> = [
       ["format", "(value) => string", "How a value is written."]
     ],
     input: [
-      "It is not interactive: each value is written beside its part.",
+      "It is not interactive: each value is written in the list beside the circle, flush left. In a narrow place the list is under the circle.",
+      "No name is set on the circle: a small part has no room for one. A square of its colour is before each name in the list; the name says which, the colour only helps.",
       "A circle is the one curve the language has. It is whole, with no hole in it, and a hairline of the ground is between two parts.",
-      ...chartRules.slice(2)
+      ...chartRules.slice(4, 5),
+      chartRules[6] ?? ""
     ]
   }),
   component({
@@ -1136,7 +1138,9 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "It is not interactive.",
       "The things are lines, not areas: flat colours are never laid over one another.",
-      ...chartRules.slice(2)
+      "The name of each axis is just past its end, so name an axis in one short word. The things are listed beside the chart, each with a square of the colour of its line; in a narrow place the list is under the chart.",
+      ...chartRules.slice(4, 5),
+      chartRules[6] ?? ""
     ]
   }),
   component({

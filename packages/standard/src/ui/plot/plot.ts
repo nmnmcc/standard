@@ -9,7 +9,7 @@
  * series) is set at the size of the type scale, whatever the size of the
  * chart: a chart is scaled, its type is not.
  *
- * @since 0.6.0
+ * @since 0.5.3
  */
 import { Effect, Schema, Stream } from "effect"
 import { Component, Mount, type View } from "effect/ui"
@@ -304,7 +304,10 @@ const FollowThePress = Mount.make("FollowThePress", { args: {} }, (group: HTMLEl
           if (first === undefined) first = index
           else if (index !== first) moved = true
           const radio = all[index]
-          if (radio === undefined || radio.checked) return
+          if (radio === undefined) return
+          // The keyboard goes on from the point the press chose, so that point has the focus.
+          radio.focus({ preventScroll: true })
+          if (radio.checked) return
           radio.checked = true
           radio.dispatchEvent(new Event("change", { bubbles: true }))
         }
@@ -462,58 +465,74 @@ export const frame = <Msg>(
             value: even(value(at, one.values))
           }))
         ),
-      h.div.class(styles["plot-frame"], named && styles["plot-named"], !compact && gutterOf(ticks)).children(
-        !compact &&
-          h.svg
-            .class(styles["plot-axis"])
-            .attr("aria-hidden", "true")
-            .children(
-              scale.ticks.map((tick, index) =>
-                h.svgText
-                  .class(styles["plot-value"])
-                  .attrs({ x: "100%", y: percent(heightOf(scale, tick)) })
-                  .children(ticks[index] ?? "")
+      h.div
+        .class(
+          styles["plot-frame"],
+          named && styles["plot-named"],
+          named &&
+            styles[
+              `plot-names-${
+                widthOf(
+                  series.map((one) => one.name),
+                  [4, 6, 8] as const
+                ) ?? 8
+              }`
+            ],
+          !compact && gutterOf(ticks)
+        )
+        .children(
+          !compact &&
+            h.svg
+              .class(styles["plot-axis"])
+              .attr("aria-hidden", "true")
+              .children(
+                scale.ticks.map((tick, index) =>
+                  h.svgText
+                    .class(styles["plot-value"])
+                    .attrs({ x: "100%", y: percent(heightOf(scale, tick)) })
+                    .children(ticks[index] ?? "")
+                )
+              ),
+          compact
+            ? area
+                .attr("role", "img")
+                .attr(
+                  "aria-label",
+                  `${options.label}: ${points.names
+                    .map((point, index) => `${point} ${series.map((one) => value(index, one.values)).join(" ")}`)
+                    .join(", ")}`
+                )
+            : area,
+          named &&
+            h.svg
+              .class(styles["plot-names"])
+              .attr("aria-hidden", "true")
+              .children(
+                spread(options.ends, 9).map((y, index) =>
+                  h.svgText
+                    .class(styles["plot-name"], ...seriesClass(options.colours[index]))
+                    .attrs({ x: "0", y: percent(y) })
+                    .children(series[index]?.name ?? "")
+                )
+              ),
+          !compact &&
+            h.svg
+              .class(styles["plot-foot"])
+              .attr("aria-hidden", "true")
+              .children(
+                points.names.map((point, index) =>
+                  h.svgText
+                    .class(
+                      styles["plot-point-name"],
+                      index % every !== 0 && styles["plot-many"],
+                      index % (2 * every) !== 0 && styles["plot-wide"],
+                      index % (4 * every) !== 0 && styles["plot-roomy"]
+                    )
+                    .attrs({ x: percent((index / count) * 100), y: "50%" })
+                    .children(point)
+                )
               )
-            ),
-        compact
-          ? area
-              .attr("role", "img")
-              .attr(
-                "aria-label",
-                `${options.label}: ${points.names
-                  .map((point, index) => `${point} ${series.map((one) => value(index, one.values)).join(" ")}`)
-                  .join(", ")}`
-              )
-          : area,
-        named &&
-          h.svg
-            .class(styles["plot-names"])
-            .attr("aria-hidden", "true")
-            .children(
-              spread(options.ends, 9).map((y, index) =>
-                h.svgText
-                  .class(styles["plot-name"], ...seriesClass(options.colours[index]))
-                  .attrs({ x: "0", y: percent(y) })
-                  .children(series[index]?.name ?? "")
-              )
-            ),
-        !compact &&
-          h.svg
-            .class(styles["plot-foot"])
-            .attr("aria-hidden", "true")
-            .children(
-              points.names.map((point, index) =>
-                h.svgText
-                  .class(
-                    styles["plot-point-name"],
-                    index % every !== 0 && styles["plot-many"],
-                    index % (2 * every) !== 0 && styles["plot-wide"]
-                  )
-                  .attrs({ x: percent((index / count) * 100), y: "50%" })
-                  .children(point)
-              )
-            )
-      ),
+        ),
       !compact &&
         numbers(
           h,
@@ -526,44 +545,48 @@ export const frame = <Msg>(
 }
 
 /**
- * Names set round a circle, as `pie` and `radar` have them: each beside
- * the place on the circle it is for, at the height of that place. Those on
- * the right half start at the circle, and those on the left half end at
- * it, so each is next to what it names, and none is over the circle.
- * Where two would be on top of each other they are moved apart, as the
- * names at the end of `lines` are.
- *
- * An angle is in turns, clockwise from twelve o'clock.
+ * How wide a name is when it is set in a chart, in rem, to the next of a
+ * few steps: a stylesheet can't measure what is written, and a chart
+ * writes no `style`. A letter is taken as half an em and a wide glyph,
+ * as of Chinese, as a whole one.
  */
-export const around = <Msg>(
-  h: Html.H<Msg>,
-  items: ReadonlyArray<{
-    readonly turn: number
-    readonly content: View.Input<Msg>
-    readonly classes: ReadonlyArray<string | undefined>
-  }>
-): ReadonlyArray<View.Content<Msg>> => {
-  const heightAt = (turn: number) => 50 - 50 * Math.cos(turn * 2 * Math.PI)
-  const side = (right: boolean) => {
-    const these = items.filter((item) => {
-      const turn = ((item.turn % 1) + 1) % 1
-      return right ? turn < 0.5 : turn >= 0.5
-    })
-    const ys = spread(
-      these.map((item) => heightAt(item.turn)),
-      9
+export const widthOf = <Step extends number>(
+  texts: ReadonlyArray<string>,
+  steps: ReadonlyArray<Step>
+): Step | undefined => {
+  const longest = Math.max(
+    0,
+    ...texts.map((text) =>
+      [...text].reduce((sum, glyph) => sum + ((glyph.codePointAt(0) ?? 0) > 0x2e7f ? 0.875 : 0.5), 0)
     )
-    return h.svg
-      .class(styles["plot-side"], !right && styles["plot-side-start"])
-      .attr("aria-hidden", "true")
-      .children(
-        these.map((item, index) =>
-          h.svgText
-            .class(styles["plot-name"], ...item.classes)
-            .attrs({ x: right ? "0" : "100%", y: percent(ys[index] ?? 0) })
-            .children(item.content)
-        )
-      )
-  }
-  return [side(false), side(true)]
+  )
+  return steps.find((step) => step >= longest + 0.25) ?? steps.at(-1)
 }
+
+/**
+ * The things a chart round a middle shows, as a list beside it: a square
+ * of the colour of each, its name, and its value if it has one. The list
+ * is flush left and reads down, in the order the things have in the
+ * chart, so it is read as the chart is. The name says which; the colour
+ * only helps. With `ink`, the square is in the colour the thing is drawn
+ * in as a line.
+ */
+export const keys = <Msg>(
+  h: Html.H<Msg>,
+  items: ReadonlyArray<{ readonly name: string; readonly colour: Colour | undefined; readonly value?: string }>,
+  ink: boolean
+): View.Content<Msg> =>
+  h.ul
+    .class(styles["plot-keys"])
+    .attr("aria-hidden", "true")
+    .children(
+      items.map((item) =>
+        h.li
+          .class(styles["plot-key-row"], ...seriesClass(item.colour))
+          .children(
+            h.span.class(styles["plot-key"], ink && styles["plot-key-ink"]),
+            h.span.class(styles["plot-key-name"]).children(item.name),
+            item.value !== undefined && h.span.class(styles["plot-key-value"]).children(item.value)
+          )
+      )
+    )

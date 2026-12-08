@@ -54,16 +54,27 @@
     --s-ui-gutter: 6rem;
   }
 
-  /* With more than one series, their names are beside the end. */
+  /* With more than one series, their names are beside the end, in a column as wide as the longest of them needs. */
   .plot-named {
-    grid-template-columns: var(--s-ui-gutter) minmax(0, 1fr) 8rem;
+    --s-ui-names: 8rem;
+
+    grid-template-columns: var(--s-ui-gutter) minmax(0, 1fr) var(--s-ui-names);
+  }
+
+  .plot-names-4 {
+    --s-ui-names: 4rem;
+  }
+  .plot-names-6 {
+    --s-ui-names: 6rem;
+  }
+  .plot-names-8 {
+    --s-ui-names: 8rem;
   }
 
   .plot-axis,
   .plot-names,
   .plot-foot,
-  .plot-rules,
-  .plot-side {
+  .plot-rules {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -138,19 +149,18 @@
     }
   }
 
+  /* A narrow chart with names at its end has less room still: one name in four is left. */
+  @container s-ui-plot (inline-size < 28rem) {
+    .plot-named .plot-roomy {
+      display: none;
+    }
+  }
+
   /* The name of a series, in its colour as text. A name that is not a series' (the axis of a radar) is in the text's colour. */
   .plot-name {
     font-weight: 700;
     fill: var(--s-ui-ink, var(--s-fg));
     dominant-baseline: central;
-  }
-
-  /*
-   * Names round a circle: a column on each side. Those on the left end at
-   * the circle, those on the right start at it.
-   */
-  .plot-side-start .plot-name {
-    text-anchor: end;
   }
 
   /* The readout: the point chosen, and the value of each series there, on split flaps. */
@@ -179,6 +189,44 @@
     block-size: 0.75rem;
     background: var(--s-line);
     forced-color-adjust: none;
+  }
+
+  /* In the colour the thing is drawn in as a line. */
+  .plot-key-ink {
+    background: var(--s-ui-ink);
+  }
+
+  /*
+   * The things of a chart round a middle, as a list: a square of the
+   * colour, the name, and the value at the end of the row, in figures
+   * that are all as wide, as the numbers of a table are.
+   */
+  .plot-keys {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+    align-content: start;
+    gap: var(--s-unit) calc(1.5 * var(--s-unit));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plot-key-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    line-height: 1.5rem;
+  }
+
+  .plot-key-name {
+    font-weight: 700;
+  }
+
+  .plot-key-value {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
   }
 
   /* The points: one column of the chart each, under the marks. The one chosen is a block a step from the ground, the full height of the chart. */
