@@ -96,6 +96,16 @@
     --s-ui-clear-top: calc(var(--s-ui-top) + env(safe-area-inset-top, 0px));
     --s-ui-clear-bottom: calc(var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
     --s-ui-clear-start: 0px;
+    /*
+     * A leaf that turns up is over the navigator, and a leaf that turns
+     * down goes under it, as a thing that falls goes behind the bar it
+     * falls past. Along the bottom a leaf turns up as it comes in, and down
+     * as it goes out. A sheet and a dialog are over everything, so they are
+     * cut off at the navigator's edges while they turn down: these say how
+     * they are cut while they come in and while they go out.
+     */
+    --s-ui-cut-in: none;
+    --s-ui-cut-out: inset(0);
     --s-ui-bare: 0;
     --s-ui-flip: translate(calc(50vi - var(--s-ui-hinge-x)), calc(50dvb - var(--s-ui-hinge-y)))
       perspective(var(--s-ui-eye)) translate(calc(var(--s-ui-hinge-x) - 50vi), calc(var(--s-ui-hinge-y) - 50dvb))
@@ -385,12 +395,17 @@
     }
   }
 
-  /* The second layer. Its lists are stacked, and only the one shown is in it. Along the bottom it turns up on the bottom edge of the window. As a sheet or a menu it is over the bar, so all of its turn is seen: it comes round in front of the bar. */
+  /*
+   * The second layer. Its lists are stacked, and only the one shown is in
+   * it. Along the bottom it turns up on the bottom edge of the window. It
+   * turns up over the bar, so all of that turn is seen: it comes round in
+   * front of the bar. It turns down behind the bar.
+   */
   .nav-pane {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 100%;
-    z-index: 2;
+    z-index: 0;
     display: grid;
     block-size: var(--s-ui-drawer);
     background: var(--s-bg);
@@ -407,6 +422,7 @@
 
   /* Open, it has turned up in front of the page. */
   .shell.state-open .nav-pane {
+    z-index: 2;
     transform: none;
     visibility: visible;
   }
@@ -557,6 +573,8 @@
       --s-ui-hinge-x: 0px;
       --s-ui-hinge-y: 50dvb;
       --s-ui-swing: rotateY(-90deg);
+      /* A leaf turns across the column, not up or down it: it is over the column both ways. */
+      --s-ui-cut-out: none;
       --s-ui-clear-top: 0px;
       --s-ui-clear-bottom: 0px;
       /* How far the page's edge is from the edge of the window, which is what everything turns on: as far as the column is wide. */
@@ -642,6 +660,7 @@
        */
       & .nav-pane {
         inset-block: var(--s-ui-head) 0;
+        z-index: 2;
         grid-template-rows: auto minmax(0, 1fr);
         block-size: auto;
         transform-origin: 0 calc(50dvb - var(--s-ui-head));
@@ -678,6 +697,9 @@
     .shell.place-top {
       --s-ui-hinge-y: 0px;
       --s-ui-swing: rotateX(90deg);
+      /* Along the top a leaf turns down as it comes in, and up as it goes out. */
+      --s-ui-cut-in: inset(0);
+      --s-ui-cut-out: none;
       --s-ui-clear-top: var(--s-ui-row);
       --s-ui-clear-bottom: 0px;
 
@@ -755,9 +777,9 @@
 
       /*
        * The places of the group shown hang under it, in a list read
-       * downwards. It turns down in front of the bar, on the middle of
-       * the bar, and back up: nothing fades. It takes no room,
-       * like a menu, so it closes when a place is chosen.
+       * downwards. It turns down from behind the bar, on the middle of
+       * the bar, and back up in front of it: nothing fades. It takes no
+       * room, like a menu, so it closes when a place is chosen.
        *
        * It hangs from the start of the group. When that would take it
        * past the end of the bar, it hangs from the end of the group: it
@@ -786,6 +808,8 @@
         inline-size: var(--s-ui-pane);
         block-size: auto;
         max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
+        /* It goes up over the bar. */
+        z-index: 2;
         transform-origin: 50% calc(-1 * var(--s-ui-row));
         transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(90deg);
       }
@@ -797,7 +821,9 @@
         }
       }
 
+      /* It comes down under the bar. */
       &.state-open .nav-pane {
+        z-index: 0;
         transform: none;
       }
 
@@ -817,11 +843,18 @@
  * page's stylesheet moves, and all it can read is what the root says. So
  * the root says where the post is in the window, how a view stands a
  * quarter of a turn away from it, seen from in front of the middle of the
- * window, and which part of the window is not the navigator's. The
- * lengths are those of the shell: `--s-ui-row`, `--s-ui-tabs` and
- * `--s-ui-pane`.
+ * window, which part of the window is not the navigator's, and whether
+ * the view in front is over the navigator or under it. The lengths are
+ * those of the shell: `--s-ui-row`, `--s-ui-tabs` and `--s-ui-pane`.
  */
 :root:has(.shell) {
+  /*
+   * The view in front is over the navigator when it turns up, and under it
+   * when it turns down. Along the bottom it turns up as it comes in, and
+   * down as it goes out. The navigator is at 2.
+   */
+  --s-in-layer: 3;
+  --s-out-layer: 1;
   /* The part of the window that is not the navigator's: all of a view that is drawn while one turns. */
   --s-clear-top: 0px;
   --s-clear: inset(var(--s-clear-top) 0 calc(3.5rem + env(safe-area-inset-bottom, 0px)) 0);
@@ -838,7 +871,9 @@
 }
 
 @media (width >= 48rem) {
+  /* At the side a view turns across the column, not up or down it: it is over the column both ways. */
   :root:has(.shell.place-side) {
+    --s-out-layer: 3;
     --s-clear: inset(0 0 0 14.25rem);
     --s-post-x: 0px;
     --s-post-y: 50dvb;
@@ -848,7 +883,10 @@
       translateX(calc(var(--s-post-x) - 50vi)) rotateY(90deg);
   }
 
+  /* Along the top it turns down as it comes in, and up as it goes out. */
   :root:has(.shell.place-top) {
+    --s-in-layer: 1;
+    --s-out-layer: 3;
     --s-clear: inset(3.75rem 0 0 0);
     --s-post-y: 0px;
     --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
@@ -856,6 +894,13 @@
     --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
       translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
   }
+}
+
+/* In a change of view the navigator is between a view that turns up and one that turns down. */
+::view-transition-group(s-ui-navigator),
+::view-transition-group(s-ui-navigator-top),
+::view-transition-group(s-ui-navigator-pane) {
+  z-index: 2;
 }
 
 @media print {
