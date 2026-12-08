@@ -17,6 +17,7 @@
     /* A page that can be gone to is in the text's colour; only an arrow with nowhere to go is muted. */
     color: var(--s-fg);
     font-weight: 700;
+    text-decoration: none;
     font-variant-numeric: tabular-nums;
 
     &[aria-current="page"] {

@@ -849,8 +849,8 @@ export const components: ReadonlyArray<Page> = [
     slug: "pagination",
     title: "Pagination",
     summary: "Which page of several, by number.",
-    when: "Use it for a long list cut into numbered pages. The first page, the last page and the neighbours of the current page are always shown.",
-    code: `s.pagination({ label: "Results", page, count: 12, onChange, previous: "Previous page", next: "Next page" })`,
+    when: "Use it for a long list cut into numbered pages. The first page, the last page and the neighbours of the current page are always shown. Where each page of results has an address, give href in place of onChange: every page is then a link.",
+    code: `s.pagination({ label: "Results", page, count: 12, onChange, previous: "Previous page", next: "Next page" })\n\n// Where every page has an address\ns.pagination({ label: "Results", page, count: 12, href: (page) => \`/results?page=\${page}\`, previous: "Previous page", next: "Next page" })`,
     shown: (s, d) => [
       s.pagination({
         label: "Results",
@@ -863,12 +863,18 @@ export const components: ReadonlyArray<Page> = [
     ],
     options: [
       ["page, count", "number", "The current page, from 1, and how many there are."],
-      ["onChange", "(page) => Msg", "Given the page pressed."],
+      ["onChange", "(page) => Msg", "Given the page pressed. Every page is a button."],
+      [
+        "href",
+        "(page) => string",
+        "In place of onChange: the address of a page. Every page is then a link, so a page of results has an address of its own, it works with no script, and the back button and the place the window was scrolled to are the browser's. Give one or the other, not both."
+      ],
       ["previous, next", "string", "The names of the two arrows."]
     ],
     input: [
       "Every number is a full square target.",
-      "At either end an arrow is disabled, not removed, so nothing shifts under the pointer."
+      "At either end an arrow is disabled, not removed, so nothing shifts under the pointer. With href too: there it is a button that can't be pressed, as there is nowhere to go.",
+      "With href, a page can be opened in a new tab, and its address copied, like any link."
     ]
   }),
   component({
