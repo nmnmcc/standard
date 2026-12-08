@@ -222,6 +222,23 @@ describe("Ui", () => {
     })
   )
 
+  it.effect("puts how many there are of an option at the end of its row, as the app writes it", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Counted, {})
+      assert.include(
+        html,
+        `<span>3 rooms</span><span class="s-ui-option-count">1,204</span></label><label class="s-ui-control s-ui-option">`
+      )
+      // An option with no count has no empty place for one.
+      assert.match(html, /<span>Any<\/span><\/label>/)
+      assert.include(
+        html,
+        `<label class="s-ui-control s-ui-check s-ui-check-counted"><input class="s-ui-native" type="checkbox" name="lift">`
+      )
+      assert.include(html, `<span>A lift</span><span class="s-ui-check-count">812</span></label>`)
+    })
+  )
+
   it.effect("says what each control is and the state it is in", () =>
     Effect.gen(function* () {
       const { html } = yield* render
@@ -830,6 +847,33 @@ const Wayfinding = Ui.component(
     )
 )
 
+// Options and checks with a count, as a filter shows them.
+const Counted = Ui.component(
+  Component.define({ name: "Counted", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.options({
+          name: "rooms",
+          label: "Rooms",
+          value: "any",
+          onChange: () => "Pressed",
+          items: [
+            { value: "any", label: "Any" },
+            { value: "3", label: "3 rooms", count: "1,204" },
+            { value: "4", label: "4 rooms", count: "86" }
+          ]
+        }),
+        s.check({ name: "lift", label: "A lift", checked: false, count: "812", onChange: () => "Pressed" })
+      )
+    )
+)
+
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 // Rows built in a `map`, with a cell that is text or a node, require nothing.
@@ -862,6 +906,12 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // prettier-ignore
   // @ts-expect-error a value is one of the items'
   s.tabs({ name: "v", label: "V", value: "c", onChange: (_: "a" | "b") => "Pressed", items: [{ value: "a", label: "A" }] }),
+  // prettier-ignore
+  // @ts-expect-error a tab names a view, and has no count: only an option in a list down the page does
+  s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
+  // prettier-ignore
+  // @ts-expect-error a segment of a choice is as wide as its word, and has no count
+  s.choice({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
   // @ts-expect-error there is no class to pass
   s.toggle({ label: "On", on: true, onChange: () => "Pressed", class: "mine" }),
   // @ts-expect-error a cell holds a run of text, not a block

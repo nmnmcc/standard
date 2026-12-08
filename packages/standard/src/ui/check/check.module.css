@@ -13,6 +13,18 @@
     line-height: 1.5rem;
   }
 
+  /* With a count, it is as wide as what it is in, and the count is at the end of the row. */
+  .check-counted {
+    justify-self: stretch;
+  }
+
+  /* How many there are of it, in figures that are all as wide, so the counts of a list line up. The name leads: the count is regular. */
+  .check-count {
+    margin-inline-start: auto;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* A box that is empty or full: a block either way, a step from the ground while empty and the colour of the text when full. */
   .box {
     flex: none;

@@ -236,6 +236,13 @@ export const components: ReadonlyArray<Page> = [
         checked: false,
         onChange: d.setFlag("check-off"),
         disabled: true
+      }),
+      s.check({
+        name: "lift",
+        label: "A lift",
+        count: "812",
+        checked: d.flag("check-lift"),
+        onChange: d.setFlag("check-lift")
       })
     ],
     options: [
@@ -247,6 +254,11 @@ export const components: ReadonlyArray<Page> = [
         "error",
         "string | null",
         "What is wrong with it as it stands, such as a consent that has to be given. It is said under the box, in red."
+      ],
+      [
+        "count",
+        "string?",
+        "How many there are of it, such as how many results checking it gives, as a filter shows it. It is at the end of the row, in figures that are all as wide, and the check is then as wide as what it is in. The app writes the number."
       ]
     ],
     input: [
@@ -818,12 +830,29 @@ export const components: ReadonlyArray<Page> = [
           { value: "week", label: "Company, any number" },
           { value: "month", label: "Custom, on request" }
         ]
+      }),
+      s.options({
+        name: "options-rooms",
+        label: "Rooms",
+        value: d.text("options-rooms", "any"),
+        onChange: d.setText("options-rooms"),
+        items: [
+          { value: "any", label: "Any number", count: "2,431" },
+          { value: "2", label: "2 or more", count: "1,960" },
+          { value: "3", label: "3 or more", count: "1,204" },
+          { value: "5", label: "5 or more", count: "86" }
+        ]
       })
     ],
     options: [
       ["name, label", "string", "Names the group, and the label shown on it."],
       ["value, onChange", "A, (value: A) => Msg", "Held by the Model."],
-      ["items", "{ value, label, disabled? }[]", "The values, in order."]
+      ["items", "{ value, label, icon?, disabled?, count? }[]", "The values, in order."],
+      [
+        "count",
+        "string?",
+        "How many there are of it, such as how many results choosing it gives: at the end of the row, in figures that are all as wide, so the counts line up. The app writes the number, the way its language writes numbers. Tabs and a choice have no count: a tab names a view, and a segment is as wide as its word."
+      ]
     ],
     input: [
       "Native radio buttons: one tab stop, then the arrow keys.",
