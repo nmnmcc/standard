@@ -1,5 +1,81 @@
 # Changelog
 
+## 0.5.3 (2026-12-08)
+
+### Features
+
+#### Add charts: `lines`, `bars`, `pie`, `radial` and `radar`
+
+Five new components show numbers, in the same language as the rest:
+
+- `s.lines`: how values go from point to point. With `fill`, the series are areas, each on the one before.
+- `s.bars`: how large a value is at each point, from 0.
+- `s.pie`: how a whole is shared out, in five parts at most, the largest first from twelve o'clock.
+- `s.radial`: how far along one thing is, as a ring.
+- `s.radar`: one to three things, measured on the same few scales, in the order you give.
+
+There is no tooltip. In `lines` and `bars` each series has its name on the data, and there is no legend. The parts of a `pie` and the things of a `radar` are a list beside the chart, in the order they have in it. With `onSelect`, a press in a column, a press moved along the chart, or the arrow keys choose a point, and the readout over the chart gives the values there on split flaps. Every chart also has its numbers as a table, behind a heading that opens it. `lines` and `bars` have a `compact` form, to be read at a glance beside a number. When the values change, the marks move to the new ones in every browser, Safari too.
+
+`flap` has four more glyphs on its drum: `,` `%` `$` and `+`, after `.`. So a readout can show a price or a per cent, such as "HK$12,300" or "+3.2%". A cell that goes from a figure to a figure still turns through the ten figures only.
+
+#### Add `fullscreen`: one thing given the whole window
+
+`s.fullscreen({ open, label, enter, leave, ratio? }, …)` gives a picture, a map, a chart or anything else the whole window, and gives it back. On the page it has a place of a fixed ratio. With `open` it moves and grows, whole, to the edges of the window, over the navigator too, and goes back to its place the same way. The page behind does not turn for it.
+
+It is the same element all the time, so what is in it is never made again: a map keeps where it was looking, and only gets a new size. One button is the way in and the way out, in the corner where a page starts, and it never hides. Over the window it has a row of its own along the top, so nothing that is shown is under it. Escape asks to leave too. The Model decides, as for a sheet.
+
+Two pictograms are new for it: `open-in-full` and `close-fullscreen`.
+
+#### Give `image` a `srcset` and `sizes`
+
+`s.image` and the `image` of `s.tile` take the same picture at other widths: `srcset: [{ src, width }, …]`. The browser loads the smallest one that fills the place on that screen, so a phone does not load a picture made for a wide window. `src` is still the picture for a browser that does not choose.
+
+`sizes` says how wide the picture is on the page, such as `"(min-width: 48rem) 50vw, 100vw"`. Left out, it is the width of the window. A picture is loaded only when it comes near the window, so a browser that can see the width it is laid out at uses that first.
+
+#### Give `options` and `check` a count
+
+An item of `s.options`, and an `s.check`, take a `count`: how many there are of it, such as how many results choosing it gives in a filter. It is set at the end of the row, in figures that are all as wide, so the counts of a list line up. A check with a count is as wide as what it is in.
+
+`count` is a string. The app writes the number, so it is written the way its language writes numbers: `"1,204"`, `"1’204"` or `"1 204"`.
+
+`s.tabs` and `s.choice` take no count, and one given to them does not compile: a tab names a view, and a segment is as wide as its word.
+
+#### Let `pagination` be links
+
+`s.pagination` takes `href: (page) => string` in place of `onChange`. Every page is then a link, so a page of results has an address of its own: it works with no script, it can be opened in a new tab, and the back button and the place the window was scrolled to are the browser's.
+
+Give `onChange` or `href`, not both; one with both, or with neither, does not compile. With `onChange`, nothing is different. An arrow with nowhere to go is still a button that can't be pressed.
+
+In a narrow place, as on a phone, `s.pagination` is now one row: the two arrows, the first page, the current page and the last page. Before, it went onto two rows.
+
+#### Put a leaf that turns down under the navigator
+
+What turns up is over the navigator for as long as it turns, and what turns down now goes under it, as a thing that falls goes behind the bar it falls past. This is true of a change of view, a `sheet`, a `dialog`, and the pane of the navigator.
+
+Along the bottom a leaf turns up as it comes in, and down as it goes out. Along the top it is the other way round. At the side a leaf turns across the column, and is over it both ways, as before.
+
+In Chrome the old view and the new view of a change of view are now really one over the navigator and one under it. Before, the browser kept them together in one layer, and the navigator was over both.
+
+### Fixes
+
+#### Keep the form of a sheet while it closes
+
+When a sheet closed, what was in it fell to its top while it was still turning or sliding out. Now a sheet keeps its form all the way out, as it has while it is open: its actions stay at its bottom, and on a narrow screen its title, what scrolls and its actions stay in their rows.
+
+#### Keep what a fact says to 68 characters a line
+
+The value of a fact in `s.facts` is text, and a line of it now has 68 characters at most, as a line of `s.text("body", …)` has. Before, a long value went on as wide as what it was in, and was hard to read.
+
+#### Never cut off the name of a tab along the bottom
+
+The tabs of the navigator along the bottom were all as wide as each other, and a long name, such as "Mortgage" in six tabs on a phone, was cut off with no sign. Now a tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. While they fit, the tabs are still as wide as each other.
+
+When more groups are given than fit, the bar scrolls sideways, as tabs do. There is no "More" tab: the places are already one press behind each group. The bar is made for four or five groups, each named in one or two short words.
+
+#### Send a word from an input method once, when it is done
+
+With an input method, as for Chinese, Japanese or Korean, `s.field` and `s.textarea` sent `onInput` for every key while a word was being put together, so a search could start on letters that were not yet a word. Now nothing is sent while the word is being put together, and `onInput` is sent once, with the word, when it is done. Typing with no input method is sent at once, as before.
+
 ## 0.5.2 (2026-12-08)
 
 ### Features
