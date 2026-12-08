@@ -236,6 +236,13 @@ export const components: ReadonlyArray<Page> = [
         checked: false,
         onChange: d.setFlag("check-off"),
         disabled: true
+      }),
+      s.check({
+        name: "lift",
+        label: "A lift",
+        count: "812",
+        checked: d.flag("check-lift"),
+        onChange: d.setFlag("check-lift")
       })
     ],
     options: [
@@ -247,6 +254,11 @@ export const components: ReadonlyArray<Page> = [
         "error",
         "string | null",
         "What is wrong with it as it stands, such as a consent that has to be given. It is said under the box, in red."
+      ],
+      [
+        "count",
+        "string?",
+        "How many there are of it, such as how many results checking it gives, as a filter shows it. It is at the end of the row, in figures that are all as wide, and the check is then as wide as what it is in. The app writes the number."
       ]
     ],
     input: [
@@ -469,7 +481,11 @@ export const components: ReadonlyArray<Page> = [
     ],
     options: [
       ["name, label", "string", "The name it is sent under, and the label shown on it."],
-      ["value, onInput", "string, (value) => Msg", "Held by the Model."],
+      [
+        "value, onInput",
+        "string, (value) => Msg",
+        "Held by the Model. onInput is sent for every change, but not for each key while an input method is putting together a word: then it is sent once, when the word is done."
+      ],
       ["type", '"text" | "email" | "date" | …', "Dates and times use the browser's own picker."],
       [
         "required",
@@ -522,7 +538,8 @@ export const components: ReadonlyArray<Page> = [
       "On a phone the type chooses the keyboard, and a date or a select opens the system's own wheel.",
       "The suggestions are the browser's: arrow keys and Enter with a keyboard, a list above the keyboard under a finger.",
       "The focus is shown by a frame, the only one there is: it appears with the caret, double, in the accent.",
-      "The button at the end of the box is its own tab stop, after the input."
+      "The button at the end of the box is its own tab stop, after the input.",
+      "With an input method, as for Chinese, Japanese or Korean, the letters being put together are not sent one by one. The word is sent when it is done, so a search does not start on half of it."
     ]
   }),
   component({
@@ -683,7 +700,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "groups",
         "{ label, icon, colour?, links }[]",
-        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown."
+        "Links are { label, href, icon?, current? }. A group needs a pictogram. A group's colour, if it has one, is the ground it and its places are set on when it is shown. Give four or five groups, each named in one or two short words: that is what the tabs along the bottom are made for."
       ],
       [
         "brand",
@@ -731,12 +748,13 @@ export const components: ReadonlyArray<Page> = [
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
       "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs. Along the top they turn down round the bar, under the group pressed.",
+      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs, in front of them, and go down behind them. Along the top they turn down from behind the bar, under the group pressed, and go up in front of it. Whatever turns up is over the navigator, and whatever turns down goes under it.",
       "It is the post of a revolving door. Whenever something is in front of the page (its own places along the top or the bottom, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
       "Going to a place is always the same movement: the new page turns in as the old one turns away. At the side the navigator stays as it is. Along the bottom and the top it closes in the same movement: its places were in front of the old page, and go with it.",
       "A change of group, while the pane is open, changes the list at once: nothing moves.",
       "The block that marks where you are sweeps from the row you left to the row you reached, in step with the page; no name moves.",
-      "A list longer than its pane scrolls by itself, and keeps the place you are at in view."
+      "A list longer than its pane scrolls by itself, and keeps the place you are at in view.",
+      "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more groups are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab: the places are already one press behind each group."
     ]
   }),
   component({
@@ -812,12 +830,29 @@ export const components: ReadonlyArray<Page> = [
           { value: "week", label: "Company, any number" },
           { value: "month", label: "Custom, on request" }
         ]
+      }),
+      s.options({
+        name: "options-rooms",
+        label: "Rooms",
+        value: d.text("options-rooms", "any"),
+        onChange: d.setText("options-rooms"),
+        items: [
+          { value: "any", label: "Any number", count: "2,431" },
+          { value: "2", label: "2 or more", count: "1,960" },
+          { value: "3", label: "3 or more", count: "1,204" },
+          { value: "5", label: "5 or more", count: "86" }
+        ]
       })
     ],
     options: [
       ["name, label", "string", "Names the group, and the label shown on it."],
       ["value, onChange", "A, (value: A) => Msg", "Held by the Model."],
-      ["items", "{ value, label, disabled? }[]", "The values, in order."]
+      ["items", "{ value, label, icon?, disabled?, count? }[]", "The values, in order."],
+      [
+        "count",
+        "string?",
+        "How many there are of it, such as how many results choosing it gives: at the end of the row, in figures that are all as wide, so the counts line up. The app writes the number, the way its language writes numbers. Tabs and a choice have no count: a tab names a view, and a segment is as wide as its word."
+      ]
     ],
     input: [
       "Native radio buttons: one tab stop, then the arrow keys.",
@@ -873,6 +908,7 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "Every number is a full square target.",
+      "In a narrow place, as on a phone, it stays one row: the pages next to the current one are left out, and the arrows go to them. No number gets smaller.",
       "At either end an arrow is disabled, not removed, so nothing shifts under the pointer. With href too: there it is a button that can't be pressed, as there is nowhere to go.",
       "With href, a page can be opened in a new tab, and its address copied, like any link."
     ]
@@ -997,7 +1033,7 @@ export const components: ReadonlyArray<Page> = [
       "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns in or out it is over everything. A page with no navigator slides away by exactly as much as the sheet slides in."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns up it is over everything; while it turns down it goes under the navigator. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({
@@ -1244,8 +1280,8 @@ export const components: ReadonlyArray<Page> = [
       ["icon", "Icon?", "A pictogram at its top."],
       [
         "image",
-        "{ src, alt }?",
-        "A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen."
+        "{ src, alt, srcset?, sizes? }?",
+        "A picture across its top, edge to edge: what the tile leads to, when that is a thing to be seen. srcset gives the same picture at other widths, as { src, width }, and the browser loads the one that fits."
       ],
       ["colour", "Colour?", "The colour it is filled with."],
       ["tone", "Tone?", "Its ground, when it has no colour. By default, the one it is on."],

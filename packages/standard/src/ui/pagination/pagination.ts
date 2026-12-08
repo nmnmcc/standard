@@ -67,20 +67,40 @@ export const pagination = <Msg>(h: Html.H<Msg>) => ({
         .disabled(nowhere)
       return (options.onChange === undefined ? item : item.on("click", options.onChange(to))).children(content)
     }
+    // In a narrow place there is no room for the pages next to the current one: the first, the current and the last are left, in one row.
+    const kept = (n: number) => n === 1 || n === count || n === page
+    /** If a run of pages is left out just before the page at an index of those shown. */
+    const gapBefore = (index: number) => {
+      const [before, n] = [shown[index - 1], shown[index]]
+      return before !== undefined && n !== undefined && n - before > 1
+    }
+    const gap = (narrow: boolean) =>
+      h.li
+        .class(styles.gap, narrow && styles["gap-narrow"])
+        .attr("aria-hidden", "true")
+        .children("…")
     return node(
-      h.nav.attr("aria-label", options.label).children(
-        h.ol.class(styles.pagination).children(
-          h.li.children(button(page - 1, arrowOf(h, "left"), options.previous)),
-          shown.flatMap((n, index) => [
-            // A run of pages left out is said once, between the pages on either side of it.
-            ...(index > 0 && n - (shown[index - 1] ?? n) > 1
-              ? [h.li.class(styles.gap).attr("aria-hidden", "true").children("…")]
-              : []),
-            h.li.children(button(n, String(n)))
-          ]),
-          h.li.children(button(page + 1, arrowOf(h, "right"), options.next))
+      h.nav
+        .class(styles["page-frame"])
+        .attr("aria-label", options.label)
+        .children(
+          h.ol.class(styles.pagination).children(
+            h.li.children(button(page - 1, arrowOf(h, "left"), options.previous)),
+            shown.flatMap((n, index) => {
+              const before = shown[index - 1]
+              // A run of pages left out is said once, between the pages on either side of it.
+              const left = before !== undefined && n - before > 1
+              // Where only a page next to the current one is left out of a narrow row, that is said there too, once.
+              const narrow = !left && before !== undefined && kept(n) && !kept(before) && !gapBefore(index - 1)
+              return [
+                ...(left ? [gap(false)] : []),
+                ...(narrow ? [gap(true)] : []),
+                h.li.class(!kept(n) && styles["page-near"]).children(button(n, String(n)))
+              ]
+            }),
+            h.li.children(button(page + 1, arrowOf(h, "right"), options.next))
+          )
         )
-      )
     )
   }
 })

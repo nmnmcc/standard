@@ -104,6 +104,11 @@ const Station = Ui.component(
         }),
         s.tile({ label: "Line 4", value: "CHF 1’204.50", href: "#/lines/4" }),
         s.tile({ label: "Depot", image: { src: "depot.svg", alt: "The depot from the street" }, href: "#/depot" }),
+        s.tile({
+          label: "Yard",
+          image: { src: "yard-400.png", alt: "The yard", srcset: [{ src: "yard-800.png", width: 800 }] },
+          href: "#/yard-picture"
+        }),
         s.card(
           { actions: [{ label: "Pay", primary: true, onPress: Message.PressedRow({ index: 3 }) }] },
           s.text("body", "To pay")
@@ -227,10 +232,32 @@ describe("Ui", () => {
       )
       assert.include(
         html,
-        `<li><a class="s-ui-control s-ui-page-item" href="/homes?page=1" aria-current="page">1</a></li><li><a class="s-ui-control s-ui-page-item" href="/homes?page=2">2</a></li>`
+        `<li><a class="s-ui-control s-ui-page-item" href="/homes?page=1" aria-current="page">1</a></li><li class="s-ui-page-near"><a class="s-ui-control s-ui-page-item" href="/homes?page=2">2</a></li>`
       )
       assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=2" aria-label="Next page">`)
       assert.include(html, `<a class="s-ui-control s-ui-page-item" href="/homes?page=9">9</a>`)
+      // In a narrow place the page next to the current one is left out, and a gap says so: it stays one row.
+      assert.include(
+        css,
+        "@container s-ui-pagination (inline-size < 24rem) { .page-near { display: none; } .gap-narrow { display: grid; } }"
+      )
+    })
+  )
+
+  it.effect("puts how many there are of an option at the end of its row, as the app writes it", () =>
+    Effect.gen(function* () {
+      const { html } = yield* HtmlServer.renderToHtml(Counted, {})
+      assert.include(
+        html,
+        `<span>3 rooms</span><span class="s-ui-option-count">1,204</span></label><label class="s-ui-control s-ui-option">`
+      )
+      // An option with no count has no empty place for one.
+      assert.match(html, /<span>Any<\/span><\/label>/)
+      assert.include(
+        html,
+        `<label class="s-ui-control s-ui-check s-ui-check-counted"><input class="s-ui-native" type="checkbox" name="lift">`
+      )
+      assert.include(html, `<span>A lift</span><span class="s-ui-check-count">812</span></label>`)
     })
   )
 
@@ -281,6 +308,8 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`
         )
+        // Without sizes, the picture of a tile is as wide as the window, unless the browser can see its width.
+        assert.include(html, `src="yard-400.png" srcset="yard-800.png 800w" sizes="auto, 100vw" alt="The yard"`)
         // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
         assert.include(
           html,
@@ -507,12 +536,36 @@ describe("Ui", () => {
         assert.notInclude(css, "nav-way")
         assert.notInclude(css, "s-ui-navigator-back")
         // The root says where the navigator's post is, for a change of view to turn on.
-        // What turns is over the navigator for as long as it turns. The pane in front of a page has no name: it goes with the view it was opened over.
+        // The pane in front of a page has no name: it goes with the view it was opened over.
         assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
         assert.include(
           css,
-          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+          ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
         )
+        // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
+        assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
+        assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
+        // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
+        assert.notInclude(css, "@media (width >= 48rem) { :root")
+        assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
+        assert.include(css, "--s-ui-where: side;")
+        assert.include(css, "--s-ui-where: top;")
+        assert.include(
+          css,
+          "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top), ::view-transition-group(s-ui-navigator-pane) { z-index: 2; }"
+        )
+        // A sheet and a dialog are cut off at the navigator's edges while they turn down.
+        assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
+        assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
+        assert.match(
+          css,
+          /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
+        )
+        assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
+        assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
+        // The pane is over the bar while it turns up, and behind it while it turns down.
+        assert.include(css, ".shell.state-open .nav-pane { z-index: 2; transform: none; visibility: visible; }")
+        assert.include(css, "&.state-open .nav-pane { z-index: 0; transform: none; }")
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         // Along the top it hangs from the start of its group, or from its end where there is no room after the start.
         assert.include(css, "--s-ui-start: anchor(--s-ui-group start, 0px); --s-ui-end: anchor(--s-ui-group end, 0px);")
@@ -863,6 +916,33 @@ const Paged = Ui.component(
     )
 )
 
+// Options and checks with a count, as a filter shows them.
+const Counted = Ui.component(
+  Component.define({ name: "Counted", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.section(
+        { as: "main" },
+        s.options({
+          name: "rooms",
+          label: "Rooms",
+          value: "any",
+          onChange: () => "Pressed",
+          items: [
+            { value: "any", label: "Any" },
+            { value: "3", label: "3 rooms", count: "1,204" },
+            { value: "4", label: "4 rooms", count: "86" }
+          ]
+        }),
+        s.check({ name: "lift", label: "A lift", checked: false, count: "812", onChange: () => "Pressed" })
+      )
+    )
+)
+
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 // Rows built in a `map`, with a cell that is text or a node, require nothing.
@@ -900,6 +980,12 @@ export const refused = (s: Ui.S<"Pressed">) => [
   s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">", onChange: () => "Pressed", href: (n: number) => `/${n}` }),
   // @ts-expect-error a page goes somewhere: to an address, or by a message
   s.pagination({ label: "P", page: 1, count: 2, previous: "<", next: ">" }),
+  // prettier-ignore
+  // @ts-expect-error a tab names a view, and has no count: only an option in a list down the page does
+  s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
+  // prettier-ignore
+  // @ts-expect-error a segment of a choice is as wide as its word, and has no count
+  s.choice({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
   // @ts-expect-error there is no class to pass
   s.toggle({ label: "On", on: true, onChange: () => "Pressed", class: "mine" }),
   // @ts-expect-error a cell holds a run of text, not a block
