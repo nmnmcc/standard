@@ -209,6 +209,7 @@ Anyone who imports this entry point is responsible for keeping the result in Swi
 
 There are no hover styles: when the pointer rests on a control, nothing changes. A press gives the `:active` feedback, the same for a mouse and a finger.
 The smallest touch target of a control is `--s-target` (44px for a fine pointer, 48px for a coarse one, `pointer: coarse`). `touch-action: manipulation` removes the tap delay.
+With an input method (for Chinese, Japanese or Korean), `s.field` and `s.textarea` do not send `onInput` for each key while a word is being put together: they send it once, when the word is done. So a search does not start on half a word. While the word is being put together, the field keeps what is typed in it, whatever the Model says.
 
 ### A change of view
 
@@ -390,6 +391,8 @@ Like Metro, it learns from the signage of public transport. But what it takes is
 direction is shown by position and arrows; colour tells things of the same kind apart and never carries the meaning alone; at any time you know where you are and what comes next.
 It does **not** copy lines, stations and maps: an app is not a network of lines.
 
+From Metro itself it takes five ideas: clean, light, open, fast; celebrate typography; alive in motion; content, not chrome; authentically digital. The ideas were right, and the way Metro carried them out was not. Standard works each one out again for today. Where Metro went wrong with each, and what Standard does in its place, is on the Principles page of the docs site.
+
 ### Usage
 
 ```ts
@@ -437,7 +440,7 @@ The navigator (`navigator`) is the old sidebar made general: every place in the 
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `"side"` (the default) | A column against the starting edge of the page, always there and always as wide: the link home, and under it the groups, one to a row | In the same column, in front of the groups: it turns in over them, and the row at its head turns it out again |
 | `"top"`                | A row along the top, with icons and names                                                                                             | A list that drops straight down from under the pressed group and hangs over the page like a menu              |
-| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb                                                   | A pane that turns up over the tabs, with the page names listed vertically                                     |
+| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb. Made for four or five groups                     | A pane that turns up over the tabs, with the page names listed vertically                                     |
 
 In a narrow window (a mobile device) it is always the bottom bar, whatever `place` says.
 
@@ -473,6 +476,7 @@ s.page({ accent },
 - **A page change is always the same movement**: the door turns. The sidebar stays as it is. A bottom bar or a top bar is closed in the same update: its second level was in front of the page that is left, so it goes with that page.
 - **Colour**: the selected group and all of its second level are one block of the group's colour. That is the colour of the group if one is given, otherwise the accent. The text on it is the ink or the paper that goes with this colour. The current page is the other way round: its ground is the colour of the text, and its text is the group's colour. In all three positions the list runs vertically, and the block of colour sweeps from the old row to the new one, in step with the page; the names do not move.
 - **A group must have an icon**: in the bottom bar the icon is over the name, and in the others before it.
+- **A name along the bottom is never cut off**: the tabs are as wide as each other while they fit, a tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more groups are given than fit, the bar scrolls sideways, as `tabs` do. There is no “More” tab, which would put places out of sight: the pages are already one press behind each group. Name each group in one or two short words.
 - **Popover direction**: `menu` and `popover` open downwards by default; they open upwards when there is not enough room below the button and there is more room above it. The arrow on the button points in the direction it will open, even before it is open, and the opening animation is pulled out from the button in that direction. The direction is decided again when the page scrolls and when the window changes.
 - **No lines as markers**: selected, current and emphasised things are always whole blocks of colour. The selected item of `tabs`, `options` and `pagination` is a block of colour; `card` and `tile` are filled completely when a colour is given; `notice` and `sheet` are surfaces one step deeper than the ground, and `dialog` is a block of the accent; `pager` is two blocks side by side; links are in the accent and bold, with no underline.
 

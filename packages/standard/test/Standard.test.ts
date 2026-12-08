@@ -1,7 +1,9 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Array, Effect, pipe, Schema } from "effect"
 import { Command, Component, Route, UiSchema } from "effect/ui"
+import { Locator } from "effect/ui/testing"
 import { Html, HtmlServer } from "effect/ui/html"
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { Standard } from "../src/index.ts"
 import styles from "../src/standard/layout/layout.module.css"
 
@@ -271,7 +273,56 @@ describe("Standard", () => {
     // No colour is a gradient.
     assert.notMatch(css, /(?:background|color|border)[a-z-]*:[^;]*gradient\(/)
   })
+
+  it.effect("sends what an input method puts together once, when it is done", () =>
+    Effect.gen(function* () {
+      for (const label of ["Search", "Note"]) {
+        const scene = yield* HtmlScene.make(Typing, {})
+        const box = HtmlLocator.label(label)
+        scene
+          // The letters an input method is putting together are not sent.
+          .type(box, "b", { composing: true })
+          .expectIgnored()
+          .type(box, "bei", { composing: true })
+          .expectIgnored()
+          .expect(Locator.text("Sent"))
+          .toHaveText("Sent 0")
+          // The word is sent when it is done.
+          .compositionEnd(box, "北")
+          .expect(box)
+          .toHaveValue("北")
+          .expect(Locator.text("Sent"))
+          .toHaveText("Sent 1")
+          // Typing with no input method is sent at once.
+          .type(box, "北京")
+          .expect(box)
+          .toHaveValue("北京")
+          .expect(Locator.text("Sent"))
+          .toHaveText("Sent 2")
+      }
+    }).pipe(Effect.scoped)
+  )
 })
+
+/** A field and a text area, and how many times they have sent what is in them. */
+const Typing = Standard.component(
+  Component.define({
+    name: "Typing",
+    model: Schema.Struct({ text: Schema.String, sent: Schema.Number }),
+    message: Schema.String
+  }).logic({
+    init: () => ({ text: "", sent: 0 }),
+    update: ($, text) => $.evolve({ text: () => text, sent: (n) => n + 1 })
+  }),
+  // With no page round it: what a page does when Shift is held down is not what is tested here.
+  (s, model) =>
+    s.section(
+      { as: "main" },
+      s.field({ name: "search", label: "Search", value: model.text, onInput: (text) => text }),
+      s.textarea({ name: "note", label: "Note", value: model.text, onInput: (text) => text }),
+      s.text("body", `Sent ${model.sent}`)
+    )
+)
 
 const Travelling = Standard.component(
   Component.define({ name: "Travelling", model: Schema.Struct({}), message: Schema.Literal("Changed") }).logic({
