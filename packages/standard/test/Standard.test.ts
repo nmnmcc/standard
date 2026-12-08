@@ -275,6 +275,8 @@ describe("Standard", () => {
     ]) {
       assert.notInclude(css, banned)
     }
+    // What a fact says is text: a line of it has 68 characters at most.
+    assert.match(css, /& dd \{\s+max-inline-size: 68ch;/)
     // No colour is a gradient.
     assert.notMatch(css, /(?:background|color|border)[a-z-]*:[^;]*gradient\(/)
   })
