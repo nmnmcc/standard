@@ -85,9 +85,9 @@
   }
 }
 
-/* In a change of view a toast is over the views that turn, as it is over everything. */
+/* In a change of view a toast is over the views that turn, and over the navigator, as it is over everything. */
 ::view-transition-group(s-ui-toasts) {
-  z-index: 2;
+  z-index: 4;
 }
 
 @media print {

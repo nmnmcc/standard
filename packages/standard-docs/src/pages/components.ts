@@ -748,7 +748,7 @@ export const components: ReadonlyArray<Page> = [
       "Along the top, once it is open, a mouse that comes onto another group shows that group, the way a menu bar does. Closed, a mouse over a group changes nothing, and a finger always has to press.",
       "There is no button that opens and closes it. A press on a group opens it. At the start of the bar is the link home.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs. Along the top they turn down round the bar, under the group pressed.",
+      "At the side the places turn in over the groups, on the edge of the window, and the groups stay behind them: the row at the head of the places turns them out again. Along the bottom the places turn up round the tabs, in front of them, and go down behind them. Along the top they turn down from behind the bar, under the group pressed, and go up in front of it. Whatever turns up is over the navigator, and whatever turns down goes under it.",
       "It is the post of a revolving door. Whenever something is in front of the page (its own places along the top or the bottom, a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
       "Going to a place is always the same movement: the new page turns in as the old one turns away. At the side the navigator stays as it is. Along the bottom and the top it closes in the same movement: its places were in front of the old page, and go with it.",
       "A change of group, while the pane is open, changes the list at once: nothing moves.",
@@ -1026,7 +1026,7 @@ export const components: ReadonlyArray<Page> = [
       "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
       "Escape, a press on the page behind, and its own button all ask to close it.",
       "The focus is kept inside and returned when it closes.",
-      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns in or out it is over everything. A page with no navigator slides away by exactly as much as the sheet slides in."
+      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns up it is over everything; while it turns down it goes under the navigator. A page with no navigator slides away by exactly as much as the sheet slides in."
     ]
   }),
   component({

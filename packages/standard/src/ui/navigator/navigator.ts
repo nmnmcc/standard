@@ -3,7 +3,7 @@
  *
  * @since 0.4.0
  */
-import { Effect, Schema, Stream } from "effect"
+import { Effect, Queue, Schema, Stream } from "effect"
 import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
@@ -54,11 +54,57 @@ const ShowCurrentPlace = Mount.make(
     ).pipe(Effect.as(Component.noop))
 )
 
+/** Every time the size of the page changes, or the shell is given another place. */
+const changed = (page: Element, shell: Element): Stream.Stream<void> =>
+  Stream.callback<void>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const say = () => Queue.offerUnsafe(queue, undefined)
+        const size = new ResizeObserver(say)
+        const place = new MutationObserver(say)
+        size.observe(page)
+        place.observe(shell, { attributes: true, attributeFilter: ["class"] })
+        return { size, place }
+      }),
+      ({ size, place }) =>
+        Effect.sync(() => {
+          size.disconnect()
+          place.disconnect()
+        })
+    )
+  )
+
+/**
+ * Says on the root where the navigator is. A change of view turns on the
+ * navigator's post, and all it can read is what the root says. But where
+ * the navigator is comes from how wide the page is, not the window: the
+ * window can be wider by its scroll bar. Only the shell knows, as
+ * `--s-ui-where`. This puts that on the root whenever the page changes
+ * size or the shell is given another place, and takes it off when the
+ * shell goes.
+ */
+const sayWhere = (page: HTMLElement): Effect.Effect<void> => {
+  const shell = page.parentElement
+  if (shell === null) return Effect.void
+  const root = document.documentElement
+  return changed(page, shell).pipe(
+    Stream.runForEach(() =>
+      Effect.sync(() => {
+        const where = getComputedStyle(shell).getPropertyValue("--s-ui-where").trim()
+        root.classList.toggle(styles["turn-side"], where === "side")
+        root.classList.toggle(styles["turn-top"], where === "top")
+      })
+    ),
+    Effect.ensuring(Effect.sync(() => root.classList.remove(styles["turn-side"], styles["turn-top"])))
+  )
+}
+
 /**
  * Says how far down the page the top of the window is, whenever that
  * changes. The stylesheet needs it to turn the page away from what comes in
  * front of it: the page turns on a line across the window, and is seen from in
- * front of the middle of the window, wherever it is scrolled to.
+ * front of the middle of the window, wherever it is scrolled to. It also
+ * says on the root where the navigator is.
  *
  * It is worked out from where the shell is. The shell does not turn; the
  * page does, and a turned page is not where it was laid out.
@@ -80,6 +126,7 @@ const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLE
         page.style.setProperty("--s-ui-seen", `${-top}px`)
       })
     ),
+    (follow) => Effect.all([follow, sayWhere(page)], { concurrency: "unbounded", discard: true }),
     Effect.as(Component.noop)
   )
 )

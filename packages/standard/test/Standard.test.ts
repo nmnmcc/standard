@@ -238,14 +238,15 @@ describe("Standard", () => {
     )
     assert.match(
       css,
-      /type\(in\)::view-transition-new\(root\) \{\s+z-index: 1;\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(in\)::view-transition-new\(root\) \{\s+z-index: var\(--s-in-layer, 1\);\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
     assert.match(
       css,
-      /type\(out\)::view-transition-old\(root\) \{\s+z-index: 1;\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(out\)::view-transition-old\(root\) \{\s+z-index: var\(--s-out-layer, 1\);\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
-    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over everything that stays, and the one behind is under it all.
-    assert.match(css, /type\(in\)::view-transition-new\(root\) \{\s+z-index: 1;\s+animation: turn-in 260ms/)
+    // The two views are not kept together in one layer, so the navigator can be between them.
+    assert.include(css, "type(in, out)::view-transition-group(root) { animation: none; transform: none; }")
+    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over every other named thing, and the one behind is under it all.
     assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+z-index: -1;\s+animation: turn-away 260ms/)
     assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+z-index: -1;\s+animation: turn-back 260ms/)
     assert.include(css, "::view-transition-image-pair(root) { isolation: auto; }")

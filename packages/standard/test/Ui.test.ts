@@ -514,12 +514,36 @@ describe("Ui", () => {
         assert.notInclude(css, "nav-way")
         assert.notInclude(css, "s-ui-navigator-back")
         // The root says where the navigator's post is, for a change of view to turn on.
-        // What turns is over the navigator for as long as it turns. The pane in front of a page has no name: it goes with the view it was opened over.
+        // The pane in front of a page has no name: it goes with the view it was opened over.
         assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
         assert.include(
           css,
-          ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+          ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
         )
+        // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
+        assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
+        assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
+        // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
+        assert.notInclude(css, "@media (width >= 48rem) { :root")
+        assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
+        assert.include(css, "--s-ui-where: side;")
+        assert.include(css, "--s-ui-where: top;")
+        assert.include(
+          css,
+          "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top), ::view-transition-group(s-ui-navigator-pane) { z-index: 2; }"
+        )
+        // A sheet and a dialog are cut off at the navigator's edges while they turn down.
+        assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
+        assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
+        assert.match(
+          css,
+          /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
+        )
+        assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
+        assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
+        // The pane is over the bar while it turns up, and behind it while it turns down.
+        assert.include(css, ".shell.state-open .nav-pane { z-index: 2; transform: none; visibility: visible; }")
+        assert.include(css, "&.state-open .nav-pane { z-index: 0; transform: none; }")
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
         // Along the top it hangs from the start of its group, or from its end where there is no room after the start.
         assert.include(css, "--s-ui-start: anchor(--s-ui-group start, 0px); --s-ui-end: anchor(--s-ui-group end, 0px);")
