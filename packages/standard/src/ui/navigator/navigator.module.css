@@ -758,13 +758,22 @@
        * downwards. It turns down in front of the bar, on the middle of
        * the bar, and back up: nothing fades. It takes no room,
        * like a menu, so it closes when a place is chosen.
+       *
+       * Where there is no room for it after the group's start, it hangs
+       * from the group's end. For the browser to see that, the pane's room
+       * goes down to the bottom of the window, and not only to the bottom
+       * of the bar: with no room under the bar, no place for the pane is
+       * good, and the browser keeps the first. The group is its anchor
+       * too, so that it goes with the group when the bar is scrolled.
        */
       & .nav-pane {
-        inset-block: 100% auto;
+        position-anchor: --s-ui-group;
+        inset-block: 100% calc(100% - 100dvb);
         inset-inline: anchor(--s-ui-group left, 0px) auto;
         position-try-fallbacks: flip-inline;
         inline-size: var(--s-ui-pane);
-        block-size: auto;
+        /* As long as its list, not as long as its room. */
+        block-size: fit-content;
         max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
         transform-origin: 50% calc(-1 * var(--s-ui-row));
         transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(90deg);
