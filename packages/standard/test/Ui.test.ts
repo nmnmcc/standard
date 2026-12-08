@@ -497,7 +497,8 @@ describe("Ui", () => {
           ":root:has(.shell.place-side) { --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
         )
         // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
-        assert.include(css, "inset-inline: anchor(--s-ui-group left, 0px) auto;")
+        // Along the top it hangs from the start of its group, or from its end where there is no room after the start.
+        assert.include(css, "--s-ui-start: anchor(--s-ui-group start, 0px); --s-ui-end: anchor(--s-ui-group end, 0px);")
         assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
           "rotateX(-90deg)",
           "rotateX(-90deg)",

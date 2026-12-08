@@ -759,21 +759,32 @@
        * the bar, and back up: nothing fades. It takes no room,
        * like a menu, so it closes when a place is chosen.
        *
-       * Where there is no room for it after the group's start, it hangs
-       * from the group's end. For the browser to see that, the pane's room
-       * goes down to the bottom of the window, and not only to the bottom
-       * of the bar: with no room under the bar, no place for the pane is
-       * good, and the browser keeps the first. The group is its anchor
-       * too, so that it goes with the group when the bar is scrolled.
+       * It hangs from the start of the group. When that would take it
+       * past the end of the bar, it hangs from the end of the group: it
+       * goes back by the room between the two, and not by a pixel less.
+       * The multiplier makes any overflow, however small, take all of
+       * that room. This is worked out from the group each time. A
+       * fallback in `position-try-fallbacks` is not: a browser keeps the
+       * last one that was good, even under another group. The group is
+       * its anchor, so that it goes with the group when the bar is
+       * scrolled.
        */
       & .nav-pane {
+        --s-ui-start: anchor(--s-ui-group start, 0px);
+        --s-ui-end: anchor(--s-ui-group end, 0px);
         position-anchor: --s-ui-group;
-        inset-block: 100% calc(100% - 100dvb);
-        inset-inline: anchor(--s-ui-group left, 0px) auto;
-        position-try-fallbacks: flip-inline;
+        inset-block: 100% auto;
+        inset-inline: calc(
+            var(--s-ui-start) -
+              clamp(
+                0px,
+                (var(--s-ui-start) + var(--s-ui-pane) - 100%) * 1000000,
+                var(--s-ui-start) - var(--s-ui-end) + var(--s-ui-pane)
+              )
+          )
+          auto;
         inline-size: var(--s-ui-pane);
-        /* As long as its list, not as long as its room. */
-        block-size: fit-content;
+        block-size: auto;
         max-block-size: min(var(--s-ui-drawer), 100dvb - var(--s-ui-row));
         transform-origin: 50% calc(-1 * var(--s-ui-row));
         transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(90deg);
