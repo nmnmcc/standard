@@ -1,4 +1,5 @@
 import { Standard } from "@nmnmcc/standard"
+import { Option, Schema } from "effect"
 import { browsers, touches } from "../../../standard/browsers.ts"
 import type { Block, Page, S } from "../model.ts"
 import { example, gridPicture, options, part, points } from "../parts.ts"
@@ -268,7 +269,7 @@ export const language: ReadonlyArray<Page> = [
         "3. Colour is flat, and means something",
         s.text(
           "body",
-          "Standard does not limit colour: there is a palette of eight and any region may pick its own. What it asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
+          "Standard does not limit colour: there is a palette of eight, an app may have one colour of its own, and any region may pick its own. What it asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
         )
       ),
       part(
@@ -711,6 +712,27 @@ s.page({},
       ),
       example(
         s,
+        "Your own colour",
+        `// The root component of the app\nStandard.component(Logic, view, {\n  head: () => [Standard.accent("#0a7cff")]\n})`,
+        s.text(
+          "body",
+          "An app may have a colour of its own in place of the red: any colour, as a hex code. Only its hue and how much chroma it has are taken. How light it is, what is written on it and the colour as text are worked out, as they are for the palette, so all of it can be read. Give one here, and this site is in it until you clear it."
+        ),
+        s.field({
+          name: "accent",
+          label: "Your colour",
+          value: d.text("accent"),
+          onInput: d.setText("accent"),
+          hint: "A hex code, such as #0a7cff",
+          error:
+            d.text("accent") === "" || Option.isSome(Schema.decodeUnknownOption(Standard.Hex)(d.text("accent")))
+              ? null
+              : "Write it as # and six digits, such as #0a7cff"
+        }),
+        s.card({ tone: "accent" }, s.text("label", "accent"), s.text("body", "The colour as ground."))
+      ),
+      example(
+        s,
         "Light and dark",
         `s.page({ scheme: "auto" }, …) // or "light", or "dark"`,
         s.text(
@@ -789,6 +811,17 @@ s.page({},
             " Muted text is the text's colour taken towards its ground until just before it can no longer be read. Where the text is already at the least contrast, as paper on a red block is, nothing is taken off."
           )
         ),
+        s.text(
+          "body",
+          s.em("strong", "Any colour."),
+          " ",
+          s.code("Palette.like"),
+          " takes the hue of any colour and its chroma, up to the same limit, and makes the colours the same way. A colour with little chroma gives a quiet palette, and a grey gives the greys. ",
+          s.code("Standard.accent"),
+          " puts what it makes in a stylesheet in the head of the document, not in a style on an element, so it works under a Content Security Policy that allows no inline style: ",
+          s.code("effect/ui"),
+          " gives the stylesheet the page's nonce."
+        ),
         s.table({
           columns: [{ title: "Guarantee, for every hue" }, { title: "Held to" }],
           rows: [
@@ -803,7 +836,7 @@ s.page({},
         }),
         s.listing(
           { label: "The algorithm" },
-          `import { Palette } from "@nmnmcc/standard"\n\nconst orange = Palette.swatch(55)\nPalette.hex(orange.fill)                 // "#fe8400", the block\nPalette.contrast(orange.on, orange.fill)  // at least 4.5\nPalette.hex(orange.onPaper)              // "#954b00", orange as text on paper`
+          `import { Palette } from "@nmnmcc/standard"\n\nconst orange = Palette.swatch(55)\nPalette.hex(orange.fill)                 // "#fe8400", the block\nPalette.contrast(orange.on, orange.fill)  // at least 4.5\nPalette.hex(orange.onWhite)              // "#954b00", orange as text on paper\n\nconst given = Palette.oklch("#0a7cff")  // any colour; undefined if it is not a hex code\nconst ours = given && Palette.like(given)`
         )
       ),
       part(

@@ -4,7 +4,7 @@ import { Command, Component, Route, UiSchema } from "effect/ui"
 import { Locator } from "effect/ui/testing"
 import { Html, HtmlServer } from "effect/ui/html"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
-import { Standard } from "../src/index.ts"
+import { Palette, Standard } from "../src/index.ts"
 import styles from "../src/standard/layout/layout.module.css"
 
 /** Every stylesheet of the language, by file. */
@@ -92,6 +92,16 @@ const Home = Standard.component(
 
 const render = HtmlServer.renderToHtml(Home, {})
 
+/** A page in the app's own colour, which is any colour: it changes with the model. */
+const Branded = Standard.component(
+  Component.define({ name: "Branded", model: Schema.Struct({ colour: Standard.Hex }), message: Schema.Never }).logic({
+    init: () => ({ colour: "#0a7cff" as const }),
+    update: ($) => $.model
+  }),
+  (s) => s.page({}, s.section({ tone: "accent" }, s.text("body", "Ours"))),
+  { head: ($) => [Standard.accent($.model.colour)] }
+)
+
 const attributes = (html: string, name: string) =>
   pipe(
     Array.fromIterable(html.matchAll(new RegExp(` ${name}="([^"]*)"`, "g"))),
@@ -162,6 +172,19 @@ describe("Standard", () => {
       )
       assert.isAbove(used.length, 20)
       assert.deepStrictEqual(Array.difference(used, defined), [])
+    })
+  )
+
+  it.effect("sets the app's own colour in the head, with the nonce, and no style on any element", () =>
+    Effect.gen(function* () {
+      const { head, html } = yield* HtmlServer.renderToHtml(Branded, {}, { nonce: "n0nce" })
+      const swatch = Palette.like(Palette.oklch("#0a7cff") ?? Palette.black)
+      const sheet = `:root{--s-accent:${Palette.hex(swatch.fill)};--s-on-accent:oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h});--s-accent-soft:${Palette.hex(swatch.soft)};--s-accent-on-white:${Palette.hex(swatch.onWhite)};--s-accent-on-black:${Palette.hex(swatch.onBlack)}}`
+      assert.match(head, /<style[^>]* nonce="n0nce"[^>]*>/)
+      assert.include(head, sheet)
+      assert.deepStrictEqual(attributes(html, "style"), [])
+      // Not a hex code: nothing is set, and the page keeps the palette's own colour.
+      assert.strictEqual(Standard.accent("#nope").css, "")
     })
   )
 
@@ -439,5 +462,7 @@ export const refused = (s: Standard.S<"Clicked">) => [
   // @ts-expect-error a view node isn't a Standard node
   s.stack({}, Html.tags.div),
   // @ts-expect-error a node can't be built by hand
-  s.stack({}, { content: "x" })
+  s.stack({}, { content: "x" }),
+  // @ts-expect-error the app's own colour is a hex code
+  Standard.accent("0a7cff")
 ]

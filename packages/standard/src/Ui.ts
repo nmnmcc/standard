@@ -20,7 +20,7 @@
  */
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { component as define, type Node } from "./Node.ts"
+import { component as define, type Head, type Node } from "./Node.ts"
 import * as Standard from "./Standard.ts"
 import { arrow } from "./ui/arrow/arrow.ts"
 import { avatar } from "./ui/avatar/avatar.ts"
@@ -168,5 +168,6 @@ export type S<Msg, Props = unknown> = ReturnType<typeof builders<Msg, Props>>
  */
 export const component = <Name extends string, Props, Model, Msg, Events, R, L, Sl extends string, SR, Ch, RV>(
   logic: Component.Logic<Name, Props, Model, Msg, Events, R, L, Sl, SR, Ch>,
-  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>
-) => define(logic, (h, model) => view(builders(h), model))
+  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>,
+  options: Head<Model, Props> = {}
+) => define(logic, (h, model) => view(builders(h), model), options)

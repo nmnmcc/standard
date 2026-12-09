@@ -141,26 +141,26 @@ not exported, so the builders of `s` are the only way to make a node.
 
 ### Builders
 
-| Builder                                                            | What it is                                                                                                                                                                   |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `s.page({ accent? }, …)`                                           | The root of a page: the font, the ground, the accent (one of the eight colours of the palette). It is also the container that the folding of the columns is measured against |
-| `s.section({ as?, tone?, pad?, gap?, label? }, …)`                 | A full-width region; its children are stacked vertically                                                                                                                     |
-| `s.grid({ gap?, align? }, …)`                                      | Twelve columns; a child that is not a `col` takes the full row                                                                                                               |
-| `s.col({ span, start?, gap?, align? }, …)`                         | Spans a number of columns; its children are stacked vertically                                                                                                               |
-| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article`                                                          |
-| `s.rule({ weight?, accent? })`                                     | A horizontal rule                                                                                                                                                            |
-| `s.text(role, …)`                                                  | A block of text: `display` `title` `heading` `lead` `body` `caption` `label`                                                                                                 |
-| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br`    | Inline                                                                                                                                                                       |
-| `s.list({ marker?, ruled? }, …)`                                   | A list; every child is one item                                                                                                                                              |
-| `s.facts({ beside? }, { name, value }, …)`                         | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside`                                               |
-| `s.image({ src, alt, ratio?, caption?, srcset?, sizes? })`         | An image cropped to a ratio; with a `caption`, a figure; with `srcset` (`{ src, width }[]`), the browser loads the width that fits                                           |
-| `s.quote({ by?, from? }, …)`                                       | A quotation, with who said it and where                                                                                                                                      |
-| `s.table({ columns, rows })`                                       | A table of text; number columns are aligned right, with tabular figures                                                                                                      |
-| `s.button({ onClick?, kind?, type?, disabled? }, label)`           | A button                                                                                                                                                                     |
-| `s.field({ name, label, value, onInput, error?, … })`              | An input with a label and an error message                                                                                                                                   |
-| `s.form({ onSubmit, gap? }, …)`                                    | A form                                                                                                                                                                       |
-| `s.child(place)`                                                   | Puts in another component                                                                                                                                                    |
-| `s.props`                                                          | The props of the current component                                                                                                                                           |
+| Builder                                                            | What it is                                                                                                                                                                                                              |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `s.page({ accent? }, …)`                                           | The root of a page: the font, the ground, the accent (one of the eight colours of the palette; left out, the app's own colour or the red). It is also the container that the folding of the columns is measured against |
+| `s.section({ as?, tone?, pad?, gap?, label? }, …)`                 | A full-width region; its children are stacked vertically                                                                                                                                                                |
+| `s.grid({ gap?, align? }, …)`                                      | Twelve columns; a child that is not a `col` takes the full row                                                                                                                                                          |
+| `s.col({ span, start?, gap?, align? }, …)`                         | Spans a number of columns; its children are stacked vertically                                                                                                                                                          |
+| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article`                                                                                                     |
+| `s.rule({ weight?, accent? })`                                     | A horizontal rule                                                                                                                                                                                                       |
+| `s.text(role, …)`                                                  | A block of text: `display` `title` `heading` `lead` `body` `caption` `label`                                                                                                                                            |
+| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br`    | Inline                                                                                                                                                                                                                  |
+| `s.list({ marker?, ruled? }, …)`                                   | A list; every child is one item                                                                                                                                                                                         |
+| `s.facts({ beside? }, { name, value }, …)`                         | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside`                                                                                          |
+| `s.image({ src, alt, ratio?, caption?, srcset?, sizes? })`         | An image cropped to a ratio; with a `caption`, a figure; with `srcset` (`{ src, width }[]`), the browser loads the width that fits                                                                                      |
+| `s.quote({ by?, from? }, …)`                                       | A quotation, with who said it and where                                                                                                                                                                                 |
+| `s.table({ columns, rows })`                                       | A table of text; number columns are aligned right, with tabular figures                                                                                                                                                 |
+| `s.button({ onClick?, kind?, type?, disabled? }, label)`           | A button                                                                                                                                                                                                                |
+| `s.field({ name, label, value, onInput, error?, … })`              | An input with a label and an error message                                                                                                                                                                              |
+| `s.form({ onSubmit, gap? }, …)`                                    | A form                                                                                                                                                                                                                  |
+| `s.child(place)`                                                   | Puts in another component                                                                                                                                                                                               |
+| `s.props`                                                          | The props of the current component                                                                                                                                                                                      |
 
 The tokens are exported as Schemas (`Standard.Span`, `Space`, `Colour`, `Tone`, `Role`, `Emphasis`,
 `Align`, `Ratio`, `Landmark`), so you can use them directly in the Schemas of a Model and of messages.
@@ -346,6 +346,20 @@ The tests check this for every degree of hue, 0–359:
 | A colour used as text is readable on paper and on ink | Contrast ≥ 4.5, and this also holds on surfaces slightly tinted from the ground, such as cards |
 | Muted text is readable on every ground                | Contrast ≥ 4.5                                                                                 |
 
+### The app's own colour
+
+An app may have a colour of its own in place of the red: any colour, as a hex code. Give it in the `head` of the root component:
+
+```ts
+Standard.component(Logic, view, {
+  head: () => [Standard.accent("#0a7cff")]
+})
+```
+
+Only the hue of the colour and its chroma (up to the same cap of 0.22) are taken; how light it is is not. `Palette.like` makes the colours from them in the same way as for the palette, so every guarantee above holds. The tests check them for every hue 5 degrees apart, from grey to more chroma than a screen can show. A colour with little chroma gives a quiet palette, and a grey gives the greys. A block of the colour is then only as vivid as the colour given.
+
+It is a stylesheet in the head (`:root { --s-accent: … }`), not a `style` on an element, so it works under a Content Security Policy with no `'unsafe-inline'` for styles: `effect/ui` puts the page's nonce on it, on the server and in the browser. It may change while the app runs. A page or a section given a colour of the palette (`accent: "blue"`) takes that colour, not this one. A text that is not a hex code changes nothing.
+
 Every value of the eight colours in the stylesheet must equal the output of the algorithm, and the tests compare them line by line. To use a different hue, change `hues` in `colour.ts`, then copy the computed values into `tokens.module.css`.
 
 ```ts
@@ -354,7 +368,10 @@ import { Palette } from "@nmnmcc/standard"
 const orange = Palette.swatch(55)
 Palette.hex(orange.fill) // "#fe8400", the block of colour
 Palette.contrast(orange.on, orange.fill) // ≥ 4.5
-Palette.hex(orange.onPaper) // "#954b00", orange used as text on paper
+Palette.hex(orange.onWhite) // "#954b00", orange used as text on paper
+
+const given = Palette.oklch("#0a7cff") // any colour; undefined if it is not a hex code
+const ours = given && Palette.like(given) // the colours of a palette like it
 ```
 
 ### Icons

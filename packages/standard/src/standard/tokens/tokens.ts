@@ -20,6 +20,12 @@ export type Space = typeof Space.Type
 export const Colour = Schema.Literals(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"])
 export type Colour = typeof Colour.Type
 
+/** Any colour, as a hex code: `#rrggbb` or `#rgb`. The app's own colour is given as one, to `Standard.accent`. */
+export const Hex = Schema.TemplateLiteral(["#", Schema.String]).pipe(
+  Schema.check(Schema.isPattern(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i))
+)
+export type Hex = typeof Hex.Type
+
 /**
  * Whether a page is in the light or the dark scheme. In the light it is
  * ink on paper; in the dark the two swap places, and everything set in

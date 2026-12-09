@@ -4,7 +4,7 @@
  * @since 0.3.0
  */
 import type { Component, View } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Html, type HtmlHead } from "effect/ui/html"
 
 /**
  * The key a node keeps its content under. The package doesn't export it from
@@ -34,11 +34,17 @@ export const content = <K extends Kind, Msg, R>(self: Node<K, Msg, R>): View.Con
 export const contents = <K extends Kind, Msg, R>(children: ReadonlyArray<Child<K, Msg, R>>) =>
   children.map((child) => (typeof child === "object" && child !== null ? child[TypeId] : child))
 
+/** What a component may put in the document's head, from its model and props: such as `Standard.accent`. */
+export interface Head<Model, Props> {
+  readonly head?: ($: Component.Current<Model, Props, unknown>) => ReadonlyArray<HtmlHead.Entry>
+}
+
 /**
  * A component whose view returns a node. A layer wraps this with its own
  * builders in place of `h`.
  */
 export const component = <Name extends string, Props, Model, Msg, Events, R, L, Sl extends string, SR, Ch, RV>(
   logic: Component.Logic<Name, Props, Model, Msg, Events, R, L, Sl, SR, Ch>,
-  view: (h: Html.H<Msg> & { readonly props: Props }, model: Model) => Node<"block", Msg, RV>
-) => Html.component(logic).make({ view: (h, model) => content(view(h, model)) })
+  view: (h: Html.H<Msg> & { readonly props: Props }, model: Model) => Node<"block", Msg, RV>,
+  options: Head<Model, Props> = {}
+) => Html.component(logic).make({ view: (h, model) => content(view(h, model)), head: options.head })

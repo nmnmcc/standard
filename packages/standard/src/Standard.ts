@@ -13,7 +13,7 @@
 import "./standard/tokens/tokens.module.css"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { component as define, node, type Node } from "./Node.ts"
+import { component as define, type Head, node, type Node } from "./Node.ts"
 import { button } from "./standard/button/button.ts"
 import { field } from "./standard/field/field.ts"
 import { form } from "./standard/form/form.ts"
@@ -26,9 +26,10 @@ import { table } from "./standard/table/table.ts"
 import { text } from "./standard/text/text.ts"
 
 export { Icon } from "./standard/icon/icon.ts"
+export { accent } from "./standard/tokens/accent.ts"
 export * from "./standard/tokens/tokens.ts"
 
-export type { Child, Kind, Node } from "./Node.ts"
+export type { Child, Head, Kind, Node } from "./Node.ts"
 
 /**
  * The builders, bound to a view's `h`. A view gets them as `s`; a layer built
@@ -105,5 +106,6 @@ export type S<Msg, Props = unknown> = ReturnType<typeof builders<Msg, Props>>
  */
 export const component = <Name extends string, Props, Model, Msg, Events, R, L, Sl extends string, SR, Ch, RV>(
   logic: Component.Logic<Name, Props, Model, Msg, Events, R, L, Sl, SR, Ch>,
-  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>
-) => define(logic, (h, model) => view(builders(h), model))
+  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>,
+  options: Head<Model, Props> = {}
+) => define(logic, (h, model) => view(builders(h), model), options)

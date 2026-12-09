@@ -1,7 +1,7 @@
 import { Standard, Ui } from "@nmnmcc/standard"
 import { Array, Effect, Match, Option, pipe, Schema, Stream } from "effect"
 import { Command, Component, Head, Router, Subscription } from "effect/ui"
-import { demo, Group, Message, Model, type Page } from "./model.ts"
+import { demo, Group, Message, Model, type Page, type S } from "./model.ts"
 import { components } from "./pages/components.ts"
 import { language } from "./pages/language.ts"
 import { reference } from "./pages/reference.ts"
@@ -19,6 +19,10 @@ const colourOf = (group: Group): Standard.Colour =>
     Match.when("Reference", () => "green" as const),
     Match.exhaustive
   )
+
+/** The reader's own colour, given on the Colour page, if it is a hex code. While there is one, the whole site is in it, in place of the colours of the groups. */
+const ownColour = (model: Model): Option.Option<Standard.Hex> =>
+  Schema.decodeUnknownOption(Standard.Hex)(model.texts["accent"])
 
 /** And a pictogram, before its name in the navigator. */
 const iconOf = (group: Group): Standard.Icon =>
@@ -127,7 +131,7 @@ const DocsLogic = Component.define({
  * the page's name in the largest type there is. A change of page moves the
  * page and leaves the navigator where it is.
  */
-export const Docs = Ui.component(DocsLogic, (s, model) => {
+const view = (s: S, model: Model) => {
   const at = indexOf(model.route)
   const page = Option.flatMap(at, (index) => Array.get(pages, index))
   const neighbour = (offset: number) => Option.flatMap(at, (index) => Array.get(pages, index + offset))
@@ -138,6 +142,7 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
     Option.getOrElse(() => 0)
   )
   const accent = Option.match(page, { onNone: () => "grey" as const, onSome: (entry) => colourOf(entry.group) })
+  const own = ownColour(model)
 
   const body = Option.match(page, {
     onNone: () => [
@@ -180,7 +185,7 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
   return s.page(
     // The Colour page has a control for the scheme. Until it is used, the reader's system decides.
     {
-      accent,
+      ...(Option.isNone(own) ? { accent } : {}),
       scheme: Option.getOrElse(
         Schema.decodeUnknownOption(Standard.Scheme)(model.texts["scheme"]),
         () => "auto" as const
@@ -231,4 +236,9 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
       )
     )
   )
+}
+
+export const Docs = Ui.component(DocsLogic, view, {
+  // The reader's own colour is a stylesheet in the head, so the site's Content Security Policy needs no inline style for it.
+  head: ($) => Option.match(ownColour($.model), { onNone: () => [], onSome: (code) => [Standard.accent(code)] })
 })

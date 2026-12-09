@@ -76,6 +76,34 @@ export const hex = (colour: Oklch): string =>
     })
     .join("")}`
 
+/**
+ * The colour a hex code stands for, `#rgb` or `#rrggbb`, or nothing if the
+ * text is not one. `hex` goes the other way.
+ */
+export const oklch = (code: string): Oklch | undefined => {
+  const digits = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(code)?.[1]
+  if (digits === undefined) {
+    return undefined
+  }
+  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits
+  const [red, green, blue] = [0, 2, 4].map((at) => {
+    const encoded = parseInt(full.slice(at, at + 2), 16) / 255
+    return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4
+  })
+  const r = red ?? 0
+  const g = green ?? 0
+  const b = blue ?? 0
+  const long = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const l = 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short
+  const x = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short
+  const y = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short
+  const c = Math.hypot(x, y)
+  // A grey has no hue: what is left of one is only rounding.
+  return c < 0.0001 ? { l, c: 0, h: 0 } : { l, c, h: ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360 }
+}
+
 /** How light a colour is to the eye, as WCAG measures it, from the colour a screen actually shows. */
 const luminance = (colour: Oklch): number => {
   const [red, green, blue] = linear(colour).map(clamp)
@@ -192,6 +220,14 @@ export const swatch = (h: number, chroma: number = strongest): Swatch => {
     onBlack: vivid(h, chroma, surface(black, white), "darker")
   }
 }
+
+/**
+ * The colours of a palette like a given colour: of its hue, and with no
+ * more chroma than it has. How light it is is not taken: the algorithm
+ * picks that, as it does for every hue, so that everything stays readable.
+ * A grey gives the greys.
+ */
+export const like = (colour: Oklch): Swatch => swatch(colour.h, Math.min(colour.c, strongest))
 
 /** The hues of the palette. Grey has none: it is given no chroma. */
 export const hues = { red: 28, orange: 55, yellow: 98, green: 150, teal: 200, blue: 262, purple: 305 } as const
