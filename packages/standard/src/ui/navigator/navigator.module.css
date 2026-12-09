@@ -113,6 +113,8 @@
    * start of the row, flush with the page's margin. The ones before it
    * are past it, in the margin and off the edge of the window. When you
    * go to another page the strip moves there, in the time a view takes.
+   * The classes say how many for the first few, before any script; the
+   * script says it for however many there are.
    */
   .nav-under-strip {
     --s-ui-at: 0;
@@ -120,7 +122,8 @@
     display: flex;
     inline-size: max-content;
     translate: calc(var(--s-ui-at) * -1 * var(--s-target)) 0;
-    transition: translate var(--s-travel) var(--s-glide);
+    /* Put where it belongs the first time, it takes no time. */
+    transition: translate calc(var(--s-ui-still, 1) * var(--s-travel)) var(--s-glide);
 
     [dir="rtl"] & {
       translate: calc(var(--s-ui-at) * var(--s-target)) 0;
@@ -152,30 +155,59 @@
     --s-ui-at: 7;
   }
 
-  /* A page you are not at: its pictogram alone, as high as the name beside it, in the text's colour. */
-  .nav-under-other {
+  /*
+   * A page: its pictogram, and its name. Closed, it is as wide as a
+   * target, with the pictogram in the middle of it, in the text's colour.
+   */
+  .nav-under-item {
     flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: var(--s-target);
+    display: flex;
+    align-items: center;
+    min-block-size: var(--s-target);
+    padding-inline: calc((var(--s-target) - 1.8rem) / 2);
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     color: var(--s-fg);
-    font-size: 1.5rem;
-  }
-
-  /* The page you are at, as the tab shown is: a block of the accent. */
-  .nav-under-here {
-    flex: none;
-    white-space: nowrap;
-    padding: var(--s-unit) calc(2 * var(--s-unit));
-    background: var(--s-mark);
-    color: var(--s-on-mark);
     font-size: 1.5rem;
     line-height: 2rem;
     font-weight: 700;
     letter-spacing: -0.015em;
+    white-space: nowrap;
     text-decoration: none;
+  }
+
+  /*
+   * Its name is in a column that has no width until the page is the one
+   * you are at. Then the column opens to the width of the name, in the
+   * time the strip takes to move, and closes the same way: the name is
+   * not pulled, it is uncovered and covered.
+   */
+  .nav-under-name {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns var(--s-travel) var(--s-glide);
+
+    & > span {
+      min-inline-size: 0;
+      overflow: hidden;
+    }
+
+    /* A word's width from the pictogram, inside what is covered, so that a closed name takes no room at all. */
+    :global(.s-icon) + & > span::before {
+      content: "";
+      display: inline-block;
+      inline-size: 0.3em;
+    }
+  }
+
+  /* The page you are at, as the tab shown is: a block of the accent, with its name. */
+  .nav-under-here {
+    background: var(--s-mark);
+    color: var(--s-on-mark);
     forced-color-adjust: none;
+
+    & > .nav-under-name {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* The button of three bars, and the one that closes the list: a square, a step from its ground. */

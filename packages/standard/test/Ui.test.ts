@@ -614,16 +614,22 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
         )
-        // A narrow window names the one you are at. The pages are in their order: the others are by their pictograms alone, each a link with its name for a screen reader. At the end of the row is the button of three bars.
+        // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-other" href="\/transfer" aria-label="Transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><\/a><span class="s-ui-nav-under-here">Payees<\/span><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
         )
         // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
         assert.match(
           css,
-          /\.nav-under-strip \{ --s-ui-at: 0; display: flex; inline-size: max-content; translate: calc\(var\(--s-ui-at\) \* -1 \* var\(--s-target\)\) 0; transition: translate var\(--s-travel\) var\(--s-glide\);/
+          /\.nav-under-strip \{ --s-ui-at: 0; display: flex; inline-size: max-content; translate: calc\(var\(--s-ui-at\) \* -1 \* var\(--s-target\)\) 0;/
         )
+        // As the strip moves, the name of the page you chose is uncovered and the name of the one you left is covered, in the same time. A name has no width until then.
+        assert.match(
+          css,
+          /\.nav-under-name \{ display: grid; grid-template-columns: 0fr; transition: grid-template-columns var\(--s-travel\) var\(--s-glide\);/
+        )
+        assert.include(css, "& > .nav-under-name { grid-template-columns: 1fr; }")
         assert.include(css, ".at-1 { --s-ui-at: 1; }")
         // The list it opens: a title, the button that closes it, and the pages as rows, each a link. The browser opens and closes it; the Model keeps nothing.
         assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
@@ -650,7 +656,7 @@ describe("Ui", () => {
         )
         assert.include(
           deep.html,
-          `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-here" href="/payees">Payees</a></div></div></div></div>`
+          `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
         )
         assert.notInclude(deep.html, "s-ui-nav-pages")
         assert.notInclude(deep.html, "Transfer")

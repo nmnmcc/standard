@@ -79,8 +79,10 @@ const CloseWhenGone = Mount.make(
 
 /**
  * How many pages are before the one you are at, in the row a narrow window
- * has for them: the row is moved along by that many, so that the one you
- * are at is at its start.
+ * has for them: the strip is moved along by that many, so that the one
+ * you are at is at its start. These say it for the first few, so that the
+ * strip is in its place before any script has run. `MoveAlong` says it
+ * for however many there are.
  */
 const along = [
   styles["at-0"],
@@ -92,6 +94,21 @@ const along = [
   styles["at-6"],
   styles["at-7"]
 ] as const
+
+/**
+ * Says to the strip of pages how many are before the one you are at,
+ * however many that is. The first time it is put where it belongs; after
+ * that it moves there.
+ */
+const MoveAlong = Mount.make("MoveAlong", { args: { before: Schema.Number } }, (strip: HTMLElement, _args, changes) =>
+  Stream.runForEach(changes, ({ before }) =>
+    Effect.sync(() => {
+      if (strip.style.getPropertyValue("--s-ui-at") === "") strip.style.setProperty("--s-ui-still", "0")
+      else strip.style.removeProperty("--s-ui-still")
+      strip.style.setProperty("--s-ui-at", String(before))
+    })
+  ).pipe(Effect.as(Component.noop))
+)
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
@@ -115,7 +132,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * by its name and the others by their pictograms alone, and at the end
    * of the row is a button of three bars. The one you are at is always
    * at the start of the row: the strip moves along to put it there, and
-   * the pages before it go off the edge of the window. A press on it brings the list of them down
+   * the pages before it go off the edge of the window. As it moves, the
+   * page you chose opens into its name and the one you left closes to
+   * its pictogram, in the same time. A press on it brings the list of them down
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
    *
@@ -248,29 +267,32 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         ),
         // A narrow window: the page you are at, and the button that shows the others.
         h.div.class(styles["nav-under-row"]).children(
-          // The pages in their order, in one strip: the one you are at by its name, the others by their pictograms alone, each a link.
+          // The pages in their order, in one strip. Each has its pictogram and its name; only the one you are at shows its name.
           // The strip is moved along so that the one you are at is at the start of the row: those before it go off the edge of the window.
           // Under one of them, its name is the link back to it, and there is nothing else to choose.
           h.div.class(styles["nav-under-pages"]).children(
-            h.div.class(styles["nav-under-strip"], along[before]).children(
-              shown.map((under) =>
-                under === current
-                  ? up === undefined
-                    ? h.span.class(styles["nav-under-here"]).children(leading(h, under.icon), under.label)
-                    : h.a
-                        .class(control.control, styles["nav-under-here"])
-                        .attr("href", under.href)
-                        .children(leading(h, under.icon), under.label)
-                  : under.icon !== undefined &&
-                    h.a
-                      .class(control.control, styles["nav-under-other"])
-                      .attr("href", under.href)
-                      .attr("aria-label", under.label)
-                      .children(iconOf(h, under.icon))
-              ),
-              // With no page said to be current, the place is named.
-              current === undefined && h.span.class(styles["nav-under-here"]).children(here.label)
-            )
+            h.div
+              .class(styles["nav-under-strip"], along[before])
+              .onMount(MoveAlong({ before }))
+              .children(
+                shown.map((under) => {
+                  const said = [
+                    under.icon !== undefined && iconOf(h, under.icon),
+                    h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                  ]
+                  // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
+                  return h.a
+                    .class(control.control, styles["nav-under-item"], under === current && styles["nav-under-here"])
+                    .attr("href", under.href)
+                    .attr("aria-current", under === current && up === undefined ? "page" : undefined)
+                    .children(said)
+                }),
+                // With no page said to be current, the place is named.
+                current === undefined &&
+                  h.span
+                    .class(styles["nav-under-item"], styles["nav-under-here"])
+                    .children(h.span.class(styles["nav-under-name"]).children(h.span.children(here.label)))
+              )
           ),
           up === undefined &&
             h.button
