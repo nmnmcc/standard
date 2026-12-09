@@ -24,8 +24,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -46,8 +46,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -68,8 +68,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -90,8 +90,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -106,8 +106,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -122,8 +122,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -135,8 +135,8 @@ importers:
   packages/standard:
     devDependencies:
       '@effect/vitest':
-        specifier: ^4.2.0
-        version: 4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)))
+        specifier: ^4.2.1
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)))
       '@material-symbols/svg-700':
         specifier: ^0.50.0
         version: 0.50.0
@@ -144,8 +144,8 @@ importers:
         specifier: ^8.1.12
         version: 8.1.12
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
@@ -174,8 +174,8 @@ importers:
         specifier: workspace:*
         version: link:../standard
       effect:
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -186,10 +186,10 @@ importers:
 
 packages:
 
-  '@effect/vitest@4.2.0':
-    resolution: {integrity: sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA==}
+  '@effect/vitest@4.2.1':
+    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
     peerDependencies:
-      effect: ^4.2.0
+      effect: ^4.2.1
       vitest: '>=5.0.0 <6.0.0'
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -707,8 +707,8 @@ packages:
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
 
-  effect@4.2.0:
-    resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
+  effect@4.2.1:
+    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -1181,9 +1181,9 @@ packages:
 
 snapshots:
 
-  '@effect/vitest@4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)))':
+  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)))':
     dependencies:
-      effect: 4.2.0
+      effect: 4.2.1
       vitest: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2))
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -1504,7 +1504,7 @@ snapshots:
 
   eastasianwidth@0.2.0: {}
 
-  effect@4.2.0: {}
+  effect@4.2.1: {}
 
   emoji-regex@8.0.0: {}
 

@@ -342,7 +342,12 @@ export const language: ReadonlyArray<Page> = [
     title: "Installation",
     summary: "One package, one stylesheet, a typeface you choose, and no build step of your own.",
     body: (s) => [
-      part(s, "Add the package", s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard effect")),
+      part(
+        s,
+        "Add the package",
+        s.text("body", "Standard needs Effect 4.2.1 or a later release of Effect 4."),
+        s.listing({ label: "Install" }, "pnpm add @nmnmcc/standard effect")
+      ),
       part(
         s,
         "Load the stylesheet",

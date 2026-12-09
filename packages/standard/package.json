@@ -60,13 +60,13 @@
     "prepack": "pnpm build"
   },
   "peerDependencies": {
-    "effect": "^4.2.0"
+    "effect": "^4.2.1"
   },
   "devDependencies": {
-    "@effect/vitest": "^4.2.0",
+    "@effect/vitest": "^4.2.1",
     "@material-symbols/svg-700": "^0.50.0",
     "@mdn/browser-compat-data": "^8.1.12",
-    "effect": "^4.2.0",
+    "effect": "^4.2.1",
     "lightningcss": "^1.33.0",
     "typed-css-modules": "^0.9.1",
     "typescript": "^7.0.2",
