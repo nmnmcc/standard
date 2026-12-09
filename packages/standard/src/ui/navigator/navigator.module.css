@@ -65,8 +65,8 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * all their names: there they are a row that is scrolled along, and
-   * only the page at its start has its name open. The shell says which of
+   * all their names: there they are a row that is dragged along, and the
+   * page at its start has its name open. The shell says which of
    * the two.
    */
   .nav-under {
@@ -90,26 +90,38 @@
 
   /*
    * The row of a narrow window. It is from one edge of the window to the
-   * other, through the page's margin, and scrolls sideways under a finger.
-   * A page comes to rest at its start, where the margin ends: the pages
-   * before that one are in the margin and past the edge of the window.
-   * After the last page there is room for it to come to the start too.
+   * other, through the page's margin, and what is past either edge is cut
+   * off. It does not scroll: a finger drags the strip in it. Up and down
+   * the page still scrolls under a finger that starts on the row.
    */
   .nav-under-row {
-    position: relative;
-    display: var(--s-ui-under-row, flex);
+    display: var(--s-ui-under-row, block);
     margin-inline: calc(-1 * var(--s-margin));
     padding-inline-start: var(--s-margin);
-    overflow: auto hidden;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: inline mandatory;
-    scroll-padding-inline-start: var(--s-margin);
-    scrollbar-width: none;
+    overflow: clip;
+    touch-action: pan-y;
+  }
 
-    &::after {
-      content: "";
-      flex: none;
-      inline-size: 100%;
+  /*
+   * The pages, in their order. Where the strip is has two parts and no
+   * others: how far along the page you are at is, which puts that page at
+   * the start of the row, flush with the page's margin; and how far a
+   * finger has dragged it, which is nothing when no finger is on it. When
+   * you go to another page it moves there in the time a view takes. Under
+   * a finger it takes no time: it is where the finger is.
+   */
+  .nav-under-strip {
+    display: flex;
+    inline-size: max-content;
+    translate: calc(var(--s-ui-drag, 0px) - var(--s-ui-rest, 0px)) 0;
+    transition: translate var(--s-travel) var(--s-glide);
+
+    [dir="rtl"] & {
+      translate: calc(var(--s-ui-rest, 0px) - var(--s-ui-drag, 0px)) 0;
+    }
+
+    .nav-under-row:is([data-held], [data-still]) > & {
+      transition: none;
     }
   }
 
@@ -131,7 +143,7 @@
     letter-spacing: -0.015em;
     white-space: nowrap;
     text-decoration: none;
-    scroll-snap-align: start;
+    -webkit-user-drag: none;
   }
 
   /*
@@ -166,25 +178,28 @@
   }
 
   /*
-   * Which names are open. Until the script has looked, the name of the
-   * page you are at. After that, what the script says: the page at the
-   * start of the row, and every page before it. A page with no pictogram
-   * has its name open always.
+   * Which names are open: the name of the page you are at, and of every
+   * page before it, which is past the edge of the window. So when you go
+   * on to another page, nothing that is seen moves but the strip: a name
+   * opens towards the end of the row. A page with no pictogram has its
+   * name open always.
    */
   .nav-under-here > .nav-under-name,
+  .nav-under-item:has(~ .nav-under-here) > .nav-under-name,
   .nav-under-plain > .nav-under-name {
     grid-template-columns: 1fr;
   }
 
-  .nav-under-row[data-live] > .nav-under-item:not(.nav-under-plain, [data-open]) > .nav-under-name {
-    grid-template-columns: 0fr;
-  }
-
-  .nav-under-row[data-live] > .nav-under-item[data-open] > .nav-under-name {
+  /* Under a finger, the script says which: the names up to the page at the start of the row, and not the ones after it. */
+  .nav-under-strip > .nav-under-item[data-open] > .nav-under-name {
     grid-template-columns: 1fr;
   }
 
-  /* Put where they belong before the row goes along to a page, the names take no time. */
+  .nav-under-strip > .nav-under-item[data-shut]:not(.nav-under-plain) > .nav-under-name {
+    grid-template-columns: 0fr;
+  }
+
+  /* Put where it belongs the first time, a name takes no time. */
   .nav-under-row[data-still] .nav-under-name {
     transition: none;
   }

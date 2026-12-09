@@ -3,7 +3,7 @@
  *
  * @since 0.4.0
  */
-import { Effect, Queue, Schema, Stream } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
@@ -61,153 +61,181 @@ export type Destination =
     }
 
 /**
- * What happens to the row of pages: it moves, it comes to rest, a finger
- * holds it or lets go of it, or a hand turns a wheel or presses a key to
- * move it.
+ * The row of pages a narrow window has. A finger or a mouse drags it
+ * along, the page that comes to its start opens its name, and letting go
+ * goes to that page.
+ *
+ * It is not a box that scrolls. Where the row is has one cause only:
+ *
+ *     where it is = where the page you are at puts it + how far a finger has dragged it
+ *
+ * The first part is worked out from the page you are at and from nothing
+ * else: the widths of the pages before it. The second part is nothing at
+ * all unless a finger is down on the row: it is set as the finger moves,
+ * and every way a finger can leave the row sets it back to nothing, in
+ * the same step, before anything else is done.
+ *
+ * So when no finger is on the row, it is where the page you are at puts
+ * it: that page is at its start. There is no other state for it to be
+ * in, and nothing to put right afterwards. The browser never moves the
+ * row, since there is nothing to scroll, so nothing can take it somewhere
+ * else. And the row is never read to find out what page you are at.
+ *
+ * A page is gone to in one place only: when a finger that has dragged
+ * the row lets go, once, to the page nearest where the row was going.
+ * What the script does to the row never goes to a page. So going to a
+ * page can not be the cause of going to another.
+ *
+ * If the app does not show the page that was asked for, the page you are
+ * at is the same as before, and so the row is where it was before.
  */
-type Done = "moved" | "rested" | "held" | "let" | "turned"
+const DragAlong = Mount.make("DragAlong", { args: { at: Schema.Number } }, (row: HTMLElement, _args, changes) => {
+  const strip = row.firstElementChild
+  if (!(strip instanceof HTMLElement)) return Effect.succeed(Component.noop)
+  // The page you are at. The only thing the row's place comes from.
+  let at = 0
+  const pages = () => Array.from(strip.children).filter((child) => child instanceof HTMLElement)
+  const way = () => (getComputedStyle(row).direction === "rtl" ? -1 : 1)
+  // How wide a page is with its name open, whatever its name is doing now: itself less the room its name has, and the name in full.
+  const wide = (page: HTMLElement): number => {
+    const name = page.lastElementChild
+    const said = name?.firstElementChild
+    return name instanceof HTMLElement && said instanceof HTMLElement
+      ? page.offsetWidth - name.offsetWidth + said.scrollWidth
+      : page.offsetWidth
+  }
+  // How far along the strip each page starts, when every page before it has its name open. It comes from the names, not from where anything is now.
+  const starts = (): ReadonlyArray<number> =>
+    pages().reduce<ReadonlyArray<number>>(
+      (found, page, index, all) => {
+        const before = all[index - 1]
+        return index === 0 || before === undefined ? [0] : [...found, (found.at(-1) ?? 0) + wide(before)]
+      },
+      [0]
+    )
+  // Where the page you are at puts the row. `still` puts it there with no movement, as the first time.
+  const rest = (still: boolean) => {
+    if (still) {
+      row.toggleAttribute("data-still", true)
+      requestAnimationFrame(() => row.toggleAttribute("data-still", false))
+    }
+    strip.style.setProperty("--s-ui-rest", `${starts()[at] ?? 0}px`)
+  }
+  // The page whose start is nearest a point that far along the strip.
+  const nearest = (along: number): number =>
+    starts().reduce(
+      (best, start, index, all) => (Math.abs(start - along) < Math.abs((all[best] ?? 0) - along) ? index : best),
+      0
+    )
+  // While a finger drags the row: the names up to the page at its start are open, and the ones after it are closed.
+  const show = (last: number | undefined) =>
+    pages().forEach((page, index) => {
+      page.toggleAttribute("data-open", last !== undefined && index <= last)
+      page.toggleAttribute("data-shut", last !== undefined && index > last)
+    })
 
-/** Everything a hand does to the row of pages. A browser that does not say when a scroll has ended is taken to have ended it a moment after the last move. */
-const hand = (row: HTMLElement): Stream.Stream<Done> =>
-  Stream.callback<Done>((queue) =>
+  const follow = Stream.runForEach(changes, (args) =>
+    Effect.sync(() => {
+      const first = !row.hasAttribute("data-live")
+      row.toggleAttribute("data-live", true)
+      at = args.at
+      rest(first)
+    })
+  )
+
+  const drag = Stream.callback<never>(() =>
     Effect.acquireRelease(
       Effect.sync(() => {
-        const says = "onscrollend" in row
-        let wait: ReturnType<typeof setTimeout> | undefined
-        const moved = () => {
-          Queue.offerUnsafe(queue, "moved")
-          if (says) return
-          clearTimeout(wait)
-          wait = setTimeout(() => Queue.offerUnsafe(queue, "rested"), 160)
+        // The finger that is down, where it came down, how far it has dragged the row, and where it was a moment ago.
+        let finger: number | undefined
+        let from = 0
+        let dragged = 0
+        let moved = false
+        let seen: ReadonlyArray<{ readonly x: number; readonly at: number }> = []
+        // The press that a browser sends after a drag is not a press.
+        let swallow = false
+        const down = (event: PointerEvent) => {
+          if (finger !== undefined || (event.pointerType === "mouse" && event.button !== 0)) return
+          finger = event.pointerId
+          from = event.clientX
+          dragged = 0
+          moved = false
+          seen = []
         }
-        const rested = () => Queue.offerUnsafe(queue, "rested")
-        const held = () => Queue.offerUnsafe(queue, "held")
-        const let_ = () => Queue.offerUnsafe(queue, "let")
-        const turned = () => Queue.offerUnsafe(queue, "turned")
-        row.addEventListener("scroll", moved, { passive: true })
-        row.addEventListener("scrollend", rested, { passive: true })
-        row.addEventListener("touchstart", held, { passive: true })
-        row.addEventListener("touchend", let_, { passive: true })
-        row.addEventListener("touchcancel", let_, { passive: true })
-        row.addEventListener("wheel", turned, { passive: true })
-        row.addEventListener("keydown", turned, { passive: true })
+        const move = (event: PointerEvent) => {
+          if (event.pointerId !== finger) return
+          const by = (event.clientX - from) * way()
+          // A finger that has hardly moved is pressing, not dragging.
+          if (!moved && Math.abs(by) < 8) return
+          if (!moved) {
+            moved = true
+            // The row has the finger from here on, wherever it goes: so it is always told when the finger leaves.
+            row.setPointerCapture(event.pointerId)
+            row.toggleAttribute("data-held", true)
+          }
+          const all = starts()
+          const here = all[at] ?? 0
+          // No further than the first page and the last.
+          dragged = Math.min(here, Math.max(here - (all.at(-1) ?? 0), by))
+          const now = performance.now()
+          seen = [...seen.filter((was) => now - was.at < 100), { x: dragged, at: now }]
+          strip.style.setProperty("--s-ui-drag", `${dragged}px`)
+          show(nearest(here - dragged))
+        }
+        // Every way a finger leaves the row comes here. The row is given back to the page you are at first, and only then is a page gone to.
+        const end = (event: PointerEvent, go: boolean) => {
+          if (event.pointerId !== finger) return
+          finger = undefined
+          if (!moved) return
+          const first = seen[0]
+          const last = seen.at(-1)
+          // How much further it would have gone by itself: as far as it goes in an eighth of a second at the speed it had.
+          const coast =
+            first === undefined || last === undefined || last.at - first.at < 16 || performance.now() - last.at > 100
+              ? 0
+              : ((last.x - first.x) / (last.at - first.at)) * 120
+          const chosen = nearest((starts()[at] ?? 0) - dragged - coast)
+          dragged = 0
+          moved = false
+          strip.style.removeProperty("--s-ui-drag")
+          row.toggleAttribute("data-held", false)
+          show(undefined)
+          if (go && chosen !== at) pages()[chosen]?.click()
+          swallow = true
+          setTimeout(() => {
+            swallow = false
+          }, 0)
+        }
+        const up = (event: PointerEvent) => end(event, true)
+        const cancel = (event: PointerEvent) => end(event, false)
+        const press = (event: MouseEvent) => {
+          if (!swallow || !event.isTrusted) return
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        // The names load their typeface after the row is first put: it is put again whenever the strip changes size.
+        const sized = new ResizeObserver(() => rest(true))
+        sized.observe(strip)
+        row.addEventListener("pointerdown", down, { passive: true })
+        row.addEventListener("pointermove", move, { passive: true })
+        row.addEventListener("pointerup", up, { passive: true })
+        row.addEventListener("pointercancel", cancel, { passive: true })
+        row.addEventListener("click", press, { capture: true })
         return () => {
-          clearTimeout(wait)
-          row.removeEventListener("scroll", moved)
-          row.removeEventListener("scrollend", rested)
-          row.removeEventListener("touchstart", held)
-          row.removeEventListener("touchend", let_)
-          row.removeEventListener("touchcancel", let_)
-          row.removeEventListener("wheel", turned)
-          row.removeEventListener("keydown", turned)
+          sized.disconnect()
+          row.removeEventListener("pointerdown", down)
+          row.removeEventListener("pointermove", move)
+          row.removeEventListener("pointerup", up)
+          row.removeEventListener("pointercancel", cancel)
+          row.removeEventListener("click", press, { capture: true })
         }
       }),
       (stop) => Effect.sync(stop)
     )
-  )
+  ).pipe(Stream.runDrain)
 
-/**
- * The row of pages a narrow window has: it is scrolled along, and the
- * page that is at its start is the one that is chosen.
- *
- * The page at the start of the row has its name open, and so has every
- * page before it, which is past the edge of the window. So nothing that
- * is seen moves when a name opens: it opens towards the end of the row.
- *
- * Two things move the row, and they are kept apart. A hand moves it: a
- * finger, a wheel or a key. When a row that a hand moved comes to rest
- * with no finger on it, the page at its start is gone to, as if it had
- * been pressed. And the script moves it: when the page changes, the row
- * is put with the page you are now at at its start. A row the script
- * moved goes to no page, whatever it comes to rest at. So going to a page
- * can never be the cause of going to another.
- */
-const ChooseByScroll = Mount.make(
-  "ChooseByScroll",
-  { args: { at: Schema.Number } },
-  (row: HTMLElement, _args, changes) => {
-    // The page you are at, a page the row is on its way to, whether a finger is on the row, and whether a hand has moved it since it was last at rest.
-    let at = 0
-    let goal: number | undefined
-    let held = false
-    let byHand = false
-    const pages = () => Array.from(row.children).filter((child) => child instanceof HTMLElement)
-    // How far a page is from the start of the row, where the page's margin ends.
-    const from = (page: Element): number => {
-      const style = getComputedStyle(row)
-      const frame = row.getBoundingClientRect()
-      const box = page.getBoundingClientRect()
-      return style.direction === "rtl"
-        ? frame.right - Number.parseFloat(style.paddingRight) - box.right
-        : box.left - frame.left - Number.parseFloat(style.paddingLeft)
-    }
-    const near = (): number =>
-      pages().reduce((best, page, index, all) => {
-        const other = all[best]
-        return other === undefined || Math.abs(from(page)) < Math.abs(from(other)) ? index : best
-      }, 0)
-    // Open the name of the page at the start, and of every one before it. On the way to a page, those before that one are open already.
-    const mark = () => {
-      const last = near()
-      pages().forEach((page, index) =>
-        page.toggleAttribute("data-open", index <= last || (goal !== undefined && index < goal))
-      )
-    }
-    const go = (first: boolean) => {
-      const page = pages()[at]
-      if (page === undefined) return
-      // It is the script that moves the row now: where it comes to rest chooses nothing.
-      byHand = false
-      // The names before it open at once, with nothing seen of it: how far the row has to go is then known.
-      row.toggleAttribute("data-still", true)
-      goal = at
-      mark()
-      const by = from(page) * (getComputedStyle(row).direction === "rtl" ? -1 : 1)
-      requestAnimationFrame(() => row.toggleAttribute("data-still", false))
-      // It is there already, as it is after a hand has put it there: nothing is asked of the row.
-      if (Math.abs(by) < 1) {
-        goal = undefined
-        mark()
-        return
-      }
-      const still = first || matchMedia("(prefers-reduced-motion: reduce)").matches
-      row.scrollBy({ left: by, behavior: still ? "instant" : "smooth" })
-      if (still) {
-        goal = undefined
-        mark()
-      }
-    }
-    const follow = Stream.runForEach(changes, (args) =>
-      Effect.sync(() => {
-        const first = !row.hasAttribute("data-live")
-        row.toggleAttribute("data-live", true)
-        at = args.at
-        go(first)
-      })
-    )
-    const choose = Stream.runForEach(hand(row), (done) =>
-      Effect.sync(() => {
-        if (done === "held") {
-          held = true
-          byHand = true
-        } else if (done === "turned") byHand = true
-        else if (done === "let") held = false
-        else if (done === "moved") mark()
-        else if (!held) {
-          // At rest, with no finger on it.
-          goal = undefined
-          mark()
-          const chosen = near()
-          const hand = byHand
-          byHand = false
-          // A hand let go of it at another page: that page is gone to, as if it had been pressed.
-          if (hand && chosen !== at) pages()[chosen]?.click()
-        }
-      })
-    )
-    return Effect.all([follow, choose], { concurrency: "unbounded", discard: true }).pipe(Effect.as(Component.noop))
-  }
-)
+  return Effect.all([follow, drag], { concurrency: "unbounded", discard: true }).pipe(Effect.as(Component.noop))
+})
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
@@ -227,11 +255,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * the first of them. While you are at one of them, they are all at the
    * top of the page, and the navigator puts them there. In a wide window
    * they are `tabs`, each a link. A narrow window has no room for all
-   * their names: there they are a row that is scrolled along, each by
-   * its pictogram. The one at the start of the row has its name open, and
-   * the one you are at is a block of the accent. Scroll the row, and the
-   * page that comes to its start opens its name; let go there, or press
-   * a page, and you go to it. There is no list behind a button.
+   * their names: there they are a row, each by its pictogram. The one
+   * you are at is at the start of the row, a block of the accent with
+   * its name open. Drag the row, and the page that comes to its start
+   * opens its name; let go there, or press a page, and you go to it.
+   * There is no list behind a button.
    *
    * A page that is under one of those, as an article is under a list of
    * articles, says `above` on the one it is under. Then that one alone
@@ -350,29 +378,32 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             })
           )
         ),
-        // A narrow window: the pages in a row that is scrolled along. Each has its pictogram and its name, and is a link.
-        // The page at the start of the row has its name open; letting go of the row there goes to it, as a press does.
+        // A narrow window: the pages in a row that is dragged along. Each has its pictogram and its name, and is a link.
+        // The page you are at is at the start of the row, with its name open; the pages before it are past the edge of the window.
         h.nav
           .class(styles["nav-under-row"])
           .attr("aria-label", here.label)
-          .onMount(ChooseByScroll({ at: current === undefined ? 0 : Math.max(0, pages.indexOf(current)) }))
+          .onMount(DragAlong({ at: current === undefined ? 0 : Math.max(0, pages.indexOf(current)) }))
           .children(
-            pages.map((under) =>
-              // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
-              h.a
-                .class(
-                  control.control,
-                  styles["nav-under-item"],
-                  under === current && styles["nav-under-here"],
-                  // With no pictogram, its name is all there is to see of it.
-                  under.icon === undefined && styles["nav-under-plain"]
-                )
-                .attr("href", under.href)
-                .attr("aria-current", under === current && up === undefined ? "page" : undefined)
-                .children(
-                  under.icon !== undefined && iconOf(h, under.icon),
-                  h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
-                )
+            h.div.class(styles["nav-under-strip"]).children(
+              pages.map((under) =>
+                // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
+                h.a
+                  .class(
+                    control.control,
+                    styles["nav-under-item"],
+                    under === current && styles["nav-under-here"],
+                    // With no pictogram, its name is all there is to see of it.
+                    under.icon === undefined && styles["nav-under-plain"]
+                  )
+                  .attr("href", under.href)
+                  .attr("draggable", "false")
+                  .attr("aria-current", under === current && up === undefined ? "page" : undefined)
+                  .children(
+                    under.icon !== undefined && iconOf(h, under.icon),
+                    h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                  )
+              )
             )
           )
       )
