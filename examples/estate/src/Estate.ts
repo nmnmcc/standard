@@ -424,9 +424,9 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
       s.stack(
         { gap: 0 },
         s.section(
-          { as: "header", pad: 6, gap: 3 },
+          { as: "header", pad: 6, gap: 2 },
           page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("display", page.title),
+          s.text("title", page.title),
           page.lead !== undefined && s.text("lead", page.lead)
         ),
         s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)

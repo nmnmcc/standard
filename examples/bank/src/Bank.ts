@@ -555,9 +555,9 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
           s.grid(
             { align: "start" },
             s.col(
-              { span: 8, gap: 3 },
+              { span: 8, gap: 2 },
               page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-              s.text("display", page.title),
+              s.text("title", page.title),
               page.lead !== undefined && s.text("lead", page.lead)
             ),
             s.col(

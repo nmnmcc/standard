@@ -118,7 +118,7 @@ const DocsLogic = Component.define({
  * The site is its own best example. Every place you can go is in the
  * navigator: a pane of ink with the four groups in it, in the site's one
  * colour. Under it is the page, whose header is on the page's own ground,
- * with the page's name in the largest type there is. A change of page moves the
+ * with the page's name in large type, light enough to leave room for the page. A change of page moves the
  * page and leaves the navigator where it is.
  */
 const view = (s: S, model: Model) => {
@@ -135,14 +135,14 @@ const view = (s: S, model: Model) => {
   const body = Option.match(page, {
     onNone: () => [
       s.section(
-        { as: "header", pad: 8, gap: 4 },
-        s.text("display", "Nowhere"),
+        { as: "header", pad: 8, gap: 2 },
+        s.text("title", "Nowhere"),
         s.text("lead", "There is nothing at this address. Every page there is, is in the navigator.")
       )
     ],
     onSome: (entry) => [
-      // Where you are: the name of the page, in the largest type there is.
-      s.section({ as: "header", pad: 8, gap: 4 }, s.text("display", entry.title), s.text("lead", entry.summary)),
+      // Where you are: the name of the page, as a title: it says where you are, and does not take the page.
+      s.section({ as: "header", pad: 8, gap: 2 }, s.text("title", entry.title), s.text("lead", entry.summary)),
       s.section(
         // The text here is meant to be quoted and copied: the one region of the site whose text can be selected.
         { as: "main", pad: 8, gap: 6, select: true },
