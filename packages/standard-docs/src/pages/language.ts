@@ -458,6 +458,7 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "The page behind a dialog stays where it is. A veil of half the page's own ground is over it, and over everything else in the window: so the page is paler in the light scheme and darker in the dark scheme, and the dialog is what stands out. The veil is there at once, and gone at once.",
           "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. It has one layer, so every place is one press away. Nothing of it opens over the page.",
           "The way back is the way you came: closing moves a dialog back out, and going back a page moves the window the other way.",
+          "Between two pages of the navigator, the view moves by their order there: on to a later one, back to an earlier one. So the page moves the way the block in the navigator moves, and the way its row of pages is scrolled.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
       ),

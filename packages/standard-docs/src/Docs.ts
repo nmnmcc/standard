@@ -54,6 +54,22 @@ const indexOf = (route: DocsRoute): Option.Option<number> =>
   )
 
 /**
+ * Where a route is in the order of the site: a page by its place among the
+ * pages, and the list of a group just before the first page of the group.
+ */
+const placed = (route: DocsRoute): Option.Option<number> =>
+  pipe(
+    indexOf(route),
+    Option.orElse(() =>
+      pipe(
+        groupOf(route),
+        Option.flatMap((group) => Array.findFirstIndex(pages, (page) => page.group === group)),
+        Option.map((first) => first - 0.5)
+      )
+    )
+  )
+
+/**
  * Where the tab's history is, counted from the entry the site was opened
  * in: the Router numbers its entries from there. It says so at the start
  * as well, which matters after a reload in the middle of the history.
@@ -86,7 +102,15 @@ const DocsLogic = Component.define({
   update: {
     // A page the history goes on to comes in at the side as this one goes out, and when it goes back they move the other way. The navigator stays as it is.
     Navigated: ($, { at, route }) =>
-      $.evolve({ route, seen: { ...$.model.seen, [at]: route } }).viewTransition(Standard.travel($.model.behind, at)),
+      $.evolve({ route, seen: { ...$.model.seen, [at]: route } }).viewTransition(
+        // Between two pages the site has an order for, the view moves by that order, as the block in the navigator does. Anywhere else, by the history.
+        pipe(
+          Option.all([placed($.model.route), placed(route)]),
+          Option.map(([from, to]) => Standard.travel(from, to)),
+          Option.filter((way) => way.length > 0),
+          Option.getOrElse(() => Standard.travel($.model.behind, at))
+        )
+      ),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
     SetFlag: ($, { key, on }) => $.evolve({ flags: (flags) => ({ ...flags, [key]: on }) }),

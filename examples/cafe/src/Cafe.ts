@@ -243,8 +243,22 @@ const CafeLogic = Component.define({
         cancelling: null,
         ...fresh
       })
-      // A page the history goes on to comes in at the side as this one goes out, and when it goes back they move the other way. The navigator stays as it is.
-      return arrived.viewTransition(Standard.travel($.model.behind, at))
+      // Which way the view moves. Between two pages of the navigator it is their order there: on to a later one, back to an earlier one,
+      // so the view moves the way the block and the row of pages do. Anywhere else it is the history: on when it goes on, back when it goes back.
+      const order = groups($.model).flatMap((group) => group.links.map((link) => link.href))
+      const placed = (of: CafeRoute) =>
+        pipe(
+          hrefOf(of),
+          Option.map((href) => order.indexOf(href)),
+          Option.filter((index) => index >= 0)
+        )
+      const across = pipe(
+        Option.all([placed($.model.route), placed(route)]),
+        Option.map(([from, to]) => Standard.travel(from, to)),
+        Option.filter((way) => way.length > 0),
+        Option.getOrElse(() => Standard.travel($.model.behind, at))
+      )
+      return arrived.viewTransition(across)
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

@@ -227,6 +227,8 @@ Navigated: ($, { route, at }) => $.evolve({ route, at }).viewTransition(Standard
 
 `Standard.travel(from, to)` takes two entries of the history and returns `["in"]`, `["out"]`, or an empty array for the same entry.
 
+Any two numbers that say an order will do. Between two pages of a `navigator`, give the place each has in it, not its entry in the history: then the view moves the way the navigator's block and its row of pages do, on to a later page and back to an earlier one, whichever was pressed first. The examples do this, and use the history everywhere else.
+
 You do not need to mark which part will move: what moves is the screen seen in the window, wherever the page is scrolled to, with whatever was in front of the page.
 Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`, and the views go under them.
 **Nothing fades**: state changes instantly, and what changes place really moves.
