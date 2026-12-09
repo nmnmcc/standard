@@ -8,7 +8,6 @@ export const topics = (s: S, model: Model): Page => {
   const posts = all(model)
   return {
     title: "Topics",
-    lead: "Five things this journal keeps coming back to.",
     body: [
       s.grid(
         {},

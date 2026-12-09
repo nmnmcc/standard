@@ -478,7 +478,8 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * A journal, in one frame: the navigator holds everywhere there is to go,
- * and beside it is the page, whose header has its name in large type. The
+ * and beside it is the page. A page the navigator names starts with what is
+ * on it; any other, such as an article, has its name in large type first. The
  * journal is in the red, the accent with no theme.
  */
 export const Blog = Ui.component(BlogLogic, (s, model) => {
@@ -489,6 +490,8 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
     Option.getOrElse(() => 0)
   )
   const page = pageOf(s, model)
+  // A page the navigator names does not say its name again: what is on it starts at the top.
+  const named = sections.some((group) => group.links.some((link) => Option.contains(here, link.href)))
 
   return s.page(
     { scheme: model.scheme },
@@ -512,13 +515,19 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
       },
       s.stack(
         { gap: 0 },
+        // Any other page says where it is, in large type.
+        !named &&
+          s.section(
+            { as: "header", pad: 6, gap: 2 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("title", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
         s.section(
-          { as: "header", pad: 6, gap: 2 },
-          page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("title", page.title),
-          page.lead !== undefined && s.text("lead", page.lead)
-        ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
+          { as: "main", pad: 6, gap: 8 },
+          named && page.lead !== undefined && s.text("lead", page.lead),
+          ...page.body
+        )
       ),
       s.toasts(
         { label: "Notifications" },

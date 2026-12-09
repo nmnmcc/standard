@@ -2,7 +2,6 @@ import { Message, type Model, type Page, type S } from "../model.ts"
 
 export const details = (s: S, model: Model): Page => ({
   title: "Your details",
-  lead: "Who the order is for, and what we tell you.",
   body: [
     s.grid(
       {},
@@ -61,7 +60,6 @@ export const details = (s: S, model: Model): Page => ({
 
 export const display = (s: S, model: Model): Page => ({
   title: "Display",
-  lead: "How the app looks on this device.",
   body: [
     s.grid(
       {},

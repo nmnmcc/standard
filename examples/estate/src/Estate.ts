@@ -389,7 +389,8 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * An estate agency in one frame: the navigator holds everywhere there is to
- * go, and beside it is the page, whose header has its name in large type.
+ * go, and beside it is the page. A page the navigator names starts with
+ * what is on it; any other has its name in large type first.
  * Nobody signs in: a search is for anyone.
  */
 export const Estate = Ui.component(EstateLogic, (s, model) => {
@@ -400,6 +401,8 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
     Option.getOrElse(() => 0)
   )
   const page = pageOf(s, model)
+  // A page the navigator names does not say its name again: what is on it starts at the top.
+  const named = all.some((group) => group.links.some((link) => Option.contains(here, link.href)))
 
   return s.page(
     { scheme: model.scheme },
@@ -423,13 +426,19 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
       },
       s.stack(
         { gap: 0 },
+        // Any other page says where it is, in large type.
+        !named &&
+          s.section(
+            { as: "header", pad: 6, gap: 2 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("title", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
         s.section(
-          { as: "header", pad: 6, gap: 2 },
-          page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("title", page.title),
-          page.lead !== undefined && s.text("lead", page.lead)
-        ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
+          { as: "main", pad: 6, gap: 8 },
+          named && page.lead !== undefined && s.text("lead", page.lead),
+          ...page.body
+        )
       ),
       s.toasts(
         { label: "Notifications" },

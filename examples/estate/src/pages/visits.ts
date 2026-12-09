@@ -106,7 +106,6 @@ export const agents = (s: S, model: Model): Page => {
   )
   return {
     title: "Agents",
-    lead: "Four people, who each know their streets.",
     body: [
       s.grid(
         {},

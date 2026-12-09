@@ -130,7 +130,6 @@ export const insights = (s: S, model: Model): Page => {
   const largest = pipe(Array.head(byCategory), Option.match({ onNone: () => 1, onSome: (entry) => entry.amount }))
   return {
     title: "Insights",
-    lead: "Where the money went, by category. Transfers between accounts are left out.",
     body: [
       s.choice({
         name: "period",

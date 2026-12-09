@@ -8,7 +8,6 @@ const listed = (words: ReadonlyArray<string>): string =>
 
 export const newsletter = (s: S, model: Model): Page => ({
   title: "The letter",
-  lead: "The new articles by post, and nothing else. Lena sets every one herself.",
   body: [
     s.grid(
       { align: "start" },
@@ -109,7 +108,6 @@ export const newsletter = (s: S, model: Model): Page => ({
 
 export const display = (s: S, model: Model): Page => ({
   title: "Display",
-  lead: "How the journal looks on this device.",
   body: [
     s.grid(
       {},

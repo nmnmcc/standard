@@ -186,7 +186,6 @@ export const goals = (s: S, model: Model): Page => {
   const free = savings - model.goals.reduce((sum, entry) => sum + entry.saved, 0)
   return {
     title: "Goals",
-    lead: "Parts of your Savings account, set aside for something.",
     body: [
       s.facts(
         { beside: true },
