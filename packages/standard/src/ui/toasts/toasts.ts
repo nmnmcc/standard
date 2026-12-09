@@ -9,8 +9,8 @@ import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, node, type Node } from "../../Node.ts"
 import styles from "./toasts.module.css"
 
-/** How a toast stands when it is out: a quarter of a turn out of the window, on the window's edge, seen from in front of the middle of the window. The stylesheet says the same. */
-const out = "translateX(-50vi) perspective(150vmax) translateX(50vi) rotateY(90deg)"
+/** Where a toast is when it is out: past the window's edge, by all its width. The stylesheet says the same. */
+const out = "100% 0"
 
 /** A time of the stylesheet, such as `260ms` or `0s`, in milliseconds. */
 const millisecondsOf = (time: string): number => {
@@ -20,18 +20,18 @@ const millisecondsOf = (time: string): number => {
 }
 
 /**
- * Turns a toast out when it is taken away. The stylesheet turns one in,
+ * Moves a toast out when it is taken away. The stylesheet moves one in,
  * but it can do nothing for one that is no longer there: the Model takes a
  * toast away at once. So where each toast is, is kept here, and when one
- * goes, a picture of it is put where it was and turned out of the window
+ * goes, a picture of it is put where it was and moved out of the window
  * the way it came in. The picture says nothing and takes no press, and is
  * gone when it is out.
  *
  * The toasts under the one that goes do not come up at once: they stay
- * where they are for as long as it takes to turn out, and then they move
+ * where they are for as long as it takes to move out, and then they move
  * up into its place.
  */
-const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLElement) =>
+const MoveOutWhatGoes = Mount.make("MoveOutWhatGoes", { args: {} }, (list: HTMLElement) =>
   Stream.callback<void>(() =>
     Effect.acquireRelease(
       Effect.sync(() => {
@@ -39,7 +39,7 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
         const look = () => {
           for (const toast of list.children) {
             if (!(toast instanceof HTMLElement)) continue
-            // Where it is laid out, not where it is drawn: one that is turning in is drawn somewhere else.
+            // Where it is laid out, not where it is drawn: one that is moving in is drawn somewhere else.
             places.set(toast, {
               left: list.offsetLeft + toast.offsetLeft,
               top: list.offsetTop + toast.offsetTop,
@@ -79,13 +79,13 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
           picture.style.setProperty("width", `${at.width}px`)
           picture.style.setProperty("height", `${at.height}px`)
           corner.append(picture)
-          const turn = picture.animate([{ transform: "none" }, { transform: out }], {
+          const leaving = picture.animate([{ translate: "0 0" }, { translate: out }], {
             duration: time,
             easing: "cubic-bezier(0.6, 0, 0.2, 1)",
             fill: "forwards"
           })
-          turn.onfinish = () => picture.remove()
-          turn.oncancel = () => picture.remove()
+          leaving.onfinish = () => picture.remove()
+          leaving.oncancel = () => picture.remove()
         }
         const changed = new MutationObserver((records) => {
           for (const record of records) record.removedNodes.forEach((gone) => leave(gone, record.nextSibling))
@@ -106,8 +106,8 @@ const TurnOutWhatGoes = Mount.make("TurnOutWhatGoes", { args: {} }, (list: HTMLE
 )
 
 /**
- * Keeps the toasts over everything, whatever else is in the window. A sheet
- * and a dialog are in the browser's top layer, which is over the whole
+ * Keeps the toasts over everything, whatever else is in the window. A
+ * dialog is in the browser's top layer, which is over the whole
  * page, and in that layer the last thing to come in is over the others.
  * So the toasts are put in the top layer too, and put in again, last,
  * every time something else comes into it or the window. Nothing is seen
@@ -147,10 +147,10 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
    * What just happened, said in the top corner of the window, at the end
    * of the line: under a bar along the top, and against the window's edge.
    * Its children are `s.notice`s the Model holds, one under another with
-   * only a hairline between them. A toast turns in on the window's edge, as
-   * a small door does, and turns out the same way when the Model takes it
-   * away. They are over everything else in the window, always: over a
-   * sheet, over a dialog, and over whatever is turning. Make it the last
+   * only a hairline between them. A toast moves in from past the window's
+   * edge, and out the same way when the Model takes it away. They are
+   * over everything else in the window, always: over a dialog, and over
+   * whatever is moving. Make it the last
    * child of the page.
    */
   toasts: <R = never>(
@@ -165,6 +165,6 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
         // In the browser's top layer, which is the only place that is over a modal dialog. It is never closed by a press outside it.
         .attr("popover", "manual")
         .onMount(StayOverEverything({}))
-        .children(h.div.class(styles["toasts-list"]).onMount(TurnOutWhatGoes({})).children(inner(children)))
+        .children(h.div.class(styles["toasts-list"]).onMount(MoveOutWhatGoes({})).children(inner(children)))
     )
 })

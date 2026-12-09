@@ -3,8 +3,7 @@
  *
  * @since 0.4.0
  */
-import { Effect, Queue, Schema, Stream } from "effect"
-import { Component, Mount } from "effect/ui"
+import { Schema } from "effect"
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
@@ -17,83 +16,6 @@ import styles from "./navigator.module.css"
 /** Where a navigator is: at the side of the page, along its top, or along its bottom. */
 export const Place = Schema.Literals(["side", "top", "bottom"])
 export type Place = typeof Place.Type
-
-/** Every time the size of the page changes, or the shell is given another place. */
-const changed = (page: Element, shell: Element): Stream.Stream<void> =>
-  Stream.callback<void>((queue) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const say = () => Queue.offerUnsafe(queue, undefined)
-        const size = new ResizeObserver(say)
-        const place = new MutationObserver(say)
-        size.observe(page)
-        place.observe(shell, { attributes: true, attributeFilter: ["class"] })
-        return { size, place }
-      }),
-      ({ size, place }) =>
-        Effect.sync(() => {
-          size.disconnect()
-          place.disconnect()
-        })
-    )
-  )
-
-/**
- * Says on the root where the navigator is. A change of view turns on the
- * navigator's post, and all it can read is what the root says. But where
- * the navigator is comes from how wide the page is, not the window: the
- * window can be wider by its scroll bar. Only the shell knows, as
- * `--s-ui-where`. This puts that on the root whenever the page changes
- * size or the shell is given another place, and takes it off when the
- * shell goes.
- */
-const sayWhere = (page: HTMLElement): Effect.Effect<void> => {
-  const shell = page.parentElement
-  if (shell === null) return Effect.void
-  const root = document.documentElement
-  return changed(page, shell).pipe(
-    Stream.runForEach(() =>
-      Effect.sync(() => {
-        const where = getComputedStyle(shell).getPropertyValue("--s-ui-where").trim()
-        root.classList.toggle(styles["turn-side"], where === "side")
-        root.classList.toggle(styles["turn-top"], where === "top")
-      })
-    ),
-    Effect.ensuring(Effect.sync(() => root.classList.remove(styles["turn-side"], styles["turn-top"])))
-  )
-}
-
-/**
- * Says how far down the page the top of the window is, whenever that
- * changes. The stylesheet needs it to turn the page away from what comes in
- * front of it: the page turns on a line across the window, and is seen from in
- * front of the middle of the window, wherever it is scrolled to. It also
- * says on the root where the navigator is.
- *
- * It is worked out from where the shell is. The shell does not turn; the
- * page does, and a turned page is not where it was laid out.
- */
-const FollowTheWindow = Mount.make("FollowTheWindow", { args: {} }, (page: HTMLElement) =>
-  Stream.mergeAll(
-    [
-      Stream.succeed(undefined),
-      Stream.fromEventListener(window, "scroll", { capture: true, passive: true }),
-      Stream.fromEventListener(window, "resize", { passive: true })
-    ],
-    { concurrency: "unbounded" }
-  ).pipe(
-    Stream.runForEach(() =>
-      Effect.sync(() => {
-        const shell = page.parentElement
-        if (shell === null) return
-        const top = shell.getBoundingClientRect().top + page.offsetTop - shell.offsetTop
-        page.style.setProperty("--s-ui-seen", `${-top}px`)
-      })
-    ),
-    (follow) => Effect.all([follow, sayWhere(page)], { concurrency: "unbounded", discard: true }),
-    Effect.as(Component.noop)
-  )
-)
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
@@ -125,17 +47,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * every narrow window, a navigator with a `back` or a `brand` has a bar
    * along the top of the page as well, with the two in it.
    *
-   * The navigator is the post of a revolving door, and the page is a leaf
-   * of that door. Whenever something is in front of the page (a `sheet`
-   * or a `dialog`), the page turns away by 15 degrees on the edge of the
-   * window the navigator is at, and what comes in turns in on the same
-   * line. Its far edge goes back from the window, so it is seen smaller
-   * there, and the further back a part of it is, the more of the page's
-   * ground it takes: paler in the light scheme, darker in the dark
-   * scheme. It turns back when nothing is in front of it.
-   *
-   * Going to a place is always the same movement: the new view turns in
-   * as the old one turns away, and the navigator stays as it is.
+   * A `dialog` is never over the navigator: it is in the part of the
+   * window that is not the navigator's, and comes in from the edge of
+   * that. Going to a place moves the new view in as the old one moves
+   * out, under the navigator, which stays as it is.
    *
    * It keeps nothing, and the Model keeps nothing for it. Its children
    * are the page. Give `toasts` as the last of them.
@@ -263,7 +178,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     .attr("aria-label", options.home.label)
                     .children(sign(brand))
               ),
-          h.div.class(styles["shell-body"]).onMount(FollowTheWindow({})).children(inner(children))
+          h.div.class(styles["shell-body"]).children(inner(children))
         )
     )
   }

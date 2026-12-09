@@ -78,8 +78,7 @@ const hang = (root: HTMLElement, at: DOMRect): void => {
  * its button is can change without anyone touching the page, so it looks
  * again whenever anything could have moved it or changed what is in it:
  * the page or the button changing size, the typefaces loading, the page
- * scrolling, the window changing size, the page turning away from something
- * that opens and turning back; when a pointer or the focus
+ * scrolling, the window changing size; when a pointer or the focus
  * reaches the button; and when the popover opens or closes.
  *
  * Where the browser can't place the popover against its button, it says
@@ -96,7 +95,7 @@ const FacePopover = Mount.make("FacePopover", { args: {} }, (root: HTMLElement) 
       Stream.fromEventListener(window, "load", { once: true }),
       Stream.fromEventListener(window, "scroll", { capture: true, passive: true }),
       Stream.fromEventListener(window, "resize", { passive: true }),
-      // The page can move without scrolling: it turns away from a navigator or a sheet that opens, and turns back when that closes.
+      // The page can move without scrolling, as in a change of view.
       // It looks when that starts, and again when the page has come to rest.
       restated(document.body),
       Stream.fromEventListener(window, "transitionend", { capture: true, passive: true }),

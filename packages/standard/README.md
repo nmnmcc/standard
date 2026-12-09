@@ -47,8 +47,8 @@ src/
   Extend.ts         the door left open for layers built on top
   Node.ts           the nodes that builders take and return
   standard/         the language
-    tokens/         tokens.ts: the Schemas of the tokens, and turn; classes.ts: the classes for the tokens; tokens.module.css
-    page/           page, plus the reset, the fonts, and how a view turns on a page change
+    tokens/         tokens.ts: the Schemas of the tokens, and travel; classes.ts: the classes for the tokens; tokens.module.css
+    page/           page, plus the reset, the fonts, and how a view moves on a page change
     layout/         section, grid, col, stack, row, rule
     text/           text, em, code, listing, link, br
     colour/         the colour algorithm: it computes the palette from hues
@@ -57,11 +57,11 @@ src/
     field/          field, textarea, select
     form/
   ui/               the components, one folder each
-    control/        what all components share: the interaction model for press, focus and disabled; the native radio group; line colours; the actions across the foot of a dialog, a sheet, a notice, a tile, a card and an item
-    modal/          the part shared by sheet and dialog
+    control/        what all components share: the interaction model for press, focus and disabled; the native radio group; line colours; the actions across the foot of a dialog, a notice, a tile, a card and an item
+    modal/          what a dialog is made of: its frame and its veil
     arrow/ avatar/ board/ bullet/ card/ carousel/ check/ choice/ dialog/
     disclosure/ flap/ item/ key/ menu/ navigator/ notice/ options/ pager/ pagination/
-    popover/ progress/ route/ sheet/ skeleton/ slider/ stepper/ tabs/
+    popover/ progress/ route/ skeleton/ slider/ stepper/ tabs/
     tag/ tile/ toasts/ toggle/ trail/
 test/
   Standard.test.ts  Ui.test.ts  Palette.test.ts
@@ -213,24 +213,22 @@ With an input method (for Chinese, Japanese or Korean), `s.field` and `s.textare
 
 ### A change of view
 
-The navigator is the post of a revolving door, and every view is a leaf of that door. A change of view is the door turning by a quarter of a turn,
-on the edge of the window the navigator is at, and which way it turns is said by the history:
+A change of view is one movement across the window, and which way it goes is said by the history:
 
-- **The history goes on** (a link is pressed): the new view turns in from in front of the window, and the view that is left turns on the same way, back from the window. This is `in`.
-- **The history goes back**: the door turns the other way. The view that is left turns out to the front, and the one before it comes back from behind. This is `out`.
+- **The history goes on** (a link is pressed): the new view comes in from the side where a line ends, as the view that is left goes out at the side where it starts. This is `in`.
+- **The history goes back**: they move the other way. This is `out`.
 
-Nothing slides across, up or down, and nothing moves at an angle.
+The two views are side by side all the way. Nothing turns, and nothing is seen at an angle.
 
 ```ts
 // The Model keeps the entry of the history it is at: the `index` of the router's `Location`.
-Navigated: ($, { route, at }) => $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))
+Navigated: ($, { route, at }) => $.evolve({ route, at }).viewTransition(Standard.travel($.model.at, at))
 ```
 
-`Standard.turn(from, to)` takes two entries of the history and returns `["in"]`, `["out"]`, or an empty array for the same entry.
+`Standard.travel(from, to)` takes two entries of the history and returns `["in"]`, `["out"]`, or an empty array for the same entry.
 
-You do not need to mark which part will turn: what turns is the screen seen in the window, wherever the page is scrolled to, with whatever was in front of the page.
-Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`. The view in front of the window is over them for as long as it turns,
-and the view behind it is under them. With no navigator a view turns on the edge of the window where the page starts.
+You do not need to mark which part will move: what moves is the screen seen in the window, wherever the page is scrolled to, with whatever was in front of the page.
+Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`, and the views go under them.
 **Nothing fades**: state changes instantly, and what changes place really moves.
 The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the system's “reduce motion” setting, all of them are 0.
 
@@ -251,7 +249,7 @@ The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the syste
 - `disabled` on every action of `s.dialog`.
 - 23 more icons, among them `account-balance`, `credit-card`, `payments`, `savings` and `swap-horiz`.
 
-And what it found wrong is fixed: a long value no longer breaks out of a tile; a sheet on a narrow screen no longer lets a line of the page show above it; code inside muted text keeps its contrast on a tinted surface.
+And what it found wrong is fixed: a long value no longer breaks out of a tile; a dialog on a narrow screen no longer lets a line of the page show above it; code inside muted text keeps its contrast on a tinted surface.
 
 `examples/estate`, an estate agency, was built the same way, and added:
 
@@ -259,9 +257,9 @@ And what it found wrong is fixed: a long value no longer breaks out of a tile; a
 - `actions` on `s.tile`: what can be done to the thing the tile shows, such as removing a saved home. They are large buttons across the tile's foot, edge to edge and touching, the same as the answers of a `dialog`, and made by the same code: part of the tile's block, so there is no doubt what they act on, and each a block of its own, a step from the surface, so there is no doubt it can be pressed. A button set under a tile, with a gap between, did not say what it acted on.
 - `actions` on `s.card`, and the new `s.item`: the same list, for the same reason. A card's are across its foot (the sum of an order, and “Check out”). `s.item` is a row of a ruled `s.list` with its actions at the end of the row, as high as the row and out to its edge; on a narrow page they are across its foot. A row of buttons inside a list row, or a button under a card, is no longer needed.
 - **No frames, except on what is active.** Everything that was drawn as an outline is now a solid block, a step from the ground towards the text: the secondary `button`, `field` / `select` / `textarea`, the box of a `check`, the track of a `toggle`, the segments of a `choice`, a `tag` with no colour, a `key`, and the panel of a `popover` and a `menu`. A frame is left for one thing only: what is active. A field is framed while the caret is in it, and whatever has the keyboard's focus keeps its ring. A disabled field is a lighter block (it used to be dashed), a wrong one is a red block, and a read-only one is as light as what is only shown. This replaces “a field is a framed, empty box” below.
-- **Two actions at most, and one alone is as wide as its surface.** A surface has one action that goes on and one that doesn't, and no more: `actions` is `[action]` or `[secondary, primary]`, and the type refuses anything else. How wide they are follows from how wide the surface is. A surface up to 36rem wide is one column of a page (a tile, a card, a sheet, a dialog): its actions share the whole foot, one filling it from edge to edge and two taking half each. A wider surface is a band across the page, such as a notice over the whole measure or a row of a list: there each action is 16rem wide, and they stand at the end of the foot. They are at the foot of the surface however high it is made, not under the last line of what is written. A third thing to do goes in a `menu`, or in the surface itself.
+- **Two actions at most, and one alone is as wide as its surface.** A surface has one action that goes on and one that doesn't, and no more: `actions` is `[action]` or `[secondary, primary]`, and the type refuses anything else. How wide they are follows from how wide the surface is. A surface up to 36rem wide is one column of a page (a tile, a card, a dialog): its actions share the whole foot, one filling it from edge to edge and two taking half each. A wider surface is a band across the page, such as a notice over the whole measure or a row of a list: there each action is 16rem wide, and they stand at the end of the foot. They are at the foot of the surface however high it is made, not under the last line of what is written. A third thing to do goes in a `menu`, or in the surface itself.
 - **A notice is as wide as what it says.** A line of text ends at 68ch, so a notice ends there too, with its margin on each side; it used to run across the whole page, however short its sentence. In a narrower column it is as wide as the column.
-- `actions` on `s.notice` and on `s.sheet`: the same list again. A notice's are across its foot (“Your basket is empty”, and “Go to the menu”); a sheet's are across its bottom, in view whatever it is scrolled to, and on a narrow screen over the button that closes it. The `dismiss` button of a notice is drawn the same way: at its end, as high as the notice.
+- `actions` on `s.notice` and on `s.dialog`: the same list again. A notice's are across its foot (“Your basket is empty”, and “Go to the menu”); a dialog's are across its bottom, in view whatever it is scrolled to, and on a narrow screen over the button that closes it. The `dismiss` button of a notice is drawn the same way: at its end, as high as the notice.
 - An action with no `onPress` submits the form it is in, so a card at the end of a form can carry the button that sends it.
 - `actions` on `s.dialog` is now the same list: `[{ label, onPress, icon?, disabled?, primary? }]`, in place of `{ primary, secondary? }`. Mark the one that goes on `primary`, and put it last.
 - `error` on `s.check`, for a consent that has to be given.
@@ -322,7 +320,7 @@ s.page({ scheme: "auto" }, …)   // or "light", "dark"; the default is "auto", 
 ```
 
 - **Paper and ink swap**: `paper` is what the page is printed on, `ink` is what it is printed with. In the light scheme it is black on white, and in the dark scheme the two swap; every ground, surface and text colour defined from them changes with them.
-- **Surfaces follow the ground**: cards, notices, sheets, code blocks, table headers and the first level of the navigator are all “the ground, one small step towards the text colour”. So they are light in the light scheme and dark in the dark scheme. The light scheme no longer has whole dark regions, and the reverse is true too.
+- **Surfaces follow the ground**: cards, notices, dialogs, code blocks, table headers and the first level of the navigator are all “the ground, one small step towards the text colour”. So they are light in the light scheme and dark in the dark scheme. The light scheme no longer has whole dark regions, and the reverse is true too.
 - **The palette does not change**: a red block is the same red in both schemes, and the text on it is the same white. What changes is which colour is picked when “a colour is used as text”: the readable one, chosen by the lightness of the ground it is on.
 - **`tone: "ink"`** is the scheme reversed for one region. It appears only when it is asked for explicitly; components no longer use it by default (`navigator`, `tile` and `board` used to be on ink by default, and now follow the page by default).
 - **Buttons and other small blocks** are still filled with the text colour (white on black in the light scheme, black on white in the dark scheme).
@@ -394,7 +392,7 @@ s.icon("lock", "Locked") // when it stands alone, give it a label: that is what 
 - **It goes next to a word and does not replace the word.** In one list, either every item has an icon or none has.
 - **The icon set is a token**: `Standard.Icon` is a selection of 108, under Material's own names (`open-in-new`). A name that is not among them does not compile. To add one, add one line to `icon.ts` and one to `icon.module.css`, in `src/standard/icon/`.
 - **How it is built**: in the stylesheet every icon is a `mask`, and the SVG is inlined into `dist/standard.css` at build time. Users of the library do not need to install an icon library.
-- **Where they are used now**: before the title of a `notice` (`info` / `warning`; `icon` replaces it); on the close buttons of `sheet`, `dialog` and `notice`; at the end of external links; on the collapse button of the navigator.
+- **Where they are used now**: before the title of a `notice` (`info` / `warning`; `icon` replaces it); on the close buttons of `dialog` and `notice`; at the end of external links; on the collapse button of the navigator.
 - **`icon` as an option**: on `button`, `tile`, `tag`, the items of `menu`, the items of `tabs` / `choice` / `options`, and the pages of `navigator` (before the name). The groups of `navigator` must have an icon.
 - Directions are not shown with icons: that is still `arrow`, one shape turned in eight directions.
 
@@ -405,7 +403,7 @@ Interactive components built on top of the `Standard` module.
 Two starting points:
 
 - **Everything is designed around interactive components, not around screen space.** Every builder is a component that “a person does one thing to”: press, choose, switch on and off, follow, close.
-- **The app is one canvas with no edges, and the screen is only a window onto it.** Nothing is fixed to the window. The navigator is the post of a revolving door, and the page is a leaf of that door: a thing that opens (`sheet`, `dialog`) comes in front of the page, and the page turns away from it on the navigator.
+- **The app is one canvas with no edges, and the screen is only a window onto it.** One thing stays in the window, the navigator, and everything else moves across: a change of view moves the window over the canvas. A thing that opens (`dialog`) moves in from the edge of the window, in front of the page, and the page stays where it is under a veil of half its own ground.
 
 Like Metro, it learns from the signage of public transport. But what it takes is the **method**, not the **look**: one sign says only one thing and can be read at a glance;
 direction is shown by position and arrows; colour tells things of the same kind apart and never carries the meaning alone; at any time you know where you are and what comes next.
@@ -436,19 +434,19 @@ export const StepFree = Ui.component(Logic, (s, on) =>
 
 ### Components
 
-| What you do           | Builders                                                                                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Press                 | `tile`, and `button` from `Standard`                                                                                                                        |
-| Choose one of several | `tabs` (switch view), `choice` (segmented), `options` (a list), and `select` from `Standard`                                                                |
-| Toggle and check      | `toggle`, `check`                                                                                                                                           |
-| Input                 | `slider`, `stepper` (how many of a thing); from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea`                          |
-| Expand and pop up     | `disclosure` (those with the same name form an accordion), `menu`, `popover`                                                                                |
-| Take over the page    | `sheet` (at the side / along the bottom), `dialog` (a question that needs an answer), `fullscreen` (one thing given the whole window)                       |
-| Inform                | `notice`, `toasts`, `progress`, `skeleton`                                                                                                                  |
-| Wayfinding            | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress) |
-| Grouped content       | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it)                                                                           |
-| Signs                 | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key`                                                                                    |
-| Show numbers          | `lines` (and areas), `bars`, `pie` (five parts at most), `radial` (one value, as a ring), `radar` (three series at most)                                    |
+| What you do           | Builders                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Press                 | `tile`, and `button` from `Standard`                                                                                                                                      |
+| Choose one of several | `tabs` (switch view), `choice` (segmented), `options` (a list), and `select` from `Standard`                                                                              |
+| Toggle and check      | `toggle`, `check`                                                                                                                                                         |
+| Input                 | `slider`, `stepper` (how many of a thing); from `Standard`, `field` (with `hint`, `suggestions`, `date` and `time`) and `textarea`                                        |
+| Expand and pop up     | `disclosure` (those with the same name form an accordion), `menu`, `popover`                                                                                              |
+| Take over the page    | `dialog` (a task, some detail, or with `alert` a question that needs an answer; at the side, or filling a narrow window), `fullscreen` (one thing given the whole window) |
+| Inform                | `notice`, `toasts`, `progress`, `skeleton`                                                                                                                                |
+| Wayfinding            | `trail` (the way you came), `navigator` (the navigator: a sidebar, top bar or bottom bar), `pager` (the way on), `pagination`, `route` (steps and progress)               |
+| Grouped content       | `card`, `carousel`, `board`, `item` (a row of a list, and what can be done to it)                                                                                         |
+| Signs                 | `bullet`, `arrow`, `flap` (a split-flap readout), `tag`, `avatar`, `key`                                                                                                  |
+| Show numbers          | `lines` (and areas), `bars`, `pie` (five parts at most), `radial` (one value, as a ring), `radar` (three series at most)                                                  |
 
 For the demo of every component, its options and its behaviour under the three kinds of input, see the docs site. For things that are not provided (tooltips, donuts, custom-drawn dropdowns, date pickers,
 context menus and so on) and what to use instead, see the Not provided page of the docs site.
@@ -497,17 +495,17 @@ s.page({},
 - **A page the navigator names does not say its name again**: the block on its place says where you are, so the page starts with what is on it. If it has one thing to say first, a sum or a count, that takes the large type. A page the navigator does not name, such as an article, keeps its name in large type.
 - **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first, as a house. There is no hamburger button. When `brand: { name, icon?, src? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of the accent. With the bottom bar it is in the bar along the top of the page.
 - **The back button**: with `back: { label, onPress, disabled? }`, an arrow sits in the corner where the page starts, before the brand mark. It points back, always.
-- **A revolving door**: the navigator is the post, and the page is a leaf of the door. Whenever something is in front of the page (a `sheet`, a `dialog`), the page turns away by 15 degrees on the edge of the window the navigator is at. It is seen in depth, so its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. It turns back when nothing is in front of it. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window. At rest a `sheet` and a `dialog` are never over the navigator. Whatever turns up is over it while it turns. Whatever turns down goes under it, as a thing that falls goes behind the bar it falls past. Along the bottom a leaf turns up as it comes in, and down as it goes out. Along the top it is the other way round. At the side a leaf turns across the column, and is over it both ways. A `menu` and a `popover` are drawn out of their button, and the page does not turn for them. A small script tells the stylesheet where the window is on the page (`--s-ui-seen`), so the turn is right wherever the page is scrolled to.
-- **A page change is always the same movement**: the door turns, and the navigator stays as it is.
+- **A dialog is never over it**: the navigator says how much of the window is its own, and a `dialog` keeps to the rest. It comes in from the edge of that part, from behind the navigator's bar.
+- **A page change is always the same movement**: the views move across, under the navigator, which stays as it is.
 - **Colour**: the current place is a block of the accent. A place has no colour of its own. A place you are not at is in the text colour, as the link home is: only what is active is in colour. The text on the block is the ink or the paper that goes with the accent. In a change of place the block sweeps from the place you left to the one you reached, in step with the page; the names do not move. The block of `tabs` moves the same way. A small script says where the block is, since the places are not all one size; until it has, the current place is filled itself.
-- **The page turns away from what opens**: a `sheet` and a `dialog` come in front of the page. The page does not slide: it turns by 15 degrees on the navigator, and the shade on it comes and goes with the turn. A page with no navigator has nothing to turn on: it slides away from a sheet by as much as the sheet slides in.
+- **What opens moves in, and a veil sets it apart**: a `dialog` comes in front of the page from the edge of the window, and goes out the same way. The page does not move and does not turn. A veil of half the page's own ground is over everything else in the window: paler in the light scheme, darker in the dark scheme. The veil is there at once and gone at once.
 - **The large buttons at the bottom of a dialog**: when `dialog` is given `actions` (a list; `tile` takes the same one), the answers are large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The others come before it, and are one step darker or lighter than the ground of the dialog. When there is only one button, it fills the bottom from edge to edge.
 - **A dialog on a page with no navigator**: a thin backdrop in the colour of the page's ground is laid over the page. In the light scheme this makes what is behind lighter (whiter), and in the dark scheme darker. The backdrop and the dialog appear and disappear together, and they do not fade.
 - **State changes instantly**: in `tabs` and `options`, the selected item becomes a block of colour at once, with no colour transition.
 - **Readouts flip**: `flap` is a split-flap board, as at an airport. Each cell is a drum of flaps, and a glyph is on two of them, its top half on one and its bottom half on the next, with the hinge between. When the value changes, the flaps fall one after another through every glyph between, each one hinged on the middle of the cell, in shade when it is edge on. The drum turns one way only: from 7 to 6 is by way of 8, 9 and 0 to 5. A cell that goes from a figure to a figure has a drum of the ten figures; any other has every glyph. Each cell turns by itself, so they come to rest one after another. One flap takes `--s-quick` to fall. On the drum are the figures, the capital letters, the space, and / : - . , % $ +: enough for a time, a code, a price or a per cent.
-- **One thing takes the window**: `fullscreen` is a part of the page that can be given the whole window, such as a picture, a map or a chart. It moves and grows, whole, from its place to the edges of the window, over the navigator too, and goes back the same way. It is not in front of the page, so the page does not turn for it. It is one `dialog` element all the time: on the page it fills its place, and over the window it is a modal, so what is in it is never made again and only gets a new size (a map that draws on a canvas should watch its box, as MapLibre does). The way in and the way out are one button in the corner where a page starts, and it never hides. Over the window it has a row of its own along the top, so nothing that is shown is under it; Escape asks to leave too. Toasts stay over it.
-- `menu` / `popover` are “pulled” out of the button (what moves is the edge); `dialog` turns in on the navigator, or with no navigator is lowered from above the window; `toasts` are in the top corner of the window, at the end of the line, one under another with a hairline between them; each turns in on the window's edge and turns out the same way. Give each `s.notice` in it a `key`, such as the toast's id: then the one that is taken away is the one that turns out. They are over everything else in the window, always: `s.toasts` is in the browser's top layer, and is put in it again, last, whenever a sheet or a dialog opens.
-- Duration tokens: `--s-quick` (parts of a control), `--s-move` (things on the page), `--s-travel` (a leaf of the door turning); with the system's “reduce motion” setting, all of them are 0.
+- **One thing takes the window**: `fullscreen` is a part of the page that can be given the whole window, such as a picture, a map or a chart. It moves and grows, whole, from its place to the edges of the window, over the navigator too, and goes back the same way. It is one `dialog` element all the time: on the page it fills its place, and over the window it is a modal, so what is in it is never made again and only gets a new size (a map that draws on a canvas should watch its box, as MapLibre does). The way in and the way out are one button in the corner where a page starts, and it never hides. Over the window it has a row of its own along the top, so nothing that is shown is under it; Escape asks to leave too. Toasts stay over it.
+- `menu` / `popover` are “pulled” out of the button (what moves is the edge); `dialog` moves in from the edge of the window; `toasts` are in the top corner of the window, at the end of the line, one under another with a hairline between them; each moves in from past the window's edge and out the same way. Give each `s.notice` in it a `key`, such as the toast's id: then the one that is taken away is the one that moves out. They are over everything else in the window, always: `s.toasts` is in the browser's top layer, and is put in it again, last, whenever a dialog opens.
+- Duration tokens: `--s-quick` (parts of a control), `--s-move` (things on the page), `--s-travel` (the window itself: a change of view, a dialog); with the system's “reduce motion” setting, all of them are 0.
 - **Shift slows everything**: while Shift is held down, every movement in the window takes ten times as long, so that it can be looked at. One that is on its way is slowed from where it is. A link of the app that is pressed with Shift down is followed in this window, not opened in a new one, so a change of view can be looked at too; a link that goes somewhere else is left to the browser. `s.page` does this.
 
 ### One interaction model

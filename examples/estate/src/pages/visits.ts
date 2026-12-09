@@ -137,7 +137,7 @@ export const agents = (s: S, model: Model): Page => {
           )
         )
       ),
-      s.sheet(
+      s.dialog(
         {
           open: Option.isSome(asking),
           title: Option.match(asking, { onNone: () => "", onSome: (agent) => `Ask ${agent.name}` }),

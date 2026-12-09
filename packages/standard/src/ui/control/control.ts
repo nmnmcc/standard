@@ -61,7 +61,7 @@ const place = (row: HTMLElement, moved: boolean): void => {
 
 /**
  * Keeps the block of a row over its current thing. When that changes,
- * the block goes there, in the time the page turns in. When the row
+ * the block goes there, in the time a view moves in. When the row
  * changes size, it is there at once.
  */
 const FollowCurrent = Mount.make("FollowCurrent", { args: { at: Schema.String } }, (row: HTMLElement, _args, changes) =>
@@ -161,7 +161,7 @@ export const radios = <Msg, A extends string>(
 /** One thing to do to what a surface shows or asks: an answer to a `dialog`, or what is done to the thing a `tile` shows. */
 export interface Action<Msg> {
   readonly label: string
-  /** What a press sends. Left out, the action submits the form it is in: a card or a sheet inside a `form` ends it this way. */
+  /** What a press sends. Left out, the action submits the form it is in: a card or a dialog inside a `form` ends it this way. */
   readonly onPress?: Msg
   /** A pictogram before the label. */
   readonly icon?: Icon

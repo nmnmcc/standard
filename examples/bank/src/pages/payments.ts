@@ -203,7 +203,7 @@ export const payees = (s: S, model: Model): Page => {
               )
             )
           ),
-      s.sheet(
+      s.dialog(
         { open: model.adding, title: "Add a payee", close: { label: "Close", onPress: Message.ClosedAddPayee() } },
         s.form(
           { onSubmit: Message.SubmittedPayee(), gap: 4 },

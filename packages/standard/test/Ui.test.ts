@@ -190,7 +190,7 @@ const Station = Ui.component(
           },
           s.image({ src: "line.svg", alt: "Line 4 on a map" })
         ),
-        s.sheet(
+        s.dialog(
           {
             open: model.open,
             title: "Line 4",
@@ -311,7 +311,7 @@ describe("Ui", () => {
       )
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-sheet"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
       )
     })
   )
@@ -367,14 +367,14 @@ describe("Ui", () => {
         assert.include(css, ".item { grid-template-columns: minmax(0, 1fr) auto; }")
         // How wide they are is a rule, not whatever is left: the whole foot of a column, and 16rem each at the end of anything wider.
         assert.include(css, "grid-auto-columns: minmax(0, min(100%, max(16rem, (36rem - 100%) * 9999)));")
-        // A notice and a sheet take them too. The button that dismisses a notice is one of them, at its end; an action with nothing to send submits the form it is in.
+        // A notice and a dialog take them too. The button that dismisses a notice is one of them, at its end; an action with nothing to send submits the form it is in.
         assert.include(
           html,
           `<div class="s-ui-actions s-ui-notice-dismiss"><button class="s-ui-control s-ui-action" type="button"><span class="s-icon s-icon-close s-leads" aria-hidden="true"></span> Dismiss</button></div><div class="s-ui-actions s-ui-notice-actions"><button class="s-ui-control s-ui-action" type="button">Other ways there</button></div></div>`
         )
         assert.include(
           html,
-          `<div class="s-ui-actions s-ui-sheet-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></div></dialog>`
+          `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action s-ui-action-primary" type="submit">Save</button></div></div></dialog>`
         )
         // A check says what is wrong under it, and what is wrong is red whatever the accent is.
         assert.match(
@@ -460,13 +460,8 @@ describe("Ui", () => {
     for (const banned of ["shadow", "text-align: center", "text-align: justify", "filter:"]) {
       assert.notInclude(css, banned)
     }
-    // The only gradients are the shade on a page that has turned away: one for each place a navigator can be.
-    assert.deepStrictEqual(
-      (css.match(/[a-z-]+: linear-gradient\(/g) ?? []).map((rule) => rule.split(":")[0]),
-      ["background", "background", "background"]
-    )
-    assert.strictEqual((css.match(/\.shell-body::after \{[^}]*linear-gradient\(/g) ?? []).length, 3)
-    assert.strictEqual((css.match(/gradient\(/g) ?? []).length, 3)
+    // There is no gradient: nothing is shaded, and nothing is seen at an angle.
+    assert.notInclude(css, "gradient(")
     // The roundel and the stop marker are the only curves.
     const curves = (css.match(/border-radius: [^;]+/g) ?? []).filter((rule) => rule !== "border-radius: 0")
     assert.deepStrictEqual(curves, ["border-radius: 999px", "border-radius: 50%"])
@@ -555,53 +550,26 @@ describe("Ui", () => {
       )
       assert.notInclude(css, "nav-way")
       assert.notInclude(css, "s-ui-navigator-back")
-      // The root says where the navigator's post is, for a change of view to turn on.
+      // In a change of view the navigator is not part of what moves: it stays, over the views.
       assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
-      assert.include(
-        css,
-        ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
-      )
-      // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
-      assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
-      assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
-      // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
-      assert.notInclude(css, "@media (width >= 48rem) { :root")
-      assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
-      assert.include(css, "--s-ui-where: side;")
-      assert.include(css, "--s-ui-where: top;")
       assert.include(
         css,
         "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top) { z-index: 2; }"
       )
-      // A sheet and a dialog are cut off at the navigator's edges while they turn down.
-      assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
-      assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
-      assert.match(
-        css,
-        /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
-      )
-      assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
-      assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
-      // What comes in front of the page stands a quarter of a turn away first: along the bottom, at the side, along the top.
-      assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
-        "rotateX(-90deg)",
-        "rotateY(-90deg)",
-        "rotateX(90deg)",
-        // And for a change of view, said on the root: in front and behind, along the bottom, at the side, along the top.
-        "rotateX(-90deg)",
-        "rotateX(90deg)",
-        "rotateY(-90deg)",
-        "rotateY(90deg)",
-        "rotateX(90deg)",
-        "rotateX(-90deg)",
-        // And a toast, on the edge of the window at the end of the line.
-        "rotateY(90deg)"
-      ])
-      // A sheet and a dialog turn in on the same post, each from where it is itself.
-      assert.include(
-        css,
-        ":global(.s-ui-shell) .modal { transform-origin: var(--s-ui-post-x) var(--s-ui-post-y); transform: var(--s-ui-flip);"
-      )
+      // Nothing turns, anywhere: there is no revolving door. What turns is a split flap, an arrow and a chart, which are not movements of the page.
+      assert.notInclude(css, "perspective(")
+      assert.notMatch(css, /rotate[XY]\(-?(?:90|15)deg\)/)
+      for (const gone of [
+        "--s-ui-hinge",
+        "--s-ui-swing",
+        "--s-ui-flip",
+        "--s-ui-seen",
+        "--s-ui-far",
+        "turn-side",
+        "turn-top"
+      ]) {
+        assert.notInclude(css, gone)
+      }
     })
   )
 
@@ -617,19 +585,17 @@ describe("Ui", () => {
     )
   })
 
-  it.effect("puts a sheet on the side where a page starts, when asked", () =>
+  it.effect("puts a dialog on the side where a page starts, when asked", () =>
     Effect.gen(function* () {
       const { failures, html } = yield* HtmlServer.renderToHtml(Beside, {})
       assert.deepStrictEqual(failures, [])
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" aria-labelledby="[^"]+" closedby="any"><div class="s-ui-modal s-ui-sheet s-ui-side-start">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="[^"]+" closedby="any"><div class="s-ui-modal s-ui-dialog s-ui-side-start">/
       )
-      // A page with no navigator slides one way exactly as far as the sheet comes the other, on either side.
-      assert.include(
-        css,
-        ":global(.s-page):has([open] > .sheet.side-start) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: min(28rem, 100vi) 0; }"
-      )
+      // It comes in from past that edge, and the page stays where it is.
+      assert.match(css, /\.dialog\.side-start \{ inset-inline: 0 auto; translate: -100% 0;/)
+      assert.notInclude(css, ":global(.s-page):has([open]")
     })
   )
 
@@ -652,7 +618,10 @@ describe("Ui", () => {
         `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></div></dialog>`
       )
       // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
-      assert.include(css, ".dialog-actions { margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit)); }")
+      assert.match(
+        css,
+        /& > \.dialog-actions \{[^}]*margin: 0 calc\(-3 \* var\(--s-unit\)\) calc\(-3 \* var\(--s-unit\)\);/
+      )
       assert.include(css, "--s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);")
       assert.include(html, `<progress class="s-ui-progress" aria-label="Loading" max="1" value="0.5">`)
       assert.match(
@@ -687,34 +656,19 @@ describe("Ui", () => {
       /\.here \{[^}]*clip-path: inset\([^;]+;[^}]*transition: clip-path calc\(var\(--s-ui-sweep, 0\) \* var\(--s-travel\)\) var\(--s-glide\);/
     )
     assert.notInclude(css, "s-ui-here")
-    // With no navigator, a sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
+    // A dialog moves in from the edge of the window, and the page stays where it is.
     assert.include(css, "inline-size: min(28rem, 100vi);")
-    assert.include(
-      css,
-      ":global(.s-page):has([open] > .sheet) > :not(dialog, :global(.s-ui-toasts), :global(.s-ui-shell)) { translate: calc(-1 * min(28rem, 100vi)) 0; }"
-    )
-    // Behind a sheet there is no backdrop. Behind a dialog a page with no navigator steps back under a backdrop of its own ground, light or dark.
-    assert.include(css, "&::backdrop { background: transparent; }")
-    assert.include(
-      css,
-      ":global(.s-ui-modal-frame):has(> .dialog)::backdrop { background: color-mix(in oklch, var(--s-paper) 72%, transparent); }"
-    )
-    assert.include(
-      css,
-      ":global(.s-ui-shell) :global(.s-ui-modal-frame):has(> .dialog)::backdrop { background: transparent; }"
-    )
-    // The `dialog` element is a frame that keeps clear of the navigator: at rest a sheet or a dialog is never over it. Nothing is cut off what turns in it.
+    assert.match(css, /\.modal \{[^}]*transition: translate var\(--s-travel\) var\(--s-glide\);/)
+    // What makes it stand out is the veil behind it: half of the page's own ground, so the page is paler in the light scheme and darker in the dark one. The veil does not fade.
+    assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }")
+    assert.include(css, "&:not([open])::backdrop { background: transparent; }")
+    // The `dialog` element is a frame that keeps clear of the navigator: a dialog is never over it, and comes in from the edge of the frame.
     assert.match(
       css,
-      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: visible;/
+      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
     )
-    // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
-    // the bottom of the window, the side where the page starts, or the top. It does not slide.
-    assert.include(css, ".shell:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {")
-    assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
-    assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
-    // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
-    assert.include(css, "--s-ui-far var(--s-travel) var(--s-glide)")
+    // The page behind it does not move and does not turn.
+    assert.notMatch(css, /\.shell-body \{[^}]*(?:translate|transform):/)
   })
 
   it.effect("gives one thing the whole window, and gives it back, from the same element", () =>
@@ -731,7 +685,7 @@ describe("Ui", () => {
         open.html,
         `<div class="s-ui-fullscreen s-ui-ratio-16x9"><dialog class="s-ui-fullscreen-frame s-ui-fullscreen-open" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close-fullscreen s-leads" aria-hidden="true"></span> Back to the page</button></div>`
       )
-      // On the page it is seen in its place; over the window it fills the window, over the navigator too. The page does not turn for it, and does not scroll under it.
+      // On the page it is seen in its place; over the window it fills the window, over the navigator too. The page does not scroll under it.
       assert.match(
         css,
         /\.fullscreen-frame \{ position: absolute; inset: 0; display: block;[^}]*&:modal \{ position: fixed;/
@@ -742,7 +696,6 @@ describe("Ui", () => {
         css,
         ".fullscreen-open > & { inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px)); }"
       )
-      assert.notInclude(css, ".shell:has(:modal) >")
     })
   )
 
@@ -911,7 +864,7 @@ const Beside = Ui.component(
           )
         )
       ),
-      s.sheet(
+      s.dialog(
         { open, side: "start", title: "Contents", close: { label: "Close", onPress: "Closed" } },
         s.text("body", "Beside the page.")
       )

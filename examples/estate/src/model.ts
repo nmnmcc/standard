@@ -61,7 +61,7 @@ export const Model = Schema.Struct({
   page: Schema.Number,
   /** The month chosen on the charts of a city's prices, from 0, the oldest, to 11, the last. */
   month: Schema.Number,
-  /** The filters, in a sheet: how a narrow window shows them. */
+  /** The filters, in a dialog: how a narrow window shows them. */
   filtering: Schema.Boolean,
 
   saved: Schema.Array(Schema.String),

@@ -97,7 +97,7 @@ export const reference: ReadonlyArray<Page> = [
             "A block of colour",
             "What is selected, current or set apart is filled, edge to edge. A line beside a word is an ornament."
           ],
-          ["Drawer", "Sheet", "It is one: at the side when wide, from the bottom when narrow."],
+          ["Drawer, Sheet", "Dialog", "It is one: at the side when wide, from the top when narrow."],
           [
             "Donut, stacked radial bars, 3D charts",
             "Pie, radial, bars",
@@ -110,7 +110,7 @@ export const reference: ReadonlyArray<Page> = [
         "Not yet",
         points(s, [
           "Arrow-key movement inside a menu: for now Tab moves through its items.",
-          "Swiping a sheet away. It closes with Escape, a press outside it, or its button.",
+          "Swiping a dialog away. It closes with Escape, a press outside it, or its button.",
           "Toasts that dismiss themselves. The Model holds them, so a timer in update can remove one."
         ])
       )

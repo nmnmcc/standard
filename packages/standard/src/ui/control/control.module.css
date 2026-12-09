@@ -72,8 +72,8 @@
    * margin round them. There are two at most, and how wide they are follows
    * from how wide the surface is.
    *
-   * A surface up to 36rem wide is one column of a page: a tile, a card, a
-   * sheet, a dialog. Its actions share the whole foot: one fills it from
+   * A surface up to 36rem wide is one column of a page: a tile, a card,
+   * a dialog. Its actions share the whole foot: one fills it from
    * edge to edge, two take half each.
    *
    * A surface wider than that is a band across the page, and a button as
@@ -130,7 +130,7 @@
    * The block is the whole row over again, in the block's colours, seen
    * through a window the size of the current thing. In a change the
    * window goes from the thing you left to the thing you reached, in the
-   * time and on the curve the page turns on, and no name moves: under the
+   * time and on the curve a view moves on, and no name moves: under the
    * window a name is in the block's colours, beside it in the row's, and
    * where the edge of the window crosses a name, the name is cut there.
    *
@@ -153,7 +153,7 @@
     color: var(--s-on-mark);
     /* With nowhere said, none of it is seen. */
     clip-path: inset(var(--s-ui-t, 0px) var(--s-ui-r, 100%) var(--s-ui-b, 0px) var(--s-ui-l, 0px));
-    /* It takes the time the page turns in, when it goes to another thing; put where it is, or with reduced motion, it takes none. */
+    /* It takes the time a view moves in, when it goes to another thing; put where it is, or with reduced motion, it takes none. */
     transition: clip-path calc(var(--s-ui-sweep, 0) * var(--s-travel)) var(--s-glide);
     /* A press goes through it to the thing under it. */
     pointer-events: none;

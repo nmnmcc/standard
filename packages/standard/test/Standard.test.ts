@@ -228,14 +228,14 @@ describe("Standard", () => {
         /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/
       )
       assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
-      // Each of the two ways a view turns has a rule, and reduced motion stops them both.
+      // Each of the two ways a view moves has a rule, and reduced motion stops them both.
       for (const travel of Standard.Travel.literals) {
         assert.include(css, `:root:active-view-transition-type(${travel})`)
       }
       // Nothing cross-fades or morphs, in any transition.
       assert.include(css, "::view-transition-old(*) { display: none; }")
       assert.include(css, "::view-transition-new(*) { animation: none; mix-blend-mode: normal; }")
-      // A named element that changes place moves in the time a view takes to turn, and not at all under reduced motion.
+      // A named element that changes place moves in the time a view takes to move, and not at all under reduced motion.
       assert.match(
         css,
         /::view-transition-group\(\*\) \{\s+animation-duration: 260ms;\s+animation-timing-function: cubic-bezier\(0\.6, 0, 0\.2, 1\);/
@@ -245,40 +245,28 @@ describe("Standard", () => {
     })
   )
 
-  it("turns a view in when the history goes on, and out when it goes back", () => {
-    assert.deepStrictEqual(Standard.turn(0, 1), ["in"])
-    assert.deepStrictEqual(Standard.turn(4, 7), ["in"])
-    assert.deepStrictEqual(Standard.turn(3, 2), ["out"])
-    assert.deepStrictEqual(Standard.turn(3, 0), ["out"])
-    // An address that is replaced is the same entry: nothing turns.
-    assert.deepStrictEqual(Standard.turn(2, 2), [])
+  it("moves a view in when the history goes on, and out when it goes back", () => {
+    assert.deepStrictEqual(Standard.travel(0, 1), ["in"])
+    assert.deepStrictEqual(Standard.travel(4, 7), ["in"])
+    assert.deepStrictEqual(Standard.travel(3, 2), ["out"])
+    assert.deepStrictEqual(Standard.travel(3, 0), ["out"])
+    // An address that is replaced is the same entry: nothing moves.
+    assert.deepStrictEqual(Standard.travel(2, 2), [])
     // Resting the pointer on something changes nothing: there is no hover anywhere.
     assert.notInclude(css, ":hover")
-    // A change of view is one movement, and no fade: the new view turns in over the old one, or the old one turns out off the new, on the navigator's post.
-    assert.include(
-      css,
-      "@keyframes turn-in { from { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
-    )
-    assert.include(
-      css,
-      "@keyframes turn-out { to { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
-    )
+    // A change of view is one movement across the window, and no fade: the new view comes in at one side as the old one goes out at the other.
+    assert.include(css, "@keyframes move-in-from-end { from { translate: 100% 0; } }")
+    assert.include(css, "@keyframes move-out-to-start { to { translate: -100% 0; } }")
     assert.match(
       css,
-      /type\(in\)::view-transition-new\(root\) \{\s+z-index: var\(--s-in-layer, 1\);\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(in\)::view-transition-new\(root\) \{\s+animation: move-in-from-end 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
-    assert.match(
-      css,
-      /type\(out\)::view-transition-old\(root\) \{\s+z-index: var\(--s-out-layer, 1\);\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
-    )
-    // The two views are not kept together in one layer, so the navigator can be between them.
-    assert.include(css, "type(in, out)::view-transition-group(root) { animation: none; transform: none; }")
-    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over every other named thing, and the one behind is under it all.
-    assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+z-index: -1;\s+animation: turn-away 260ms/)
-    assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+z-index: -1;\s+animation: turn-back 260ms/)
-    assert.include(css, "::view-transition-image-pair(root) { isolation: auto; }")
-    // Nothing slides: there is no across, no up or down, and nothing at an angle.
-    assert.notMatch(css, /--s-travel-[xy]|view-transition-type\([^)]*(?:forward|back|down|up)/)
+    assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+animation: move-out-to-start 260ms/)
+    // Back is the other way.
+    assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+animation: move-in-from-start 260ms/)
+    assert.match(css, /type\(out\)::view-transition-old\(root\) \{\s+animation: move-out-to-end 260ms/)
+    // Nothing turns: there is no revolving door, and nothing is seen at an angle.
+    assert.notMatch(css, /rotate|perspective/)
     // The only `opacity` undoes the browser's own dimming of a `::placeholder`.
     assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
     // Nothing fades from one colour into another.

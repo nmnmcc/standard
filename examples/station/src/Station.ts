@@ -262,7 +262,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
             })
           )
         ),
-      s.sheet(
+      s.dialog(
         {
           open: Option.isSome(open),
           title: pipe(

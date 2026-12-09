@@ -50,7 +50,6 @@ import { progress } from "./ui/progress/progress.ts"
 import { radar } from "./ui/radar/radar.ts"
 import { radial } from "./ui/radial/radial.ts"
 import { route } from "./ui/route/route.ts"
-import { sheet } from "./ui/sheet/sheet.ts"
 import { skeleton } from "./ui/skeleton/skeleton.ts"
 import { slider } from "./ui/slider/slider.ts"
 import { stepper } from "./ui/stepper/stepper.ts"
@@ -117,7 +116,6 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   // More, on request, and what a person is told.
   ...disclosure(h),
   ...popover(h),
-  ...sheet(h),
   ...dialog(h),
   ...notice(h),
   ...toasts(h),

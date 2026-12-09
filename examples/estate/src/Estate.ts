@@ -178,8 +178,8 @@ const EstateLogic = Component.define({
         plan: false,
         booking: false
       })
-      // A page the history goes on to turns in over this one, and when it goes back this one turns out. The navigator stays as it is.
-      return arrived.viewTransition(Standard.turn($.model.behind, at))
+      // A page the history goes on to comes in at the side as this one goes out, and when it goes back they move the other way. The navigator stays as it is.
+      return arrived.viewTransition(Standard.travel($.model.behind, at))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),

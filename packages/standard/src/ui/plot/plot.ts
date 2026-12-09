@@ -1,7 +1,7 @@
 /**
  * What the charts share: the numbers as a table, the scale of a value
  * axis, the names set on the data, and the readout that says the values at
- * one point. As `modal` is the part that `sheet` and `dialog` share, this
+ * one point. As `modal` is the part a `dialog` is made of, this
  * is the part that `lines`, `bars`, `pie`, `radial` and `radar` share.
  *
  * A chart is made on the server and drawn with no script: it is SVG, and

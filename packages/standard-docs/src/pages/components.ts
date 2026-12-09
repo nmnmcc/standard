@@ -376,11 +376,27 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "dialog",
     title: "Dialog",
-    summary: "A question that needs an answer before anything else is done.",
-    when: "Use it rarely: for something that cannot be undone, or cannot go on without an answer. For a task that needs room, use a sheet.",
-    code: `s.dialog(\n  {\n    open, alert: true, title: "Delete this draft?",\n    close: { label: "Close", onPress: Message.Kept() },\n    actions: [\n      { label: "Keep it", onPress: Message.Kept() },\n      { primary: true, label: "Delete draft", icon: "delete", onPress: Message.Deleted() }\n    ]\n  },\n  s.text("body", "A deleted draft cannot be brought back.")\n)`,
+    summary: "What comes in front of the page: a task, some detail, or a question that needs an answer.",
+    when: "Use it for detail, a short task, or the contents of an app. It moves in from the edge of the window, and the page it came from is still there behind it, under a veil. With alert it is a question that needs an answer before anything else is done: use that rarely, for something that cannot be undone, or cannot go on without an answer. ",
+    code: `s.dialog(\n  {\n    open, title: "Order 4127",\n    close: { label: "Close", onPress: Message.Closed() }\n  },\n  s.route({ label: "Progress", stops })\n)\n\n// a question that needs an answer\ns.dialog(\n  {\n    open, alert: true, title: "Delete this draft?",\n    close: { label: "Close", onPress: Message.Kept() },\n    actions: [\n      { label: "Keep it", onPress: Message.Kept() },\n      { primary: true, label: "Delete draft", icon: "delete", onPress: Message.Deleted() }\n    ]\n  },\n  s.text("body", "A deleted draft cannot be brought back.")\n)`,
     shown: (s, d) => [
-      s.button({ onClick: d.setFlag("dialog")(true) }, "Delete draft"),
+      s.row(
+        { gap: 2 },
+        s.button({ onClick: d.setFlag("dialog-detail")(true) }, "Show the order"),
+        s.button({ kind: "secondary", onClick: d.setFlag("dialog")(true) }, "Delete draft")
+      ),
+      s.dialog(
+        {
+          open: d.flag("dialog-detail"),
+          title: "Order 4127",
+          close: { label: "Close", onPress: d.setFlag("dialog-detail")(false) },
+          actions: [
+            { label: "Copy the number", icon: "content-copy", onPress: d.toast("Number copied") },
+            { label: "Order again", icon: "refresh", primary: true, onPress: d.toast("Ordered again") }
+          ]
+        },
+        s.route({ label: "Progress", colour: "green", at: 2, stops })
+      ),
       s.dialog(
         {
           open: d.flag("dialog"),
@@ -397,21 +413,23 @@ export const components: ReadonlyArray<Page> = [
     ],
     options: [
       ["open", "boolean", "Held by the Model: it is open while this is true."],
-      ["title", "string", "Says what is being asked."],
+      ["title", "string", "Where you now are, or what is being asked."],
       ["close", "{ label, onPress }", "The way back, always in the same corner."],
-      ["alert", "boolean?", "A press outside it no longer dismisses it."],
+      ["side", '"start" | "end"', "Which side of the page it is on. The end by default."],
+      ["alert", "boolean?", "A question that needs an answer: a press outside it no longer dismisses it."],
       [
         "actions",
         "[Action] | [Action, Action]",
-        "The answers, as large buttons along its bottom edge, edge to edge and touching, in the order given. The primary one goes ahead: put it last. Two at most: the one that does not go on first, and the primary one last. On a surface up to 36rem wide they share the whole foot, one filling it and two taking half each; on a wider one each is 16rem wide, at the end."
+        "What ends the task, or answers the question: large buttons across its bottom, edge to edge and touching, in the order given, and in view whatever it is scrolled to. The primary one goes ahead: put it last. Two at most. One with no onPress submits the form it is in."
       ]
     ],
     input: [
       "The focus moves into it, stays inside it, and returns to where it was when the dialog closes.",
-      "Escape asks to close it. The Model decides.",
-      "It is flush with the page's margin near the top, where it is read first. It turns in on the navigator, as the next leaf of a revolving door; with no navigator it comes down from above the window.",
-      "While it is open the page behind it turns away on the navigator, as a door turns on its post. The further back a part of the page is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. A page with no navigator steps back under a backdrop of its own ground.",
-      "It leaves the way it came, and the page turns back. It does not fade."
+      "Escape, a press on the page behind, and its own button all ask to close it. The Model decides. With alert, a press on the page behind does not.",
+      "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
+      "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the dialog is scrolled to.",
+      "It moves in from the edge of the window, and out the same way. Nothing turns, and the page behind it stays where it is. It is never over the navigator.",
+      "What makes it stand out is the veil behind it: half of the page's own ground, over everything else in the window. So the page is paler in the light scheme and darker in the dark scheme. The veil is there at once and gone at once: it does not fade."
     ]
   }),
   component({
@@ -591,7 +609,7 @@ export const components: ReadonlyArray<Page> = [
         "The keyboard a touch screen offers: the digits for a code, the digits and a point for an amount."
       ],
       ["autoComplete", "string?", "What the browser may fill in, by the names of HTML's autocomplete."],
-      ["autoFocus", "boolean?", "The field the keyboard is in when the page, sheet or dialog opens."],
+      ["autoFocus", "boolean?", "The field the keyboard is in when the page or dialog opens."],
       ["hint", "string?", "What to enter, shown under the field. A select and a textarea take one too."],
       ["suggestions", "string[]?", "Values the browser offers as the person types."],
       [
@@ -686,7 +704,7 @@ export const components: ReadonlyArray<Page> = [
     ],
     input: [
       "One button is the way in and the way out. A mouse, a finger and the keyboard all press it, and it is in the same corner of what it gives the window to.",
-      "Escape asks to leave. So may the browser's back button: to have it do so, put an entry in the history when it opens, as for a sheet.",
+      "Escape asks to leave. So may the browser's back button: to have it do so, put an entry in the history when it opens, as for a dialog.",
       "Over the window it is a modal dialog: the focus goes to the way out and is kept inside, and goes back to where it was when it leaves. On the page it is a part of the page, and is not said to be a dialog.",
       "It is one element all the time, so what is in it is never made again. A map or a chart only gets a new size: one that draws on a canvas should watch the size of its box, as MapLibre does.",
       "It moves and grows, whole, from its place to the edges of the window, and goes back the same way. Nothing fades, and the page behind does not turn. With the system's “reduce motion” setting on, it changes at once.",
@@ -892,8 +910,8 @@ export const components: ReadonlyArray<Page> = [
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
       "A place with more than one page has tabs at the top of the page, or a list of what is in it. Both are part of the page, and turn with it.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
-      "It is the post of a revolving door. Whenever something is in front of the page (a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
-      "Going to a place is always the same movement: the new page turns in as the old one turns away, and the navigator stays as it is.",
+      "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",
+      "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",
       "The block that marks where you are sweeps from the place you left to the place you reached, in step with the page; no name moves. Where its edge crosses a name, the name is cut there, in the block's colours on one side and the bar's on the other.",
       "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more places are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab."
     ]
@@ -1244,46 +1262,6 @@ export const components: ReadonlyArray<Page> = [
     ]
   }),
   component({
-    slug: "sheet",
-    title: "Sheet",
-    summary: "The place next to the page: a task, some detail, or the navigation.",
-    when: "Use it for detail, a short task, or the contents of an app. It comes in front of the page, and the page it came from is still there behind it, turned away.",
-    code: `s.sheet(\n  { open, title: "Order 4127", close: { label: "Close", onPress: Message.Closed() } },\n  s.route({ label: "Progress", stops })\n)`,
-    shown: (s, d) => [
-      s.button({ onClick: d.setFlag("sheet")(true) }, "Show the order"),
-      s.sheet(
-        {
-          open: d.flag("sheet"),
-          title: "Order 4127",
-          close: { label: "Close", onPress: d.setFlag("sheet")(false) },
-          actions: [
-            { label: "Copy the number", icon: "content-copy", onPress: d.toast("Number copied") },
-            { label: "Order again", icon: "refresh", primary: true, onPress: d.toast("Ordered again") }
-          ]
-        },
-        s.route({ label: "Progress", colour: "green", at: 2, stops })
-      )
-    ],
-    options: [
-      ["open", "boolean", "Held by the Model."],
-      ["title", "string", "Where you now are."],
-      ["close", "{ label, onPress }", "The way back, always in the same corner."],
-      ["side", '"start" | "end"', "Which side of the page it is on. The end by default."],
-      [
-        "actions",
-        "[Action] | [Action, Action]",
-        "What ends the task: large buttons across its bottom, edge to edge, the same as a dialog's answers, and in view whatever it is scrolled to. One with no onPress submits the form it is in."
-      ]
-    ],
-    input: [
-      "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
-      "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the sheet is scrolled to.",
-      "Escape, a press on the page behind, and its own button all ask to close it.",
-      "The focus is kept inside and returned when it closes.",
-      "The sheet turns in on the navigator, as the next leaf of a revolving door, and the page turns away on the same post, and back when the sheet closes. At rest the sheet is never over the navigator. While it turns up it is over everything; while it turns down it goes under the navigator. A page with no navigator slides away by exactly as much as the sheet slides in."
-    ]
-  }),
-  component({
     slug: "signage",
     title: "Signage",
     summary: "A bullet that tells things of a kind apart, and an arrow that says which way.",
@@ -1565,9 +1543,9 @@ export const components: ReadonlyArray<Page> = [
       ["children", "notices", "The notices to show, oldest first."]
     ],
     input: [
-      "They take no room in the page, and they are over everything else in the window, always: over a sheet, over a dialog, and over whatever is turning.",
+      "They take no room in the page, and they are over everything else in the window, always: over a dialog, and over whatever is moving.",
       "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
-      "Each one turns in on the window's edge, as a small door does, and turns out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that turns out.",
+      "Each one moves in from past the window's edge, and out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that moves out.",
       "The toasts under one that goes stay where they are until it is out, and then move up into its place.",
       "The button that dismisses one is reached by Tab like any other."
     ]

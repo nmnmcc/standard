@@ -22,7 +22,7 @@
 
     /*
      * Over everything: in the browser's top layer, where no part of the
-     * page is over it and it does not turn with the page. It is in the
+     * page is over it. It is in the
      * same corner of the window, and still takes no room.
      */
     &:popover-open {
@@ -48,20 +48,15 @@
 
     & > :global(.s-ui-notice) {
       max-inline-size: none;
-      /*
-       * It turns in on the window's edge, as a small door does: from a
-       * quarter of a turn out of the window, where none of it is seen, to
-       * flat. It is seen from in front of the middle of the window.
-       */
-      transform-origin: 100% 50%;
-      transition: transform var(--s-travel) var(--s-glide);
+      /* It moves in from past the window's edge, where none of it is seen. */
+      transition: translate var(--s-travel) var(--s-glide);
 
       @starting-style {
-        transform: translateX(-50vi) perspective(150vmax) translateX(50vi) rotateY(90deg);
+        translate: 100% 0;
       }
     }
 
-    /* The rule between one toast and the next: a hairline across the top of every toast but the first. It is drawn on the toast, so it turns with it. */
+    /* The rule between one toast and the next: a hairline across the top of every toast but the first. It is drawn on the toast, so it moves with it. */
     & > :global(.s-ui-notice) + :global(.s-ui-notice) {
       position: relative;
 
@@ -76,16 +71,15 @@
     }
   }
 
-  /* The picture of a toast that was taken away, where the toast was: the script turns it out. It is not a toast any more. */
+  /* The picture of a toast that was taken away, where the toast was: the script moves it out. It is not a toast any more. */
   .toast-gone {
     position: absolute;
     max-inline-size: none;
-    transform-origin: 100% 50%;
     pointer-events: none;
   }
 }
 
-/* In a change of view a toast is over the views that turn, and over the navigator, as it is over everything. */
+/* In a change of view a toast is over the views that move, and over the navigator, as it is over everything. */
 ::view-transition-group(s-ui-toasts) {
   z-index: 4;
 }

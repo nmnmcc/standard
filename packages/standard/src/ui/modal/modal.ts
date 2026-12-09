@@ -1,8 +1,8 @@
 /**
- * What a `sheet` and a `dialog` share: a modal `dialog` element with a
- * title and the button that closes it. The element itself is a frame that
- * is not seen: the part of the window that is not the navigator's. So what
- * is in it is never over the navigator, though a modal `dialog` is over
+ * What a `dialog` is made of: a modal `dialog` element with a title and
+ * the button that closes it. The element itself is a frame that is not
+ * seen: the part of the window that is not the navigator's. So what is in
+ * it is never over the navigator, though a modal `dialog` is over
  * everything else there is.
  *
  * @since 0.4.0
@@ -14,15 +14,14 @@ import { type Child, content, contents as inner, type Kind } from "../../Node.ts
 import { button } from "../../standard/button/button.ts"
 import styles from "./modal.module.css"
 
-/** Whether a press is outside what is seen of a sheet or a dialog. */
+/** Whether a press is outside what is seen of a dialog. */
 const outside = (frame: HTMLElement, { target }: Event): boolean => {
   const seen = frame.querySelector(`.${styles.modal}`)
   return seen !== null && !(target instanceof Node && seen.contains(target))
 }
 
 /**
- * Every press that starts and ends outside what is seen of a sheet or a
- * dialog. Both ends are listened for from the first, so that no press is
+ * Every press that starts and ends outside what is seen of a dialog. Both ends are listened for from the first, so that no press is
  * too quick to be seen.
  */
 const pressesOutside = (frame: HTMLElement): Stream.Stream<void> =>
@@ -50,11 +49,10 @@ const pressesOutside = (frame: HTMLElement): Stream.Stream<void> =>
   )
 
 /**
- * A press outside a sheet or a dialog closes it: one that starts and ends
- * outside what is seen of it. `closedby="any"` says so, and this does the
+ * A press outside a dialog closes it: one that starts and ends outside
+ * what is seen of it. `closedby="any"` says so, and this does the
  * same where the browser does not know that attribute. It listens only
- * while the sheet or dialog is open, and is not a question that must be
- * answered.
+ * while the dialog is open, and is not a question that must be answered.
  */
 const PressOutside = Mount.makeStream(
   "PressOutside",
@@ -68,7 +66,6 @@ const PressOutside = Mount.makeStream(
 /** The Model decides when it is open. */
 export const modal = <Msg, R>(
   h: Html.H<Msg>,
-  name: "sheet" | "dialog",
   look: ReadonlyArray<string | false>,
   options: {
     readonly open: boolean
@@ -80,7 +77,7 @@ export const modal = <Msg, R>(
   /** What comes after its children, at its bottom. */
   foot?: View.Input<Msg>
 ) => {
-  const id = h.id(`s-ui-${name}-title`)
+  const id = h.id("s-ui-dialog-title")
   return (
     h.dialog
       .class(styles["modal-frame"])
@@ -107,7 +104,7 @@ export const modal = <Msg, R>(
                 )
               )
             ),
-          // Its own box only where a sheet needs one to scroll in; everywhere else its children are laid out as the dialog's own.
+          // Its own box only where a narrow window needs one to scroll in; everywhere else its children are laid out as the dialog's own.
           h.div.class(styles["modal-body"]).children(inner(children)),
           foot
         )

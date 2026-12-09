@@ -228,7 +228,7 @@
   .tone-ink,
   .tone-accent,
   :global(.s-ui-notice),
-  :global(.s-ui-sheet) {
+  :global(.s-ui-dialog) {
     --s-read: color-mix(
       in srgb,
       var(--s-fg) calc(var(--s-flat) * 100%),

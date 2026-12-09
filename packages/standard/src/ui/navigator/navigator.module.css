@@ -1,22 +1,5 @@
 /* navigator: everywhere you can go, at the side of the page, along its top, or along its bottom. */
 
-/*
- * How far down the page the top of the window is, which the page's own
- * script says, and how far the page has turned from the window: 0 when it
- * is flat in it, 1 when it has turned all the way. Neither is for what is
- * in the page to know.
- */
-@property --s-ui-seen {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --s-ui-far {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @layer standard.ui {
   /*
    * The navigator, in one layer: the places of the app, each by a
@@ -33,17 +16,9 @@
    * have no room for them: there they are in a bar of their own, along
    * the top of the page.
    *
-   * The navigator is the post of a revolving door, and the page is a leaf
-   * of that door. When anything comes in front of the page (a sheet, a
-   * dialog), the page turns away on the edge of the window the navigator
-   * is at, the way a door turns on its post, and does not slide. What
-   * comes in is the next leaf: it does not slide in, it turns in on the
-   * same post, from a quarter of a turn away, where none of it is in the
-   * window, and goes out the same way. Its far edge goes back from the
-   * window, so it is seen smaller there, and the further back a part of
-   * it is, the more of the page's ground it takes: paler in the light
-   * scheme, darker in the dark scheme. When nothing is in front of it any
-   * more, it turns back.
+   * A dialog is never over it: the navigator says how much of the window
+   * is its own, and a dialog keeps to the rest. In a change of view the
+   * views move under it, and it stays as it is.
    */
   .shell {
     /* How high a bar along the top is, and each row of the column at the side. */
@@ -56,51 +31,16 @@
     --s-ui-tabs: 3.5rem;
     /* How high the bar along the top is. There is none unless there is something to put in it. */
     --s-ui-top: 0px;
-    /* How far from the window the eye is that sees the page turn. */
-    --s-ui-eye: 150vmax;
-    /* How far down the window the top of the tabs is, and the bottom edge of the window, which is what everything turns on when the navigator is along the bottom. */
-    --s-ui-post: calc(100dvb - var(--s-ui-tabs) - env(safe-area-inset-bottom, 0px));
-    --s-ui-axis: 100dvb;
-    /* How far the page's edge is from the line it turns on, when the navigator is at the side. */
-    --s-ui-arm: 0px;
-    /*
-     * The post of the door: where in the window the line is that everything
-     * turns on. It is the edge of the window the navigator is at. And
-     * how a thing stands before it comes in front of the page: a quarter
-     * of a turn away, standing out of the window towards whoever looks at
-     * it. Seen from in front of the middle of the window, none of it is in
-     * the window there. What comes in turns from that to flat in the
-     * window, and goes out the same way. A dialog and a sheet read these,
-     * each from where it is itself.
-     */
-    --s-ui-hinge-x: 50vi;
-    --s-ui-hinge-y: var(--s-ui-axis);
-    --s-ui-swing: rotateX(-90deg);
     /*
      * How much of the window is the navigator's, at its top, at its bottom
-     * and where the page starts. A sheet and a dialog keep to the rest,
-     * and are cut off at its edges: they are never over the navigator.
+     * and where the page starts. A dialog keeps to the rest, and is cut
+     * off at its edges: it is never over the navigator.
      */
     --s-ui-clear-top: calc(var(--s-ui-top) + env(safe-area-inset-top, 0px));
     --s-ui-clear-bottom: calc(var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
     --s-ui-clear-start: 0px;
-    /*
-     * A leaf that turns up is over the navigator, and a leaf that turns
-     * down goes under it, as a thing that falls goes behind the bar it
-     * falls past. Along the bottom a leaf turns up as it comes in, and down
-     * as it goes out. A sheet and a dialog are over everything, so they are
-     * cut off at the navigator's edges while they turn down: these say how
-     * they are cut while they are open, which is when they come in, and
-     * while they go out.
-     */
-    --s-ui-cut-in: none;
-    --s-ui-cut-out: inset(0);
-    /* Where the navigator is, for the script to put on the root. */
-    --s-ui-where: bottom;
+    /* Whether there is no navigator: there is one here. A dialog in a narrow window keeps clear of the edges of the device itself only when there is none. */
     --s-ui-bare: 0;
-    --s-ui-flip: translate(calc(50vi - var(--s-ui-hinge-x)), calc(50dvb - var(--s-ui-hinge-y)))
-      perspective(var(--s-ui-eye)) translate(calc(var(--s-ui-hinge-x) - 50vi), calc(var(--s-ui-hinge-y) - 50dvb))
-      var(--s-ui-swing);
 
     &:has(> .nav-top) {
       --s-ui-top: var(--s-ui-row);
@@ -110,8 +50,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    /* The page can turn past the edge of the window without the window scrolling after it. */
-    overflow: clip;
   }
 
   /* What is beside the navigator is measured against its own width, not the window's. */
@@ -121,74 +59,6 @@
     display: flex;
     flex-direction: column;
     min-block-size: calc(100dvb - var(--s-ui-tabs) - var(--s-ui-top));
-    /* The line it turns on: the edge of the window the navigator is at. Here that is the bottom of the window. */
-    transform-origin: 50% calc(var(--s-ui-seen) + var(--s-ui-axis));
-    /* The shade goes with the turn: it is worked out from how far the page has turned, so it comes in and goes out in step with it. */
-    transition:
-      transform var(--s-travel) var(--s-glide),
-      --s-ui-far var(--s-travel) var(--s-glide);
-  }
-
-  /*
-   * The shade: the ground behind the page, drawn over the page, more of it
-   * the further back the page is. How much of it there is at any moment is
-   * how far the page has turned, so it is never there all at once and
-   * never gone all at once. It is over everything in the page, and takes
-   * no press. When the page is flat again it is not there at all.
-   */
-  .shell-body::after {
-    --s-ui-far: inherit;
-    --s-ui-seen: inherit;
-    --s-ui-shade: color-mix(in oklch, var(--s-bg) calc(72% * var(--s-ui-far)), transparent);
-
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2147483647;
-    background: linear-gradient(
-      to bottom,
-      var(--s-ui-shade) var(--s-ui-seen),
-      transparent calc(var(--s-ui-seen) + var(--s-ui-post))
-    );
-    pointer-events: none;
-    visibility: hidden;
-    transition: visibility 0s var(--s-travel);
-  }
-
-  .shell:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body::after {
-    visibility: visible;
-    transition: none;
-  }
-
-  /*
-   * A change of view that closes what was in front of the page: the view
-   * that comes in is flat from the first, and turns in whole. It does not
-   * also turn back from where the last one was.
-   */
-  :root:active-view-transition-type(in, out) .shell.shell .shell-body {
-    transition: none;
-  }
-
-  /*
-   * Something is in front of the page: a dialog or a sheet, which are
-   * over everything else in the window. The page turns away from it by 15 degrees on the edge of the window the navigator is at. It is seen from in front of the middle of
-   * the window, so what is further back is smaller. And what is further
-   * back takes more of the ground behind the page: up to 72 parts in 100
-   * at the far edge of the window.
-   *
-   * Only the part of the page that is near the window is drawn while it is
-   * turned: a long page has parts a long way past the edge it turns on,
-   * and those would come out in front of the window.
-   *
-   * A `fullscreen` is not in front of the page: it is a part of the page
-   * that takes the window and gives it back. The page does not turn for it.
-   */
-  .shell:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {
-    --s-ui-far: 1;
-
-    transform: translateY(calc(50dvb - var(--s-ui-axis))) perspective(var(--s-ui-eye))
-      translateY(calc(var(--s-ui-axis) - 50dvb)) rotateX(15deg);
-    clip-path: inset(calc(var(--s-ui-seen) - 50dvb) 0 calc(100% - var(--s-ui-seen) - 150dvb) 0);
   }
 
   :where(.nav-cell, .nav-mark) {
@@ -393,35 +263,16 @@
     /* ---- At the side: one column down the edge where the page starts. ---- */
 
     .shell.place-side {
-      --s-ui-hinge-x: 0px;
-      --s-ui-hinge-y: 50dvb;
-      --s-ui-swing: rotateY(-90deg);
-      /* A leaf turns across the column, not up or down it: it is over the column both ways. */
-      --s-ui-cut-out: none;
-      --s-ui-where: side;
       --s-ui-clear-top: 0px;
       --s-ui-clear-bottom: 0px;
-      /* How far the page's edge is from the edge of the window, which is what everything turns on: as far as the column is wide. */
-      --s-ui-arm: var(--s-ui-pane);
-      --s-ui-clear-start: var(--s-ui-arm);
+      --s-ui-clear-start: var(--s-ui-pane);
 
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: none;
 
-      /* The page turns on the edge of the window where the column is. */
       & > .shell-body {
         grid-row: auto;
         min-block-size: 100dvb;
-        transform-origin: calc(-1 * var(--s-ui-arm)) calc(var(--s-ui-seen) + 50dvb);
-      }
-
-      &:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {
-        transform: translateX(calc(50% + var(--s-ui-arm))) perspective(var(--s-ui-eye))
-          translateX(calc(-50% - var(--s-ui-arm))) rotateY(15deg);
-      }
-
-      & > .shell-body::after {
-        background: linear-gradient(to right, transparent, var(--s-ui-shade));
       }
 
       & > .nav-top {
@@ -467,34 +318,14 @@
     /* ---- Along the top: a row of places. ---- */
 
     .shell.place-top {
-      --s-ui-hinge-y: 0px;
-      --s-ui-swing: rotateX(90deg);
-      /* Along the top a leaf turns down as it comes in, and up as it goes out. */
-      --s-ui-cut-in: inset(0);
-      --s-ui-cut-out: none;
-      --s-ui-where: top;
       --s-ui-clear-top: var(--s-ui-row);
       --s-ui-clear-bottom: 0px;
 
       grid-template-rows: auto minmax(0, 1fr);
 
-      /* The page turns on the top edge of the window, where the bar is. */
       & > .shell-body {
         grid-row: 2;
         min-block-size: calc(100dvb - var(--s-ui-row));
-        transform-origin: 50% var(--s-ui-seen);
-      }
-
-      &:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {
-        transform: translateY(50dvb) perspective(var(--s-ui-eye)) translateY(-50dvb) rotateX(-15deg);
-      }
-
-      & > .shell-body::after {
-        background: linear-gradient(
-          to bottom,
-          transparent calc(var(--s-ui-seen) + var(--s-ui-row)),
-          var(--s-ui-shade) calc(var(--s-ui-seen) + 100dvb)
-        );
       }
 
       & > .nav-top {
@@ -543,71 +374,7 @@
   }
 }
 
-/*
- * A change of view turns on the same post: the edge of the window the
- * navigator is at. What turns then is a snapshot of the window, which the
- * page's stylesheet moves, and all it can read is what the root says. So
- * the root says where the post is in the window, how a view stands a
- * quarter of a turn away from it, seen from in front of the middle of the
- * window, which part of the window is not the navigator's, and whether
- * the view in front is over the navigator or under it. The lengths are
- * those of the shell: `--s-ui-row`, `--s-ui-tabs` and `--s-ui-pane`.
- */
-:root:has(.shell) {
-  /*
-   * The view in front is over the navigator when it turns up, and under it
-   * when it turns down. Along the bottom it turns up as it comes in, and
-   * down as it goes out. The navigator is at 2.
-   */
-  --s-in-layer: 3;
-  --s-out-layer: 1;
-  /* The part of the window that is not the navigator's: all of a view that is drawn while one turns. */
-  --s-clear-top: 0px;
-  --s-clear: inset(var(--s-clear-top) 0 calc(3.5rem + env(safe-area-inset-bottom, 0px)) 0);
-  --s-post-x: 50vi;
-  --s-post-y: 100dvb;
-  --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
-    rotateX(-90deg);
-  --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
-    translateY(calc(var(--s-post-y) - 50dvb)) rotateX(90deg);
-}
-
-:root:has(.shell > .nav-top) {
-  --s-clear-top: calc(3.75rem + env(safe-area-inset-top, 0px));
-}
-
-/*
- * Where the navigator is comes from how wide the page is, which the root
- * can't see. The window can be wider by its scroll bar. So the navigator's
- * script puts it on the root.
- *
- * At the side a view turns across the column, not up or down it: it is
- * over the column both ways.
- */
-:root.turn-side:has(.shell) {
-  --s-out-layer: 3;
-  --s-clear: inset(0 0 0 14.25rem);
-  --s-post-x: 0px;
-  --s-post-y: 50dvb;
-  --s-turn: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
-    rotateY(-90deg);
-  --s-turn-away: translateX(calc(50vi - var(--s-post-x))) perspective(150vmax) translateX(calc(var(--s-post-x) - 50vi))
-    rotateY(90deg);
-}
-
-/* Along the top it turns down as it comes in, and up as it goes out. */
-:root.turn-top:has(.shell) {
-  --s-in-layer: 1;
-  --s-out-layer: 3;
-  --s-clear: inset(3.75rem 0 0 0);
-  --s-post-y: 0px;
-  --s-turn: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax) translateY(calc(var(--s-post-y) - 50dvb))
-    rotateX(90deg);
-  --s-turn-away: translateY(calc(50dvb - var(--s-post-y))) perspective(150vmax)
-    translateY(calc(var(--s-post-y) - 50dvb)) rotateX(-90deg);
-}
-
-/* In a change of view the navigator is between a view that turns up and one that turns down. */
+/* In a change of view the navigator stays as it is, over the views that move. */
 ::view-transition-group(s-ui-navigator),
 ::view-transition-group(s-ui-navigator-top) {
   z-index: 2;

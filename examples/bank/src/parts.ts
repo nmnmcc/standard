@@ -2,15 +2,15 @@ import { Array, Option, pipe } from "effect"
 import * as Data from "./data.ts"
 import { type Block, Message, type Model, type S, shown } from "./model.ts"
 
-/** What a sheet can have at its foot: two actions at most. */
-type Actions = NonNullable<Parameters<S["sheet"]>[0]["actions"]>
+/** What a dialog can have at its foot: two actions at most. */
+type Actions = NonNullable<Parameters<S["dialog"]>[0]["actions"]>
 
 /** Transactions as a board: one row each, and a press on a row opens it. */
 export const ledger = (s: S, model: Model, label: string, rows: ReadonlyArray<Data.Transaction>): Block =>
   s.board({
     label,
     dense: true,
-    // On a narrow page the date drops its year, and the category is in the sheet a press opens, not in the row.
+    // On a narrow page the date drops its year, and the category is in the dialog a press opens, not in the row.
     columns: [
       { title: "To or from" },
       { title: "Date", only: "wide" },
@@ -39,13 +39,13 @@ export const ledger = (s: S, model: Model, label: string, rows: ReadonlyArray<Da
     }))
   })
 
-/** One transaction, in the sheet beside the page: every fact the bank has about it, and what can be done with it. */
+/** One transaction, in the dialog beside the page: every fact the bank has about it, and what can be done with it. */
 export const receipt = (s: S, model: Model): Block => {
   const open = pipe(
     Option.fromNullishOr(model.opened),
     Option.flatMap((id) => Array.findFirst(model.transactions, (entry) => entry.id === id))
   )
-  return s.sheet(
+  return s.dialog(
     {
       open: Option.isSome(open),
       title: Option.match(open, { onNone: () => "", onSome: (entry) => entry.party }),

@@ -59,10 +59,9 @@ export type Ratio = typeof Ratio.Type
 
 /**
  * The way a view changes, for `$.viewTransition(...)` in `update`. `in`:
- * the new view turns in on the navigator, over the one that is left, as
- * the next leaf of a revolving door. `out`: the view that is left turns
- * out the same way, off the one that was under it. `Standard.turn` says
- * which, from where the two are in the history.
+ * the new view moves in from the side where a line ends, as the one that
+ * is left moves out at the side where it starts. `out`: the other way.
+ * `Standard.travel` says which, from where the two are in the history.
  */
 export const Travel = Schema.Literals(["in", "out"])
 export type Travel = typeof Travel.Type
@@ -71,24 +70,25 @@ export type Travel = typeof Travel.Type
  * The way a view changes when the history goes from one entry to another,
  * for `$.viewTransition(...)`: `in` when it goes on to a later entry, as it
  * does for a link that is pressed, and `out` when it goes back to an
- * earlier one, as it does for the button that goes back. So what turned in
- * turns out again the way it came. No way at all when the entry is the
+ * earlier one, as it does for the button that goes back. So what moved in
+ * moves out again the way it came. No way at all when the entry is the
  * same one, as it is when an address is replaced.
  *
  * The entries are counted as the router of `effect/ui` counts them: the
  * `index` of a `Location`. Keep the index of the entry the Model is at,
  * and give it with the index of the one it is going to.
  *
- * **Example** (Turning the view in `update`)
+ * **Example** (Moving the view in `update`)
  *
  * ```ts
  * Navigated: ($, { route, at }) =>
- *   $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))
+ *   $.evolve({ route, at }).viewTransition(Standard.travel($.model.at, at))
  * ```
  *
  * @since 0.5.0
  */
-export const turn = (from: number, to: number): ReadonlyArray<Travel> => (to > from ? ["in"] : to < from ? ["out"] : [])
+export const travel = (from: number, to: number): ReadonlyArray<Travel> =>
+  to > from ? ["in"] : to < from ? ["out"] : []
 
 /** The width of page something is shown at: every column side by side, or all of them collapsed into one. */
 export const Only = Schema.Literals(["wide", "narrow"])

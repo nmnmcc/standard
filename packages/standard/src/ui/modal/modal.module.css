@@ -1,31 +1,22 @@
-/* What a sheet and a dialog share. */
+/* What is in front of the page: the frame of a dialog, and the veil behind it. */
 
 @layer standard.ui {
   /*
-   * Both are in front of the page. With no navigator, a sheet comes in
-   * from the side of the window, and a dialog comes down into it from
-   * above. Behind either, a
-   * page with a navigator turns away on it, as a door turns on its post,
-   * and what is further back takes more of the page's ground: the
-   * navigator's stylesheet does that. A page with no navigator has
-   * nothing to turn on: there it slides aside for a sheet, by as much as
-   * the sheet slides in, and steps back behind a dialog under a veil of
-   * its own ground. Each is told apart from the page by its ground: a
-   * sheet is a step from the page's, a dialog is the accent.
+   * A dialog is in front of the page. It moves in from the side of the
+   * window, and out the same way. Nothing turns, and the page stays where
+   * it is. What makes the dialog stand out is the veil behind it: the
+   * page's own ground, at half strength, over everything else in the
+   * window. So the page gets paler in the light scheme and darker in the
+   * dark scheme. The veil does not fade.
    */
 
   /*
    * The `dialog` element is a frame, and nothing of it is seen. It is the
    * part of the window that is not the navigator's, and what is in it is
-   * placed in that: at rest, a sheet or a dialog is beside the navigator's
-   * bar and never over it. While it turns up it is over everything, the
-   * navigator too, as a modal `dialog` is: nothing is cut off it. While it
-   * turns down it goes under the navigator, as a thing that falls goes
-   * behind the bar it falls past: it is cut off at the frame. The
-   * navigator says which way it turns as it comes in and as it goes out.
-   * Along the top it turns down as it comes in, so there it is cut off at
-   * the frame for as long as it is open: at rest nothing of it is past the
-   * frame. With no navigator the frame is the whole window.
+   * placed in that: a dialog is beside the navigator's bar and never over
+   * it. What is past the frame is cut off, so a dialog comes in from the
+   * edge of the frame, from behind the bar it is beside. With no navigator
+   * the frame is the whole window.
    */
   .modal-frame {
     position: fixed;
@@ -35,7 +26,7 @@
     max-inline-size: none;
     max-block-size: none;
     background: transparent;
-    overflow: visible;
+    overflow: clip;
     /* A press in the frame, outside what is in it, is a press outside: it goes past the frame. */
     pointer-events: none;
     /* It stays for as long as what is in it takes to leave. */
@@ -45,15 +36,14 @@
 
     &[open] {
       display: block;
-      clip-path: var(--s-ui-cut-in, none);
     }
 
-    &:not([open]) {
-      clip-path: var(--s-ui-cut-out, none);
-    }
-
-    /* It shows nothing. */
+    /* The veil: half of the page's ground, over all the window but the dialog. It is there at once, and gone at once. */
     &::backdrop {
+      background: color-mix(in oklch, var(--s-paper) 50%, transparent);
+    }
+
+    &:not([open])::backdrop {
       background: transparent;
     }
   }
@@ -74,30 +64,6 @@
 
     [open] > & {
       translate: 0 0;
-    }
-  }
-
-  /*
-   * With a navigator, neither slides in. Each is the next leaf of the
-   * door: it turns in on the navigator, from a quarter of a turn away,
-   * where it stands out of the window and none of it is seen, and turns
-   * out again the same way. The navigator says where its post is and
-   * how a leaf stands before it comes in; a sheet and a dialog each say
-   * where that post is from their own corner.
-   */
-  :global(.s-ui-shell) .modal {
-    transform-origin: var(--s-ui-post-x) var(--s-ui-post-y);
-    transform: var(--s-ui-flip);
-    transition: transform var(--s-travel) var(--s-glide);
-
-    [open] > & {
-      transform: none;
-    }
-
-    @starting-style {
-      [open] > & {
-        transform: var(--s-ui-flip);
-      }
     }
   }
 
