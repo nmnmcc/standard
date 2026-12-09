@@ -491,7 +491,9 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
   )
   const page = pageOf(s, model)
   // A page the navigator names does not say its name again: what is on it starts at the top.
-  const named = sections.some((group) => group.links.some((link) => Option.contains(here, link.href)))
+  // A page under one of those, which has a trail, is not named there, and says its own name.
+  const named =
+    page.trail === undefined && sections.some((group) => group.links.some((link) => Option.contains(here, link.href)))
 
   return s.page(
     { scheme: model.scheme },
