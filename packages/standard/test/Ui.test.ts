@@ -614,33 +614,30 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
         )
-        // A narrow window has the pages in a row that is dragged along, in their order: each a link, with its pictogram and its name. A page with no pictogram has only its name.
+        // A narrow window has the pages in a row: each a link, with its pictogram and its name. A page with no pictogram has only its name.
         assert.include(
           html,
-          `<nav class="s-ui-nav-under-row" aria-label="Payments"><div class="s-ui-nav-under-strip"><a class="s-ui-control s-ui-nav-under-item" href="/transfer" draggable="false"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees" draggable="false" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></nav></div>`
+          `<nav class="s-ui-nav-under-row" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav></div>`
         )
-        // There is no button of three bars, and no list behind one.
+        // There is no button of three bars, no list behind one, and no script: nothing of it has a mount.
         assert.notInclude(html, "s-icon-menu")
         assert.notInclude(html, "popover")
-        // The row is not a box that scrolls: the browser never moves it. Where the strip is has two parts and no others: where the page you are at puts it, and how far a finger has dragged it.
-        assert.match(css, /\.nav-under-row \{[^}]*overflow: clip; touch-action: pan-y; \}/)
-        assert.notMatch(css, /\.nav-under-row \{[^}]*(?:overflow: auto|scroll-snap)/)
-        assert.match(
-          css,
-          /\.nav-under-strip \{ display: flex; inline-size: max-content; translate: calc\(var\(--s-ui-drag, 0px\) - var\(--s-ui-rest, 0px\)\) 0; transition: translate var\(--s-travel\) var\(--s-glide\);/
-        )
-        // A name has no width until it is open, and is uncovered and covered in the time a view takes to move. The name of the page you are at is open, and of every page before it: the stylesheet says so from the page alone.
+        // The stylesheet puts the page you are at first: a page before it goes after the last. Nothing else has a say in where a page is, so the row can not be at one page while another is shown.
+        assert.include(css, ".nav-under-item:has(~ .nav-under-here) { order: 1; }")
+        assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\); overflow: clip; \}/)
+        assert.notMatch(css, /nav-under[^{]*\{[^}]*(?:translate|scroll-snap|overflow: auto)/)
+        // Only the page you are at has its name open. A name has no width until then, and is uncovered and covered in the time a view takes to move.
         assert.match(
           css,
           /\.nav-under-name \{ display: grid; grid-template-columns: 0fr; transition: grid-template-columns var\(--s-travel\) var\(--s-glide\);/
         )
         assert.include(
           css,
-          ".nav-under-here > .nav-under-name, .nav-under-item:has(~ .nav-under-here) > .nav-under-name, .nav-under-plain > .nav-under-name { grid-template-columns: 1fr; }"
+          ".nav-under-here > .nav-under-name, .nav-under-plain > .nav-under-name { grid-template-columns: 1fr; }"
         )
         // The shell says which of the two is shown: the row until the window is wide, then the tabs.
         assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
-        assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, block\);/)
+        assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
         assert.include(css, ".shell { --s-ui-under-tabs: block; --s-ui-under-row: none; }")
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
         assert.include(css, ".nav-under-tabs, .nav-under-row { view-transition-name: s-ui-navigator-under; }")
@@ -652,7 +649,7 @@ describe("Ui", () => {
         )
         assert.include(
           deep.html,
-          `<nav class="s-ui-nav-under-row" aria-label="Payments"><div class="s-ui-nav-under-strip"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees" draggable="false"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></nav></div>`
+          `<nav class="s-ui-nav-under-row" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav></div>`
         )
         assert.notInclude(deep.html, "Transfer")
         // The place it is in is still the current one.
