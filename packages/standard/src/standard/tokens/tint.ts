@@ -18,8 +18,9 @@ import { sheet, themeOf } from "./theme.ts"
 export const When = Schema.Literals(["visible", "mounted"])
 export type When = typeof When.Type
 
-/** The colour of an app with no theme: the red. */
+/** The accent of an app with no theme: the red. Its grounds have no colour. */
 const red: Oklch = { l: 0.6, c: strongest, h: hues.red }
+const none: Oklch = { l: 0.6, c: 0, h: 0 }
 
 /** What is sampled now, by the element it was taken from. */
 const samples = new Map<Element, Sample>()
@@ -38,12 +39,12 @@ const able = (): boolean =>
   typeof IntersectionObserver !== "undefined" &&
   typeof MutationObserver !== "undefined"
 
-/** The colour the theme was made from, as the page keeps it: `oklch(l c h)`. */
-const seed = (): Oklch => {
+/** The colour the theme was made from, as the page keeps it: `oklch(l c h)`. Nothing, for an app with no theme. */
+const seed = (): Oklch | undefined => {
   const found = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/.exec(
     getComputedStyle(document.documentElement).getPropertyValue("--s-seed")
   )
-  return found === null ? red : { l: Number(found[1]), c: Number(found[2]), h: Number(found[3]) }
+  return found === null ? undefined : { l: Number(found[1]), c: Number(found[2]), h: Number(found[3]) }
 }
 
 const write = () => {
@@ -57,7 +58,9 @@ const write = () => {
   }
   const own = written ?? new CSSStyleSheet()
   written = own
-  own.replaceSync(sheet(themeOf(mix(seed(), [...samples.values()]))))
+  const theme = seed()
+  const { accent, ground } = mix(theme ?? red, [...samples.values()], theme ?? none)
+  own.replaceSync(sheet(themeOf(accent, ground)))
   if (!document.adoptedStyleSheets.includes(own)) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, own]
   }

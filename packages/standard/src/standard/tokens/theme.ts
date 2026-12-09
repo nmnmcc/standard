@@ -37,16 +37,18 @@ export const sheet = (theme: Theme, seed?: Oklch): string =>
  * step of chroma no eye can tell apart.
  */
 const made = new Map<string, Theme>()
-const kept = 64
+const kept = 128
 
-export const themeOf = (colour: Oklch): Theme => {
+export const themeOf = (colour: Oklch, ground: Oklch = colour): Theme => {
   const rounded = { l: 0.6, c: Math.round(colour.c * 200) / 200, h: Math.round(colour.h) % 360 }
-  const key = `${rounded.c} ${rounded.h}`
+  // The grounds have little chroma, and are rounded finer.
+  const under = { l: 0.6, c: Math.round(Math.min(ground.c, 0.1) * 1000) / 1000, h: Math.round(ground.h) % 360 }
+  const key = `${rounded.c} ${rounded.h} ${under.c} ${under.h}`
   const found = made.get(key)
   if (found !== undefined) {
     return found
   }
-  const theme = themed(rounded)
+  const theme = themed(rounded, under)
   if (made.size >= kept) {
     const oldest = made.keys().next()
     if (oldest.done !== true) {

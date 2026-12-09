@@ -732,11 +732,11 @@ s.page({},
           "body",
           "The colour of the page is not fixed: the content has a say in it. A picture given ",
           s.code("sample"),
-          " is read in the browser. The picture that counts most gives the page its colour, turned a little towards the theme's own, so it is the content's colour and still the app's. The grounds, the surfaces and the accent move to it, slowly, and back when it no longer counts. With ",
+          " is read in the browser. The grounds and the surfaces take its colour by degrees, as much as it counts, mixed in a straight line and never round the circle of hues, where halfway from red to teal is an orange that is in neither. The accent is one vivid hue, so it takes the picture's, turned a little towards the theme's own, once the picture counts more than the theme. With ",
           s.code('"visible"'),
-          " it counts while it is in the window, once it fills a quarter of it, so the page changes as you scroll past these three. With ",
+          " it counts while it is in the window, for as much of the window as it fills, so the page changes as you scroll past these three. With ",
           s.code('"mounted"'),
-          " it counts for as long as it is on the page. Hues are never averaged: halfway from red to teal is an orange that is in neither."
+          " it counts for as long as it is on the page."
         ),
         ...[Palette.hues.teal, Palette.hues.orange, Palette.hues.purple].map((hue) =>
           s.image({

@@ -54,13 +54,14 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
    * caption is set small under it, and belongs to it for a screen reader.
    * With `srcset`, the browser loads the width that fits.
    *
-   * With `sample`, the picture has a say in the colour of the page. Of the
-   * pictures that count, the one that counts most gives the page its
-   * colour, turned a little towards the theme's own; the grounds, the
-   * surfaces and the accent move to it, and back when it no longer counts.
-   * `"visible"`: while it is in the window, for as much of the window as it
-   * fills, and only once that is a quarter of it. `"mounted"`: for as long
-   * as it is on the page, as much as one that fills the window. A picture
+   * With `sample`, the picture has a say in the colour of the page. The
+   * grounds and the surfaces take its colour by degrees, as much as it
+   * counts; the accent takes it, turned a little towards the theme's own,
+   * once it counts more than the theme. Both go back when it no longer
+   * counts. `"visible"`: while it is in the window, for as much of the
+   * window as it fills, from the first part of it that is seen.
+   * `"mounted"`: for as long as it is on the page, as much as one that
+   * fills the window. A picture
    * from another origin is sampled only if that origin lets it be read
    * (CORS); it is shown either way.
    */

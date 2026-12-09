@@ -302,9 +302,13 @@ export interface Theme {
  * The theme of a colour. The grounds take its hue at a faint chroma, and
  * the accent is `like` the colour, worked out on those grounds. Muted text
  * and the red that says something is wrong are worked out on them too.
+ *
+ * `ground` is the colour the grounds are given, when it is not the
+ * accent's: the colour of a page follows its content by degrees in its
+ * grounds, and in one step in its accent (`mix`).
  */
-export const themed = (colour: Oklch): Theme => {
-  const set = grounds(colour)
+export const themed = (colour: Oklch, ground: Oklch = colour): Theme => {
+  const set = grounds(ground)
   const wrong = asText(hues.red, strongest, set)
   return {
     grounds: set,
@@ -324,46 +328,89 @@ export interface Sample {
 }
 
 /**
- * How much of the window a sample must fill to give the page its colour.
- * Less than that, and the theme's own colour is the page's.
+ * How much the theme's own colour counts in the colour of a page: as much
+ * as a picture that fills a quarter of the window.
  */
 export const keep = 0.25
 
-/** Below this chroma a colour has too little hue to give the page. */
+/** Below this chroma a colour has too little hue to give the accent. */
 const hueless = 0.04
 
 /** The most a colour of the content is turned towards the theme's own, in degrees of hue. */
 const harmony = 15
 
+/** The colour of a page: the one its grounds are given, and the one its accent is. */
+export interface Mixed {
+  readonly ground: Oklch
+  readonly accent: Oklch
+}
+
+/** A colour as a point: lightness, and the two axes of hue. */
+const point = (colour: Oklch) => ({
+  l: colour.l,
+  a: colour.c * Math.cos((colour.h * Math.PI) / 180),
+  b: colour.c * Math.sin((colour.h * Math.PI) / 180)
+})
+
 /**
- * The colour of the page: the theme's own colour, made one with the colour
- * of what is on the page.
+ * The colour of a page: the theme's own colour, which counts for `keep`,
+ * and the colours of what is on it, each counting for its weight.
  *
- * Hues are not averaged: halfway from red to teal is an orange that is in
- * neither. Of the samples, the one that counts most gives the colour, if it
- * counts for at least `keep`; one with too little chroma to have a hue
- * never does, so a grey photograph does not turn the page grey. Its hue is
- * then turned towards the theme's own by half the difference, and by 15
+ * The grounds go by the weights, all the way: as a picture comes into the
+ * window, the page takes its colour, a little and then more. What is mixed
+ * is the faint tint each would give the grounds on its own, so a pale
+ * picture pulls as hard as a vivid one, and the theme pulls no harder for
+ * being vivid. `ground` is the theme's own: with no theme it is no colour
+ * at all, and a page with no theme starts from neutral grounds. The tints
+ * are mixed in a straight line through the colour space, never round the
+ * circle of hues: halfway from red to teal round the circle is an orange
+ * that is in neither. Where the hues do not agree the tint goes towards
+ * none, so no other hue is ever seen, only a quieter one.
+ *
+ * The accent is one colour, and has to be a vivid one, so it can't be
+ * halfway between two: the one that counts most gives it, as soon as it
+ * counts more than the theme's own. A colour with too little chroma to have
+ * a hue never does, so a grey photograph does not turn the accent grey. Its
+ * hue is turned towards the theme's own by half the difference, and by 15
  * degrees at most: it is the content's colour, and it is the app's. And it
- * has at least the chroma of the theme's own: a photograph is seldom as
- * vivid as a block of colour should be, and the accent stays as vivid as
- * the app made it.
+ * has at least the chroma of the theme's own, so the accent stays as vivid
+ * as the app made it.
  */
-export const mix = (base: Oklch, samples: ReadonlyArray<Sample>): Oklch => {
-  const most = samples
+export const mix = (base: Oklch, samples: ReadonlyArray<Sample>, ground: Oklch = base): Mixed => {
+  const counted = samples.filter((sample) => sample.weight > 0)
+  if (counted.length === 0) {
+    return { ground, accent: base }
+  }
+  const all = [{ colour: ground, weight: keep }, ...counted]
+  const total = all.reduce((sum, { weight }) => sum + weight, 0)
+  // Each as the tint it would give on its own: its hue, at no more than the faint chroma of a ground.
+  const mean = all.reduce(
+    (sum, { colour, weight }) => {
+      const { a, b } = point({ ...colour, c: Math.min(colour.c, faint) })
+      return { a: sum.a + (a * weight) / total, b: sum.b + (b * weight) / total }
+    },
+    { a: 0, b: 0 }
+  )
+  const left = Math.hypot(mean.a, mean.b)
+  const tint = {
+    l: ground.l,
+    c: left < 0.0001 ? 0 : left,
+    h: left < 0.0001 ? ground.h : ((Math.atan2(mean.b, mean.a) * 180) / Math.PI + 360) % 360
+  }
+  const most = counted
     .filter((sample) => sample.weight >= keep && sample.colour.c >= hueless)
     .reduce<Sample | undefined>(
       (best, sample) => (best === undefined || sample.weight > best.weight ? sample : best),
       undefined
     )
   if (most === undefined) {
-    return base
+    return { ground: tint, accent: base }
   }
   const { colour } = most
   // The difference in hue, the short way round: from -180 to 180.
   const apart = ((((base.h - colour.h) % 360) + 540) % 360) - 180
   const turn = Math.sign(apart) * Math.min(Math.abs(apart) / 2, harmony)
-  return { l: colour.l, c: Math.max(colour.c, base.c), h: (colour.h + turn + 360) % 360 }
+  return { ground: tint, accent: { l: colour.l, c: Math.max(colour.c, base.c), h: (colour.h + turn + 360) % 360 } }
 }
 
 /** How many parts the circle of hues is cut into, to find the hue a picture has most of. */
