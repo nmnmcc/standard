@@ -10,6 +10,12 @@
     scrollbar-width: none;
   }
 
+  /* The tabs themselves, and over them the block that marks the one shown: as wide as they are together, however far the row scrolls. */
+  .tab-row {
+    flex: none;
+    display: flex;
+  }
+
   .tab {
     position: relative;
     flex: none;
@@ -29,10 +35,11 @@
     /* A tab that is a link reads as a tab, not as a link in a line of text. */
     text-decoration: none;
 
+    /* Until the block is there to mark it, and wherever it can't be, the tab shown is filled itself. */
     &:has(:checked),
     &[aria-current="page"] {
-      background: var(--s-mark);
-      color: var(--s-on-mark);
+      background: var(--s-ui-lit-bg, var(--s-mark));
+      color: var(--s-ui-lit-fg, var(--s-on-mark));
     }
 
     &:has(:disabled) {

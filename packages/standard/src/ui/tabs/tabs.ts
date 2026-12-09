@@ -7,7 +7,7 @@ import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { type Icon, leading } from "../../standard/icon/icon.ts"
 import control from "../control/control.module.css"
-import { type Item, radios } from "../control/control.ts"
+import { type Item, radios, swept } from "../control/control.ts"
 import styles from "./tabs.module.css"
 
 /** A tab that is a link: a page of its own, under the same place of the navigator. */
@@ -23,7 +23,8 @@ export interface Place {
 export const tabs = <Msg>(h: Html.H<Msg>) => ({
   /**
    * Which of several views is shown. The arrow keys move between them, and
-   * the row scrolls under a finger when it doesn't fit.
+   * the row scrolls under a finger when it doesn't fit. One block marks
+   * the view shown, and goes from the one you left to the one you chose.
    *
    * With `value` and `onChange` the views are of one page, and the Model
    * keeps which is shown. With an `href` on every item, each view is a
@@ -54,14 +55,27 @@ export const tabs = <Msg>(h: Html.H<Msg>) => ({
             .class(styles.tabs)
             .attr("aria-label", options.label)
             .children(
-              options.items.map((item) =>
-                h.a
-                  .class(control.control, styles.tab)
-                  .attr("href", item.href)
-                  .attr("aria-current", item.current === true ? "page" : undefined)
-                  .children(h.span.children(leading(h, item.icon), item.label))
+              swept(
+                h,
+                styles["tab-row"],
+                options.items.find((item) => item.current === true)?.href ?? "",
+                options.items.map((item) =>
+                  h.a
+                    .class(control.control, styles.tab)
+                    .attr("href", item.href)
+                    .attr("aria-current", item.current === true ? "page" : undefined)
+                    .children(h.span.children(leading(h, item.icon), item.label))
+                ),
+                options.items.map((item) =>
+                  h.div.class(control.control, styles.tab).children(h.span.children(leading(h, item.icon), item.label))
+                )
               )
             )
         )
-      : node(radios(h, { group: styles.tabs, item: styles.tab }, options).attr("aria-label", options.label))
+      : node(
+          radios(h, { group: styles.tabs, item: styles.tab, row: styles["tab-row"] }, options).attr(
+            "aria-label",
+            options.label
+          )
+        )
 })

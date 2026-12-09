@@ -274,6 +274,13 @@
     scrollbar-width: none;
   }
 
+  /* The places, and over them the block that marks the current one. Along the bottom they fill the bar, and scroll with it when they don't fit. */
+  .nav-places {
+    flex: 1 0 0;
+    display: flex;
+    min-inline-size: min-content;
+  }
+
   /* A place, by a pictogram and its name. */
   .nav-cell {
     flex: none;
@@ -290,10 +297,10 @@
     white-space: nowrap;
     overflow: clip;
 
-    /* The current place is a block of the colour. */
+    /* The current place is a block of the colour. Until the block is there to mark it, and wherever it can't be, the place is filled itself. */
     &[aria-current="page"] {
-      background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));
-      color: var(--s-on-line);
+      background: var(--s-ui-lit-bg, color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line)));
+      color: var(--s-ui-lit-fg, var(--s-on-line));
       forced-color-adjust: none;
     }
   }
@@ -311,7 +318,7 @@
    * name, and a name of two words goes onto two lines, as even as they can
    * be. The pictogram and two lines are as high as the bar.
    */
-  .nav-tabs > .nav-cell {
+  .nav-tabs .nav-cell {
     flex: 1 0 0;
     flex-direction: column;
     align-items: start;
@@ -444,7 +451,14 @@
         scrollbar-width: none;
       }
 
+      & .nav-places {
+        flex: none;
+        flex-direction: column;
+        min-inline-size: 0;
+      }
+
       & :is(.nav-back, .nav-home, .nav-cell) {
+        flex: none;
         inline-size: 100%;
         block-size: var(--s-ui-row);
       }
@@ -516,6 +530,10 @@
         column-gap: var(--s-unit);
         padding-inline: calc(2 * var(--s-unit));
       }
+      & .nav-places {
+        flex: none;
+      }
+
       /* A name is a word's width from its pictogram, as in a line of text. */
       & .nav-cell {
         column-gap: var(--s-unit);

@@ -893,7 +893,8 @@ export const components: ReadonlyArray<Page> = [
       "A place with more than one page has tabs at the top of the page, or a list of what is in it. Both are part of the page, and turn with it.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
       "It is the post of a revolving door. Whenever something is in front of the page (a sheet, a dialog), the page turns away by 15 degrees on the edge of the window the navigator is at, and turns back after. Its far edge is seen smaller, and the further back a part of it is, the more of the page's ground it takes.",
-      "Going to a place is always the same movement: the new page turns in as the old one turns away, and the navigator stays as it is. The block is on the place you reach at once.",
+      "Going to a place is always the same movement: the new page turns in as the old one turns away, and the navigator stays as it is.",
+      "The block that marks where you are sweeps from the place you left to the place you reached, in step with the page; no name moves. Where its edge crosses a name, the name is cut there, in the block's colours on one side and the bar's on the other.",
       "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more places are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab."
     ]
   }),
@@ -1423,7 +1424,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "Native radio buttons: one tab stop, then the arrow keys, which select as they move.",
       "When the row does not fit, it scrolls under a finger and snaps to a tab.",
-      "One mark for the row, which slides to the selected view.",
+      "One block for the row, which sweeps from the view you left to the view you chose; no name moves. The navigator's block moves the same way.",
       "Tabs that are links are links: each is a tab stop, and Enter follows it. The page turns, and the tabs turn with it."
     ]
   }),

@@ -11,6 +11,7 @@ import { type Icon, iconOf } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
+import { swept } from "../control/control.ts"
 import styles from "./navigator.module.css"
 
 /** Where a navigator is: at the side of the page, along its top, or along its bottom. */
@@ -100,7 +101,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * places of the app, each by its pictogram and its name, and each a
    * link. One press goes there. The current place is a block of the
    * accent, the app's one colour. A place you are not at is in the text's
-   * colour: only what is active is in colour.
+   * colour: only what is active is in colour. In a change of place the
+   * block goes from the place you left to the one you reached, in step
+   * with the page, and no name moves.
    *
    * Give it the few places the whole app is made of: five at most, which
    * is what the bottom of a narrow window has room for. What is under a
@@ -202,14 +205,25 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       h.span.class(styles["nav-name"]).children(of.name)
     ]
     const place = options.place ?? "side"
-    // A place, in the bar of a wide window or among the tabs along the bottom.
+    // The places, in the bar of a wide window or among the tabs along the bottom, and the block that marks the current one.
     const cells = () =>
-      options.links.map((link) =>
-        h.a
-          .class(control.control, styles["nav-cell"])
-          .attr("href", link.href)
-          .attr("aria-current", link.current === true ? "page" : undefined)
-          .children(iconOf(h, link.icon), h.span.class(styles["nav-name"]).children(link.label))
+      swept(
+        h,
+        styles["nav-places"],
+        // Put again when the place changes, and when the navigator is given another edge.
+        `${options.links.find((link) => link.current === true)?.href ?? ""} ${place}`,
+        options.links.map((link) =>
+          h.a
+            .class(control.control, styles["nav-cell"])
+            .attr("href", link.href)
+            .attr("aria-current", link.current === true ? "page" : undefined)
+            .children(iconOf(h, link.icon), h.span.class(styles["nav-name"]).children(link.label))
+        ),
+        options.links.map((link) =>
+          h.div
+            .class(control.control, styles["nav-cell"])
+            .children(iconOf(h, link.icon), h.span.class(styles["nav-name"]).children(link.label))
+        )
       )
     return node(
       h.div

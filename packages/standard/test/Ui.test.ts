@@ -227,11 +227,21 @@ describe("Ui", () => {
       // Tabs can be links: then each view is a page of its own, and the current one says so.
       assert.include(
         html,
-        `<nav class="s-ui-tabs" aria-label="Payments"><a class="s-ui-control s-ui-tab" href="/transfer" aria-current="page"><span>Transfer</span></a><a class="s-ui-control s-ui-tab" href="/payees"><span>Payees</span></a></nav>`
+        `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab" href="/transfer" aria-current="page"><span>Transfer</span></a><a class="s-ui-control s-ui-tab" href="/payees"><span>Payees</span></a>`
+      )
+      // Over the tabs is the block that marks the one shown: every name again, with nothing to press in it.
+      assert.include(
+        html,
+        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab"><span>Transfer</span></div><div class="s-ui-control s-ui-tab"><span>Payees</span></div></div></div></nav>`
       )
       assert.include(
+        html,
+        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab"><span>Departures</span></div><div class="s-ui-control s-ui-tab"><span>Journey</span></div></div></div></div>`
+      )
+      // Until the block is put, the tab shown is filled itself.
+      assert.include(
         css,
-        '&:has(:checked), &[aria-current="page"] { background: var(--s-mark); color: var(--s-on-mark); }'
+        '&:has(:checked), &[aria-current="page"] { background: var(--s-ui-lit-bg, var(--s-mark)); color: var(--s-ui-lit-fg, var(--s-on-mark)); }'
       )
       assert.match(
         html,
@@ -498,15 +508,18 @@ describe("Ui", () => {
       // A place: a pictogram and its name, and a link. The current one says so. Once in the bar of a wide window, once among the tabs along the bottom.
       const cell = (current: boolean, href: string, icon: string, name: string) =>
         `<a class="s-ui-control s-ui-nav-cell" href="${href}"${current ? ` aria-current="page"` : ""}><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></a>`
-      const places = cell(false, "/lines", "map", "Lines") + cell(true, "/fares", "description", "Fares")
+      // Over them is the block that marks the current one: every name again, with nothing to press in it.
+      const again = (icon: string, name: string) =>
+        `<div class="s-ui-control s-ui-nav-cell"><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></div>`
+      const places = `<div class="s-ui-swept s-ui-nav-places">${cell(false, "/lines", "map", "Lines")}${cell(true, "/fares", "description", "Fares")}<div class="s-ui-here" aria-hidden="true">${again("map", "Lines")}${again("description", "Fares")}</div></div>`
       assert.include(
         html,
         `<span class="s-icon s-icon-home" aria-hidden="true"></span></a>${places}</div><div class="s-ui-nav-tabs">${places}</div></nav>`
       )
       // The current place is a block of the accent; the others are in the text's colour.
-      assert.match(
+      assert.include(
         css,
-        /&\[aria-current="page"\] \{ background: color-mix\(in oklch, var\(--s-on-line\) var\(--s-ui-press\), var\(--s-line\)\);/
+        '&[aria-current="page"] { background: var(--s-ui-lit-bg, color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line)));'
       )
       // There is no button of three bars any more.
       assert.notInclude(html, "s-icon-menu")
@@ -600,7 +613,7 @@ describe("Ui", () => {
     assert.notInclude(css, "border-width")
     assert.include(
       css,
-      '&[aria-current="page"] { background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));'
+      '&[aria-current="page"] { background: var(--s-ui-lit-bg, color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line)));'
     )
   })
 
@@ -668,8 +681,11 @@ describe("Ui", () => {
     // In a change of page the navigator and the toasts are not part of what moves.
     assert.include(css, "view-transition-name: s-ui-navigator;")
     assert.include(css, "view-transition-name: s-ui-toasts;")
-    // The block that marks the current place is a state: it is on the place you reach at once.
-    assert.notMatch(css, /\.nav-cell \{[^}]*transition/)
+    // The block that marks the current place, or the tab shown, is a window that moves over the names, in the page's time and on its easing curve.
+    assert.match(
+      css,
+      /\.here \{[^}]*clip-path: inset\([^;]+;[^}]*transition: clip-path calc\(var\(--s-ui-sweep, 0\) \* var\(--s-travel\)\) var\(--s-glide\);/
+    )
     assert.notInclude(css, "s-ui-here")
     // With no navigator, a sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
     assert.include(css, "inline-size: min(28rem, 100vi);")

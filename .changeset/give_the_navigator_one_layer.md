@@ -22,7 +22,7 @@ s.navigator(
 
 - `links` takes the place of `groups`. A link is `{ label, icon, href, current? }`. Give five at most: that is what the tabs along the bottom of a narrow window have room for.
 - `shown`, `onShow`, `open`, `onClose` and `onLeave` are gone, and so is `Ui.Hold`. Nothing of the navigator opens, and the Model keeps nothing for it.
-- The current place is a block of the accent. The block is on the place you reach at once.
+- The current place is a block of the accent. In a change of place the block sweeps from the place you left to the one you reached, as it did between the rows of the pane. The block of `s.tabs` now moves the same way, between views and between links.
 
 What was under a group is now reached from the page of its place. For that, `s.tabs` can be links: give every item an `href` in place of `value`, and no `name` or `onChange`. Put the tabs at the top of each of those pages.
 
