@@ -515,7 +515,8 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
             current: named && Option.contains(here, link.href),
             above: !named && Option.contains(here, link.href)
           }))
-        }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },

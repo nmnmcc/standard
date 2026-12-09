@@ -424,7 +424,8 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
             current: named && Option.contains(here, link.href),
             above: !named && Option.contains(here, link.href)
           }))
-        }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },

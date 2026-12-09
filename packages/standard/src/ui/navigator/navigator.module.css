@@ -65,9 +65,9 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * all their names: there they are a row of pictograms, and the page
-   * you are at is first, with its name open. The shell says which of
-   * the two.
+   * a row of them: they are one strip, in their order, the one you are
+   * at by its name and the others by their pictograms alone, and at the
+   * end of the row is the button that shows them all by name. The shell says which of the two.
    */
   .nav-under {
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
@@ -88,21 +88,71 @@
     view-transition-name: s-ui-navigator-under;
   }
 
-  /*
-   * The row of a narrow window. The page you are at is first in it; after
-   * it are the pages that come after it, in their order, and then the
-   * pages that come before it. The stylesheet says so from which page
-   * you are at, and nothing else has a say: so the row can not be at one
-   * page while another is shown. What does not fit is cut off.
-   */
   .nav-under-row {
     display: var(--s-ui-under-row, flex);
+    justify-content: space-between;
+    align-items: stretch;
+  }
+
+  /*
+   * The strip of pages is seen through this: from the edge of the window,
+   * through the page's margin, to the button. What is past either end is
+   * cut off.
+   */
+  .nav-under-pages {
+    flex: 1;
+    min-inline-size: 0;
+    margin-inline-start: calc(-1 * var(--s-margin));
+    padding-inline-start: var(--s-margin);
     overflow: clip;
   }
 
-  /* A page that is before the one you are at goes after the last. */
-  .nav-under-item:has(~ .nav-under-here) {
-    order: 1;
+  /*
+   * The pages, in their order. The strip is moved along by as many
+   * pictograms as are before the page you are at, so that page is at the
+   * start of the row, flush with the page's margin. The ones before it
+   * are past it, in the margin and off the edge of the window. When you
+   * go to another page the strip moves there, in the time a view takes.
+   * The classes say how many for the first few, before any script; the
+   * script says it for however many there are.
+   */
+  .nav-under-strip {
+    --s-ui-at: 0;
+
+    display: flex;
+    inline-size: max-content;
+    translate: calc(var(--s-ui-at) * -1 * var(--s-target)) 0;
+    /* Put where it belongs the first time, it takes no time. */
+    transition: translate calc(var(--s-ui-still, 1) * var(--s-travel)) var(--s-glide);
+
+    [dir="rtl"] & {
+      translate: calc(var(--s-ui-at) * var(--s-target)) 0;
+    }
+  }
+
+  .at-0 {
+    --s-ui-at: 0;
+  }
+  .at-1 {
+    --s-ui-at: 1;
+  }
+  .at-2 {
+    --s-ui-at: 2;
+  }
+  .at-3 {
+    --s-ui-at: 3;
+  }
+  .at-4 {
+    --s-ui-at: 4;
+  }
+  .at-5 {
+    --s-ui-at: 5;
+  }
+  .at-6 {
+    --s-ui-at: 6;
+  }
+  .at-7 {
+    --s-ui-at: 7;
   }
 
   /*
@@ -126,10 +176,10 @@
   }
 
   /*
-   * Its name is in a column that has no width until it is open. Then the
-   * column opens to the width of the name, in the time a view takes to
-   * move, and closes the same way: the name is not pulled, it is
-   * uncovered and covered.
+   * Its name is in a column that has no width until the page is the one
+   * you are at. Then the column opens to the width of the name, in the
+   * time the strip takes to move, and closes the same way: the name is
+   * not pulled, it is uncovered and covered.
    */
   .nav-under-name {
     display: grid;
@@ -149,17 +199,97 @@
     }
   }
 
-  /* The page you are at: a block of the accent. */
+  /* The page you are at, as the tab shown is: a block of the accent, with its name. */
   .nav-under-here {
-    background: color-mix(in oklch, var(--s-on-mark) var(--s-ui-press), var(--s-mark));
+    background: var(--s-mark);
     color: var(--s-on-mark);
     forced-color-adjust: none;
+
+    & > .nav-under-name {
+      grid-template-columns: 1fr;
+    }
   }
 
-  /* The name of the page you are at is open. A page with no pictogram has its name open always. */
-  .nav-under-here > .nav-under-name,
-  .nav-under-plain > .nav-under-name {
-    grid-template-columns: 1fr;
+  /* The button of three bars, and the one that closes the list: a square, a step from its ground. */
+  .nav-under-more {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--s-target);
+    background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), var(--s-bg));
+    color: var(--s-fg);
+    font-size: 1.25rem;
+  }
+
+  /*
+   * The list of the pages, in a narrow window. It is a frame, as a
+   * dialog's is: the part of the window that is not the navigator's, with
+   * nothing of its own to see. What is in it comes down from its top, from
+   * behind the bar, and goes back up. Behind it is the veil a dialog has:
+   * half of the page's ground, there at once and gone at once. A press
+   * outside it, or Escape, closes it: the browser does that.
+   */
+  .nav-pages {
+    position: fixed;
+    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) 0;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: clip;
+    transition:
+      display var(--s-travel) allow-discrete,
+      overlay var(--s-travel) allow-discrete;
+
+    &::backdrop {
+      background: transparent;
+    }
+
+    &:popover-open::backdrop {
+      background: color-mix(in oklch, var(--s-paper) 50%, transparent);
+    }
+  }
+
+  .nav-sheet {
+    /* It is set on the page's own ground, a step towards its text, as a dialog is. */
+    --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
+    --s-fg: var(--s-ink);
+    --s-mark: var(--s-accent);
+    --s-on-mark: var(--s-on-accent);
+    --s-dark: var(--s-night);
+    --s-flat: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    row-gap: calc(3 * var(--s-unit));
+    block-size: 100%;
+    padding: calc(3 * var(--s-unit));
+    background: var(--s-bg);
+    color: var(--s-fg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: 0 -100%;
+    transition: translate var(--s-travel) var(--s-glide);
+
+    /* The pages are rows at its top, each as high as a row is, however few there are. */
+    & > :global(.s-ui-options) {
+      align-self: start;
+    }
+
+    :popover-open > & {
+      translate: 0 0;
+
+      @starting-style {
+        translate: 0 -100%;
+      }
+    }
   }
 
   :where(.nav-cell, .nav-mark) {
