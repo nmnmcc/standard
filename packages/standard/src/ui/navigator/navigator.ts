@@ -60,8 +60,12 @@ export type Destination =
       readonly current?: never
     }
 
-/** What a hand does to the row of pages: it moves it, it has let go of it and it is at rest, it holds it, or it lets go. */
-type Done = "moved" | "rested" | "held" | "let"
+/**
+ * What happens to the row of pages: it moves, it comes to rest, a finger
+ * holds it or lets go of it, or a hand turns a wheel or presses a key to
+ * move it.
+ */
+type Done = "moved" | "rested" | "held" | "let" | "turned"
 
 /** Everything a hand does to the row of pages. A browser that does not say when a scroll has ended is taken to have ended it a moment after the last move. */
 const hand = (row: HTMLElement): Stream.Stream<Done> =>
@@ -79,11 +83,14 @@ const hand = (row: HTMLElement): Stream.Stream<Done> =>
         const rested = () => Queue.offerUnsafe(queue, "rested")
         const held = () => Queue.offerUnsafe(queue, "held")
         const let_ = () => Queue.offerUnsafe(queue, "let")
+        const turned = () => Queue.offerUnsafe(queue, "turned")
         row.addEventListener("scroll", moved, { passive: true })
         row.addEventListener("scrollend", rested, { passive: true })
         row.addEventListener("touchstart", held, { passive: true })
         row.addEventListener("touchend", let_, { passive: true })
         row.addEventListener("touchcancel", let_, { passive: true })
+        row.addEventListener("wheel", turned, { passive: true })
+        row.addEventListener("keydown", turned, { passive: true })
         return () => {
           clearTimeout(wait)
           row.removeEventListener("scroll", moved)
@@ -91,6 +98,8 @@ const hand = (row: HTMLElement): Stream.Stream<Done> =>
           row.removeEventListener("touchstart", held)
           row.removeEventListener("touchend", let_)
           row.removeEventListener("touchcancel", let_)
+          row.removeEventListener("wheel", turned)
+          row.removeEventListener("keydown", turned)
         }
       }),
       (stop) => Effect.sync(stop)
@@ -104,18 +113,24 @@ const hand = (row: HTMLElement): Stream.Stream<Done> =>
  * The page at the start of the row has its name open, and so has every
  * page before it, which is past the edge of the window. So nothing that
  * is seen moves when a name opens: it opens towards the end of the row.
- * When the row comes to rest with no finger on it, the page at its start
- * is gone to, as if it had been pressed. And when the page changes, the
- * row goes along to put the page you are now at at its start.
+ *
+ * Two things move the row, and they are kept apart. A hand moves it: a
+ * finger, a wheel or a key. When a row that a hand moved comes to rest
+ * with no finger on it, the page at its start is gone to, as if it had
+ * been pressed. And the script moves it: when the page changes, the row
+ * is put with the page you are now at at its start. A row the script
+ * moved goes to no page, whatever it comes to rest at. So going to a page
+ * can never be the cause of going to another.
  */
 const ChooseByScroll = Mount.make(
   "ChooseByScroll",
   { args: { at: Schema.Number } },
   (row: HTMLElement, _args, changes) => {
-    // The page you are at, a page the row is on its way to, and whether a finger is on the row.
+    // The page you are at, a page the row is on its way to, whether a finger is on the row, and whether a hand has moved it since it was last at rest.
     let at = 0
     let goal: number | undefined
     let held = false
+    let byHand = false
     const pages = () => Array.from(row.children).filter((child) => child instanceof HTMLElement)
     // How far a page is from the start of the row, where the page's margin ends.
     const from = (page: Element): number => {
@@ -141,15 +156,23 @@ const ChooseByScroll = Mount.make(
     const go = (first: boolean) => {
       const page = pages()[at]
       if (page === undefined) return
+      // It is the script that moves the row now: where it comes to rest chooses nothing.
+      byHand = false
       // The names before it open at once, with nothing seen of it: how far the row has to go is then known.
       row.toggleAttribute("data-still", true)
       goal = at
       mark()
-      const still = first || matchMedia("(prefers-reduced-motion: reduce)").matches
       const by = from(page) * (getComputedStyle(row).direction === "rtl" ? -1 : 1)
-      row.scrollBy({ left: by, behavior: still ? "instant" : "smooth" })
       requestAnimationFrame(() => row.toggleAttribute("data-still", false))
-      if (still || Math.abs(by) < 1) {
+      // It is there already, as it is after a hand has put it there: nothing is asked of the row.
+      if (Math.abs(by) < 1) {
+        goal = undefined
+        mark()
+        return
+      }
+      const still = first || matchMedia("(prefers-reduced-motion: reduce)").matches
+      row.scrollBy({ left: by, behavior: still ? "instant" : "smooth" })
+      if (still) {
         goal = undefined
         mark()
       }
@@ -164,15 +187,21 @@ const ChooseByScroll = Mount.make(
     )
     const choose = Stream.runForEach(hand(row), (done) =>
       Effect.sync(() => {
-        if (done === "held") held = true
+        if (done === "held") {
+          held = true
+          byHand = true
+        } else if (done === "turned") byHand = true
         else if (done === "let") held = false
         else if (done === "moved") mark()
-        else {
+        else if (!held) {
+          // At rest, with no finger on it.
           goal = undefined
           mark()
           const chosen = near()
-          // Let go of at another page: that page is gone to, as if it had been pressed.
-          if (!held && chosen !== at) pages()[chosen]?.click()
+          const hand = byHand
+          byHand = false
+          // A hand let go of it at another page: that page is gone to, as if it had been pressed.
+          if (hand && chosen !== at) pages()[chosen]?.click()
         }
       })
     )
