@@ -5,7 +5,6 @@ export const profile = (s: S, model: Model): Page => {
     Message.TypedProfile({ field, value })
   return {
     title: "Profile",
-    lead: "How we reach you.",
     body: [
       s.grid(
         {},
@@ -65,7 +64,6 @@ export const profile = (s: S, model: Model): Page => {
 
 export const security = (s: S, model: Model): Page => ({
   title: "Security",
-  lead: "Who can get in, and what we tell you.",
   body: [
     s.grid(
       {},
@@ -122,7 +120,6 @@ export const security = (s: S, model: Model): Page => ({
 
 export const display = (s: S, model: Model): Page => ({
   title: "Display",
-  lead: "How the bank looks on this device.",
   body: [
     s.grid(
       {},
@@ -185,7 +182,6 @@ const questions = [
 
 export const help = (s: S, model: Model): Page => ({
   title: "Help",
-  lead: "Answers, and people to ask.",
   body: [
     s.grid(
       {},

@@ -3,9 +3,9 @@ import { type Block, Message, type Model, type S } from "../model.ts"
 /** The door. Nothing of the bank is shown until someone is through it. */
 export const signIn = (s: S, model: Model): ReadonlyArray<Block> => [
   s.section(
-    { as: "header", tone: "accent", pad: 8, gap: 4 },
+    { as: "header", pad: 8, gap: 2 },
     s.text("label", s.icon("account-balance"), " Quartier Bank"),
-    s.text("display", "Sign in"),
+    s.text("title", "Sign in"),
     s.text("lead", "Your accounts, payments and cards, in one place.")
   ),
   s.section(

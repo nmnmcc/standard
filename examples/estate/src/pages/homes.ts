@@ -22,7 +22,7 @@ export const tile = (s: S, home: Data.Listing, actions: NonNullable<Parameters<S
 
 /**
  * The filters of a search, one by one. They are shown twice, in a bar over the
- * results and in a sheet, so each showing names its fields apart.
+ * results and in a dialog, so each showing names its fields apart.
  */
 const filters = (s: S, model: Model, where: string) => {
   const { filters } = model
@@ -173,7 +173,7 @@ export const search = (s: S, model: Model): Page => {
             next: "Next page"
           })
       ),
-      s.sheet(
+      s.dialog(
         {
           open: model.filtering,
           title: "Filters",
@@ -404,7 +404,7 @@ export const home = (s: S, model: Model, id: string): Option.Option<Page> =>
               )
             )
           ),
-          s.sheet(
+          s.dialog(
             {
               open: model.booking,
               title: "Book a viewing",

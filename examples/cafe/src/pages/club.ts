@@ -95,7 +95,6 @@ export const rewards = (s: S, model: Model): Page => {
 
 export const cafes = (s: S, model: Model): Page => ({
   title: "Cafés",
-  lead: "Three in Zürich. Sunday, 6 December: two are open.",
   body: [
     s.grid(
       {},

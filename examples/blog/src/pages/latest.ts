@@ -9,7 +9,6 @@ export const latest = (s: S, model: Model): Page => {
   const rest = posts.slice(1, 7)
   return {
     title: "Raster",
-    lead: "A journal about type, grids, colour and signs. A new article most weeks.",
     body: [
       pipe(
         Array.head(posts),

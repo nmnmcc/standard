@@ -26,21 +26,19 @@ const place = Subscription.make(
 )
 
 /**
- * Everywhere there is to go: the groups of the navigator and their places,
- * top to bottom. It is worked out when asked
+ * Everywhere there is to go: the places of the navigator, and the pages
+ * under each: its second layer. It is worked out when asked
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
 const groups = (): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
-  readonly colour: Standard.Colour
   readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
 }> => [
   {
     label: "Homes",
     icon: "home",
-    colour: "red",
     links: [
       { label: "Search", icon: "search", href: EstateRoute.Search.href() },
       { label: "Saved", icon: "favorite", href: EstateRoute.Saved.href() }
@@ -49,7 +47,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Visits",
     icon: "calendar-today",
-    colour: "blue",
     links: [
       { label: "Viewings", icon: "schedule", href: EstateRoute.Viewings.href() },
       { label: "Agents", icon: "group", href: EstateRoute.Agents.href() }
@@ -58,7 +55,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Owners",
     icon: "key",
-    colour: "orange",
     links: [
       { label: "Valuation", icon: "verified", href: EstateRoute.Valuation.href() },
       { label: "Mortgage", icon: "payments", href: EstateRoute.Mortgage.href() }
@@ -67,7 +63,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Account",
     icon: "person",
-    colour: "teal",
     links: [
       { label: "Alerts", icon: "notifications", href: EstateRoute.Alerts.href() },
       { label: "Display", icon: "palette", href: EstateRoute.Display.href() }
@@ -147,10 +142,8 @@ const EstateLogic = Component.define({
 }).logic({
   init: ($) => ({
     route: $.props.route,
-    pane: null,
     behind: 0,
     seen: {},
-    group: null,
     scheme: "auto",
     place: "side",
     filters: { deal: "buy", ...blankFilters, sort: "newest" },
@@ -181,26 +174,40 @@ const EstateLogic = Component.define({
       const arrived = $.evolve({
         route,
         seen: { ...$.model.seen, [at]: route },
-        group: null,
         filtering: false,
         plan: false,
         booking: false
       })
-      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
-      return arrived
-        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Standard.turn($.model.behind, at))
+      // How the view changes.
+      // From one place of the navigator to another, it does not move: the new view is there at once.
+      // Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, as the block and the row of pages do.
+      // Anywhere else it moves by the history: on when it goes on, back when it goes back.
+      const places = groups()
+      const placed = (of: EstateRoute) =>
+        pipe(
+          hrefOf(of),
+          Option.flatMap((href) =>
+            Array.findFirst(places, (group, place) => {
+              const page = group.links.findIndex((link) => link.href === href)
+              return page < 0 ? Option.none() : Option.some({ place, page })
+            })
+          )
+        )
+      const across = pipe(
+        Option.all([placed($.model.route), placed(route)]),
+        Option.flatMap(([from, to]) =>
+          from.place !== to.place
+            ? Option.some<ReadonlyArray<Standard.Travel>>([])
+            : Option.some(Standard.travel(from.page, to.page)).pipe(Option.filter((way) => way.length > 0))
+        ),
+        Option.getOrElse(() => Standard.travel($.model.behind, at))
+      )
+      return arrived.viewTransition(across)
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBackPage: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
-    ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
-    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
-    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
-    ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
+    ChosePlace: ($, { place }) => $.evolve({ place }),
 
     // A budget to buy means nothing as a rent.
     ChoseDeal: ($, { deal }) => $.evolve({ page: 1, filters: (filters) => ({ ...filters, deal, budget: 0 }) }),
@@ -393,48 +400,58 @@ const pageOf = (s: S, model: Model): Page =>
   })
 
 /*
- * An estate agency in one frame: the navigator holds everywhere there is to
- * go, and beside it is the page, whose header is a block of its group's
- * colour. Nobody signs in: a search is for anyone.
+ * An estate agency in one frame: the navigator has the places of the app, each one
+ * press away, and beside it is the page. A page the navigator names starts with
+ * what is on it; any other has its name in large type first.
+ * Nobody signs in: a search is for anyone.
  */
 export const Estate = Ui.component(EstateLogic, (s, model) => {
   const all = groups()
   const here = hrefOf(model.route)
-  const at = pipe(
-    Array.findFirstIndex(all, (group) => group.links.some((link) => Option.contains(here, link.href))),
-    Option.getOrElse(() => 0)
-  )
+  // The place of the navigator this page is at, or under.
+  const at = Array.findFirst(all, (group) => group.links.some((link) => Option.contains(here, link.href)))
   const page = pageOf(s, model)
+  // A page the navigator names does not say its name again: what is on it starts at the top.
+  // A page under one of those, which has a trail, is not named there, and says its own name.
+  const named = page.trail === undefined && Option.isSome(at)
 
   return s.page(
-    { accent: all[at]?.colour ?? "red", scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Ufer Estates",
-        brand: { name: "Ufer", icon: "location-on", colour: "red" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBackPage(), disabled: model.behind === 0 },
-        shown: model.group ?? at,
-        onShow: (index, as) => Message.ShowedGroup({ index, as }),
+        brand: { name: "Ufer", icon: "location-on" },
         place: model.place,
-        open: model.pane !== null,
-        onClose: (as) => Message.ToggledPane({ open: false, as }),
-        onLeave: (as) => Message.LeftNavigator({ as }),
         home: { label: "Home", href: EstateRoute.Search.href() },
-        groups: all.map((group) => ({
-          ...group,
-          links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-        }))
+        // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.
+        links: all.map((group) => ({
+          label: group.label,
+          icon: group.icon,
+          // A page with a trail is under one of them: that one alone is shown, as the way back up.
+          links: group.links.map((link) => ({
+            ...link,
+            current: named && Option.contains(here, link.href),
+            above: !named && Option.contains(here, link.href)
+          }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },
+        // Any other page says where it is, in large type.
+        !named &&
+          s.section(
+            { as: "header", pad: 6, gap: 2 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("title", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 3 },
-          page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("display", page.title),
-          page.lead !== undefined && s.text("lead", page.lead)
-        ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
+          { as: "main", pad: 6, gap: 8 },
+          // Where the name was is what the page has to say first, in the same large type.
+          named && page.lead !== undefined && s.text("title", page.lead),
+          ...page.body
+        )
       ),
       s.toasts(
         { label: "Notifications" },

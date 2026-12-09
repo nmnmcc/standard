@@ -1,7 +1,7 @@
 import { Standard, Ui } from "@nmnmcc/standard"
 import { Array, Effect, Match, Option, pipe, Schema, Stream } from "effect"
 import { Command, Component, Head, Router, Subscription } from "effect/ui"
-import { demo, Group, Message, Model, type Page } from "./model.ts"
+import { demo, Group, Message, Model, type Page, type S } from "./model.ts"
 import { components } from "./pages/components.ts"
 import { language } from "./pages/language.ts"
 import { reference } from "./pages/reference.ts"
@@ -10,17 +10,11 @@ import { DocsRoute } from "./routes.ts"
 /** Every page, in the order the navigator lists them: group by group, top to bottom. */
 const pages: ReadonlyArray<Page> = [...language, ...components, ...reference]
 
-/** Each group has a colour. It is the colour of its name in the navigator when the group is shown, of its place there, and of the header of its pages. */
-const colourOf = (group: Group): Standard.Colour =>
-  Match.value(group).pipe(
-    Match.when("Introduction", () => "red" as const),
-    Match.when("Foundations", () => "blue" as const),
-    Match.when("Components", () => "yellow" as const),
-    Match.when("Reference", () => "green" as const),
-    Match.exhaustive
-  )
+/** The colour of the reader's theme, given on the Colour page, if it is a hex code. While there is one, the whole site is in it, in place of the red. */
+const ownColour = (model: Model): Option.Option<Standard.Hex> =>
+  Schema.decodeUnknownOption(Standard.Hex)(model.texts["theme"])
 
-/** And a pictogram, before its name in the navigator. */
+/** Each group is a place of the navigator, with a pictogram before its name. */
 const iconOf = (group: Group): Standard.Icon =>
   Match.value(group).pipe(
     Match.when("Introduction", () => "flag" as const),
@@ -35,14 +29,57 @@ const routeOf = (page: Page): DocsRoute =>
 
 const href = (page: Page): string => DocsRoute.print(routeOf(page))
 
+/** A group's place: the page that lists what is in it. */
+const placeOf = (group: Group): string =>
+  DocsRoute.print(DocsRoute.Contents({ params: { group: group.toLowerCase() } }))
+
+/** The group a place is for. */
+const groupOf = (route: DocsRoute): Option.Option<Group> =>
+  DocsRoute.match(route, {
+    Home: () => Option.none(),
+    Doc: () => Option.none(),
+    Contents: ({ params }) => Array.findFirst(Group.literals, (label) => label.toLowerCase() === params.group),
+    NotFound: () => Option.none()
+  })
+
 const indexOf = (route: DocsRoute): Option.Option<number> =>
   pipe(
     DocsRoute.match(route, {
       Home: () => Option.some(""),
       Doc: ({ params }) => Option.some(params.slug),
+      Contents: () => Option.none(),
       NotFound: () => Option.none()
     }),
     Option.flatMap((slug) => Array.findFirstIndex(pages, (page) => page.slug === slug))
+  )
+
+/**
+ * Where a route is in the order of the site: a page by its place among the
+ * pages, and the list of a group just before the first page of the group.
+ */
+const placed = (route: DocsRoute): Option.Option<number> =>
+  pipe(
+    indexOf(route),
+    Option.orElse(() =>
+      pipe(
+        groupOf(route),
+        Option.flatMap((group) => Array.findFirstIndex(pages, (page) => page.group === group)),
+        Option.map((first) => first - 0.5)
+      )
+    )
+  )
+
+/** The place of the navigator a route is at, or under: its group. */
+const placeOfRoute = (route: DocsRoute): Option.Option<Group> =>
+  pipe(
+    groupOf(route),
+    Option.orElse(() =>
+      pipe(
+        indexOf(route),
+        Option.flatMap((index) => Array.get(pages, index)),
+        Option.map((page) => page.group)
+      )
+    )
   )
 
 /**
@@ -67,10 +104,8 @@ const DocsLogic = Component.define({
 }).logic({
   init: ($) => ({
     route: $.props.route,
-    pane: null,
     behind: 0,
     seen: {},
-    group: null,
     flags: {},
     texts: {},
     numbers: {},
@@ -78,30 +113,29 @@ const DocsLogic = Component.define({
     toasted: 0
   }),
   update: {
-    // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
+    // A page the history goes on to comes in at the side as this one goes out, and when it goes back they move the other way. The navigator stays as it is.
     Navigated: ($, { at, route }) =>
-      $.evolve({
-        route,
-        seen: { ...$.model.seen, [at]: route },
-        group: null,
-        pane: (pane) => (pane === "docked" ? pane : null)
-      }).viewTransition(Standard.turn($.model.behind, at)),
+      $.evolve({ route, seen: { ...$.model.seen, [at]: route } }).viewTransition(
+        // From one place of the navigator to another, the view does not move: the new one is there at once.
+        // Between two pages under one place, it moves by their order. Anywhere else, by the history.
+        pipe(
+          Option.all([placeOfRoute($.model.route), placeOfRoute(route)]),
+          Option.filter(([from, to]) => from !== to),
+          Option.map((): ReadonlyArray<Standard.Travel> => []),
+          Option.orElse(() =>
+            pipe(
+              Option.all([placed($.model.route), placed(route)]),
+              Option.map(([from, to]) => Standard.travel(from, to)),
+              Option.filter((way) => way.length > 0)
+            )
+          ),
+          Option.getOrElse(() => Standard.travel($.model.behind, at))
+        )
+      ),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
-    ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
-    // Pressing a group opens the navigator: closed, it has no room to show the group's places.
-    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
-    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
     SetFlag: ($, { key, on }) => $.evolve({ flags: (flags) => ({ ...flags, [key]: on }) }),
-    SetText: ($, { key, value }) =>
-      $.evolve({
-        texts: (texts) => ({ ...texts, [key]: value }),
-        // A navigator moved to another edge is closed there.
-        pane: (pane) => (key === "navigator-place" ? null : pane)
-      }),
+    SetText: ($, { key, value }) => $.evolve({ texts: (texts) => ({ ...texts, [key]: value }) }),
     SetNumber: ($, { key, value }) => $.evolve({ numbers: (numbers) => ({ ...numbers, [key]: value }) }),
     Toasted: ($, { text }) =>
       $.evolve({
@@ -121,39 +155,48 @@ const DocsLogic = Component.define({
 })
 
 /*
- * The site is its own best example. Every place you can go is in the
- * navigator: a pane of ink with the four groups in it, each in its colour.
- * Under it is the page, whose header is a block of its group's colour with
- * the page's name in the largest type there is. A change of page moves the
- * page and leaves the navigator where it is.
+ * The site is its own best example. The navigator has four places, one
+ * for each group of pages, and one press goes to any of them. A place
+ * does not say its name again: it starts with what is in it, the pages of
+ * the group, each by its name. A page under a place has its own name in
+ * large type. A change of page moves the page and leaves the navigator
+ * where it is.
  */
-export const Docs = Ui.component(DocsLogic, (s, model) => {
+const view = (s: S, model: Model) => {
   const at = indexOf(model.route)
   const page = Option.flatMap(at, (index) => Array.get(pages, index))
   const neighbour = (offset: number) => Option.flatMap(at, (index) => Array.get(pages, index + offset))
-  // The group this page is in, unless another group has been pressed since arriving.
-  const here = pipe(
-    page,
-    Option.flatMap((entry) => Array.findFirstIndex(Group.literals, (label) => label === entry.group)),
-    Option.getOrElse(() => 0)
-  )
-  const accent = Option.match(page, { onNone: () => "grey" as const, onSome: (entry) => colourOf(entry.group) })
+  // The place you are at: the group of this page, or the group this place lists.
+  const group = groupOf(model.route)
+  const here = Option.orElse(group, () => Option.map(page, (entry) => entry.group))
+
+  const nowhere = [
+    s.section(
+      { as: "header", pad: 8, gap: 2 },
+      s.text("title", "Nowhere"),
+      s.text("lead", "There is nothing at this address. Every page there is, is in the navigator.")
+    )
+  ]
+  // A place of the navigator: the pages of its group. The navigator has said its name, so it starts with them.
+  const contents = (label: Group) => [
+    s.section(
+      { as: "main", pad: 8, gap: 6 },
+      s.grid(
+        {},
+        ...pages
+          .filter((entry) => entry.group === label)
+          .map((entry) =>
+            s.col({ span: 4, fill: true }, s.tile({ label: entry.title, note: entry.summary, href: href(entry) }))
+          )
+      )
+    )
+  ]
 
   const body = Option.match(page, {
-    onNone: () => [
-      s.section(
-        { as: "header", tone: "accent", pad: 8, gap: 4 },
-        s.text("display", "Nowhere"),
-        s.text("lead", "There is nothing at this address. Every page there is, is in the navigator.")
-      )
-    ],
+    onNone: () => Option.match(group, { onNone: () => nowhere, onSome: contents }),
     onSome: (entry) => [
-      // Where you are: the name of the page, on its group's colour.
-      s.section(
-        { as: "header", tone: "accent", pad: 8, gap: 4 },
-        s.text("display", entry.title),
-        s.text("lead", entry.summary)
-      ),
+      // Where you are: the name of the page, as a title: it says where you are, and does not take the page.
+      s.section({ as: "header", pad: 8, gap: 2 }, s.text("title", entry.title), s.text("lead", entry.summary)),
       s.section(
         // The text here is meant to be quoted and copied: the one region of the site whose text can be selected.
         { as: "main", pad: 8, gap: 6, select: true },
@@ -180,7 +223,6 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
   return s.page(
     // The Colour page has a control for the scheme. Until it is used, the reader's system decides.
     {
-      accent,
       scheme: Option.getOrElse(
         Schema.decodeUnknownOption(Standard.Scheme)(model.texts["scheme"]),
         () => "auto" as const
@@ -189,32 +231,19 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
     s.navigator(
       {
         label: "Contents",
-        // The mark of the site: a square of its red, whatever group is shown.
-        brand: { name: "Standard", colour: "red" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
-        shown: model.group ?? here,
-        onShow: (index, as) => Message.ShowedGroup({ index, as }),
+        // The mark of the site: a square of the accent.
+        brand: { name: "Standard" },
         // The Navigator page has a control for this, so each place can be tried.
         place: Option.getOrElse(
           Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]),
           () => "top" as const
         ),
-        open: model.pane !== null,
-        onClose: (as) => Message.ToggledPane({ open: false, as }),
-        onLeave: (as) => Message.LeftNavigator({ as }),
         home: { label: "Home", href: DocsRoute.print(DocsRoute.Home()) },
-        groups: Group.literals.map((label) => ({
+        links: Group.literals.map((label) => ({
           label,
           icon: iconOf(label),
-          colour: colourOf(label),
-          links: pages
-            .filter((entry) => entry.group === label)
-            .map((entry) => ({
-              label: entry.title,
-              href: href(entry),
-              current: Option.contains(page, entry)
-            }))
+          href: placeOf(label),
+          current: Option.contains(here, label)
         }))
       },
       // On a change of page all of this moves, and the navigator stays.
@@ -231,4 +260,9 @@ export const Docs = Ui.component(DocsLogic, (s, model) => {
       )
     )
   )
+}
+
+export const Docs = Ui.component(DocsLogic, view, {
+  // The reader's theme is a stylesheet in the head, so the site's Content Security Policy needs no inline style for it.
+  head: ($) => Option.match(ownColour($.model), { onNone: () => [], onSome: (code) => [Standard.theme(code)] })
 })

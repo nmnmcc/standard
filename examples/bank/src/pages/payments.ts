@@ -22,7 +22,6 @@ export const transfer = (s: S, model: Model): Page => {
   )
   return {
     title: "Transfer",
-    lead: "Pay someone, or move money between your accounts.",
     body: [
       s.route({
         label: "Steps of a payment",
@@ -182,7 +181,6 @@ export const payees = (s: S, model: Model): Page => {
   )
   return {
     title: "Payees",
-    lead: "The people and companies you pay.",
     body: [
       s.row({}, s.button({ icon: "add", onClick: Message.OpenedAddPayee() }, "Add a payee")),
       model.payees.length === 0
@@ -205,7 +203,7 @@ export const payees = (s: S, model: Model): Page => {
               )
             )
           ),
-      s.sheet(
+      s.dialog(
         { open: model.adding, title: "Add a payee", close: { label: "Close", onPress: Message.ClosedAddPayee() } },
         s.form(
           { onSubmit: Message.SubmittedPayee(), gap: 4 },

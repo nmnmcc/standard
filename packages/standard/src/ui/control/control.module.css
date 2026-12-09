@@ -72,8 +72,8 @@
    * margin round them. There are two at most, and how wide they are follows
    * from how wide the surface is.
    *
-   * A surface up to 36rem wide is one column of a page: a tile, a card, a
-   * sheet, a dialog. Its actions share the whole foot: one fills it from
+   * A surface up to 36rem wide is one column of a page: a tile, a card,
+   * a dialog. Its actions share the whole foot: one fills it from
    * edge to edge, two take half each.
    *
    * A surface wider than that is a band across the page, and a button as
@@ -123,5 +123,55 @@
     &:disabled {
       color: var(--s-muted);
     }
+  }
+
+  /*
+   * A row of things of which one is current, and the block that marks it.
+   * The block is the whole row over again, in the block's colours, seen
+   * through a window the size of the current thing. In a change the
+   * window goes from the thing you left to the thing you reached, in the
+   * time and on the curve a view moves on, and no name moves: under the
+   * window a name is in the block's colours, beside it in the row's, and
+   * where the edge of the window crosses a name, the name is cut there.
+   *
+   * A script says where the window is, since the things are not all one
+   * size. Until it has, and wherever it can't, the current thing is
+   * filled itself: `--s-ui-lit-bg` and `--s-ui-lit-fg` are what it is
+   * filled with, and the script sets them to nothing once the block is
+   * there to do it.
+   */
+  .swept {
+    position: relative;
+  }
+
+  .here {
+    position: absolute;
+    inset: 0;
+    display: inherit;
+    flex-direction: inherit;
+    background: var(--s-mark);
+    color: var(--s-on-mark);
+    /* With nowhere said, none of it is seen. */
+    clip-path: inset(var(--s-ui-t, 0px) var(--s-ui-r, 100%) var(--s-ui-b, 0px) var(--s-ui-l, 0px));
+    /* It takes the time a view moves in, when it goes to another thing; put where it is, or with reduced motion, it takes none. */
+    transition: clip-path calc(var(--s-ui-sweep, 0) * var(--s-travel)) var(--s-glide);
+    /* A press goes through it to the thing under it. */
+    pointer-events: none;
+    forced-color-adjust: none;
+  }
+
+  /* Every name in the block is in the block's colours, whatever colour the thing has in the row. */
+  .swept > .here > * {
+    background: none;
+    color: inherit;
+  }
+
+  /* The focus ring of the thing under the block is drawn on the block, in the colour that is readable on it. */
+  .swept:has(> [aria-current="page"]:focus-visible, > * > :checked:focus-visible) > .here::after {
+    content: "";
+    position: absolute;
+    inset: var(--s-ui-t, 0px) var(--s-ui-r, 100%) var(--s-ui-b, 0px) var(--s-ui-l, 0px);
+    outline: calc(var(--s-unit) / 4) solid currentColor;
+    outline-offset: calc(var(--s-unit) / -4);
   }
 }

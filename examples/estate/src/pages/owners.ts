@@ -111,7 +111,6 @@ export const valuation = (s: S, model: Model): Page => {
   ]
   return {
     title: "Valuation",
-    lead: "What your home would sell for, in three steps.",
     body: [
       s.route({
         label: "Steps of a valuation",
@@ -183,7 +182,6 @@ export const mortgage = (s: S, model: Model): Page => {
   const slid = (key: "price" | "deposit" | "rate") => (value: number) => Message.SlidMortgage({ key, value })
   return {
     title: "Mortgage",
-    lead: "What a home costs a month, and what you need to earn for a bank to lend.",
     body: [
       s.grid(
         {},

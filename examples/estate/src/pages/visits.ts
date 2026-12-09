@@ -106,7 +106,6 @@ export const agents = (s: S, model: Model): Page => {
   )
   return {
     title: "Agents",
-    lead: "Four people, who each know their streets.",
     body: [
       s.grid(
         {},
@@ -138,7 +137,7 @@ export const agents = (s: S, model: Model): Page => {
           )
         )
       ),
-      s.sheet(
+      s.dialog(
         {
           open: Option.isSome(asking),
           title: Option.match(asking, { onNone: () => "", onSome: (agent) => `Ask ${agent.name}` }),

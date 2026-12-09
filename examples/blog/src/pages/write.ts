@@ -25,7 +25,6 @@ export const write = (s: S, model: Model): Page => {
   const busy = model.publishing
   return {
     title: "Write",
-    lead: "An article for Raster, written as plain text with a few marks in it.",
     body: [
       s.tabs({
         name: "draft",

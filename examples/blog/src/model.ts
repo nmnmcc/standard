@@ -36,12 +36,10 @@ export type Often = typeof Often.Type
 
 export const Model = Schema.Struct({
   route: BlogRoute,
-  pane: Schema.NullOr(Ui.Hold),
   /** How many pages of the app are behind this one in the tab's history. With none, there is nowhere of ours to go back to. */
   behind: Schema.Number,
   /** The page at each entry of the tab's history that has been seen, by the entry's index. The one before this entry is where back goes. */
   seen: Schema.Record(Schema.String, BlogRoute),
-  group: Schema.NullOr(Schema.Number),
   scheme: Standard.Scheme,
   place: Ui.Place,
 
@@ -96,10 +94,6 @@ export type Model = typeof Model.Type
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: BlogRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
-  WentBack: {},
-  ToggledPane: { open: Schema.Boolean, as: Ui.Hold },
-  ShowedGroup: { index: Schema.Number, as: Ui.Hold },
-  LeftNavigator: { as: Ui.Hold },
   ChoseScheme: { scheme: Standard.Scheme },
   ChosePlace: { place: Ui.Place },
 

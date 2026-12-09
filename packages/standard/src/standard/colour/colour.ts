@@ -76,6 +76,42 @@ export const hex = (colour: Oklch): string =>
     })
     .join("")}`
 
+/**
+ * The colour a hex code stands for, `#rgb` or `#rrggbb`, or nothing if the
+ * text is not one. `hex` goes the other way.
+ */
+export const oklch = (code: string): Oklch | undefined => {
+  const digits = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(code)?.[1]
+  if (digits === undefined) {
+    return undefined
+  }
+  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits
+  const [red, green, blue] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16))
+  return fromBytes(red ?? 0, green ?? 0, blue ?? 0)
+}
+
+/** A byte of sRGB as linear light. */
+const decoded = (byte: number): number => {
+  const encoded = byte / 255
+  return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4
+}
+
+/** The colour of three bytes of sRGB, each 0 to 255, as a screen or a picture gives them. */
+const fromBytes = (red: number, green: number, blue: number): Oklch => {
+  const r = decoded(red)
+  const g = decoded(green)
+  const b = decoded(blue)
+  const long = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const l = 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short
+  const x = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short
+  const y = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short
+  const c = Math.hypot(x, y)
+  // A grey has no hue: what is left of one is only rounding.
+  return c < 0.0001 ? { l, c: 0, h: 0 } : { l, c, h: ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360 }
+}
+
 /** How light a colour is to the eye, as WCAG measures it, from the colour a screen actually shows. */
 const luminance = (colour: Oklch): number => {
   const [red, green, blue] = linear(colour).map(clamp)
@@ -157,9 +193,27 @@ export interface Swatch {
   readonly onBlack: Oklch
 }
 
+/** The two grounds everything is set on: the paper and the ink of the light scheme, which swap places in the dark. */
+export interface Grounds {
+  /** The light one. */
+  readonly white: Oklch
+  /** The dark one. */
+  readonly black: Oklch
+}
+
+/** The two neutrals, with no hue: the grounds of an app with no theme. */
+export const neutral: Grounds = { white, black }
+
+/** The colour of a hue as text or a thin mark: the most vivid that can be read on each ground, and on a surface tinted from it. */
+const asText = (h: number, chroma: number, set: Grounds): Pick<Swatch, "onWhite" | "onBlack"> => ({
+  onWhite: vivid(h, chroma, surface(set.white, set.black), "lighter"),
+  onBlack: vivid(h, chroma, surface(set.black, set.white), "darker")
+})
+
 /**
  * The colours of a hue. `chroma` is the most it may have: leave it out for
- * a colour, pass 0 for a grey.
+ * a colour, pass 0 for a grey. `grounds` are what it is set on: left out,
+ * the neutral white and black.
  *
  * 1. The block. Of every lightness, at the most chroma a screen can show
  *    there, take the most vivid colour that paper can be read on, and the
@@ -168,9 +222,9 @@ export interface Swatch {
  *    are equally vivid, it carries paper. So a hue that is only itself
  *    when light, as yellow is, is light and carries black, and one that is
  *    itself when deep, as blue is, is deep and carries paper.
- * 2. The colour as text. On paper, the most vivid colour of the hue that
- *    can be read there; on black, the same. Neither has to be the
- *    block's colour.
+ * 2. The colour as text. On the white ground, the most vivid colour of the
+ *    hue that can be read there; on the black, the same. Neither has to be
+ *    the block's colour.
  * 3. Muted text is the text's colour taken towards the ground, as far as
  *    it can go and still be read.
  *
@@ -178,18 +232,87 @@ export interface Swatch {
  * text on it reaches 4.5 to 1, and so does the colour as text on the white
  * ground and on the black one.
  */
-export const swatch = (h: number, chroma: number = strongest): Swatch => {
-  const light = vivid(h, chroma, black, "darker")
-  const dark = vivid(h, chroma, white, "lighter")
+export const swatch = (h: number, chroma: number = strongest, set: Grounds = neutral): Swatch => {
+  const light = vivid(h, chroma, set.black, "darker")
+  const dark = vivid(h, chroma, set.white, "lighter")
   const carriesPaper = light.c <= dark.c + gain
   const fill = carriesPaper ? dark : light
-  const on = carriesPaper ? white : black
+  const on = carriesPaper ? set.white : set.black
+  return { fill, on, soft: muted(on, fill), ...asText(h, chroma, set) }
+}
+
+/**
+ * The colours of a palette like a given colour: of its hue, and with no
+ * more chroma than it has. How light it is is not taken: the algorithm
+ * picks that, as it does for every hue, so that everything stays readable.
+ * A grey gives the greys.
+ */
+export const like = (colour: Oklch, set: Grounds = neutral): Swatch =>
+  swatch(colour.h, Math.min(colour.c, strongest), set)
+
+/**
+ * How much chroma the grounds of a theme are given. Enough that the hue is
+ * everywhere, in the paper, the ink and every surface; not so much that it
+ * is a colour of its own. What is active is a block of the accent, at all
+ * its chroma, and is still the one thing in colour.
+ */
+export const faint = 0.016
+
+/**
+ * The grounds of a colour: the white and the black, given its hue at a
+ * faint chroma. A colour with less chroma than that gives them less, and a
+ * grey gives the neutrals.
+ *
+ * The white is never darker than the neutral white, and the black never
+ * lighter than the neutral black, to the eye. So what can be read on the
+ * neutrals can be read on these: the colours of the palette, which are
+ * worked out for the neutrals, stay readable in any theme.
+ */
+export const grounds = (colour: Oklch): Grounds => {
+  const chroma = Math.min(colour.c, faint)
+  if (chroma < 0.0005) {
+    return neutral
+  }
+  const lightest = luminance(white)
+  const darkest = luminance(black)
+  const paper = Array.from({ length: 61 }, (_, index) => fullest(white.l + index * 0.00025, colour.h, chroma)).find(
+    (candidate) => luminance(candidate) >= lightest
+  )
+  const ink = Array.from({ length: 61 }, (_, index) => fullest(black.l - index * 0.001, colour.h, chroma)).find(
+    (candidate) => luminance(candidate) <= darkest
+  )
+  return { white: paper ?? white, black: ink ?? black }
+}
+
+/** Everything a theme sets, worked out from its one colour. */
+export interface Theme {
+  /** The grounds, in the hue of the colour. */
+  readonly grounds: Grounds
+  /** The accent: the block of what is active, and the colour as text. */
+  readonly accent: Swatch
+  /** Muted text on the white ground, and on the black. */
+  readonly softOnWhite: Oklch
+  readonly softOnBlack: Oklch
+  /** The red as text on each ground: what says that something is wrong. */
+  readonly wrongOnWhite: Oklch
+  readonly wrongOnBlack: Oklch
+}
+
+/**
+ * The theme of a colour. The grounds take its hue at a faint chroma, and
+ * the accent is `like` the colour, worked out on those grounds. Muted text
+ * and the red that says something is wrong are worked out on them too.
+ */
+export const themed = (colour: Oklch): Theme => {
+  const set = grounds(colour)
+  const wrong = asText(hues.red, strongest, set)
   return {
-    fill,
-    on,
-    soft: muted(on, fill),
-    onWhite: vivid(h, chroma, surface(white, black), "lighter"),
-    onBlack: vivid(h, chroma, surface(black, white), "darker")
+    grounds: set,
+    accent: like(colour, set),
+    softOnWhite: muted(set.black, set.white),
+    softOnBlack: muted(set.white, set.black),
+    wrongOnWhite: wrong.onWhite,
+    wrongOnBlack: wrong.onBlack
   }
 }
 

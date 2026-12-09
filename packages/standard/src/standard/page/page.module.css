@@ -1,4 +1,4 @@
-/* page: the root of a page. The reset, the type, the ground, and how a view turns in a change of view. */
+/* page: the root of a page. The reset, the type, the ground, and how a view moves in a change of view. */
 
 @layer standard.reset {
   :where(html):has(.page) {
@@ -143,67 +143,51 @@
 }
 
 /*
- * A change of view is a revolving door turning by a quarter of a turn, on
- * the edge of the window the navigator is at. When the history goes on,
- * the view that comes in turns in from in front of the window, where it
- * stands out towards whoever looks at it, and the view that is left
- * turns on the same way, back from the window, until it stands away from
- * it. When the history goes back the door turns the other way: the view
- * that is left turns out to the front, and the one before it comes back
- * from behind. It is one movement, the same for every change of view:
- * nothing slides across, up or down, and nothing is at an angle.
+ * A change of view is one movement across the window. When the history
+ * goes on, the view that comes in moves in from the side where a line
+ * ends, and the view that is left moves out at the side where it starts,
+ * by as much: the two are side by side all the way. When the history goes
+ * back they move the other way. It is the same for every change of view.
  *
- * What turns is a snapshot of the window itself, so it is right wherever
+ * What moves is a snapshot of the window itself, so it is right wherever
  * the page was scrolled to, and whatever was in front of the page goes
  * with it. A thing with its own view-transition name is not in that
- * snapshot: it stays where it is, as a navigator does. The view that is
- * in front of the window, coming in or going out, is over every other
- * named thing. The view that is behind it, turning away or coming back, is
- * under everything. The view in front is over the navigator when it turns
- * up, and under it when it turns down, as a thing that falls goes behind
- * the bar it falls past: the navigator says which of the two it is, as
- * `--s-in-layer` and `--s-out-layer`. Of each snapshot only the part that
- * is not the navigator's is drawn, which the navigator says, and behind
- * them all is the page's ground. If the place of a named
+ * snapshot: it stays where it is, as a navigator does, and the views go
+ * under it. Behind them all is the page's ground. If the place of a named
  * thing is not the same after the change, it moves there in the same time
  * and on the same curve.
- *
- * The navigator says where its post is. A page with no navigator turns on
- * the edge of the window where it starts.
  */
-/* In from the front, and out to the front. */
-@keyframes turn-in {
+@keyframes move-in-from-end {
   from {
-    transform: var(--s-turn, perspective(150vmax) rotateY(-90deg));
+    translate: 100% 0;
   }
 }
-@keyframes turn-out {
+@keyframes move-out-to-start {
   to {
-    transform: var(--s-turn, perspective(150vmax) rotateY(-90deg));
+    translate: -100% 0;
   }
 }
-/* On to the back, and back from it. */
-@keyframes turn-away {
-  to {
-    transform: var(--s-turn-away, perspective(150vmax) rotateY(90deg));
-  }
-}
-@keyframes turn-back {
+@keyframes move-in-from-start {
   from {
-    transform: var(--s-turn-away, perspective(150vmax) rotateY(90deg));
+    translate: -100% 0;
+  }
+}
+@keyframes move-out-to-end {
+  to {
+    translate: 100% 0;
   }
 }
 
-/* Behind the views that turn is the page's ground, in the scheme the page is in. */
+/* Behind the views that move is the page's ground, in the scheme the page is in and the hue of its theme. */
 :root:has(.page) {
-  --s-ground: oklch(0.985 0.003 95);
+  --s-ground: var(--s-white);
 }
 :root:has(.page.scheme-dark) {
-  --s-ground: oklch(0.16 0 0);
+  --s-ground: var(--s-black);
 }
 @media (prefers-color-scheme: dark) {
   :root:has(.page:not(.scheme-light)) {
-    --s-ground: oklch(0.16 0 0);
+    --s-ground: var(--s-black);
   }
 }
 ::view-transition {
@@ -219,7 +203,7 @@
   display: none;
 }
 
-/* A named thing whose place changes moves there in the time a view takes to turn: `--s-travel` and `--s-glide`. */
+/* A named thing whose place changes moves there in the time a view takes to move: `--s-travel` and `--s-glide`. */
 ::view-transition-group(*) {
   animation-duration: 260ms;
   animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -233,50 +217,26 @@
 
 /* The durations and the curve are `--s-travel` and `--s-glide`, which do not reach the `::view-transition` pseudo-elements. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Both views are there, and both turn. */
+  /* Both views are there, and both move. */
   :root:active-view-transition-type(in, out)::view-transition-old(root) {
     display: block;
     mix-blend-mode: normal;
   }
 
-  :root:active-view-transition-type(in, out)::view-transition-old(root),
-  :root:active-view-transition-type(in, out)::view-transition-new(root) {
-    transform-origin: var(--s-post-x, 0px) var(--s-post-y, 50%);
-    clip-path: var(--s-clear, none);
-  }
-
-  /*
-   * The two views are not kept together in a layer of their own: each has
-   * its own place among the things that stay, one over them all and one
-   * under them all. The browser gives the group a transform that does not
-   * move it, and a transform would make a layer of it: it has none.
-   */
-  :root:active-view-transition-type(in, out)::view-transition-group(root) {
-    animation: none;
-    transform: none;
-  }
-  :root:active-view-transition-type(in, out)::view-transition-image-pair(root) {
-    isolation: auto;
-  }
-
-  /* In: the new view turns in from the front, over the old one, which turns on to the back. */
+  /* In: the new view comes in from the end, as the old one goes out at the start. */
   :root:active-view-transition-type(in)::view-transition-new(root) {
-    z-index: var(--s-in-layer, 1);
-    animation: turn-in 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation: move-in-from-end 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
   :root:active-view-transition-type(in)::view-transition-old(root) {
-    z-index: -1;
-    animation: turn-away 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation: move-out-to-start 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
-  /* Out: the old view turns out to the front, off the new one, which comes back from behind. */
-  :root:active-view-transition-type(out)::view-transition-old(root) {
-    z-index: var(--s-out-layer, 1);
-    animation: turn-out 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
-  }
+  /* Out: the other way. */
   :root:active-view-transition-type(out)::view-transition-new(root) {
-    z-index: -1;
-    animation: turn-back 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation: move-in-from-start 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  :root:active-view-transition-type(out)::view-transition-old(root) {
+    animation: move-out-to-end 260ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 }
 

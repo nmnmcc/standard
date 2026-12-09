@@ -116,7 +116,7 @@ export const field = <Msg>(h: Html.H<Msg>) => {
         readonly inputMode?: "text" | "numeric" | "decimal" | "tel" | "email" | "url" | "search"
         /** What the browser may fill in, by the names of HTML's `autocomplete`: `"email"`, `"current-password"`, `"one-time-code"`, or `"off"`. */
         readonly autoComplete?: string
-        /** The field the keyboard is in when the page, or the sheet or dialog it is in, opens. One at most. */
+        /** The field the keyboard is in when the page, or the dialog it is in, opens. One at most. */
         readonly autoFocus?: boolean
         /** The most characters it takes. The count is shown across from the label. */
         readonly maxLength?: number

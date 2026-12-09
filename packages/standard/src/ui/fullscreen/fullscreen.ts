@@ -52,8 +52,8 @@ const keepScroll = (element: Element): (() => void) => {
  * it, such as a map, is never made again: it only gets a new size.
  *
  * The frame does not jump. It moves and grows, whole, from its place on the
- * page to the edges of the window, in the time a leaf of the door takes to
- * turn, and goes back to its place the same way. Over the page it is a modal
+ * page to the edges of the window, in the time a view takes to move,
+ * and goes back to its place the same way. Over the page it is a modal
  * `dialog`: in the browser's top layer, over the navigator too, and what is
  * outside it can not be reached until it is given back.
  *

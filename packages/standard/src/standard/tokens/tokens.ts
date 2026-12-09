@@ -14,11 +14,19 @@ export const Space = Schema.Literals([0, 1, 2, 3, 4, 6, 8, 12, 16, 24])
 export type Space = typeof Space.Type
 
 /**
- * The colours. Swiss Style does not limit how much colour is used: it asks
- * that colour be flat and mean something. Any region can pick its own.
+ * The colours of the palette, for marks that tell things of one kind
+ * apart: a tag, a bullet, a card, a series of a chart. Swiss Style asks
+ * that colour be flat and mean something. The regions of an app are all
+ * in one colour, its theme's (`Standard.theme`).
  */
 export const Colour = Schema.Literals(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"])
 export type Colour = typeof Colour.Type
+
+/** Any colour, as a hex code: `#rrggbb` or `#rgb`. The app's theme is given as one, to `Standard.theme`. */
+export const Hex = Schema.TemplateLiteral(["#", Schema.String]).pipe(
+  Schema.check(Schema.isPattern(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i))
+)
+export type Hex = typeof Hex.Type
 
 /**
  * Whether a page is in the light or the dark scheme. In the light it is
@@ -51,10 +59,9 @@ export type Ratio = typeof Ratio.Type
 
 /**
  * The way a view changes, for `$.viewTransition(...)` in `update`. `in`:
- * the new view turns in on the navigator, over the one that is left, as
- * the next leaf of a revolving door. `out`: the view that is left turns
- * out the same way, off the one that was under it. `Standard.turn` says
- * which, from where the two are in the history.
+ * the new view moves in from the side where a line ends, as the one that
+ * is left moves out at the side where it starts. `out`: the other way.
+ * `Standard.travel` says which, from where the two are in the history.
  */
 export const Travel = Schema.Literals(["in", "out"])
 export type Travel = typeof Travel.Type
@@ -63,24 +70,32 @@ export type Travel = typeof Travel.Type
  * The way a view changes when the history goes from one entry to another,
  * for `$.viewTransition(...)`: `in` when it goes on to a later entry, as it
  * does for a link that is pressed, and `out` when it goes back to an
- * earlier one, as it does for the button that goes back. So what turned in
- * turns out again the way it came. No way at all when the entry is the
+ * earlier one, as it does for the browser's button that goes back. So what moved in
+ * moves out again the way it came. No way at all when the entry is the
  * same one, as it is when an address is replaced.
  *
  * The entries are counted as the router of `effect/ui` counts them: the
  * `index` of a `Location`. Keep the index of the entry the Model is at,
  * and give it with the index of the one it is going to.
  *
- * **Example** (Turning the view in `update`)
+ * Any two numbers that say an order will do. Between two pages under one
+ * place of a `navigator`, give the place each has there, not its entry
+ * in the history: then the view moves the way the row of pages moves, on
+ * to a later page and back to an earlier one. From one place of the
+ * navigator to another, give no way at all, `[]`: the new view is there
+ * at once.
+ *
+ * **Example** (Moving the view in `update`)
  *
  * ```ts
  * Navigated: ($, { route, at }) =>
- *   $.evolve({ route, at }).viewTransition(Standard.turn($.model.at, at))
+ *   $.evolve({ route, at }).viewTransition(Standard.travel($.model.at, at))
  * ```
  *
  * @since 0.5.0
  */
-export const turn = (from: number, to: number): ReadonlyArray<Travel> => (to > from ? ["in"] : to < from ? ["out"] : [])
+export const travel = (from: number, to: number): ReadonlyArray<Travel> =>
+  to > from ? ["in"] : to < from ? ["out"] : []
 
 /** The width of page something is shown at: every column side by side, or all of them collapsed into one. */
 export const Only = Schema.Literals(["wide", "narrow"])

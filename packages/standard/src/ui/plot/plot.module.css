@@ -16,7 +16,7 @@
     row-gap: calc(2 * var(--s-unit));
   }
 
-  /* A series: with no colour of its own, the accent. Its colour as a block, and as text on the ground it is on, the way a group of the navigator is written in its colour. */
+  /* A series: with no colour of its own, the accent. Its colour as a block, and as text on the ground it is on. */
   :where(.plot-series) {
     --s-line: var(--s-mark);
     --s-on-line: var(--s-on-mark);

@@ -27,13 +27,12 @@ const place = Subscription.make(
   )
 )
 
-/** Everywhere there is to go: the groups of the navigator and their places, top to bottom. */
+/** Everywhere there is to go: the places of the navigator, and the pages under each: its second layer. */
 const groups = (model: Model) =>
   [
     {
       label: "Home",
       icon: "home",
-      colour: "red",
       links: [
         { label: "Overview", icon: "dashboard", href: BankRoute.Overview.href() },
         { label: "Insights", icon: "bar-chart", href: BankRoute.Insights.href() }
@@ -42,7 +41,6 @@ const groups = (model: Model) =>
     {
       label: "Accounts",
       icon: "account-balance",
-      colour: "blue",
       links: [
         ...model.accounts.map((entry) => ({
           label: entry.name,
@@ -55,7 +53,6 @@ const groups = (model: Model) =>
     {
       label: "Payments",
       icon: "payments",
-      colour: "green",
       links: [
         { label: "Transfer", icon: "send", href: BankRoute.Transfer.href() },
         { label: "Payees", icon: "group", href: BankRoute.Payees.href() },
@@ -65,7 +62,6 @@ const groups = (model: Model) =>
     {
       label: "Cards",
       icon: "credit-card",
-      colour: "purple",
       links: model.cards.map((entry) => ({
         label: entry.name,
         icon: "credit-card",
@@ -75,7 +71,6 @@ const groups = (model: Model) =>
     {
       label: "Settings",
       icon: "settings",
-      colour: "teal",
       links: [
         { label: "Profile", icon: "person", href: BankRoute.Profile.href() },
         { label: "Security", icon: "shield", href: BankRoute.Security.href() },
@@ -86,7 +81,6 @@ const groups = (model: Model) =>
   ] as const satisfies ReadonlyArray<{
     readonly label: string
     readonly icon: Standard.Icon
-    readonly colour: Standard.Colour
     readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
   }>
 
@@ -157,10 +151,8 @@ const BankLogic = Component.define({
     customer: "",
     pin: "",
     signInError: null,
-    pane: null,
     behind: 0,
     seen: {},
-    group: null,
     scheme: "auto",
     place: "side",
     hidden: false,
@@ -204,27 +196,40 @@ const BankLogic = Component.define({
       const arrived = $.evolve({
         route,
         seen: { ...$.model.seen, [at]: route },
-        group: null,
         opened: null,
         search: "",
         page: 1,
         flow: "all",
         tab: "transactions"
       })
-      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
-      return arrived
-        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Standard.turn($.model.behind, at))
+      // How the view changes.
+      // From one place of the navigator to another, it does not move: the new view is there at once.
+      // Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, as the block and the row of pages do.
+      // Anywhere else it moves by the history: on when it goes on, back when it goes back.
+      const places = groups($.model)
+      const placed = (of: BankRoute) =>
+        pipe(
+          hrefOf(of),
+          Option.flatMap((href) =>
+            Array.findFirst(places, (group, place) => {
+              const page = group.links.findIndex((link) => link.href === href)
+              return page < 0 ? Option.none() : Option.some({ place, page })
+            })
+          )
+        )
+      const across = pipe(
+        Option.all([placed($.model.route), placed(route)]),
+        Option.flatMap(([from, to]) =>
+          from.place !== to.place
+            ? Option.some<ReadonlyArray<Standard.Travel>>([])
+            : Option.some(Standard.travel(from.page, to.page)).pipe(Option.filter((way) => way.length > 0))
+        ),
+        Option.getOrElse(() => Standard.travel($.model.behind, at))
+      )
+      return arrived.viewTransition(across)
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
-    ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
-    // Pressing a group opens the navigator: closed, it has no room to show the group's places.
-    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
-    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
 
     TypedSignIn: ($, { field, value }) => $.evolve({ [field]: value, signInError: null }),
     SubmittedSignIn: ($) =>
@@ -232,13 +237,12 @@ const BankLogic = Component.define({
         ? $.evolve({ signedIn: true, pin: "", signInError: null }).viewTransition(["in"])
         : $.evolve({ signInError: "Enter your customer number and your six-digit PIN." }),
     SignedOut: ($) =>
-      $.evolve({ signedIn: false, pane: null, group: null, toasts: [] })
+      $.evolve({ signedIn: false, toasts: [] })
         .viewTransition(["out"])
         .run(Navigation.Overview.push().pipe(Command.asNoop)),
 
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
-    // A navigator moved to another edge is closed there.
-    ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
+    ChosePlace: ($, { place }) => $.evolve({ place }),
     SwitchedHidden: ($, { on }) => $.evolve({ hidden: on }),
 
     ChoseTab: ($, { tab }) => $.evolve({ tab }),
@@ -517,73 +521,62 @@ const pageOf = (s: S, model: Model): Page =>
   })
 
 /*
- * The whole bank in one frame: the navigator holds everywhere there is to
- * go, and beside it is the page, whose header is a block of its group's
- * colour. Until someone signs in, there is only the door.
+ * The whole bank in one frame: the navigator has the places of the app, each one
+ * press away, and beside it is the page. A page the navigator names starts with
+ * what is on it; any other has its name in large type first.
+ * Until someone signs in, there is only the door.
  */
 export const Bank = Ui.component(BankLogic, (s, model) => {
-  if (!model.signedIn) return s.page({ accent: "red", scheme: model.scheme }, ...signIn(s, model))
+  if (!model.signedIn) return s.page({ scheme: model.scheme }, ...signIn(s, model))
 
   const all = groups(model)
   const here = hrefOf(model.route)
-  // The group this page is in, unless another group has been pressed since arriving.
-  const at = pipe(
-    Array.findFirstIndex(all, (group) => group.links.some((link) => Option.contains(here, link.href))),
-    Option.getOrElse(() => 0)
-  )
+  // The place of the navigator this page is at, or under.
+  const at = Array.findFirst(all, (group) => group.links.some((link) => Option.contains(here, link.href)))
   const page = pageOf(s, model)
+  // A page the navigator names does not say its name again: what is on it starts at the top.
+  // A page under one of those, which has a trail, is not named there, and says its own name.
+  const named = page.trail === undefined && Option.isSome(at)
 
   return s.page(
-    { accent: all[at]?.colour ?? "red", scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Quartier Bank",
-        brand: { name: "Quartier", icon: "account-balance", colour: "red" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
-        shown: model.group ?? at,
-        onShow: (index, as) => Message.ShowedGroup({ index, as }),
+        brand: { name: "Quartier", icon: "account-balance" },
+        // The one thing the app is most for, at the end of the navigator.
+        action: { label: "Transfer", icon: "send", href: BankRoute.Transfer.href() },
         place: model.place,
-        open: model.pane !== null,
-        onClose: (as) => Message.ToggledPane({ open: false, as }),
-        onLeave: (as) => Message.LeftNavigator({ as }),
         home: { label: "Home", href: BankRoute.Overview.href() },
-        groups: all.map((group) => ({
-          ...group,
-          links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-        }))
+        // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.
+        links: all.map((group) => ({
+          label: group.label,
+          icon: group.icon,
+          // A page with a trail is under one of them: that one alone is shown, as the way back up.
+          links: group.links.map((link) => ({
+            ...link,
+            current: named && Option.contains(here, link.href),
+            above: !named && Option.contains(here, link.href)
+          }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },
-        // Where you are: the name of the page, on its group's colour.
+        // Any other page says where it is, in large type.
+        !named &&
+          s.section(
+            { as: "header", pad: 6, gap: 2 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("title", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 4 },
-          s.grid(
-            { align: "start" },
-            s.col(
-              { span: 8, gap: 3 },
-              page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-              s.text("display", page.title),
-              page.lead !== undefined && s.text("lead", page.lead)
-            ),
-            s.col(
-              { span: 4 },
-              s.menu({
-                name: "customer",
-                label: model.profile.name,
-                items: [
-                  {
-                    label: model.hidden ? "Show balances" : "Hide balances",
-                    icon: model.hidden ? "visibility" : "visibility-off",
-                    onPress: Message.SwitchedHidden({ on: !model.hidden })
-                  },
-                  { label: "Sign out", icon: "logout", onPress: Message.SignedOut() }
-                ]
-              })
-            )
-          )
-        ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
+          { as: "main", pad: 6, gap: 8 },
+          // Where the name was is what the page has to say first, in the same large type.
+          named && page.lead !== undefined && s.text("title", page.lead),
+          ...page.body
+        )
       ),
       s.toasts(
         { label: "Notifications" },

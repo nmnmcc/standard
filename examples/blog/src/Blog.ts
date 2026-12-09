@@ -31,8 +31,8 @@ const place = Subscription.make(
 )
 
 /**
- * Everywhere there is to go: the groups of the navigator and their places,
- * top to bottom. It is worked out when asked
+ * Everywhere there is to go: the places of the navigator, and the pages
+ * under each: its second layer. It is worked out when asked
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
@@ -41,13 +41,11 @@ const groups = (
 ): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
-  readonly colour: Standard.Colour
   readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
 }> => [
   {
     label: "Read",
     icon: "article",
-    colour: "red",
     links: [
       { label: "Latest", icon: "article", href: BlogRoute.Latest.href() },
       { label: "Archive", icon: "inventory-2", href: BlogRoute.Archive.href() },
@@ -57,7 +55,6 @@ const groups = (
   {
     label: "Yours",
     icon: "bookmark",
-    colour: "blue",
     links: [
       // How many are on it is said where you would go to see them.
       {
@@ -71,7 +68,6 @@ const groups = (
   {
     label: "Raster",
     icon: "group",
-    colour: "green",
     links: [
       { label: "Authors", icon: "group", href: BlogRoute.Authors.href() },
       { label: "The letter", icon: "mail", href: BlogRoute.Newsletter.href() }
@@ -80,7 +76,6 @@ const groups = (
   {
     label: "Settings",
     icon: "settings",
-    colour: "teal",
     links: [{ label: "Display", icon: "palette", href: BlogRoute.Display.href() }]
   }
 ]
@@ -146,10 +141,8 @@ const BlogLogic = Component.define({
 }).logic({
   init: ($) => ({
     route: $.props.route,
-    pane: null,
     behind: 0,
     seen: {},
-    group: null,
     scheme: "auto",
     place: "side",
     name: "Noa Frei",
@@ -247,7 +240,6 @@ const BlogLogic = Component.define({
       const arrived = $.evolve({
         route,
         seen: { ...$.model.seen, [at]: route },
-        group: null,
         removing: null,
         discarding: false,
         // What was being written under one article is not meant for another.
@@ -259,21 +251,36 @@ const BlogLogic = Component.define({
             }
           : {})
       })
-      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
-      return arrived
-        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Standard.turn($.model.behind, at))
+      // How the view changes.
+      // From one place of the navigator to another, it does not move: the new view is there at once.
+      // Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, as the block and the row of pages do.
+      // Anywhere else it moves by the history: on when it goes on, back when it goes back.
+      const places = groups($.model)
+      const placed = (of: BlogRoute) =>
+        pipe(
+          hrefOf(of),
+          Option.flatMap((href) =>
+            Array.findFirst(places, (group, place) => {
+              const page = group.links.findIndex((link) => link.href === href)
+              return page < 0 ? Option.none() : Option.some({ place, page })
+            })
+          )
+        )
+      const across = pipe(
+        Option.all([placed($.model.route), placed(route)]),
+        Option.flatMap(([from, to]) =>
+          from.place !== to.place
+            ? Option.some<ReadonlyArray<Standard.Travel>>([])
+            : Option.some(Standard.travel(from.page, to.page)).pipe(Option.filter((way) => way.length > 0))
+        ),
+        Option.getOrElse(() => Standard.travel($.model.behind, at))
+      )
+      return arrived.viewTransition(across)
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
-    ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
-    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
-    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
-    ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
+    ChosePlace: ($, { place }) => $.evolve({ place }),
 
     TypedName: ($, { value }) => $.evolve({ name: value, commentErrors: (errors) => ({ ...errors, name: null }) }),
 
@@ -482,56 +489,60 @@ const pageOf = (s: S, model: Model): Page =>
   })
 
 /*
- * A journal, in one frame: the navigator holds everywhere there is to go,
- * and beside it is the page, whose header is a block of its group's colour.
- * An article takes the colour of its topic instead.
+ * A journal, in one frame: the navigator has the places of the app, each one press
+ * away, and beside it is the page. A page the navigator names starts with what is
+ * on it; any other, such as an article, has its name in large type first. The
+ * journal is in the red, the accent with no theme.
  */
 export const Blog = Ui.component(BlogLogic, (s, model) => {
   const sections = groups(model)
   const here = hrefOf(model.route)
-  const at = pipe(
-    Array.findFirstIndex(sections, (group) => group.links.some((link) => Option.contains(here, link.href))),
-    Option.getOrElse(() => 0)
-  )
+  // The place of the navigator this page is at, or under.
+  const at = Array.findFirst(sections, (group) => group.links.some((link) => Option.contains(here, link.href)))
   const page = pageOf(s, model)
-  const accent = pipe(
-    model.route._tag === "Post"
-      ? Option.map(find(model, model.route.params.id), (open) => open.topic)
-      : model.route._tag === "Topic"
-        ? Data.topic(model.route.params.id)
-        : Option.none(),
-    Option.match({ onNone: () => sections[at]?.colour ?? "red", onSome: (id) => Data.topics[id].colour })
-  )
+  // A page the navigator names does not say its name again: what is on it starts at the top.
+  // A page under one of those, which has a trail, is not named there, and says its own name.
+  const named = page.trail === undefined && Option.isSome(at)
 
   return s.page(
-    { accent, scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Raster",
-        brand: { name: "Raster", icon: "grid-view", colour: "red" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
-        shown: model.group ?? at,
-        onShow: (index, as) => Message.ShowedGroup({ index, as }),
+        brand: { name: "Raster", icon: "grid-view" },
+        // The one thing the app is most for, at the end of the navigator.
+        action: { label: "Write", icon: "edit-note", href: BlogRoute.Write.href() },
         place: model.place,
-        open: model.pane !== null,
-        onClose: (as) => Message.ToggledPane({ open: false, as }),
-        onLeave: (as) => Message.LeftNavigator({ as }),
         home: { label: "Home", href: BlogRoute.Latest.href() },
-        groups: sections.map((group) => ({
-          ...group,
-          links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-        }))
+        // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.
+        links: sections.map((group) => ({
+          label: group.label,
+          icon: group.icon,
+          // A page with a trail is under one of them: that one alone is shown, as the way back up.
+          links: group.links.map((link) => ({
+            ...link,
+            current: named && Option.contains(here, link.href),
+            above: !named && Option.contains(here, link.href)
+          }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },
+        // Any other page says where it is, in large type.
+        !named &&
+          s.section(
+            { as: "header", pad: 6, gap: 2 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("title", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 3 },
-          page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("display", page.title),
-          page.lead !== undefined && s.text("lead", page.lead)
-        ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
+          { as: "main", pad: 6, gap: 8 },
+          // Where the name was is what the page has to say first, in the same large type.
+          named && page.lead !== undefined && s.text("title", page.lead),
+          ...page.body
+        )
       ),
       s.toasts(
         { label: "Notifications" },

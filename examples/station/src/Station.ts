@@ -137,7 +137,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
   )
 
   return s.page(
-    { accent: "red" },
+    {},
     s.section(
       { as: "header", tone: "ink", pad: 6, gap: 3 },
       s.text("label", "@nmnmcc/standard"),
@@ -262,7 +262,7 @@ export const Station = Ui.component(StationLogic, (s, model) => {
             })
           )
         ),
-      s.sheet(
+      s.dialog(
         {
           open: Option.isSome(open),
           title: pipe(

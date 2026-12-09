@@ -4,8 +4,9 @@ import { Command, Component, Route, UiSchema } from "effect/ui"
 import { Locator } from "effect/ui/testing"
 import { Html, HtmlServer } from "effect/ui/html"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
-import { Standard } from "../src/index.ts"
+import { Palette, Standard } from "../src/index.ts"
 import styles from "../src/standard/layout/layout.module.css"
+import { sheet } from "../src/standard/tokens/theme.ts"
 
 /** Every stylesheet of the language, by file. */
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
@@ -66,7 +67,7 @@ const Home = Standard.component(
   }),
   (s) =>
     s.page(
-      { accent: "blue" },
+      {},
       s.section({ as: "header", tone: "accent", pad: 12 }, s.text("display", "Neue", s.br, "Grafik")),
       s.section(
         { as: "main", label: "Content" },
@@ -92,6 +93,16 @@ const Home = Standard.component(
 
 const render = HtmlServer.renderToHtml(Home, {})
 
+/** A page in the app's theme, whose colour is any colour: it changes with the model. */
+const Branded = Standard.component(
+  Component.define({ name: "Branded", model: Schema.Struct({ colour: Standard.Hex }), message: Schema.Never }).logic({
+    init: () => ({ colour: "#0a7cff" as const }),
+    update: ($) => $.model
+  }),
+  (s) => s.page({}, s.section({ tone: "accent" }, s.text("body", "Ours"))),
+  { head: ($) => [Standard.theme($.model.colour)] }
+)
+
 const attributes = (html: string, name: string) =>
   pipe(
     Array.fromIterable(html.matchAll(new RegExp(` ${name}="([^"]*)"`, "g"))),
@@ -103,7 +114,7 @@ describe("Standard", () => {
     Effect.gen(function* () {
       const rendered = yield* render
       assert.deepStrictEqual(rendered.failures, [])
-      assert.include(rendered.html, `<div class="s-page s-accent-blue">`)
+      assert.include(rendered.html, `<div class="s-page">`)
       assert.include(rendered.html, `<header class="s-section s-tone-accent s-pad-12">`)
       assert.include(rendered.html, `<main class="s-section" aria-label="Content">`)
       assert.include(rendered.html, `<h1 class="s-text s-role-display">Neue<br>Grafik</h1>`)
@@ -165,6 +176,22 @@ describe("Standard", () => {
     })
   )
 
+  it.effect("sets the app's theme in the head, with the nonce, and no style on any element", () =>
+    Effect.gen(function* () {
+      const { head, html } = yield* HtmlServer.renderToHtml(Branded, {}, { nonce: "n0nce" })
+      const seed = Palette.oklch("#0a7cff") ?? Palette.black
+      // Every colour of the theme, worked out from the one.
+      const text = sheet(Palette.themed(seed))
+      assert.match(text, /^:root,\.s-page\{--s-white:oklch\(/)
+      assert.include(text, `--s-accent:${Palette.hex(Palette.themed(seed).accent.fill)};`)
+      assert.match(head, /<style[^>]* nonce="n0nce"[^>]*>/)
+      assert.include(head, text)
+      assert.deepStrictEqual(attributes(html, "style"), [])
+      // Not a hex code: nothing is set, and the page keeps the red.
+      assert.strictEqual(Standard.theme("#nope").css, "")
+    })
+  )
+
   it.effect("sets a quotation and a figure apart, each with what belongs to it", () =>
     Effect.gen(function* () {
       const { html } = yield* HtmlServer.renderToHtml(Travelling, {})
@@ -201,14 +228,14 @@ describe("Standard", () => {
         /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/
       )
       assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
-      // Each of the two ways a view turns has a rule, and reduced motion stops them both.
+      // Each of the two ways a view moves has a rule, and reduced motion stops them both.
       for (const travel of Standard.Travel.literals) {
         assert.include(css, `:root:active-view-transition-type(${travel})`)
       }
       // Nothing cross-fades or morphs, in any transition.
       assert.include(css, "::view-transition-old(*) { display: none; }")
       assert.include(css, "::view-transition-new(*) { animation: none; mix-blend-mode: normal; }")
-      // A named element that changes place moves in the time a view takes to turn, and not at all under reduced motion.
+      // A named element that changes place moves in the time a view takes to move, and not at all under reduced motion.
       assert.match(
         css,
         /::view-transition-group\(\*\) \{\s+animation-duration: 260ms;\s+animation-timing-function: cubic-bezier\(0\.6, 0, 0\.2, 1\);/
@@ -218,40 +245,28 @@ describe("Standard", () => {
     })
   )
 
-  it("turns a view in when the history goes on, and out when it goes back", () => {
-    assert.deepStrictEqual(Standard.turn(0, 1), ["in"])
-    assert.deepStrictEqual(Standard.turn(4, 7), ["in"])
-    assert.deepStrictEqual(Standard.turn(3, 2), ["out"])
-    assert.deepStrictEqual(Standard.turn(3, 0), ["out"])
-    // An address that is replaced is the same entry: nothing turns.
-    assert.deepStrictEqual(Standard.turn(2, 2), [])
+  it("moves a view in when the history goes on, and out when it goes back", () => {
+    assert.deepStrictEqual(Standard.travel(0, 1), ["in"])
+    assert.deepStrictEqual(Standard.travel(4, 7), ["in"])
+    assert.deepStrictEqual(Standard.travel(3, 2), ["out"])
+    assert.deepStrictEqual(Standard.travel(3, 0), ["out"])
+    // An address that is replaced is the same entry: nothing moves.
+    assert.deepStrictEqual(Standard.travel(2, 2), [])
     // Resting the pointer on something changes nothing: there is no hover anywhere.
     assert.notInclude(css, ":hover")
-    // A change of view is one movement, and no fade: the new view turns in over the old one, or the old one turns out off the new, on the navigator's post.
-    assert.include(
-      css,
-      "@keyframes turn-in { from { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
-    )
-    assert.include(
-      css,
-      "@keyframes turn-out { to { transform: var(--s-turn, perspective(150vmax) rotateY(-90deg)); } }"
-    )
+    // A change of view is one movement across the window, and no fade: the new view comes in at one side as the old one goes out at the other.
+    assert.include(css, "@keyframes move-in-from-end { from { translate: 100% 0; } }")
+    assert.include(css, "@keyframes move-out-to-start { to { translate: -100% 0; } }")
     assert.match(
       css,
-      /type\(in\)::view-transition-new\(root\) \{\s+z-index: var\(--s-in-layer, 1\);\s+animation: turn-in 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
+      /type\(in\)::view-transition-new\(root\) \{\s+animation: move-in-from-end 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
     )
-    assert.match(
-      css,
-      /type\(out\)::view-transition-old\(root\) \{\s+z-index: var\(--s-out-layer, 1\);\s+animation: turn-out 260ms cubic-bezier\(0\.6, 0, 0\.2, 1\) both;/
-    )
-    // The two views are not kept together in one layer, so the navigator can be between them.
-    assert.include(css, "type(in, out)::view-transition-group(root) { animation: none; transform: none; }")
-    // The other view turns too, the same way round: on to the back, or back from it. The one in front is over every other named thing, and the one behind is under it all.
-    assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+z-index: -1;\s+animation: turn-away 260ms/)
-    assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+z-index: -1;\s+animation: turn-back 260ms/)
-    assert.include(css, "::view-transition-image-pair(root) { isolation: auto; }")
-    // Nothing slides: there is no across, no up or down, and nothing at an angle.
-    assert.notMatch(css, /--s-travel-[xy]|view-transition-type\([^)]*(?:forward|back|down|up)/)
+    assert.match(css, /type\(in\)::view-transition-old\(root\) \{\s+animation: move-out-to-start 260ms/)
+    // Back is the other way.
+    assert.match(css, /type\(out\)::view-transition-new\(root\) \{\s+animation: move-in-from-start 260ms/)
+    assert.match(css, /type\(out\)::view-transition-old\(root\) \{\s+animation: move-out-to-end 260ms/)
+    // Nothing turns: there is no revolving door, and nothing is seen at an angle.
+    assert.notMatch(css, /rotate|perspective/)
     // The only `opacity` undoes the browser's own dimming of a `::placeholder`.
     assert.deepStrictEqual(css.match(/opacity: [^;]+/g), ["opacity: 1"])
     // Nothing fades from one colour into another.
@@ -340,7 +355,7 @@ const Travelling = Standard.component(
     s.page(
       {},
       s.section(
-        { as: "main", accent: "green" },
+        { as: "main" },
         s.grid(
           {},
           s.col(
@@ -439,5 +454,11 @@ export const refused = (s: Standard.S<"Clicked">) => [
   // @ts-expect-error a view node isn't a Standard node
   s.stack({}, Html.tags.div),
   // @ts-expect-error a node can't be built by hand
-  s.stack({}, { content: "x" })
+  s.stack({}, { content: "x" }),
+  // @ts-expect-error the colour of the theme is a hex code
+  Standard.theme("0a7cff"),
+  // @ts-expect-error a page is in the app's one colour, and picks none of its own
+  s.page({ accent: "blue" }),
+  // @ts-expect-error and so is a region
+  s.section({ accent: "green" })
 ]

@@ -20,7 +20,7 @@
  */
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { component as define, type Node } from "./Node.ts"
+import { component as define, type Head, type Node } from "./Node.ts"
 import * as Standard from "./Standard.ts"
 import { arrow } from "./ui/arrow/arrow.ts"
 import { avatar } from "./ui/avatar/avatar.ts"
@@ -50,7 +50,6 @@ import { progress } from "./ui/progress/progress.ts"
 import { radar } from "./ui/radar/radar.ts"
 import { radial } from "./ui/radial/radial.ts"
 import { route } from "./ui/route/route.ts"
-import { sheet } from "./ui/sheet/sheet.ts"
 import { skeleton } from "./ui/skeleton/skeleton.ts"
 import { slider } from "./ui/slider/slider.ts"
 import { stepper } from "./ui/stepper/stepper.ts"
@@ -63,7 +62,7 @@ import { trail } from "./ui/trail/trail.ts"
 
 export { Direction } from "./ui/arrow/arrow.ts"
 export type { Action, Actions, Item } from "./ui/control/control.ts"
-export { Hold, Place } from "./ui/navigator/navigator.ts"
+export { Place } from "./ui/navigator/navigator.ts"
 export { Level } from "./ui/notice/notice.ts"
 export type { Points, Series, UpToEight, UpToFive, UpToThree } from "./ui/plot/plot.ts"
 export type { Part } from "./ui/pie/pie.ts"
@@ -117,7 +116,6 @@ export const builders = <Msg, Props>(h: Html.H<Msg> & { readonly props: Props })
   // More, on request, and what a person is told.
   ...disclosure(h),
   ...popover(h),
-  ...sheet(h),
   ...dialog(h),
   ...notice(h),
   ...toasts(h),
@@ -168,5 +166,6 @@ export type S<Msg, Props = unknown> = ReturnType<typeof builders<Msg, Props>>
  */
 export const component = <Name extends string, Props, Model, Msg, Events, R, L, Sl extends string, SR, Ch, RV>(
   logic: Component.Logic<Name, Props, Model, Msg, Events, R, L, Sl, SR, Ch>,
-  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>
-) => define(logic, (h, model) => view(builders(h), model))
+  view: (s: S<Msg, Props>, model: Model) => Node<"block", Msg, RV>,
+  options: Head<Model, Props> = {}
+) => define(logic, (h, model) => view(builders(h), model), options)

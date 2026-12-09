@@ -8,7 +8,6 @@ export const authors = (s: S, model: Model): Page => {
   const posts = all(model)
   return {
     title: "Authors",
-    lead: "Raster is written by three people in three cities, and now and then by a reader.",
     body: [
       s.grid(
         {},

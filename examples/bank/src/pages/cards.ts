@@ -21,7 +21,6 @@ export const card = (s: S, model: Model, id: string): Option.Option<Page> =>
           : entry.frozen
             ? "Frozen. It can't be used until you unfreeze it."
             : "Ready to use.",
-        trail: [{ label: "Overview", href: BankRoute.Overview.href() }],
         body: [
           entry.blocked &&
             s.notice(
