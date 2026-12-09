@@ -69,6 +69,19 @@ const placed = (route: DocsRoute): Option.Option<number> =>
     )
   )
 
+/** The place of the navigator a route is at, or under: its group. */
+const placeOfRoute = (route: DocsRoute): Option.Option<Group> =>
+  pipe(
+    groupOf(route),
+    Option.orElse(() =>
+      pipe(
+        indexOf(route),
+        Option.flatMap((index) => Array.get(pages, index)),
+        Option.map((page) => page.group)
+      )
+    )
+  )
+
 /**
  * Where the tab's history is, counted from the entry the site was opened
  * in: the Router numbers its entries from there. It says so at the start
@@ -103,11 +116,19 @@ const DocsLogic = Component.define({
     // A page the history goes on to comes in at the side as this one goes out, and when it goes back they move the other way. The navigator stays as it is.
     Navigated: ($, { at, route }) =>
       $.evolve({ route, seen: { ...$.model.seen, [at]: route } }).viewTransition(
-        // Between two pages the site has an order for, the view moves by that order, as the block in the navigator does. Anywhere else, by the history.
+        // From one place of the navigator to another, the view does not move: the new one is there at once.
+        // Between two pages under one place, it moves by their order. Anywhere else, by the history.
         pipe(
-          Option.all([placed($.model.route), placed(route)]),
-          Option.map(([from, to]) => Standard.travel(from, to)),
-          Option.filter((way) => way.length > 0),
+          Option.all([placeOfRoute($.model.route), placeOfRoute(route)]),
+          Option.filter(([from, to]) => from !== to),
+          Option.map((): ReadonlyArray<Standard.Travel> => []),
+          Option.orElse(() =>
+            pipe(
+              Option.all([placed($.model.route), placed(route)]),
+              Option.map(([from, to]) => Standard.travel(from, to)),
+              Option.filter((way) => way.length > 0)
+            )
+          ),
           Option.getOrElse(() => Standard.travel($.model.behind, at))
         )
       ),

@@ -251,19 +251,28 @@ const BlogLogic = Component.define({
             }
           : {})
       })
-      // Which way the view moves. Between two pages of the navigator it is their order there: on to a later one, back to an earlier one,
-      // so the view moves the way the block and the row of pages do. Anywhere else it is the history: on when it goes on, back when it goes back.
-      const order = groups($.model).flatMap((group) => group.links.map((link) => link.href))
+      // How the view changes.
+      // From one place of the navigator to another, it does not move: the new view is there at once.
+      // Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, as the block and the row of pages do.
+      // Anywhere else it moves by the history: on when it goes on, back when it goes back.
+      const places = groups($.model)
       const placed = (of: BlogRoute) =>
         pipe(
           hrefOf(of),
-          Option.map((href) => order.indexOf(href)),
-          Option.filter((index) => index >= 0)
+          Option.flatMap((href) =>
+            Array.findFirst(places, (group, place) => {
+              const page = group.links.findIndex((link) => link.href === href)
+              return page < 0 ? Option.none() : Option.some({ place, page })
+            })
+          )
         )
       const across = pipe(
         Option.all([placed($.model.route), placed(route)]),
-        Option.map(([from, to]) => Standard.travel(from, to)),
-        Option.filter((way) => way.length > 0),
+        Option.flatMap(([from, to]) =>
+          from.place !== to.place
+            ? Option.some<ReadonlyArray<Standard.Travel>>([])
+            : Option.some(Standard.travel(from.page, to.page)).pipe(Option.filter((way) => way.length > 0))
+        ),
         Option.getOrElse(() => Standard.travel($.model.behind, at))
       )
       return arrived.viewTransition(across)

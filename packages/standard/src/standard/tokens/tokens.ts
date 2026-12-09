@@ -78,10 +78,12 @@ export type Travel = typeof Travel.Type
  * `index` of a `Location`. Keep the index of the entry the Model is at,
  * and give it with the index of the one it is going to.
  *
- * Any two numbers that say an order will do. Between two pages of a
- * `navigator`, give the place each has there, not its entry in the
- * history: then the view moves the way the navigator's block and its row
- * of pages move, on to a later page and back to an earlier one.
+ * Any two numbers that say an order will do. Between two pages under one
+ * place of a `navigator`, give the place each has there, not its entry
+ * in the history: then the view moves the way the row of pages moves, on
+ * to a later page and back to an earlier one. From one place of the
+ * navigator to another, give no way at all, `[]`: the new view is there
+ * at once.
  *
  * **Example** (Moving the view in `update`)
  *
