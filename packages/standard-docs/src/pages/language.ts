@@ -859,7 +859,7 @@ s.page({},
           s.code("Standard.theme"),
           " puts what it makes in a stylesheet in the head of the document, not in a style on an element, so it works under a Content Security Policy that allows no inline style: ",
           s.code("effect/ui"),
-          " gives the stylesheet the page's nonce."
+          " gives the stylesheet the page's nonce. On a page with such a policy and no nonce, the page gives the same text to the document as a stylesheet made by script, which the policy allows."
         ),
         s.table({
           columns: [{ title: "Guarantee, for every hue" }, { title: "Held to" }],

@@ -8,6 +8,7 @@ import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import styles from "./page.module.css"
+import { start as themeStart } from "../tokens/theme.ts"
 import type { Scheme } from "../tokens/tokens.ts"
 
 /** How many times as long a movement takes while Shift is held down. */
@@ -28,7 +29,7 @@ const slowness = 10
  * that goes somewhere else is left to the browser, and so is one pressed
  * with another of the keys that change what a press does.
  */
-const SlowWithShift = Mount.make("SlowWithShift", { args: {} }, () =>
+const slowWithShift = (): Effect.Effect<void> =>
   Stream.callback<void>((queue) =>
     Effect.acquireRelease(
       Effect.sync(() => {
@@ -83,7 +84,68 @@ const SlowWithShift = Mount.make("SlowWithShift", { args: {} }, () =>
       }),
       (stop) => Effect.sync(stop)
     )
-  ).pipe(Stream.runDrain, Effect.as(Component.noop))
+  ).pipe(Stream.runDrain)
+
+/** Every time something in the head of the document changes: a stylesheet put in, taken out, or given other text. */
+const headChanges: Stream.Stream<void> = Stream.callback<void>((queue) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const seen = new MutationObserver(() => Queue.offerUnsafe(queue, undefined))
+      seen.observe(document.head, { childList: true, subtree: true, characterData: true })
+      return seen
+    }),
+    (seen) => Effect.sync(() => seen.disconnect())
+  )
+)
+
+/**
+ * Lets the theme in where the page's Content Security Policy turns its
+ * stylesheet away. The theme is a `style` element in the head. A policy
+ * that allows no inline style lets it in only with the nonce of the page,
+ * and a page of plain files has no nonce to give. The element is still in
+ * the head then, with its text, but the browser makes no stylesheet of it.
+ *
+ * This looks for that: the theme's element, with no stylesheet. It gives
+ * the same text to the document as a stylesheet made by script, which
+ * such a policy allows, and takes it away again when the theme goes or
+ * the browser lets the element in. Where the element is let in, as with a
+ * nonce or with no policy, this does nothing.
+ */
+const letTheThemeIn = (): Effect.Effect<void> => {
+  if (!("adoptedStyleSheets" in document) || typeof CSSStyleSheet.prototype.replaceSync !== "function") {
+    return Effect.void
+  }
+  let own: CSSStyleSheet | undefined
+  const look = () => {
+    const turnedAway = Array.from(document.head.querySelectorAll("style")).find(
+      (style) => style.sheet === null && (style.textContent ?? "").startsWith(themeStart)
+    )
+    if (turnedAway === undefined) {
+      if (own !== undefined) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== own)
+      return
+    }
+    const sheet = own ?? new CSSStyleSheet()
+    own = sheet
+    sheet.replaceSync(turnedAway.textContent ?? "")
+    if (!document.adoptedStyleSheets.includes(sheet))
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  }
+  return Stream.concat(Stream.succeed(undefined), headChanges).pipe(
+    Stream.runForEach(() => Effect.sync(look)),
+    Effect.ensuring(
+      Effect.sync(() => {
+        if (own !== undefined)
+          document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== own)
+      })
+    )
+  )
+}
+
+/** What a page does for as long as it is there. An element takes one mount, so the two are one. */
+const ForThePage = Mount.make("ForThePage", { args: {} }, () =>
+  Effect.all([slowWithShift(), letTheThemeIn()], { concurrency: "unbounded", discard: true }).pipe(
+    Effect.as(Component.noop)
+  )
 )
 
 export const page = <Msg>(h: Html.H<Msg>) => ({
@@ -105,7 +167,7 @@ export const page = <Msg>(h: Html.H<Msg>) => ({
           options.scheme === "light" && styles["scheme-light"],
           options.scheme === "dark" && styles["scheme-dark"]
         )
-        .onMount(SlowWithShift({}))
+        .onMount(ForThePage({}))
         .children(inner(children))
     )
 })
