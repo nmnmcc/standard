@@ -14,7 +14,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@nmnmcc/standard": "workspace:*",
-    "effect": "^4.2.0"
+    "effect": "^4.2.1"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
