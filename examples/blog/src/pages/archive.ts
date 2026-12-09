@@ -11,7 +11,7 @@ export const archive = (s: S, model: Model): Page => {
   const filtered = model.search.trim() !== "" || model.topic !== "" || model.year !== ""
   return {
     title: "Archive",
-    lead: `Everything that has come out: ${all(model).length} articles since ${years(model).at(-1) ?? "the start"}.`,
+    lead: `${all(model).length} articles since ${years(model).at(-1) ?? "the start"}.`,
     body: [
       s.grid(
         { align: "end" },

@@ -643,7 +643,8 @@ export const Cafe = Ui.component(
             ),
           s.section(
             { as: "main", pad: 6, gap: 8 },
-            named && page.lead !== undefined && s.text("lead", page.lead),
+            // Where the name was is what the page has to say first, in the same large type.
+            named && page.lead !== undefined && s.text("title", page.lead),
             ...page.body
           )
         ),
