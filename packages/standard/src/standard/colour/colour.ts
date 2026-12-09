@@ -86,13 +86,21 @@ export const oklch = (code: string): Oklch | undefined => {
     return undefined
   }
   const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits
-  const [red, green, blue] = [0, 2, 4].map((at) => {
-    const encoded = parseInt(full.slice(at, at + 2), 16) / 255
-    return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4
-  })
-  const r = red ?? 0
-  const g = green ?? 0
-  const b = blue ?? 0
+  const [red, green, blue] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16))
+  return fromBytes(red ?? 0, green ?? 0, blue ?? 0)
+}
+
+/** A byte of sRGB as linear light. */
+const decoded = (byte: number): number => {
+  const encoded = byte / 255
+  return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4
+}
+
+/** The colour of three bytes of sRGB, each 0 to 255, as a screen or a picture gives them. */
+const fromBytes = (red: number, green: number, blue: number): Oklch => {
+  const r = decoded(red)
+  const g = decoded(green)
+  const b = decoded(blue)
   const long = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
@@ -185,9 +193,27 @@ export interface Swatch {
   readonly onBlack: Oklch
 }
 
+/** The two grounds everything is set on: the paper and the ink of the light scheme, which swap places in the dark. */
+export interface Grounds {
+  /** The light one. */
+  readonly white: Oklch
+  /** The dark one. */
+  readonly black: Oklch
+}
+
+/** The two neutrals, with no hue: the grounds of an app with no theme. */
+export const neutral: Grounds = { white, black }
+
+/** The colour of a hue as text or a thin mark: the most vivid that can be read on each ground, and on a surface tinted from it. */
+const asText = (h: number, chroma: number, set: Grounds): Pick<Swatch, "onWhite" | "onBlack"> => ({
+  onWhite: vivid(h, chroma, surface(set.white, set.black), "lighter"),
+  onBlack: vivid(h, chroma, surface(set.black, set.white), "darker")
+})
+
 /**
  * The colours of a hue. `chroma` is the most it may have: leave it out for
- * a colour, pass 0 for a grey.
+ * a colour, pass 0 for a grey. `grounds` are what it is set on: left out,
+ * the neutral white and black.
  *
  * 1. The block. Of every lightness, at the most chroma a screen can show
  *    there, take the most vivid colour that paper can be read on, and the
@@ -196,9 +222,9 @@ export interface Swatch {
  *    are equally vivid, it carries paper. So a hue that is only itself
  *    when light, as yellow is, is light and carries black, and one that is
  *    itself when deep, as blue is, is deep and carries paper.
- * 2. The colour as text. On paper, the most vivid colour of the hue that
- *    can be read there; on black, the same. Neither has to be the
- *    block's colour.
+ * 2. The colour as text. On the white ground, the most vivid colour of the
+ *    hue that can be read there; on the black, the same. Neither has to be
+ *    the block's colour.
  * 3. Muted text is the text's colour taken towards the ground, as far as
  *    it can go and still be read.
  *
@@ -206,19 +232,13 @@ export interface Swatch {
  * text on it reaches 4.5 to 1, and so does the colour as text on the white
  * ground and on the black one.
  */
-export const swatch = (h: number, chroma: number = strongest): Swatch => {
-  const light = vivid(h, chroma, black, "darker")
-  const dark = vivid(h, chroma, white, "lighter")
+export const swatch = (h: number, chroma: number = strongest, set: Grounds = neutral): Swatch => {
+  const light = vivid(h, chroma, set.black, "darker")
+  const dark = vivid(h, chroma, set.white, "lighter")
   const carriesPaper = light.c <= dark.c + gain
   const fill = carriesPaper ? dark : light
-  const on = carriesPaper ? white : black
-  return {
-    fill,
-    on,
-    soft: muted(on, fill),
-    onWhite: vivid(h, chroma, surface(white, black), "lighter"),
-    onBlack: vivid(h, chroma, surface(black, white), "darker")
-  }
+  const on = carriesPaper ? set.white : set.black
+  return { fill, on, soft: muted(on, fill), ...asText(h, chroma, set) }
 }
 
 /**
@@ -227,7 +247,165 @@ export const swatch = (h: number, chroma: number = strongest): Swatch => {
  * picks that, as it does for every hue, so that everything stays readable.
  * A grey gives the greys.
  */
-export const like = (colour: Oklch): Swatch => swatch(colour.h, Math.min(colour.c, strongest))
+export const like = (colour: Oklch, set: Grounds = neutral): Swatch =>
+  swatch(colour.h, Math.min(colour.c, strongest), set)
+
+/**
+ * How much chroma the grounds of a theme are given. Enough that the hue is
+ * everywhere, in the paper, the ink and every surface; not so much that it
+ * is a colour of its own. What is active is a block of the accent, at all
+ * its chroma, and is still the one thing in colour.
+ */
+export const faint = 0.016
+
+/**
+ * The grounds of a colour: the white and the black, given its hue at a
+ * faint chroma. A colour with less chroma than that gives them less, and a
+ * grey gives the neutrals.
+ *
+ * The white is never darker than the neutral white, and the black never
+ * lighter than the neutral black, to the eye. So what can be read on the
+ * neutrals can be read on these: the colours of the palette, which are
+ * worked out for the neutrals, stay readable in any theme.
+ */
+export const grounds = (colour: Oklch): Grounds => {
+  const chroma = Math.min(colour.c, faint)
+  if (chroma < 0.0005) {
+    return neutral
+  }
+  const lightest = luminance(white)
+  const darkest = luminance(black)
+  const paper = Array.from({ length: 61 }, (_, index) => fullest(white.l + index * 0.00025, colour.h, chroma)).find(
+    (candidate) => luminance(candidate) >= lightest
+  )
+  const ink = Array.from({ length: 61 }, (_, index) => fullest(black.l - index * 0.001, colour.h, chroma)).find(
+    (candidate) => luminance(candidate) <= darkest
+  )
+  return { white: paper ?? white, black: ink ?? black }
+}
+
+/** Everything a theme sets, worked out from its one colour. */
+export interface Theme {
+  /** The grounds, in the hue of the colour. */
+  readonly grounds: Grounds
+  /** The accent: the block of what is active, and the colour as text. */
+  readonly accent: Swatch
+  /** Muted text on the white ground, and on the black. */
+  readonly softOnWhite: Oklch
+  readonly softOnBlack: Oklch
+  /** The red as text on each ground: what says that something is wrong. */
+  readonly wrongOnWhite: Oklch
+  readonly wrongOnBlack: Oklch
+}
+
+/**
+ * The theme of a colour. The grounds take its hue at a faint chroma, and
+ * the accent is `like` the colour, worked out on those grounds. Muted text
+ * and the red that says something is wrong are worked out on them too.
+ */
+export const themed = (colour: Oklch): Theme => {
+  const set = grounds(colour)
+  const wrong = asText(hues.red, strongest, set)
+  return {
+    grounds: set,
+    accent: like(colour, set),
+    softOnWhite: muted(set.black, set.white),
+    softOnBlack: muted(set.white, set.black),
+    wrongOnWhite: wrong.onWhite,
+    wrongOnBlack: wrong.onBlack
+  }
+}
+
+/** A colour taken from the page, and how much it counts. */
+export interface Sample {
+  readonly colour: Oklch
+  /** How much it counts: the share of the window it fills, or 1 for all of it. */
+  readonly weight: number
+}
+
+/**
+ * How much of the window a sample must fill to give the page its colour.
+ * Less than that, and the theme's own colour is the page's.
+ */
+export const keep = 0.25
+
+/** Below this chroma a colour has too little hue to give the page. */
+const hueless = 0.04
+
+/** The most a colour of the content is turned towards the theme's own, in degrees of hue. */
+const harmony = 15
+
+/**
+ * The colour of the page: the theme's own colour, made one with the colour
+ * of what is on the page.
+ *
+ * Hues are not averaged: halfway from red to teal is an orange that is in
+ * neither. Of the samples, the one that counts most gives the colour, if it
+ * counts for at least `keep`; one with too little chroma to have a hue
+ * never does, so a grey photograph does not turn the page grey. Its hue is
+ * then turned towards the theme's own by half the difference, and by 15
+ * degrees at most: it is the content's colour, and it is the app's. And it
+ * has at least the chroma of the theme's own: a photograph is seldom as
+ * vivid as a block of colour should be, and the accent stays as vivid as
+ * the app made it.
+ */
+export const mix = (base: Oklch, samples: ReadonlyArray<Sample>): Oklch => {
+  const most = samples
+    .filter((sample) => sample.weight >= keep && sample.colour.c >= hueless)
+    .reduce<Sample | undefined>(
+      (best, sample) => (best === undefined || sample.weight > best.weight ? sample : best),
+      undefined
+    )
+  if (most === undefined) {
+    return base
+  }
+  const { colour } = most
+  // The difference in hue, the short way round: from -180 to 180.
+  const apart = ((((base.h - colour.h) % 360) + 540) % 360) - 180
+  const turn = Math.sign(apart) * Math.min(Math.abs(apart) / 2, harmony)
+  return { l: colour.l, c: Math.max(colour.c, base.c), h: (colour.h + turn + 360) % 360 }
+}
+
+/** How many parts the circle of hues is cut into, to find the hue a picture has most of. */
+const slices = 24
+
+/**
+ * The colour a picture is mostly in, from its pixels: four bytes each, red,
+ * green, blue and alpha, as a canvas gives them. A pixel that is mostly
+ * transparent is not counted. A pixel counts more the more chroma it has,
+ * so the colour is the one the eye takes from the picture, not its average:
+ * the hue that most of the colour is in, and the mean of the pixels of
+ * that hue. A picture with almost no colour gives its mean grey.
+ */
+export const dominant = (pixels: ArrayLike<number>): Oklch | undefined => {
+  const counted = Array.from({ length: Math.floor(pixels.length / 4) }, (_, index) => index * 4)
+    .filter((at) => (pixels[at + 3] ?? 0) >= 128)
+    .map((at) => fromBytes(pixels[at] ?? 0, pixels[at + 1] ?? 0, pixels[at + 2] ?? 0))
+  if (counted.length === 0) {
+    return undefined
+  }
+  const sliceOf = (colour: Oklch) => Math.floor(colour.h / (360 / slices)) % slices
+  const coloured = counted.filter((colour) => colour.c >= hueless / 2)
+  const weights = coloured.reduce(
+    (sums, colour) => sums.map((sum, slice) => (slice === sliceOf(colour) ? sum + colour.c : sum)),
+    Array.from({ length: slices }, () => 0)
+  )
+  const most = weights.reduce((best, weight, slice) => (weight > (weights[best] ?? 0) ? slice : best), 0)
+  // Too little colour in the picture to say it has a hue: it is grey.
+  const picked = coloured.length * 4 < counted.length ? counted : coloured.filter((colour) => sliceOf(colour) === most)
+  const sum = picked.reduce(
+    (total, colour) => ({
+      l: total.l + colour.l,
+      a: total.a + colour.c * Math.cos((colour.h * Math.PI) / 180),
+      b: total.b + colour.c * Math.sin((colour.h * Math.PI) / 180)
+    }),
+    { l: 0, a: 0, b: 0 }
+  )
+  const a = sum.a / picked.length
+  const b = sum.b / picked.length
+  const c = Math.hypot(a, b)
+  return { l: sum.l / picked.length, c, h: c < 0.0001 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 }
+}
 
 /** The hues of the palette. Grey has none: it is given no chroma. */
 export const hues = { red: 28, orange: 55, yellow: 98, green: 150, teal: 200, blue: 262, purple: 305 } as const

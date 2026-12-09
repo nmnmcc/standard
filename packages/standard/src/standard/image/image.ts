@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { on } from "../tokens/classes.ts"
+import { SampleColour, type When } from "../tokens/tint.ts"
 import styles from "./image.module.css"
 import type { Ratio } from "../tokens/tokens.ts"
 
@@ -52,6 +53,16 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
    * An image, cropped to a ratio. With a `caption`, it is a figure: the
    * caption is set small under it, and belongs to it for a screen reader.
    * With `srcset`, the browser loads the width that fits.
+   *
+   * With `sample`, the picture has a say in the colour of the page. Of the
+   * pictures that count, the one that counts most gives the page its
+   * colour, turned a little towards the theme's own; the grounds, the
+   * surfaces and the accent move to it, and back when it no longer counts.
+   * `"visible"`: while it is in the window, for as much of the window as it
+   * fills, and only once that is a quarter of it. `"mounted"`: for as long
+   * as it is on the page, as much as one that fills the window. A picture
+   * from another origin is sampled only if that origin lets it be read
+   * (CORS); it is shown either way.
    */
   image: (
     options: {
@@ -59,6 +70,8 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
       readonly alt: string
       readonly ratio?: Ratio
       readonly caption?: string
+      /** Mix the colour of the picture into the colour of the page, and when. */
+      readonly sample?: When
     } & Sources
   ): Node<"block", Msg> => {
     const { srcset, sizes } = sourcesOf(options)
@@ -72,10 +85,11 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
       .attr("sizes", sizes)
       .attr("alt", options.alt)
       .attr("loading", "lazy")
+    const picture = options.sample === undefined ? img : img.onMount(SampleColour({ when: options.sample }))
     return node(
       options.caption === undefined
-        ? img
-        : h.figure.class(styles.figure).children(img, h.figcaption.children(options.caption))
+        ? picture
+        : h.figure.class(styles.figure).children(picture, h.figcaption.children(options.caption))
     )
   }
 })

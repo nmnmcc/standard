@@ -58,3 +58,18 @@ export const gridPicture = (width: number): string => {
   )
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${ground}"/>${columns.join("")}</svg>`)}`
 }
+
+/**
+ * A picture in one hue, for the pages to sample: a field of the colour,
+ * quieter than a block of it, with a sun and a horizon in the colour itself,
+ * and the ground of the page under them. As a photograph of a place would
+ * be, it is mostly one colour and not all of one.
+ */
+export const scenePicture = (hue: number): string => {
+  const { fill } = Palette.swatch(hue)
+  const sky = Palette.hex(Palette.between(fill, Palette.white, 0.55))
+  const land = Palette.hex(Palette.between(fill, Palette.black, 0.35))
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="${sky}"/><circle cx="1180" cy="330" r="170" fill="${Palette.hex(fill)}"/><rect y="600" width="1600" height="300" fill="${land}"/><rect y="600" width="1600" height="8" fill="${Palette.hex(Palette.white)}"/></svg>`
+  )}`
+}

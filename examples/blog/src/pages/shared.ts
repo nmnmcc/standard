@@ -72,6 +72,8 @@ export const article = (s: S, parts: ReadonlyArray<Part>): ReadonlyArray<Block> 
           src: drawn(part.shape, part.colour),
           alt: part.alt,
           ratio: "3/2",
+          // A figure gives the page its colour while it fills enough of the window: the journal reads in the colour of what is being read.
+          sample: "visible",
           ...(part.caption === "" ? {} : { caption: part.caption })
         })
     }

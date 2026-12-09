@@ -137,6 +137,135 @@ describe("Palette", () => {
     }
   })
 
+  it("tints the grounds of a theme with its hue, and keeps every colour readable on them, whatever the hue", () => {
+    const tint = (ground: Palette.Oklch, text: Palette.Oklch) => Palette.between(ground, text, Palette.tinted)
+    const palette = [...Object.values(Palette.hues).map((hue) => Palette.swatch(hue)), Palette.swatch(0, 0)]
+    for (const hue of Array.makeBy(72, (step) => step * 5)) {
+      const theme = Palette.themed({ l: 0.6, c: Palette.strongest, h: hue })
+      const { black, white } = theme.grounds
+      // In colour, but faintly: the hue is there, and it is not a colour of its own.
+      assert.isAbove(white.c, 0.002, `hue ${hue}: the white has the hue`)
+      assert.isAtMost(white.c, Palette.faint + 0.0001, `hue ${hue}: the white is faint`)
+      assert.isAbove(black.c, 0.002, `hue ${hue}: the black has the hue`)
+      assert.isAtMost(black.c, Palette.faint + 0.0001, `hue ${hue}: the black is faint`)
+      // Never darker than the neutral white, never lighter than the neutral black.
+      assert.isAtLeast(
+        Palette.contrast(white, Palette.black),
+        Palette.contrast(Palette.white, Palette.black),
+        `hue ${hue}`
+      )
+      assert.isAtLeast(
+        Palette.contrast(black, Palette.white),
+        Palette.contrast(Palette.black, Palette.white),
+        `hue ${hue}`
+      )
+      // The theme's own colours, on its own grounds and on surfaces tinted from them.
+      const { accent } = theme
+      assert.isAtLeast(Palette.contrast(accent.on, accent.fill), Palette.readable, `hue ${hue}: on the accent`)
+      assert.isAtLeast(Palette.contrast(accent.soft, accent.fill), Palette.readable, `hue ${hue}: muted on the accent`)
+      assert.isAtLeast(Palette.contrast(accent.onWhite, tint(white, black)), Palette.readable, `hue ${hue}`)
+      assert.isAtLeast(Palette.contrast(accent.onBlack, tint(black, white)), Palette.readable, `hue ${hue}`)
+      assert.isAtLeast(Palette.contrast(theme.softOnWhite, tint(white, black)), Palette.readable, `hue ${hue}`)
+      assert.isAtLeast(Palette.contrast(theme.softOnBlack, tint(black, white)), Palette.readable, `hue ${hue}`)
+      assert.isAtLeast(Palette.contrast(theme.wrongOnWhite, tint(white, black)), Palette.readable, `hue ${hue}`)
+      assert.isAtLeast(Palette.contrast(theme.wrongOnBlack, tint(black, white)), Palette.readable, `hue ${hue}`)
+      // The accent stays vivid: the grounds are faint, what is active is not.
+      assert.isAtLeast(accent.fill.c, 0.14, `hue ${hue}: the accent is vivid`)
+      // The colours of the palette are worked out on the neutrals, and are as readable on these.
+      for (const mark of palette) {
+        assert.isAtLeast(Palette.contrast(mark.onWhite, tint(white, black)), Palette.readable, `hue ${hue}`)
+        assert.isAtLeast(Palette.contrast(mark.onBlack, tint(black, white)), Palette.readable, `hue ${hue}`)
+        assert.isAtLeast(
+          Palette.contrast(mark.on === Palette.white ? white : black, mark.fill),
+          Palette.readable,
+          `hue ${hue}: on a block of the palette`
+        )
+      }
+    }
+    // A grey gives the neutrals, and so does a colour with no chroma to give.
+    assert.deepStrictEqual(Palette.grounds({ l: 0.5, c: 0, h: 0 }), Palette.neutral)
+  })
+
+  it("gives the page the colour of what fills it, turned towards the theme's own", () => {
+    const red: Palette.Oklch = { l: 0.6, c: 0.22, h: 28 }
+    const teal: Palette.Oklch = { l: 0.7, c: 0.12, h: 200 }
+    const orange: Palette.Oklch = { l: 0.7, c: 0.18, h: 55 }
+    // With nothing sampled, or nothing that fills enough of the window, the page is in the theme's colour.
+    assert.deepStrictEqual(Palette.mix(red, []), red)
+    assert.deepStrictEqual(Palette.mix(red, [{ colour: teal, weight: Palette.keep / 2 }]), red)
+    // A picture that fills enough of it gives its colour: no hue between the two, as an average would give.
+    const page = Palette.mix(red, [{ colour: teal, weight: 0.6 }])
+    // As vivid as the theme's own colour, though the picture is quieter.
+    assert.strictEqual(page.c, red.c)
+    assert.strictEqual(Palette.mix({ ...red, c: 0.05 }, [{ colour: teal, weight: 0.6 }]).c, teal.c)
+    // Turned towards the theme's own, by 15 degrees at most, the short way round.
+    assert.closeTo(page.h, 200 - 15, 0.0001)
+    assert.closeTo(Palette.mix(red, [{ colour: orange, weight: 0.6 }]).h, 55 - 13.5, 0.0001)
+    assert.closeTo(Palette.mix({ ...red, h: 350 }, [{ colour: { ...orange, h: 10 }, weight: 1 }]).h, 0, 0.0001)
+    // Of two, the one that fills more of the window.
+    assert.closeTo(
+      Palette.mix(red, [
+        { colour: teal, weight: 0.3 },
+        { colour: orange, weight: 0.5 }
+      ]).h,
+      41.5,
+      0.0001
+    )
+    // A grey photograph has no hue to give.
+    assert.deepStrictEqual(Palette.mix(red, [{ colour: { l: 0.5, c: 0.01, h: 120 }, weight: 1 }]), red)
+  })
+
+  it("takes the colour the eye takes from a picture, not its average", () => {
+    const pixel = (r: number, g: number, b: number, a = 255) => [r, g, b, a]
+    // A third of a picture in a strong blue, the rest grey and white: it is blue.
+    const picture = [
+      ...Array.makeBy(30, () => pixel(10, 90, 240)),
+      ...Array.makeBy(40, () => pixel(128, 128, 128)),
+      ...Array.makeBy(30, () => pixel(250, 250, 250))
+    ].flat()
+    const found = Palette.dominant(picture)
+    assert.isDefined(found)
+    assert.isBelow(Math.abs((found?.h ?? 0) - (Palette.oklch("#0a5af0")?.h ?? 0)), 3)
+    // Mostly grey, with a little colour: it is grey.
+    const quiet = [...Array.makeBy(95, () => pixel(120, 120, 120)), ...Array.makeBy(5, () => pixel(240, 20, 20))].flat()
+    assert.isBelow(Palette.dominant(quiet)?.c ?? 1, 0.04)
+    // What is transparent is not there.
+    const clear = [
+      ...Array.makeBy(50, () => pixel(240, 20, 20, 0)),
+      ...Array.makeBy(50, () => pixel(20, 160, 60))
+    ].flat()
+    assert.isBelow(Math.abs((Palette.dominant(clear)?.h ?? 0) - (Palette.oklch("#14a03c")?.h ?? 0)), 3)
+    assert.isUndefined(Palette.dominant(pixel(0, 0, 0, 0)))
+  })
+
+  it("registers every colour a theme sets, so the page can move between themes", () => {
+    const registered = (name: string, value: string) =>
+      assert.include(css, `@property --s-${name} { syntax: "<color>"; inherits: true; initial-value: ${value}; }`)
+    registered("white", `oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h})`)
+    registered("black", `oklch(${Palette.black.l} ${Palette.black.c} ${Palette.black.h})`)
+    registered("soft-on-white", Palette.hex(Palette.muted(Palette.black, Palette.white)))
+    registered("soft-on-black", Palette.hex(Palette.muted(Palette.white, Palette.black)))
+    registered("wrong-on-white", Palette.hex(Palette.swatch(Palette.hues.red).onWhite))
+    registered("wrong-on-black", Palette.hex(Palette.swatch(Palette.hues.red).onBlack))
+    const moved = css.match(/transition-property: ([^;]+); transition-duration: var\(--s-tint\);/)?.[1] ?? ""
+    for (const name of [
+      "white",
+      "black",
+      "soft-on-white",
+      "soft-on-black",
+      "wrong-on-white",
+      "wrong-on-black",
+      "accent"
+    ]) {
+      assert.include(moved, `--s-${name},`)
+    }
+    for (const name of ["on-accent", "accent-soft", "accent-on-white", "accent-on-black"]) {
+      assert.include(moved, `--s-${name}`)
+    }
+    // With reduced motion, at once.
+    assert.include(css, "--s-tint: 0s;")
+  })
+
   it("sets a page to the light or the dark scheme, or follows the reader's preference", () => {
     // In the dark scheme, ink and paper swap places, and every ground follows them.
     assert.match(

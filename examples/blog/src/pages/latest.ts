@@ -16,7 +16,7 @@ export const latest = (s: S, model: Model): Page => {
         Option.map((first) =>
           s.grid(
             { align: "start" },
-            s.col({ span: 7 }, s.image({ ...pictureOf(first), ratio: "16/9" })),
+            s.col({ span: 7 }, s.image({ ...pictureOf(first), ratio: "16/9", sample: "visible" })),
             s.col(
               { span: 5, gap: 3 },
               s.text("label", `Latest · ${Data.day(first.date)}`),

@@ -61,6 +61,42 @@
   inherits: true;
   initial-value: #fc463c;
 }
+/*
+ * The two neutrals, and what is written on them: muted text, and the red
+ * that says something is wrong. A theme gives each its hue (`theme.ts`).
+ * Registered as colours, like the accent, so that the page can move from
+ * one theme to the next.
+ */
+@property --s-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.985 0.003 95);
+}
+@property --s-black {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.16 0 0);
+}
+@property --s-soft-on-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5e5e5d;
+}
+@property --s-soft-on-black {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8c8c8a;
+}
+@property --s-wrong-on-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c2000c;
+}
+@property --s-wrong-on-black {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fc463c;
+}
 /* What the ground is: 1 where it is dark, and 1 where it is a block of colour. What can be read on a ground is worked out from these. And 1 in the dark scheme. */
 @property --s-night {
   syntax: "<number>";
