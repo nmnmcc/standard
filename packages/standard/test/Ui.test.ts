@@ -625,6 +625,20 @@ describe("Ui", () => {
         )
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
         assert.include(css, ".nav-under-tabs, .nav-under-row { view-transition-name: s-ui-navigator-under; }")
+        // A page under one of them shows that one alone, as the way back up: no page beside it, and no list.
+        const deep = yield* HtmlServer.renderToHtml(Deep, {})
+        assert.include(
+          deep.html,
+          `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a><div class="s-ui-here"`
+        )
+        assert.include(
+          deep.html,
+          `<div class="s-ui-nav-under-row"><a class="s-ui-control s-ui-nav-under-here" href="/payees">Payees</a></div></div>`
+        )
+        assert.notInclude(deep.html, "s-ui-nav-pages")
+        assert.notInclude(deep.html, "Transfer")
+        // The place it is in is still the current one.
+        assert.include(deep.html, `<a class="s-ui-control s-ui-nav-cell" href="/transfer" aria-current="page">`)
         // A navigator of one layer has none of this.
         const one = yield* HtmlServer.renderToHtml(Wayfinding, {})
         assert.notInclude(one.html, "nav-under")
@@ -943,6 +957,34 @@ const Layered = Ui.component(
           ]
         },
         s.section({ as: "main" }, s.text("body", "The payees."))
+      )
+    )
+)
+
+const Deep = Ui.component(
+  Component.define({ name: "Deep", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.navigator(
+        {
+          label: "Bank",
+          home: { label: "Home", href: "/" },
+          links: [
+            {
+              label: "Payments",
+              icon: "payments",
+              links: [
+                { label: "Transfer", href: "/transfer" },
+                { label: "Payees", href: "/payees", above: true }
+              ]
+            }
+          ]
+        },
+        s.section({ as: "main" }, s.text("body", "One payee."))
       )
     )
 )

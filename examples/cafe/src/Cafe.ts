@@ -613,7 +613,12 @@ export const Cafe = Ui.component(
           links: all.map((group) => ({
             label: group.label,
             icon: group.icon,
-            links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
+            // A page with a trail is under one of them: that one alone is shown, as the way back up.
+            links: group.links.map((link) => ({
+              ...link,
+              current: named && Option.contains(here, link.href),
+              above: !named && Option.contains(here, link.href)
+            }))
           })),
           more: { label: "Pages here", close: "Close" }
         },

@@ -27,8 +27,15 @@ export interface Under {
   readonly href: string
   /** A pictogram before the label. */
   readonly icon?: Icon
-  /** True for the page you are on, or the one the page you are on is under. */
+  /** True for the page you are on. */
   readonly current?: boolean
+  /**
+   * True when the page you are on is under this one, as an article is
+   * under a list of articles. Then this page alone is shown in the second
+   * layer, as the way back up: the pages beside it are not places to go
+   * from where you are.
+   */
+  readonly above?: boolean
 }
 
 /**
@@ -92,6 +99,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * a button of three bars. A press on it brings the list of them down
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
+   *
+   * A page that is under one of those, as an article is under a list of
+   * articles, says `above` on the one it is under. Then that one alone
+   * is shown, as the way back up.
    *
    * `place` says where it is. At the `"side"` it is one column down the
    * edge where the page starts, always there and always as wide. Along
@@ -183,62 +194,83 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     // Where a press on a place goes: to the place, or to the first of the pages under it.
     const hrefOf = (link: Destination): string => link.href ?? link.links[0]?.href ?? options.home.href
     const at = (link: Destination): boolean =>
-      link.links === undefined ? link.current === true : link.links.some((under) => under.current === true)
+      link.links === undefined
+        ? link.current === true
+        : link.links.some((under) => under.current === true || under.above === true)
     // The second layer: the pages under the place you are at, when it has more than one.
     const here = options.links.find((link) => at(link))
-    const pages = here?.links !== undefined && here.links.length > 1 ? here.links : undefined
+    const all = here?.links !== undefined && here.links.length > 1 ? here.links : undefined
+    // On a page under one of them, that one alone: the way back up.
+    const up = all?.find((under) => under.above === true)
+    const pages = up === undefined ? all : [up]
     const menu = h.id("s-ui-navigator-pages")
     const second = () => {
       if (here === undefined || pages === undefined) return false
-      const current = pages.find((under) => under.current === true)
+      const current = up ?? pages.find((under) => under.current === true)
+      const label = current?.label ?? here.label
       return h.div.class(styles["nav-under"]).children(
         // A wide window: tabs, each a link.
-        h.div.class(styles["nav-under-tabs"]).children(content(tabs(h).tabs({ label: here.label, items: pages }))),
+        h.div.class(styles["nav-under-tabs"]).children(
+          content(
+            tabs(h).tabs({
+              label: here.label,
+              items: pages.map((under) => ({ ...under, current: under === current }))
+            })
+          )
+        ),
         // A narrow window: the page you are at, and the button that shows the others.
         h.div.class(styles["nav-under-row"]).children(
-          h.span.class(styles["nav-under-here"]).children(leading(h, current?.icon), current?.label ?? here.label),
-          h.button
-            .class(control.control, styles["nav-under-more"])
-            .attr("type", "button")
-            .attr("popovertarget", menu)
-            .attr("aria-haspopup", "dialog")
-            .attr("aria-label", options.more?.label ?? here.label)
-            .children(iconOf(h, "menu"))
+          // Under one of them, its name is the link back to it, and there is nothing else to choose.
+          up === undefined
+            ? h.span.class(styles["nav-under-here"]).children(leading(h, current?.icon), label)
+            : h.a
+                .class(control.control, styles["nav-under-here"])
+                .attr("href", up.href)
+                .children(leading(h, current?.icon), label),
+          up === undefined &&
+            h.button
+              .class(control.control, styles["nav-under-more"])
+              .attr("type", "button")
+              .attr("popovertarget", menu)
+              .attr("aria-haspopup", "dialog")
+              .attr("aria-label", options.more?.label ?? here.label)
+              .children(iconOf(h, "menu"))
         ),
         // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
-        h.div
-          .class(styles["nav-pages"])
-          .attr("id", menu)
-          .attr("popover", "auto")
-          .attr("role", "dialog")
-          .attr("aria-label", here.label)
-          .onMount(CloseWhenGone({ at: current?.href ?? "" }))
-          .children(
-            h.div.class(styles["nav-sheet"]).children(
-              h.div.class(modal["modal-head"]).children(
-                h.h2.class(modal["modal-title"]).children(here.label),
-                h.button
-                  .class(control.control, styles["nav-under-more"])
-                  .attr("type", "button")
-                  .attr("popovertarget", menu)
-                  .attr("popovertargetaction", "hide")
-                  .attr("aria-label", options.more?.close ?? here.label)
-                  .children(iconOf(h, "close"))
-              ),
-              h.nav
-                .class(list.options)
-                .attr("aria-label", here.label)
-                .children(
-                  pages.map((under) =>
-                    h.a
-                      .class(control.control, list.option)
-                      .attr("href", under.href)
-                      .attr("aria-current", under.current === true ? "page" : undefined)
-                      .children(h.span.children(leading(h, under.icon), under.label))
+        up === undefined &&
+          h.div
+            .class(styles["nav-pages"])
+            .attr("id", menu)
+            .attr("popover", "auto")
+            .attr("role", "dialog")
+            .attr("aria-label", here.label)
+            .onMount(CloseWhenGone({ at: current?.href ?? "" }))
+            .children(
+              h.div.class(styles["nav-sheet"]).children(
+                h.div.class(modal["modal-head"]).children(
+                  h.h2.class(modal["modal-title"]).children(here.label),
+                  h.button
+                    .class(control.control, styles["nav-under-more"])
+                    .attr("type", "button")
+                    .attr("popovertarget", menu)
+                    .attr("popovertargetaction", "hide")
+                    .attr("aria-label", options.more?.close ?? here.label)
+                    .children(iconOf(h, "close"))
+                ),
+                h.nav
+                  .class(list.options)
+                  .attr("aria-label", here.label)
+                  .children(
+                    pages.map((under) =>
+                      h.a
+                        .class(control.control, list.option)
+                        .attr("href", under.href)
+                        .attr("aria-current", under.current === true ? "page" : undefined)
+                        .children(h.span.children(leading(h, under.icon), under.label))
+                    )
                   )
-                )
+              )
             )
-          )
       )
     }
     // The places, in the bar of a wide window or among the tabs along the bottom, and the block that marks the current one.

@@ -885,7 +885,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "links, with a second layer",
         "{ label, icon, links }[]",
-        "A place with pages under it has links in place of href and current: each is { label, href, icon?, current? }. A press on the place goes to the first of them, and the place is current while one of them is."
+        "A place with pages under it has links in place of href and current: each is { label, href, icon?, current?, above? }. A press on the place goes to the first of them, and the place is current while one of them is. Say above, not current, on the one a page is under, as an article is under a list of articles: then that one alone is shown, as the way back up."
       ],
       [
         "more",
