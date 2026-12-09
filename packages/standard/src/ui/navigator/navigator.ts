@@ -137,6 +137,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
    *
+   * From one place to another the second layer changes at once: the
+   * pages of the one are gone and the pages of the other are there, and
+   * nothing of it moves.
+   *
    * A page that is under one of those, as an article is under a list of
    * articles, says `above` on the one it is under. Then that one alone
    * is shown, as the way back up.
@@ -254,98 +258,103 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       // The pages the row shows: the one you are at, and each other that has a pictogram to be shown by.
       const shown = pages.filter((under) => under === current || under.icon !== undefined)
       const before = current === undefined ? 0 : Math.max(0, shown.indexOf(current))
-      return h.div.class(styles["nav-under"]).children(
-        // A wide window: tabs, each a link.
-        h.div.class(styles["nav-under-tabs"]).children(
-          content(
-            tabs(h).tabs({
-              label: here.label,
-              items: pages.map((under) => ({ ...under, current: under === current }))
-            })
-          )
-        ),
-        // A narrow window: the page you are at, and the button that shows the others.
-        h.div.class(styles["nav-under-row"]).children(
-          // The pages in their order, in one strip. Each has its pictogram and its name; only the one you are at shows its name.
-          // The strip is moved along so that the one you are at is at the start of the row: those before it go off the edge of the window.
-          // Under one of them, its name is the link back to it, and there is nothing else to choose.
-          h.div.class(styles["nav-under-pages"]).children(
-            h.div
-              .class(styles["nav-under-strip"], along[before])
-              .onMount(MoveAlong({ before }))
-              .children(
-                shown.map((under) => {
-                  const said = [
-                    under.icon !== undefined && iconOf(h, under.icon),
-                    h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
-                  ]
-                  // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
-                  return h.a
-                    .class(control.control, styles["nav-under-item"], under === current && styles["nav-under-here"])
-                    .attr("href", under.href)
-                    .attr("aria-current", under === current && up === undefined ? "page" : undefined)
-                    .children(said)
-                }),
-                // With no page said to be current, the place is named.
-                current === undefined &&
-                  h.span
-                    .class(styles["nav-under-item"], styles["nav-under-here"])
-                    .children(h.span.class(styles["nav-under-name"]).children(h.span.children(here.label)))
-              )
-          ),
-          up === undefined &&
-            h.button
-              .class(control.control, styles["nav-under-more"])
-              .attr("type", "button")
-              .attr("popovertarget", menu)
-              .attr("aria-haspopup", "dialog")
-              .attr("aria-label", options.more?.label ?? here.label)
-              .children(iconOf(h, "menu"))
-        ),
-        // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
-        up === undefined &&
-          h.div
-            .class(styles["nav-pages"])
-            .attr("id", menu)
-            .attr("popover", "auto")
-            .attr("role", "dialog")
-            .attr("aria-label", here.label)
-            .onMount(CloseWhenGone({ at: current?.href ?? "" }))
-            .children(
-              h.div.class(styles["nav-sheet"]).children(
-                h.div.class(modal["modal-head"]).children(
-                  h.h2.class(modal["modal-title"]).children(here.label),
-                  h.button
-                    .class(control.control, styles["nav-under-more"])
-                    .attr("type", "button")
-                    .attr("popovertarget", menu)
-                    .attr("popovertargetaction", "hide")
-                    .attr("aria-label", options.more?.close ?? here.label)
-                    .children(iconOf(h, "close"))
-                ),
-                // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
-                h.nav
-                  .class(styles["nav-under-list"])
-                  .attr("aria-label", here.label)
-                  .children(
-                    pages.map((under) =>
-                      h.a
-                        .class(
-                          control.control,
-                          styles["nav-under-item"],
-                          under.current === true && styles["nav-under-here"]
-                        )
-                        .attr("href", under.href)
-                        .attr("aria-current", under.current === true ? "page" : undefined)
-                        .children(
-                          under.icon !== undefined && iconOf(h, under.icon),
-                          h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
-                        )
-                    )
-                  )
-              )
+      // The second layer of each place is a thing of its own. So from one place to another it is not changed into the other, by degrees:
+      // the one is taken away and the other is there, at once, with its block and its names where they belong.
+      return h.div
+        .key(`s-ui-under-${options.links.indexOf(here)}`)
+        .class(styles["nav-under"])
+        .children(
+          // A wide window: tabs, each a link.
+          h.div.class(styles["nav-under-tabs"]).children(
+            content(
+              tabs(h).tabs({
+                label: here.label,
+                items: pages.map((under) => ({ ...under, current: under === current }))
+              })
             )
-      )
+          ),
+          // A narrow window: the page you are at, and the button that shows the others.
+          h.div.class(styles["nav-under-row"]).children(
+            // The pages in their order, in one strip. Each has its pictogram and its name; only the one you are at shows its name.
+            // The strip is moved along so that the one you are at is at the start of the row: those before it go off the edge of the window.
+            // Under one of them, its name is the link back to it, and there is nothing else to choose.
+            h.div.class(styles["nav-under-pages"]).children(
+              h.div
+                .class(styles["nav-under-strip"], along[before])
+                .onMount(MoveAlong({ before }))
+                .children(
+                  shown.map((under) => {
+                    const said = [
+                      under.icon !== undefined && iconOf(h, under.icon),
+                      h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                    ]
+                    // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
+                    return h.a
+                      .class(control.control, styles["nav-under-item"], under === current && styles["nav-under-here"])
+                      .attr("href", under.href)
+                      .attr("aria-current", under === current && up === undefined ? "page" : undefined)
+                      .children(said)
+                  }),
+                  // With no page said to be current, the place is named.
+                  current === undefined &&
+                    h.span
+                      .class(styles["nav-under-item"], styles["nav-under-here"])
+                      .children(h.span.class(styles["nav-under-name"]).children(h.span.children(here.label)))
+                )
+            ),
+            up === undefined &&
+              h.button
+                .class(control.control, styles["nav-under-more"])
+                .attr("type", "button")
+                .attr("popovertarget", menu)
+                .attr("aria-haspopup", "dialog")
+                .attr("aria-label", options.more?.label ?? here.label)
+                .children(iconOf(h, "menu"))
+          ),
+          // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
+          up === undefined &&
+            h.div
+              .class(styles["nav-pages"])
+              .attr("id", menu)
+              .attr("popover", "auto")
+              .attr("role", "dialog")
+              .attr("aria-label", here.label)
+              .onMount(CloseWhenGone({ at: current?.href ?? "" }))
+              .children(
+                h.div.class(styles["nav-sheet"]).children(
+                  h.div.class(modal["modal-head"]).children(
+                    h.h2.class(modal["modal-title"]).children(here.label),
+                    h.button
+                      .class(control.control, styles["nav-under-more"])
+                      .attr("type", "button")
+                      .attr("popovertarget", menu)
+                      .attr("popovertargetaction", "hide")
+                      .attr("aria-label", options.more?.close ?? here.label)
+                      .children(iconOf(h, "close"))
+                  ),
+                  // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
+                  h.nav
+                    .class(styles["nav-under-list"])
+                    .attr("aria-label", here.label)
+                    .children(
+                      pages.map((under) =>
+                        h.a
+                          .class(
+                            control.control,
+                            styles["nav-under-item"],
+                            under.current === true && styles["nav-under-here"]
+                          )
+                          .attr("href", under.href)
+                          .attr("aria-current", under.current === true ? "page" : undefined)
+                          .children(
+                            under.icon !== undefined && iconOf(h, under.icon),
+                            h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                          )
+                      )
+                    )
+                )
+              )
+        )
     }
     // The places, in the bar of a wide window or among the tabs along the bottom, and the block that marks the current one.
     const cells = () =>
