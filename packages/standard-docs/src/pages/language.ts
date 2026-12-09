@@ -97,7 +97,7 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "The navigator has one layer: the four places of the site, each a pictogram and its name, and each one press away. The site has one colour, the accent of its theme: the place you are at is a block of it. A place starts with what is in it, the pages of its group, each by its name. On a narrow window the places are a row of tabs along the bottom. Choose a page, and it comes in at the side, whole, as the page you leave goes out."
+          "The navigator has one layer: the four places of the site, each a pictogram and its name, and each one press away. The site has one colour, the accent of its theme: the place you are at is a block of it. A place starts with what is in it, the pages of its group, each by its name. On a narrow window the places are a row of tabs along the bottom. Go to another place, and it is there at once. Go to the page before or after this one, at the foot of the page, and it comes in at the side, whole, as the page you leave goes out."
         )
       ),
       part(
@@ -305,8 +305,8 @@ export const language: ReadonlyArray<Page> = [
           "A few steps into an interface that hides its structure, a person no longer knows where they are or how they got there. At any moment a page says three things, and says them plainly."
         ),
         points(s, [
-          "Where you are: the name of the page, in the largest type on it; and in the navigator, the same page as a block of the text colour, under its group.",
-          "Where you can go: the page before and the page after, by name, at its foot; and everywhere else in the navigator, one press away.",
+          "Where you are: in the navigator, your place is a block of the accent. A page the navigator names starts with what is on it, and does not say its name again; a page under it has its own name, in the largest type on it.",
+          "Where you can go: every place of the app is in the navigator, one press away, and the pages under the place you are at are at the top of the page. The page before and the page after are at its foot, by name.",
           "Where you came from: it went off the way you saw it go. Going back moves the window the other way."
         ]),
         s.text("body", s.link({ href: doc("wayfinding") }, "Wayfinding"), " sets these out in full.")
@@ -453,10 +453,11 @@ export const Unread = Ui.component(Logic, (s, on) =>
         points(s, [
           "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and moves with it. There is no second bar along another edge.",
           "One thing can be given the whole window: a picture, a map, a chart. It moves and grows from its place on the page to the edges of the window, over the navigator too, and goes back the same way. Its way out never hides.",
-          "A change of view is one movement across the window, and that is all it is. When the history goes on, the new view comes in from the side where a line ends, as the old one goes out at the side where it starts; when it goes back, they move the other way. The two are side by side all the way, and they go under the navigator, which stays. Nothing turns, nothing is at an angle, and nothing fades.",
+          "A view that moves, moves across the window, and that is all it does. On, and the new view comes in from the side where a line ends, as the old one goes out at the side where it starts; back, and they move the other way. The two are side by side all the way, and they go under the navigator, which stays. Nothing turns, nothing is at an angle, and nothing fades.",
+          "Which way is said by where the two views are. From one place of the navigator to another, the view does not move at all: the new one is there at once. Between two pages under one place, it moves by their order there. Anywhere else, it moves by the history: on when it goes on, back when it goes back.",
           "What opens comes in front of the page: a dialog. It moves in from the edge of the window, and out the same way. A menu and a popover are small, and belong to their button.",
           "The page behind a dialog stays where it is. A veil of half the page's own ground is over it, and over everything else in the window: so the page is paler in the light scheme and darker in the dark scheme, and the dialog is what stands out. The veil is there at once, and gone at once.",
-          "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. It has one layer, so every place is one press away. Nothing of it opens over the page.",
+          "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. Every place is one press away. A place may have pages under it; the navigator puts those at the top of the page, and they are one press away too.",
           "The way back is the way you came: closing moves a dialog back out, and going back a page moves the window the other way.",
           "From one place of the navigator to another, the view does not move: the new one is there at once. Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, the way the row of pages moves. Anywhere else it moves by the history.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
@@ -471,10 +472,15 @@ at: Schema.Number
 // the router says the entry with every address
 Navigated: { route: AppRoute, at: Schema.Number }
 
-// in update: in when the history goes on, out when it goes back
+// in update: three rules, by where the two views are
 Navigated: ($, { route, at }) =>
-  $.evolve({ route, at })
-    .viewTransition(Standard.travel($.model.at, at))
+  $.evolve({ route, at }).viewTransition(
+    placeOf(route) !== placeOf($.model.route)
+      ? []                                              // another place of the navigator: at once
+      : orderOf(route) !== orderOf($.model.route)
+        ? Standard.travel(orderOf($.model.route), orderOf(route)) // two pages under one place: by their order
+        : Standard.travel($.model.at, at)               // anywhere else: by the history
+  )
 
 // in the view: nothing to mark. What is in the window moves, and the navigator stays
 s.page({},
@@ -484,7 +490,7 @@ s.page({},
 )`,
         s.text(
           "body",
-          "Choose another page in the navigator. It comes in at the side as this one goes out. Then go back: this page comes back, the way it went. The navigator stays where it is."
+          "Press the page before or after this one, at the foot of the page. It comes in at the side as this one goes out, by its order among the pages. Then choose another place in the navigator: it is there at once. The navigator stays where it is."
         )
       ),
       part(
@@ -940,9 +946,9 @@ s.page({},
         "Where am I?",
         s.text(
           "body",
-          "The name of the page is the largest thing on it. In the ",
+          "In the ",
           s.link({ href: doc("navigator") }, "navigator"),
-          " the same page is a block of the text colour, under the group it belongs to. A task with ordered steps shows its position as a ",
+          " your place is a block of the accent. A page the navigator names does not say its name again: it starts with what is on it. A page under it, such as this one, has its own name, the largest thing on it. A task with ordered steps shows its position as a ",
           s.link({ href: doc("route") }, "route"),
           ": the steps done, the step you are on, the steps still to come."
         ),
@@ -968,7 +974,7 @@ s.page({},
           "body",
           "The ",
           s.link({ href: doc("pager") }, "pager"),
-          " at the foot names the page before and the page after: not just “next”, but what is next. Everywhere else is in the navigator, one press away."
+          " at the foot names the page before and the page after: not just “next”, but what is next. Every place of the app is in the navigator, one press away, and the pages under a place are at the top of its pages, or listed on it."
         ),
         s.card(
           {},
@@ -993,12 +999,13 @@ s.page({},
         s,
         "Rules",
         points(s, [
-          "The page says where you are, in its largest type. The navigator says it again, among everywhere else there is.",
-          "What is current is a block of colour, the full width of its row. It is never a line under a word or beside one.",
-          "A group has one colour, everywhere: its name in the navigator when it is shown, its place in the navigator, the head of its pages.",
+          "The navigator says where you are, among everywhere else there is. A page it names does not say it again; a page it does not name says its own name, in its largest type.",
+          "What is current is a block of colour, the full size of its place. It is never a line under a word or beside one.",
+          "The app has one colour, the accent of its theme, and what is current is in it: no place has a colour of its own.",
+          "Every place is one press away. There is no button that goes back: the browser has one.",
           "Anything that comes in front of the page, a dialog, has a title, a way back that is always in the same place, and returns the focus to where it was.",
           "A link says where it goes before you follow it. One that leaves the site has a pictogram that says so.",
-          "A change of page moves the whole page across: on when you go on, back when you go back.",
+          "A change of page between two pages under one place moves the whole page across, by their order. From one place to another the page changes at once.",
           "Nothing is shown or changed on hover."
         ])
       )
@@ -1041,7 +1048,7 @@ Navigated: ($, { route, at }) =>
           "body",
           "Press a page at the foot of this one. It comes in at the side as this one goes out, as it is, wherever it was scrolled to. Go back, and they move the other way. The navigator stays where it is, and so does a toast. ",
           s.code("Standard.travel"),
-          " says which, from the entry of the history the page was at and the one it is going to."
+          " says which way, from two numbers that say an order: the entries of the history, or the places two pages have under one place of the navigator. With no way given, the view changes at once: that is how this site goes from one place of the navigator to another."
         )
       ),
       example(

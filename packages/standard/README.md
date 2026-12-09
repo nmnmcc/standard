@@ -467,7 +467,7 @@ context menus and so on) and what to use instead, see the Not provided page of t
 
 ### The navigator, and a block of colour for “selected”
 
-The navigator (`navigator`) has every place of the app in it, in one layer: each place is an icon and a name, and a link. One press goes there. It can be placed in three positions:
+The navigator (`navigator`) has every place of the app in it: each place is an icon and a name, and a link. One press goes there. A place may have pages under it, as a second layer, which the navigator puts at the top of the page. It can be placed in three positions:
 
 | `place`                | What it is                                                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
