@@ -263,6 +263,7 @@ const view = (s: S, model: Model) => {
 }
 
 export const Docs = Ui.component(DocsLogic, view, {
-  // The reader's theme is a stylesheet in the head, so the site's Content Security Policy needs no inline style for it.
+  // The reader's theme is a stylesheet in the head. Under a Content Security Policy that allows no inline style it needs the page's nonce,
+  // and where there is none, as on this site of plain files, the page lets it in as a stylesheet made by script.
   head: ($) => Option.match(ownColour($.model), { onNone: () => [], onSome: (code) => [Standard.theme(code)] })
 })

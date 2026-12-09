@@ -10,6 +10,9 @@ import type { Hex } from "./tokens.ts"
 
 const written = (colour: Oklch): string => `oklch(${colour.l} ${colour.c} ${colour.h})`
 
+/** How the stylesheet of a theme starts. By this it is known in the head of a document, among other stylesheets. */
+export const start = ":root,.s-page{--s-white:"
+
 /**
  * The stylesheet that sets every colour of a theme. It is in no layer, so it
  * comes before the values the stylesheets of the language give. It is set
@@ -17,7 +20,7 @@ const written = (colour: Oklch): string => `oklch(${colour.l} ${colour.c} ${colo
  * gives the neutrals their values.
  */
 export const sheet = (theme: Theme): string =>
-  `:root,.s-page{--s-white:${written(
+  `${start}${written(
     theme.grounds.white
   )};--s-black:${written(theme.grounds.black)};--s-soft-on-white:${hex(theme.softOnWhite)};--s-soft-on-black:${hex(
     theme.softOnBlack
@@ -71,7 +74,11 @@ const sheetOf = (code: string): string => {
  * It is a stylesheet in the document's head, not a style on an element, so
  * a Content Security Policy that allows no inline style still lets it in:
  * `effect/ui` gives it the nonce of the page, on the server and in the
- * browser. It can change while the app runs, as a model changes.
+ * browser. A page with such a policy and no nonce, as a page of plain
+ * files has, would have the stylesheet turned away. There `s.page` takes
+ * what the stylesheet says and gives it to the document as a stylesheet
+ * made by script, which the policy allows. It can change while the app
+ * runs, as a model changes.
  *
  * Give it once, at the root. A code that is not a hex code changes nothing.
  */

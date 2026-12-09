@@ -6,7 +6,7 @@ import { Html, HtmlServer } from "effect/ui/html"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { Palette, Standard } from "../src/index.ts"
 import styles from "../src/standard/layout/layout.module.css"
-import { sheet } from "../src/standard/tokens/theme.ts"
+import { sheet, start } from "../src/standard/tokens/theme.ts"
 
 /** Every stylesheet of the language, by file. */
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
@@ -183,6 +183,8 @@ describe("Standard", () => {
       // Every colour of the theme, worked out from the one.
       const text = sheet(Palette.themed(seed))
       assert.match(text, /^:root,\.s-page\{--s-white:oklch\(/)
+      // It is known in the head by how it starts: where a policy turns it away, the page gives the same text to the document as a stylesheet made by script.
+      assert.isTrue(text.startsWith(start))
       assert.include(text, `--s-accent:${Palette.hex(Palette.themed(seed).accent.fill)};`)
       assert.match(head, /<style[^>]* nonce="n0nce"[^>]*>/)
       assert.include(head, text)
