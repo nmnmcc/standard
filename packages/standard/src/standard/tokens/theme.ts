@@ -57,7 +57,7 @@ const sheetOf = (code: string): string => {
  * `head: () => [Standard.theme("#0a7cff")]`.
  *
  * An app has one theme, and one colour in it: the accent. Every page,
- * region and group of the navigator is in it. It is everywhere, faintly:
+ * region and place of the navigator is in it. It is everywhere, faintly:
  * the paper, the ink and every surface take its hue. What is active is a
  * block of it at full strength. From the one colour given,
  * `Palette.themed` works out the rest: the paper and the ink, muted text

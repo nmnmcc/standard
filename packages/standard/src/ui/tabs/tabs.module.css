@@ -1,4 +1,4 @@
-/* tabs: which view is shown, by native radio buttons. */
+/* tabs: which view is shown, by native radio buttons, or by links when each view is a page. */
 
 @layer standard.ui {
   /* Which view is shown. The row scrolls under a finger when it doesn't fit. */
@@ -26,7 +26,11 @@
     white-space: nowrap;
     scroll-snap-align: start;
 
-    &:has(:checked) {
+    /* A tab that is a link reads as a tab, not as a link in a line of text. */
+    text-decoration: none;
+
+    &:has(:checked),
+    &[aria-current="page"] {
       background: var(--s-mark);
       color: var(--s-on-mark);
     }

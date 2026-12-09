@@ -97,7 +97,7 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "Everywhere you can go is in the navigator, which has two layers. The first is the four groups, each a pictogram and its name. The second is the pages of the group that was pressed. The site has one colour, the accent of its theme: the group shown and the pane with its pages are a block of it, and the current page is the two colours swapped. Until a group is pressed only the groups are there; a press on one shows its pages. On a narrow window the groups are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
+          "The navigator has one layer: the four places of the site, each a pictogram and its name, and each one press away. The site has one colour, the accent of its theme: the place you are at is a block of it. A place starts with what is in it, the pages of its group, each by its name. On a narrow window the places are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave."
         )
       ),
       part(
@@ -453,9 +453,9 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "One thing stays in the window: the navigator, at one edge of it. Everything else is on the page, and scrolls and turns with it. There is no second bar along another edge.",
           "One thing can be given the whole window: a picture, a map, a chart. It moves and grows from its place on the page to the edges of the window, over the navigator too, and goes back the same way. It is not in front of the page but a part of it, so the page does not turn. Its way out never hides.",
           "A change of view is a leaf turning, and turning is all it does. When the history goes on, the new view turns in over the old one; when it goes back, the old view turns out, off the new one. It is a quarter of a turn, on the edge of the window the navigator is at. What turns up is over the navigator for as long as it turns, and what turns down goes under it, as a thing that falls goes behind the bar it falls past. Nothing slides across, up or down, and nothing is at an angle. Nothing fades.",
-          "What opens comes in front of the page: a sheet, a dialog, the pane of the navigator. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
+          "What opens comes in front of the page: a sheet, a dialog. A menu and a popover are small, and belong to their button: the page does not turn for them. The page turns away from it by 15 degrees on the edge of the window the navigator is at, as a door turns on its post. It does not slide. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window.",
           "A page that has turned is seen in depth: its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes. So it gets paler in the light scheme and darker in the dark scheme.",
-          "The navigator is two surfaces of colour, not a list behind a line: a bar of groups and a pane of places, at the side, along the top, or along the bottom. Along the top and the bottom the pane comes out in front of the page, and the page turns away on it. At the side the navigator is one column with its two layers one in front of the other: the pane turns in over the groups.",
+          "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. It has one layer, so every place is one press away. Nothing of it opens over the page.",
           "The way back is the way you came: closing moves the window back, and going back a page moves it the other way.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
@@ -476,7 +476,7 @@ Navigated: ($, { route, at }) =>
 
 // in the view: nothing to mark. What is in the window turns, and the navigator stays
 s.page({},
-  s.navigator({ label: "Contents", groups, shown, onShow, toggle },
+  s.navigator({ label: "Contents", home, links },
     s.section({ as: "main" }, …)
   )
 )`,
@@ -699,7 +699,7 @@ s.page({},
         `// The root component of the app\nStandard.component(Logic, view, {\n  head: () => [Standard.theme("#0a7cff")]\n})`,
         s.text(
           "body",
-          "An app has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it; none has a colour of its own. With no theme it is the red. Give any colour, as a hex code, and the rest of the theme is worked out from it: how light the block of it is, what is written on it, muted text on it, and the colour as text on paper and on ink. Only its hue and how much chroma it has are taken, so all of it can be read. Give one here, and this site is in it until you clear it."
+          "An app has one theme, and the theme has one colour: the accent. Every page, every region and every place of the navigator is in it; none has a colour of its own. With no theme it is the red. Give any colour, as a hex code, and the rest of the theme is worked out from it: how light the block of it is, what is written on it, muted text on it, and the colour as text on paper and on ink. Only its hue and how much chroma it has are taken, so all of it can be read. Give one here, and this site is in it until you clear it."
         ),
         s.field({
           name: "theme",

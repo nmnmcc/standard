@@ -60,10 +60,5 @@ export const touches = [
     feature: "css.properties.overscroll-behavior-inline",
     in: "Chrome before 144 and Firefox before 150",
     seen: "Scrolling sideways on a row with its own scroll, such as tabs or a carousel, goes on to the page when the row is short enough to have nothing to scroll."
-  },
-  {
-    feature: "css.types.attr.type_function",
-    in: "Safari before 27.3, Chrome before 133 and Firefox before 155",
-    seen: "In the navigator, the block that marks the current place does not move from row to row: the row of that place is marked."
   }
 ] as const

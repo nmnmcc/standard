@@ -347,7 +347,7 @@ The tests check this for every degree of hue, 0–359:
 
 ### The theme
 
-An app has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it; no part of the app has a colour of its own. It is everywhere, but faint: the paper and the ink take its hue at a chroma of at most 0.016 (`Palette.faint`), and every surface, being the paper a step towards the ink, takes it too. What is active is a block of the accent at full strength, and is still the one thing in colour. With no theme the accent is the red, on neutral paper and ink. To change it, give any colour, as a hex code, in the `head` of the root component:
+An app has one theme, and the theme has one colour: the accent. Every page, every region and every place of the navigator is in it; no part of the app has a colour of its own. It is everywhere, but faint: the paper and the ink take its hue at a chroma of at most 0.016 (`Palette.faint`), and every surface, being the paper a step towards the ink, takes it too. What is active is a block of the accent at full strength, and is still the one thing in colour. With no theme the accent is the red, on neutral paper and ink. To change it, give any colour, as a hex code, in the `head` of the root component:
 
 ```ts
 Standard.component(Logic, view, {
@@ -405,7 +405,7 @@ Interactive components built on top of the `Standard` module.
 Two starting points:
 
 - **Everything is designed around interactive components, not around screen space.** Every builder is a component that “a person does one thing to”: press, choose, switch on and off, follow, close.
-- **The app is one canvas with no edges, and the screen is only a window onto it.** Nothing is fixed to the window. The navigator is the post of a revolving door, and the page is a leaf of that door: a thing that opens (`sheet`, `dialog`, the pane of the navigator) comes in front of the page, and the page turns away from it on the navigator.
+- **The app is one canvas with no edges, and the screen is only a window onto it.** Nothing is fixed to the window. The navigator is the post of a revolving door, and the page is a leaf of that door: a thing that opens (`sheet`, `dialog`) comes in front of the page, and the page turns away from it on the navigator.
 
 Like Metro, it learns from the signage of public transport. But what it takes is the **method**, not the **look**: one sign says only one thing and can be read at a glance;
 direction is shown by position and arrows; colour tells things of the same kind apart and never carries the meaning alone; at any time you know where you are and what comes next.
@@ -467,13 +467,13 @@ context menus and so on) and what to use instead, see the Not provided page of t
 
 ### The navigator, and a block of colour for “selected”
 
-The navigator (`navigator`) is the old sidebar made general: every place in the app that you can go to is in it, on two levels. The first level is the groups (an icon and a name); the second level is the pages of the selected group. It can be placed in three positions:
+The navigator (`navigator`) has every place of the app in it, in one layer: each place is an icon and a name, and a link. One press goes there. It can be placed in three positions:
 
-| `place`                | First level                                                                                                                           | Second level                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `"side"` (the default) | A column against the starting edge of the page, always there and always as wide: the link home, and under it the groups, one to a row | In the same column, in front of the groups: it turns in over them, and the row at its head turns it out again |
-| `"top"`                | A row along the top, with icons and names                                                                                             | A list that drops straight down from under the pressed group and hangs over the page like a menu              |
-| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb. Made for four or five groups                     | A pane that turns up over the tabs, with the page names listed vertically                                     |
+| `place`                | What it is                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `"side"` (the default) | A column against the starting edge of the page, always there: the link home, and under it the places, one to a row |
+| `"top"`                | A row along the top, with icons and names                                                                          |
+| `"bottom"`             | A row of tabs along the bottom (the icon above the name), within reach of the thumb                                |
 
 In a narrow window (a mobile device) it is always the bottom bar, whatever `place` says.
 
@@ -484,12 +484,8 @@ s.page({},
       label: "Contents",
       brand: { name: "Standard" },
       place: "side",      // or "top", "bottom"
-      shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),
-      open: model.pane !== null,   // only the groups, by default
-      onClose: (as) => Message.ToggledPane({ open: false, as }),
-      onLeave: (as) => Message.LeftNavigator({ as }),   // show the group of the current page again, and close a sheet or a menu
       home: { label: "Home", href: "/" },
-      groups   // { label, icon, links: { label, href, icon?, current? }[] }[]
+      links   // { label, icon, href, current? }[], five at most
     },
     s.section({ as: "main" }, …),
     s.toasts({ label: "Notifications" })
@@ -497,32 +493,14 @@ s.page({},
 )
 ```
 
-- **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first in the first level, as a house. There is no hamburger button. When `brand: { name, icon?, src? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of the accent. With the bottom bar it is in the bar along the top of the page.
+- **One layer, five places at most**: give the few places the whole app is made of. Five is what the bottom bar has room for. What is under a place is reached from that place's page: by `tabs` at its top, or by what is on the page. The navigator does not hold it, nothing of it opens, and the Model keeps nothing for it.
+- **A page the navigator names does not say its name again**: the block on its place says where you are, so the page starts with what is on it. If it has one thing to say first, a sum or a count, that takes the large type. A page the navigator does not name, such as an article, keeps its name in large type.
+- **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first, as a house. There is no hamburger button. When `brand: { name, icon?, src? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of the accent. With the bottom bar it is in the bar along the top of the page.
 - **The back button**: with `back: { label, onPress, disabled? }`, an arrow sits in the corner where the page starts, before the brand mark. It points back, always.
-- **Closing and opening**: normally only the first level shows. Pressing any group opens the second level; pressing a group only changes what the second level shows. It does not navigate to a page, and it is the Model that opens it in the same `onShow`. `onClose` is sent when the second level is to go: by pressing the selected group in the top bar and the bottom bar, and by the row that goes back at the head of the second level in the sidebar.
-- **Leaving it**: `onLeave(as)` is sent when a press or the focus lands outside the navigator, while it shows a group that the current page is not in, or while its second level is open in a top bar or a bottom bar. The Model shows the group of the current page again, and closes the second level unless `as` is `"docked"`: the sidebar stays as it is. A small script listens for this, and only while there is something to put back. The second level that closes is the one that was open: it turns back with the list it had, and the list of the current page's group takes its place only after, when nothing of it is seen.
-- **The sidebar is one whole, with its levels in depth**: it is always there, always as wide, and takes its room from the page. Its two levels are not side by side: the second level is in front of the first. It turns in over the groups on the edge of the window, as the next leaf of a door, and turns out again, and the groups stay behind it all the time. For the Model it is `"docked"`: on a page change it stays as it is, and the new page turns in.
-- **Sheet (`sheet`)**: the bottom bar. Its second level takes up no space: it comes up in front of the page.
-- **A revolving door**: the navigator is the post, and the page is a leaf of the door. Whenever something is in front of the page (the second level of a top bar or a bottom bar, a `sheet`, a `dialog`), the page turns away by 15 degrees on the edge of the window the navigator is at. It is seen in depth, so its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. It turns back when nothing is in front of it. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window. That is how a `sheet`, a `dialog` and the pane of the navigator come in. At rest a `sheet` and a `dialog` are never over the navigator. Whatever turns up is over it while it turns. Whatever turns down goes under it, as a thing that falls goes behind the bar it falls past. Along the bottom a leaf turns up as it comes in, and down as it goes out. Along the top it is the other way round. At the side a leaf turns across the column, and is over it both ways. A `menu` and a `popover` are drawn out of their button, and the page does not turn for them. A small script tells the stylesheet where the window is on the page (`--s-ui-seen`), so the turn is right wherever the page is scrolled to.
-- **The top bar**: the list turns down out of the bar and hangs over the page. It takes up no space; for the Model it is a `"menu"`. After a page is chosen it closes, as the new page turns in.
-- **`as`**: the last argument of `onShow` and of `onClose` tells the Model how the navigator is held in the window where the press happened: `"docked"` for the sidebar, `"menu"` for the top bar, `"sheet"` for the bottom bar (in a narrow window it is always `"sheet"`). From this the Model decides whether to close it on a page change.
-- **A page change is always the same movement**: the door turns. The sidebar stays as it is. A bottom bar or a top bar is closed in the same update: its second level was in front of the page that is left, so it goes with that page.
-- **Colour**: the selected group and all of its second level are one block of the accent. Every group is in it: a group has no colour of its own. A group that is not shown is in the text colour, as the link home is: only what is active is in colour. The text on the block is the ink or the paper that goes with the accent. The current page is the other way round: its ground is the colour of the text, and its text is the accent. In all three positions the list runs vertically, and the block of colour sweeps from the old row to the new one, in step with the page; the names do not move.
-- **A group must have an icon**: in the bottom bar the icon is over the name, and in the others before it.
-- **A name along the bottom is never cut off**: the tabs are as wide as each other while they fit, a tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more groups are given than fit, the bar scrolls sideways, as `tabs` do. There is no “More” tab, which would put places out of sight: the pages are already one press behind each group. Name each group in one or two short words.
-- **Popover direction**: `menu` and `popover` open downwards by default; they open upwards when there is not enough room below the button and there is more room above it. The arrow on the button points in the direction it will open, even before it is open, and the opening animation is pulled out from the button in that direction. The direction is decided again when the page scrolls and when the window changes.
-- **No lines as markers**: selected, current and emphasised things are always whole blocks of colour. The selected item of `tabs`, `options` and `pagination` is a block of colour; `card` and `tile` are filled completely when a colour is given; `notice` and `sheet` are surfaces one step deeper than the ground, and `dialog` is a block of the accent; `pager` is two blocks side by side; links are in the accent and bold, with no underline.
-
-- **Where you are**: the name of the page is the largest text on the page; in the `header`, the current page and the tab it is in are marked.
-- **Where to go**: the `pager` at the foot of the page gives the names of the previous page and the next page. All the others are in the `header`, two taps away at most: the tab, then the page.
-- **Where you came from**: the page you go to turns in over the one you leave, and on going back it turns out again, the way it came. When there really are levels, there is `trail`.
-
-### Motion
-
-**Nothing fades.** State changes instantly; a thing whose position changes moves over as a whole block, so that the eye can follow it.
-
-- **A view change is the door turning**: `Standard.turn(from, to)` says from two entries of the history whether the view turns in (the history goes on) or out (it goes back). What turns is the screen seen in the window (wherever the page is scrolled to): the new one in from the front as the old one turns on to the back, or the other way round; `navigator` and `toasts` stay in place.
-- **The page turns away from what opens**: a `sheet`, a `dialog` and the pane of the navigator come in front of the page. The page does not slide: it turns by 15 degrees on the navigator, and the shade on it comes and goes with the turn. A page with no navigator has nothing to turn on: it slides away from a sheet by as much as the sheet slides in.
+- **A revolving door**: the navigator is the post, and the page is a leaf of the door. Whenever something is in front of the page (a `sheet`, a `dialog`), the page turns away by 15 degrees on the edge of the window the navigator is at. It is seen in depth, so its far edge is smaller, and the further back a part of it is, the more of the page's ground it takes: paler in the light scheme, darker in the dark scheme. It turns back when nothing is in front of it. What comes in does not slide in: it is the next leaf of the door, and turns in on the same post, from a quarter of a turn out of the window. At rest a `sheet` and a `dialog` are never over the navigator. Whatever turns up is over it while it turns. Whatever turns down goes under it, as a thing that falls goes behind the bar it falls past. Along the bottom a leaf turns up as it comes in, and down as it goes out. Along the top it is the other way round. At the side a leaf turns across the column, and is over it both ways. A `menu` and a `popover` are drawn out of their button, and the page does not turn for them. A small script tells the stylesheet where the window is on the page (`--s-ui-seen`), so the turn is right wherever the page is scrolled to.
+- **A page change is always the same movement**: the door turns, and the navigator stays as it is.
+- **Colour**: the current place is a block of the accent. A place has no colour of its own. A place you are not at is in the text colour, as the link home is: only what is active is in colour. The text on the block is the ink or the paper that goes with the accent. The block is on the place you reach at once: it is a state.
+- **The page turns away from what opens**: a `sheet` and a `dialog` come in front of the page. The page does not slide: it turns by 15 degrees on the navigator, and the shade on it comes and goes with the turn. A page with no navigator has nothing to turn on: it slides away from a sheet by as much as the sheet slides in.
 - **The large buttons at the bottom of a dialog**: when `dialog` is given `actions` (a list; `tile` takes the same one), the answers are large buttons side by side at the bottom, flush against the left, right and bottom edges of the dialog, with no gap between them (a little like Carbon). The primary button comes last, and is a block of the dialog's text colour with text in the colour of the dialog's ground. The others come before it, and are one step darker or lighter than the ground of the dialog. When there is only one button, it fills the bottom from edge to edge.
 - **A dialog on a page with no navigator**: a thin backdrop in the colour of the page's ground is laid over the page. In the light scheme this makes what is behind lighter (whiter), and in the dark scheme darker. The backdrop and the dialog appear and disappear together, and they do not fade.
 - **State changes instantly**: in `tabs` and `options`, the selected item becomes a block of colour at once, with no colour transition.

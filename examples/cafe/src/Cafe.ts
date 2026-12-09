@@ -40,8 +40,8 @@ const place = Subscription.make(
 )
 
 /**
- * Everywhere there is to go: the groups of the navigator and their places,
- * top to bottom. It is worked out when asked
+ * Everywhere there is to go: the places of the navigator, and the pages
+ * of each, which are tabs at its top. It is worked out when asked
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
@@ -180,10 +180,8 @@ const CafeLogic = Component.define({
 }).logic({
   init: ($) => ({
     route: $.props.route,
-    pane: null,
     behind: 0,
     seen: {},
-    group: null,
     scheme: "auto",
     place: "side",
     category: "coffee",
@@ -242,14 +240,11 @@ const CafeLogic = Component.define({
       const arrived = $.evolve({
         route,
         seen: { ...$.model.seen, [at]: route },
-        group: null,
         cancelling: null,
         ...fresh
       })
-      // A page the history goes on to turns in over this one, and when it goes back this one turns out. A docked navigator stays as it is; one that was in front of the page closes in the same movement.
-      return arrived
-        .evolve({ pane: (pane) => (pane === "docked" ? pane : null) })
-        .viewTransition(Standard.turn($.model.behind, at))
+      // A page the history goes on to turns in over this one, and when it goes back this one turns out. The navigator stays as it is.
+      return arrived.viewTransition(Standard.turn($.model.behind, at))
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
@@ -266,12 +261,8 @@ const CafeLogic = Component.define({
               : Navigation.Orders.push()
         ).pipe(Command.asNoop)
       ),
-    ToggledPane: ($, { as, open }) => $.evolve({ pane: open ? as : null }),
-    ShowedGroup: ($, { as, index }) => $.evolve({ group: index, pane: (pane) => pane ?? as }),
-    // A group that was shown and not gone into does not stay: the navigator shows the group of this page again. And places that were in front of the page close.
-    LeftNavigator: ($, { as }) => $.evolve({ group: null, pane: (pane) => (as === "docked" ? pane : null) }),
     ChoseScheme: ($, { scheme }) => $.evolve({ scheme }),
-    ChosePlace: ($, { place }) => $.evolve({ place, pane: null }),
+    ChosePlace: ($, { place }) => $.evolve({ place }),
 
     ChoseCategory: ($, { category }) => $.evolve({ category }),
     TypedSearch: ($, { value }) => $.evolve({ search: value }),
@@ -591,8 +582,8 @@ const pageOf = (s: S, model: Model): Page =>
   })
 
 /*
- * A café to order from, in one frame: the navigator holds everywhere there
- * is to go, and beside it is the page. A page the navigator names starts
+ * A café to order from, in one frame: the navigator has the places of the app,
+ * each one press away, and beside it is the page. A page the navigator names starts
  * with what is on it; any other has its name in large type first. The café's theme is a coffee brown, and all of it is in that.
  * Nobody signs in: the card and the name are already here.
  */
@@ -601,15 +592,17 @@ export const Cafe = Ui.component(
   (s, model) => {
     const all = groups(model)
     const here = hrefOf(model.route)
-    const at = pipe(
-      Array.findFirstIndex(all, (group) => group.links.some((link) => Option.contains(here, link.href))),
-      Option.getOrElse(() => 0)
-    )
+    // The place of the navigator this page is at, or under.
+    const at = Array.findFirst(all, (group) => group.links.some((link) => Option.contains(here, link.href)))
     const page = pageOf(s, model)
     // A page the navigator names does not say its name again: what is on it starts at the top.
     // A page under one of those, which has a trail, is not named there, and says its own name.
-    const named =
-      page.trail === undefined && all.some((group) => group.links.some((link) => Option.contains(here, link.href)))
+    const named = page.trail === undefined && Option.isSome(at)
+    // A place with more than one page has them as tabs at its top: each is a link.
+    const under = pipe(
+      at,
+      Option.filter((group) => named && group.links.length > 1)
+    )
 
     return s.page(
       { scheme: model.scheme },
@@ -619,17 +612,20 @@ export const Cafe = Ui.component(
           brand: { name: "Bohne", icon: "local-cafe" },
           // Back goes to the page before this one.
           back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
-          shown: model.group ?? at,
-          onShow: (index, as) => Message.ShowedGroup({ index, as }),
           place: model.place,
-          open: model.pane !== null,
-          onClose: (as) => Message.ToggledPane({ open: false, as }),
-          onLeave: (as) => Message.LeftNavigator({ as }),
           home: { label: "Home", href: CafeRoute.Menu.href() },
-          groups: all.map((group) => ({
-            ...group,
-            links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-          }))
+          // One layer: each place is a link to the first of its pages, and one press goes there.
+          links: all.flatMap((group) =>
+            pipe(
+              Array.head(group.links),
+              Option.match({
+                onNone: () => [],
+                onSome: (first) => [
+                  { label: group.label, icon: group.icon, href: first.href, current: Option.contains(at, group) }
+                ]
+              })
+            )
+          )
         },
         s.stack(
           { gap: 0 },
@@ -643,6 +639,16 @@ export const Cafe = Ui.component(
             ),
           s.section(
             { as: "main", pad: 6, gap: 8 },
+            pipe(
+              under,
+              Option.map((group) =>
+                s.tabs({
+                  label: group.label,
+                  items: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
+                })
+              ),
+              Option.getOrNull
+            ),
             // Where the name was is what the page has to say first, in the same large type.
             named && page.lead !== undefined && s.text("title", page.lead),
             ...page.body
@@ -662,6 +668,6 @@ export const Cafe = Ui.component(
       )
     )
   },
-  // The café's coffee brown. Every page and every group is in it.
+  // The café's coffee brown. Every page and every place is in it.
   { head: () => [Standard.theme("#a0522d")] }
 )

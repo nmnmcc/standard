@@ -4,14 +4,14 @@ default: major
 
 # Give an app one theme
 
-An app now has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it. No part of an app has a colour of its own any more.
+An app now has one theme, and the theme has one colour: the accent. Every page, every region and every place of the navigator is in it. No part of an app has a colour of its own any more.
 
 These are gone:
 
 - `accent` on `s.page` and on `s.section`.
-- `colour` on a group of `s.navigator`, and on its `brand`. A group that is shown, and its places, are a block of the accent. A brand mark with no picture and no pictogram is a square of the accent.
+- `colour` on `s.navigator`: on a group, and on its `brand`. The current place is a block of the accent. A brand mark with no picture and no pictogram is a square of the accent.
 
-In the navigator only what is active is in colour. A group that is not shown is in the text colour, as the link home is. It was in its colour as text.
+In the navigator only what is active is in colour. A place you are not at is in the text colour, as the link home is.
 
 With no theme the accent is the red, as before. To change it, give any colour, as a hex code, in the head of the root component:
 

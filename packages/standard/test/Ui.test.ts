@@ -57,6 +57,13 @@ const Station = Ui.component(
             { value: "journey", label: "Journey" }
           ]
         }),
+        s.tabs({
+          label: "Payments",
+          items: [
+            { label: "Transfer", href: "/transfer", current: true },
+            { label: "Payees", href: "/payees" }
+          ]
+        }),
         s.text("body", s.bullet({ colour: "green" }, "4"), " towards the harbour ", s.arrow("up-right")),
         s.toggle({
           label: "Step-free only",
@@ -217,6 +224,15 @@ describe("Ui", () => {
     Effect.gen(function* () {
       const { html } = yield* render
       assert.include(html, `class="s-ui-tabs" role="radiogroup" aria-label="View"`)
+      // Tabs can be links: then each view is a page of its own, and the current one says so.
+      assert.include(
+        html,
+        `<nav class="s-ui-tabs" aria-label="Payments"><a class="s-ui-control s-ui-tab" href="/transfer" aria-current="page"><span>Transfer</span></a><a class="s-ui-control s-ui-tab" href="/payees"><span>Payees</span></a></nav>`
+      )
+      assert.include(
+        css,
+        '&:has(:checked), &[aria-current="page"] { background: var(--s-mark); color: var(--s-on-mark); }'
+      )
       assert.match(
         html,
         /<label class="s-ui-control s-ui-tab"><input class="s-ui-native" type="radio" name="[^"]+" value="departures" checked/
@@ -360,7 +376,7 @@ describe("Ui", () => {
         assert.match(css, /\.option \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/)
         assert.match(
           css,
-          /\.tab \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:checked\) \{[^}]*\}\s*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/
+          /\.tab \{[^}]*color: var\(--s-fg\);[^}]*&:has\(:checked\), &\[aria-current="page"\] \{[^}]*\}\s*&:has\(:disabled\) \{ color: var\(--s-muted\); \}/
         )
         assert.match(
           css,
@@ -455,10 +471,10 @@ describe("Ui", () => {
         html,
         /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span aria-current="page">Line 4<\/span>/
       )
-      // where: one current place in the navigator
+      // where: one current place in the navigator, in its bar and among its tabs
       assert.strictEqual(
-        (html.match(/class="s-ui-control s-ui-nav-place" href="[^"]+" aria-current="page"/g) ?? []).length,
-        1
+        (html.match(/class="s-ui-control s-ui-nav-cell" href="[^"]+" aria-current="page"/g) ?? []).length,
+        2
       )
       // where to: the previous and next places by name, each with an arrow pointing its way
       assert.match(
@@ -469,146 +485,111 @@ describe("Ui", () => {
     })
   )
 
-  it.effect(
-    "guides you around the page with a two-layer navigator: a bar of groups, and a pane with the places of one",
-    () =>
-      Effect.gen(function* () {
-        const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
-        assert.deepStrictEqual(failures, [])
-        // Until it is opened only the groups are there. At the side, unless told otherwise. At the start of the bar is the link home: a house.
-        assert.match(html, /<div class="s-ui-shell s-ui-place-side"><nav class="s-ui-navigator" aria-label="Lines">/)
-        assert.match(
-          html,
-          /<div class="s-ui-nav-bar"><a class="s-ui-control s-ui-nav-home" href="\/" aria-label="Home"><span class="s-icon s-icon-home" aria-hidden="true"><\/span><\/a>/
-        )
-        // A group: a pictogram and its name, pressed for the one that is shown. Once in the bar of a wide window, once among the tabs along the bottom.
-        const cell = (look: string, pressed: boolean, icon: string, name: string) =>
-          `<button class="s-ui-control s-ui-nav-cell${look}" type="button" aria-controls="[^"]+" aria-pressed="${pressed}"><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></button>`
-        const groups = cell("", false, "map", "Lines") + cell("", true, "description", "Fares")
-        assert.match(
-          html,
-          new RegExp(
-            `<span class="s-icon s-icon-home" aria-hidden="true"></span></a>${groups}</div><div class="s-ui-nav-tabs">${groups}</div>`
-          )
-        )
-        // There is no button of three bars any more.
-        assert.notInclude(html, "s-icon-menu")
-        assert.notInclude(html, "aria-expanded")
-        // The pane: at its head the row that goes back to the groups, which only a navigator at the side shows, with the name of the group shown.
-        assert.match(
-          html,
-          /<div class="s-ui-nav-pane" id="[^"]+"><button class="s-ui-control s-ui-nav-up" type="button"><span class="s-icon s-icon-arrow-back" aria-hidden="true"><\/span><span class="s-ui-nav-name">Fares<\/span><\/button>/
-        )
-        assert.include(css, ".nav-up { display: none; }")
-        // Then every group's list, and the block under the current place.
-        assert.match(
-          html,
-          /<div class="s-ui-nav-list s-ui-is-before"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/
-        )
-        // The block is every name again, with the row it is on; the names under it stay links.
-        assert.include(
-          html,
-          `<div class="s-ui-nav-here" aria-hidden="true" data-at="1"><div class="s-ui-nav-lit">Ring</div><div class="s-ui-nav-lit">Hafen</div></div>`
-        )
-        assert.match(
-          html,
-          /<div class="s-ui-nav-list"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Fares">/
-        )
-        // A group is named once: in the bar, and not again over its places.
-        assert.notInclude(html, "nav-title")
-        // The page comes after it, in a container of its own.
-        assert.match(html, /<\/nav><div class="s-ui-shell-body"><main/)
-        // Along the top, and open: the Model says. There it hangs over the page, and counts as a sheet.
-        const sheet = yield* HtmlServer.renderToHtml(Beside, {})
-        assert.match(
-          sheet.html,
-          /<div class="s-ui-shell s-ui-place-top s-ui-state-open"><nav class="s-ui-navigator s-tone-accent"/
-        )
-        // With a brand, the link home is the app's mark and name, instead of the house.
-        assert.match(
-          sheet.html,
-          /<a class="s-ui-control s-ui-nav-home s-ui-nav-brand" href="\/" aria-label="Home"><span class="s-ui-nav-mark" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/a>/
-        )
-        assert.notInclude(sheet.html, "s-icon-home")
-        // A rule separates the mark from the groups. Among the tabs along the bottom there is neither.
-        assert.match(sheet.html, /<\/span><\/a><div class="s-ui-nav-rule" aria-hidden="true"><\/div>/)
-        assert.notMatch(sheet.html, /<div class="s-ui-nav-tabs">(?:(?!<\/div>).)*nav-(?:rule|mark)/)
-        // Along the bottom is the stylesheet's default until a wide window is told otherwise, and there it is always a sheet.
-        const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
-        assert.match(foot.html, /<div class="s-ui-shell"><nav class="s-ui-navigator"/)
-        assert.notInclude(css, ".place-bottom")
-        // The arrow that goes back points back, always: it does not turn.
-        assert.include(
-          foot.html,
-          `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span class="s-icon s-icon-arrow-back" aria-hidden="true"></span></button>`
-        )
-        assert.notInclude(css, "nav-way")
-        assert.notInclude(css, "s-ui-navigator-back")
-        // The root says where the navigator's post is, for a change of view to turn on.
-        // The pane in front of a page has no name: it goes with the view it was opened over.
-        assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
-        assert.include(
-          css,
-          ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
-        )
-        // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
-        assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
-        assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
-        // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
-        assert.notInclude(css, "@media (width >= 48rem) { :root")
-        assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
-        assert.include(css, "--s-ui-where: side;")
-        assert.include(css, "--s-ui-where: top;")
-        assert.include(
-          css,
-          "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top), ::view-transition-group(s-ui-navigator-pane) { z-index: 2; }"
-        )
-        // A sheet and a dialog are cut off at the navigator's edges while they turn down.
-        assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
-        assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
-        assert.match(
-          css,
-          /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
-        )
-        assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
-        assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
-        // The pane is over the bar while it turns up, and behind it while it turns down.
-        assert.include(css, ".shell.state-open .nav-pane { z-index: 2; transform: none; visibility: visible; }")
-        assert.include(css, "&.state-open .nav-pane { z-index: 0; transform: none; }")
-        // The pane does not slide in and the page does not slide out: the pane turns in on the edge of the window where the bar is, a quarter of a turn, in the time the page takes to turn away.
-        // Along the top it hangs from the start of its group, or from its end where there is no room after the start.
-        assert.include(css, "--s-ui-start: anchor(--s-ui-group start, 0px); --s-ui-end: anchor(--s-ui-group end, 0px);")
-        assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
-          "rotateX(-90deg)",
-          "rotateX(-90deg)",
-          "rotateY(-90deg)",
-          "rotateY(-90deg)",
-          "rotateX(90deg)",
-          "rotateX(90deg)",
-          // And for a change of view, said on the root: in front and behind, along the bottom, at the side, along the top.
-          "rotateX(-90deg)",
-          "rotateX(90deg)",
-          "rotateY(-90deg)",
-          "rotateY(90deg)",
-          "rotateX(90deg)",
-          "rotateX(-90deg)",
-          // And a toast, on the edge of the window at the end of the line.
-          "rotateY(90deg)"
-        ])
-        assert.include(css, "&.state-open .nav-pane { transform: none; }")
-        assert.include(css, "transform var(--s-travel) var(--s-glide), visibility var(--s-travel);")
-        // A sheet and a dialog turn in on the same post, each from where it is itself.
-        assert.include(
-          css,
-          ":global(.s-ui-shell) .modal { transform-origin: var(--s-ui-post-x) var(--s-ui-post-y); transform: var(--s-ui-flip);"
-        )
-        // A navigator that closes and shows another group in one update turns out the places it had: the lists change places after.
-        assert.match(
-          css,
-          /\.shell:not\(\.state-open\) \.nav-list \{\s+transition:\s+display 0s var\(--s-travel\) allow-discrete,/
-        )
-        assert.include(css, "transition: anchor-name 0s var(--s-travel) allow-discrete;")
-      })
+  it.effect("guides you around the page with a navigator of one layer: every place is a link, one press away", () =>
+    Effect.gen(function* () {
+      const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
+      assert.deepStrictEqual(failures, [])
+      // At the side, unless told otherwise. At the start of the bar is the link home: a house.
+      assert.match(html, /<div class="s-ui-shell s-ui-place-side"><nav class="s-ui-navigator" aria-label="Lines">/)
+      assert.match(
+        html,
+        /<div class="s-ui-nav-bar"><a class="s-ui-control s-ui-nav-home" href="\/" aria-label="Home"><span class="s-icon s-icon-home" aria-hidden="true"><\/span><\/a>/
+      )
+      // A place: a pictogram and its name, and a link. The current one says so. Once in the bar of a wide window, once among the tabs along the bottom.
+      const cell = (current: boolean, href: string, icon: string, name: string) =>
+        `<a class="s-ui-control s-ui-nav-cell" href="${href}"${current ? ` aria-current="page"` : ""}><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></a>`
+      const places = cell(false, "/lines", "map", "Lines") + cell(true, "/fares", "description", "Fares")
+      assert.include(
+        html,
+        `<span class="s-icon s-icon-home" aria-hidden="true"></span></a>${places}</div><div class="s-ui-nav-tabs">${places}</div></nav>`
+      )
+      // The current place is a block of the accent; the others are in the text's colour.
+      assert.match(
+        css,
+        /&\[aria-current="page"\] \{ background: color-mix\(in oklch, var\(--s-on-line\) var\(--s-ui-press\), var\(--s-line\)\);/
+      )
+      // There is no button of three bars any more.
+      assert.notInclude(html, "s-icon-menu")
+      assert.notInclude(html, "aria-expanded")
+      // There is no second layer: nothing to open, and nothing for the Model to keep.
+      assert.notMatch(html, /<nav class="s-ui-navigator"(?:(?!<\/nav>).)*<button/)
+      assert.notInclude(html, "aria-pressed")
+      for (const gone of ["nav-pane", "nav-list", "nav-up", "nav-here", "state-open"]) {
+        assert.notInclude(css, gone)
+      }
+      // The page comes after it, in a container of its own.
+      assert.match(html, /<\/nav><div class="s-ui-shell-body"><main/)
+      // Along the top.
+      const sheet = yield* HtmlServer.renderToHtml(Beside, {})
+      assert.match(sheet.html, /<div class="s-ui-shell s-ui-place-top"><nav class="s-ui-navigator s-tone-accent"/)
+      // With a brand, the link home is the app's mark and name, instead of the house.
+      assert.match(
+        sheet.html,
+        /<a class="s-ui-control s-ui-nav-home s-ui-nav-brand" href="\/" aria-label="Home"><span class="s-ui-nav-mark" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/a>/
+      )
+      assert.notInclude(sheet.html, "s-icon-home")
+      // A rule separates the mark from the places. Among the tabs along the bottom there is neither.
+      assert.match(sheet.html, /<\/span><\/a><div class="s-ui-nav-rule" aria-hidden="true"><\/div>/)
+      assert.notMatch(sheet.html, /<div class="s-ui-nav-tabs">(?:(?!<\/div>).)*nav-(?:rule|mark)/)
+      // Along the bottom is the stylesheet's default until a wide window is told otherwise.
+      const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
+      assert.match(foot.html, /<div class="s-ui-shell"><nav class="s-ui-navigator"/)
+      assert.notInclude(css, ".place-bottom")
+      // The arrow that goes back points back, always: it does not turn.
+      assert.include(
+        foot.html,
+        `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span class="s-icon s-icon-arrow-back" aria-hidden="true"></span></button>`
+      )
+      assert.notInclude(css, "nav-way")
+      assert.notInclude(css, "s-ui-navigator-back")
+      // The root says where the navigator's post is, for a change of view to turn on.
+      assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
+      assert.include(
+        css,
+        ":root.turn-side:has(.shell) { --s-out-layer: 3; --s-clear: inset(0 0 0 14.25rem); --s-post-x: 0px; --s-post-y: 50dvb;"
+      )
+      // What turns up is over the navigator for as long as it turns, and what turns down goes under it. Along the bottom a view turns up as it comes in; along the top it turns down; at the side it turns across, and is over it both ways.
+      assert.match(css, /:root:has\(\.shell\) \{ \/\*.*?\*\/ --s-in-layer: 3; --s-out-layer: 1;/)
+      assert.include(css, ":root.turn-top:has(.shell) { --s-in-layer: 1; --s-out-layer: 3;")
+      // Where the navigator is comes from the width of the page, not of the window, which can be wider by its scroll bar: the shell says it, and its script puts it on the root.
+      assert.notInclude(css, "@media (width >= 48rem) { :root")
+      assert.match(css, /\.shell \{ [^}]*--s-ui-where: bottom;/)
+      assert.include(css, "--s-ui-where: side;")
+      assert.include(css, "--s-ui-where: top;")
+      assert.include(
+        css,
+        "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top) { z-index: 2; }"
+      )
+      // A sheet and a dialog are cut off at the navigator's edges while they turn down.
+      assert.match(css, /\*\/ --s-ui-cut-in: none; --s-ui-cut-out: inset\(0\);/)
+      assert.match(css, /--s-ui-cut-out: none; --s-ui-where: side; --s-ui-clear-top: 0px;/)
+      assert.match(
+        css,
+        /--s-ui-cut-in: inset\(0\); --s-ui-cut-out: none; --s-ui-where: top; --s-ui-clear-top: var\(--s-ui-row\);/
+      )
+      assert.include(css, "&[open] { display: block; clip-path: var(--s-ui-cut-in, none); }")
+      assert.include(css, "&:not([open]) { clip-path: var(--s-ui-cut-out, none); }")
+      // What comes in front of the page stands a quarter of a turn away first: along the bottom, at the side, along the top.
+      assert.deepStrictEqual(css.match(/rotate[XY]\(-?90deg\)/g), [
+        "rotateX(-90deg)",
+        "rotateY(-90deg)",
+        "rotateX(90deg)",
+        // And for a change of view, said on the root: in front and behind, along the bottom, at the side, along the top.
+        "rotateX(-90deg)",
+        "rotateX(90deg)",
+        "rotateY(-90deg)",
+        "rotateY(90deg)",
+        "rotateX(90deg)",
+        "rotateX(-90deg)",
+        // And a toast, on the edge of the window at the end of the line.
+        "rotateY(90deg)"
+      ])
+      // A sheet and a dialog turn in on the same post, each from where it is itself.
+      assert.include(
+        css,
+        ":global(.s-ui-shell) .modal { transform-origin: var(--s-ui-post-x) var(--s-ui-post-y); transform: var(--s-ui-flip);"
+      )
+    })
   )
 
   it("marks what is selected or current with a block of colour, never a line under or beside it", () => {
@@ -617,7 +598,10 @@ describe("Ui", () => {
     assert.deepStrictEqual(css.match(/border-(?:block|inline)-(?:start|end)[^;]*;/g) ?? [], [])
     // And nothing at rest is drawn as an outline: what was a frame is a block, a step from the ground.
     assert.notInclude(css, "border-width")
-    assert.include(css, '&[aria-current="page"] { background: var(--s-on-line);')
+    assert.include(
+      css,
+      '&[aria-current="page"] { background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));'
+    )
   })
 
   it.effect("puts a sheet on the side where a page starts, when asked", () =>
@@ -684,11 +668,8 @@ describe("Ui", () => {
     // In a change of page the navigator and the toasts are not part of what moves.
     assert.include(css, "view-transition-name: s-ui-navigator;")
     assert.include(css, "view-transition-name: s-ui-toasts;")
-    // The block that marks the current place is a window that moves over the names, in the page's time and on its easing curve.
-    assert.match(
-      css,
-      /\.nav-here \{[^}]*clip-path: inset\([^;]+;\s+transition: clip-path var\(--s-travel\) var\(--s-glide\);/
-    )
+    // The block that marks the current place is a state: it is on the place you reach at once.
+    assert.notMatch(css, /\.nav-cell \{[^}]*transition/)
     assert.notInclude(css, "s-ui-here")
     // With no navigator, a sheet moves the window: the page goes one way exactly as far as the sheet comes the other.
     assert.include(css, "inline-size: min(28rem, 100vi);")
@@ -713,7 +694,7 @@ describe("Ui", () => {
     )
     // A page with a navigator turns away from whatever is in front of it, by 15 degrees on the edge of the window the navigator is at:
     // the bottom of the window, the side where the page starts, or the top. It does not slide.
-    assert.include(css, ".shell:is(.state-open, :has(:modal:not(:global(.s-ui-fullscreen-frame)))) > .shell-body {")
+    assert.include(css, ".shell:has(:modal:not(:global(.s-ui-fullscreen-frame))) > .shell-body {")
     assert.deepStrictEqual(css.match(/rotate[XY]\(-?15deg\)/g), ["rotateX(15deg)", "rotateY(15deg)", "rotateX(-15deg)"])
     assert.notMatch(css, /\.shell-body \{[^}]*translate:/)
     // The shade on it is worked out from how far it has turned, and comes and goes with the turn.
@@ -745,7 +726,7 @@ describe("Ui", () => {
         css,
         ".fullscreen-open > & { inset-block-start: calc(1.5rem + 3.5 * var(--s-unit) + env(safe-area-inset-top, 0px)); }"
       )
-      assert.notInclude(css, ".shell:is(.state-open, :has(:modal)) >")
+      assert.notInclude(css, ".shell:has(:modal) >")
     })
   )
 
@@ -896,13 +877,9 @@ const Beside = Ui.component(
           label: "Menu",
           brand: { name: "App" },
           place: "top",
-          open: true,
           tone: "accent",
-          shown: 0,
-          onShow: () => "Closed",
-          onClose: () => "Closed",
           home: { label: "Home", href: "/" },
-          groups: []
+          links: []
         },
         s.section(
           { as: "main" },
@@ -938,11 +915,8 @@ const Underfoot = Ui.component(
           label: "Menu",
           back: { label: "Back", onPress: "Pressed" },
           place: "bottom",
-          shown: 0,
-          onShow: () => "Pressed",
-          onClose: () => "Pressed",
           home: { label: "Home", href: "/" },
-          groups: []
+          links: []
         },
         s.section({ as: "main" }, s.text("body", "Over the tabs."))
       )
@@ -960,28 +934,10 @@ const Wayfinding = Ui.component(
       s.navigator(
         {
           label: "Lines",
-          shown: 1,
-          onShow: () => "Pressed",
-          onClose: () => "Pressed",
-          onLeave: () => "Pressed",
           home: { label: "Home", href: "/" },
-          groups: [
-            {
-              label: "Lines",
-              icon: "map",
-              links: [
-                { label: "Ring", href: "/2" },
-                { label: "Hafen", href: "/4", current: true }
-              ]
-            },
-            {
-              label: "Fares",
-              icon: "description",
-              links: [
-                { label: "Single", href: "/single" },
-                { label: "Day", href: "/day" }
-              ]
-            }
+          links: [
+            { label: "Lines", icon: "map", href: "/lines" },
+            { label: "Fares", icon: "description", href: "/fares", current: true }
           ]
         },
         s.section(
@@ -1184,8 +1140,11 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // @ts-expect-error a line is one of the language's colours
   s.bullet({ colour: "pink" }, "9"),
   // prettier-ignore
-  // @ts-expect-error a group of the navigator is in the app's one colour, and has none of its own
-  s.navigator({ label: "N", shown: 0, onShow: () => "Pressed", onClose: () => "Pressed", home: { label: "H", href: "/" }, groups: [{ label: "G", icon: "map", colour: "green", links: [] }] }),
+  // @ts-expect-error a place of the navigator is in the app's one colour, and has none of its own
+  s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", colour: "green" }] }),
+  // prettier-ignore
+  // @ts-expect-error the navigator has one layer: a place has no places of its own
+  s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", links: [] }] }),
   // @ts-expect-error an arrow points one of eight ways
   s.arrow("north"),
   // @ts-expect-error a message is one of the component's
@@ -1201,6 +1160,9 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // prettier-ignore
   // @ts-expect-error a tab names a view, and has no count: only an option in a list down the page does
   s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
+  // prettier-ignore
+  // @ts-expect-error tabs are views the Model keeps, or links: not both
+  s.tabs({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ label: "A", href: "/a" }] }),
   // prettier-ignore
   // @ts-expect-error a segment of a choice is as wide as its word, and has no count
   s.choice({ name: "v", label: "V", value: "a", onChange: () => "Pressed", items: [{ value: "a", label: "A", count: "3" }] }),
