@@ -77,6 +77,23 @@ const CloseWhenGone = Mount.make(
     ).pipe(Effect.as(Component.noop))
 )
 
+/**
+ * The names the pages of a second layer go by in a change of page, in
+ * the row a narrow window has for them: one for each of the first eight,
+ * by its place among the pages. With a name, a page that changes place in
+ * the row moves there, and is not just there.
+ */
+const names = [
+  styles["under-1"],
+  styles["under-2"],
+  styles["under-3"],
+  styles["under-4"],
+  styles["under-5"],
+  styles["under-6"],
+  styles["under-7"],
+  styles["under-8"]
+] as const
+
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
    * The navigator, and the page it leads you round. It has one layer: the
@@ -97,7 +114,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * they are `tabs`, each a link. A narrow window has no room for a row of
    * them: there the one you are at is named, always at the start of the
    * row, with the others after it by their pictograms alone, and at the
-   * end of the row is a button of three bars. A press on it brings the list of them down
+   * end of the row is a button of three bars. A press on a pictogram
+   * moves it to the start of the row, where it opens into its name, as
+   * the one that was there closes to its pictogram and moves to its
+   * place. A press on it brings the list of them down
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
    *
@@ -215,6 +235,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     const second = () => {
       if (here === undefined || pages === undefined) return false
       const current = up ?? pages.find((under) => under.current === true)
+      // The name a page keeps from page to page, whatever place it has in the row.
+      const named = (under: Under) => names[(all ?? pages).indexOf(under)]
       return h.div.class(styles["nav-under"]).children(
         // A wide window: tabs, each a link.
         h.div.class(styles["nav-under-tabs"]).children(
@@ -234,9 +256,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             current === undefined
               ? h.span.class(styles["nav-under-here"]).children(here.label)
               : up === undefined
-                ? h.span.class(styles["nav-under-here"]).children(leading(h, current.icon), current.label)
+                ? h.span
+                    .class(styles["nav-under-here"], named(current))
+                    .children(leading(h, current.icon), current.label)
                 : h.a
-                    .class(control.control, styles["nav-under-here"])
+                    .class(control.control, styles["nav-under-here"], named(current))
                     .attr("href", current.href)
                     .children(leading(h, current.icon), current.label),
             pages.map(
@@ -244,7 +268,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                 under !== current &&
                 under.icon !== undefined &&
                 h.a
-                  .class(control.control, styles["nav-under-other"])
+                  .class(control.control, styles["nav-under-other"], named(under))
                   .attr("href", under.href)
                   .attr("aria-label", under.label)
                   .children(iconOf(h, under.icon))

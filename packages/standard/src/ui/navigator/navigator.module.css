@@ -112,6 +112,37 @@
     font-size: 1.5rem;
   }
 
+  /*
+   * Each page has a name of its own in a change of page, by its place
+   * among the pages. So when you go to another, each moves to its new
+   * place in the row: the one you chose goes to the start and opens into
+   * its name, and the one you left closes to its pictogram.
+   */
+  .under-1 {
+    view-transition-name: s-ui-navigator-under-1;
+  }
+  .under-2 {
+    view-transition-name: s-ui-navigator-under-2;
+  }
+  .under-3 {
+    view-transition-name: s-ui-navigator-under-3;
+  }
+  .under-4 {
+    view-transition-name: s-ui-navigator-under-4;
+  }
+  .under-5 {
+    view-transition-name: s-ui-navigator-under-5;
+  }
+  .under-6 {
+    view-transition-name: s-ui-navigator-under-6;
+  }
+  .under-7 {
+    view-transition-name: s-ui-navigator-under-7;
+  }
+  .under-8 {
+    view-transition-name: s-ui-navigator-under-8;
+  }
+
   /* The page you are at, as the tab shown is: a block of the accent. */
   .nav-under-here {
     flex: none;
@@ -549,6 +580,39 @@
 ::view-transition-group(s-ui-navigator-top),
 ::view-transition-group(s-ui-navigator-under) {
   z-index: 2;
+}
+
+/*
+ * A page of the second layer that changes place in its row. Its box goes
+ * from where it was to where it is, and from the size it had to the size
+ * it has. What is in the box is not pulled to fit: it is at its own size
+ * from the first, at the start of the box, and the box is a window on it.
+ * So a pictogram that moves to the start of the row opens into its name.
+ */
+::view-transition-group(s-ui-navigator-under-1),
+::view-transition-group(s-ui-navigator-under-2),
+::view-transition-group(s-ui-navigator-under-3),
+::view-transition-group(s-ui-navigator-under-4),
+::view-transition-group(s-ui-navigator-under-5),
+::view-transition-group(s-ui-navigator-under-6),
+::view-transition-group(s-ui-navigator-under-7),
+::view-transition-group(s-ui-navigator-under-8) {
+  z-index: 2;
+  overflow: clip;
+}
+
+::view-transition-new(s-ui-navigator-under-1),
+::view-transition-new(s-ui-navigator-under-2),
+::view-transition-new(s-ui-navigator-under-3),
+::view-transition-new(s-ui-navigator-under-4),
+::view-transition-new(s-ui-navigator-under-5),
+::view-transition-new(s-ui-navigator-under-6),
+::view-transition-new(s-ui-navigator-under-7),
+::view-transition-new(s-ui-navigator-under-8) {
+  inline-size: auto;
+  max-inline-size: none;
+  object-fit: none;
+  object-position: 0 0;
 }
 
 @media print {
