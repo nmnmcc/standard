@@ -720,6 +720,23 @@ s.page({},
               ? null
               : "Write it as # and six digits, such as #0a7cff"
         }),
+        // Some to try with one press, and the way back to the red.
+        s.row(
+          { gap: 2 },
+          ...(
+            [
+              ["Blue", "#0a7cff"],
+              ["Green", "#0a8f4e"],
+              ["Purple", "#7a3cff"],
+              ["Coffee", "#a0522d"]
+            ] as const
+          ).map(([name, code]) => s.button({ kind: "secondary", onClick: d.setText("theme")(code) }, name)),
+          s.button({ kind: "secondary", onClick: d.setText("theme")("") }, "The red again")
+        ),
+        s.text(
+          "caption",
+          "The whole site is in the colour you give, until you take it away: the navigator, the paper and the ink, every surface, and this page."
+        ),
         s.grid(
           { gap: 2 },
           s.col(
