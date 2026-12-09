@@ -66,7 +66,7 @@ const Home = Standard.component(
   }),
   (s) =>
     s.page(
-      { accent: "blue" },
+      {},
       s.section({ as: "header", tone: "accent", pad: 12 }, s.text("display", "Neue", s.br, "Grafik")),
       s.section(
         { as: "main", label: "Content" },
@@ -92,14 +92,14 @@ const Home = Standard.component(
 
 const render = HtmlServer.renderToHtml(Home, {})
 
-/** A page in the app's own colour, which is any colour: it changes with the model. */
+/** A page in the app's theme, whose colour is any colour: it changes with the model. */
 const Branded = Standard.component(
   Component.define({ name: "Branded", model: Schema.Struct({ colour: Standard.Hex }), message: Schema.Never }).logic({
     init: () => ({ colour: "#0a7cff" as const }),
     update: ($) => $.model
   }),
   (s) => s.page({}, s.section({ tone: "accent" }, s.text("body", "Ours"))),
-  { head: ($) => [Standard.accent($.model.colour)] }
+  { head: ($) => [Standard.theme($.model.colour)] }
 )
 
 const attributes = (html: string, name: string) =>
@@ -113,7 +113,7 @@ describe("Standard", () => {
     Effect.gen(function* () {
       const rendered = yield* render
       assert.deepStrictEqual(rendered.failures, [])
-      assert.include(rendered.html, `<div class="s-page s-accent-blue">`)
+      assert.include(rendered.html, `<div class="s-page">`)
       assert.include(rendered.html, `<header class="s-section s-tone-accent s-pad-12">`)
       assert.include(rendered.html, `<main class="s-section" aria-label="Content">`)
       assert.include(rendered.html, `<h1 class="s-text s-role-display">Neue<br>Grafik</h1>`)
@@ -175,7 +175,7 @@ describe("Standard", () => {
     })
   )
 
-  it.effect("sets the app's own colour in the head, with the nonce, and no style on any element", () =>
+  it.effect("sets the app's theme in the head, with the nonce, and no style on any element", () =>
     Effect.gen(function* () {
       const { head, html } = yield* HtmlServer.renderToHtml(Branded, {}, { nonce: "n0nce" })
       const swatch = Palette.like(Palette.oklch("#0a7cff") ?? Palette.black)
@@ -183,8 +183,8 @@ describe("Standard", () => {
       assert.match(head, /<style[^>]* nonce="n0nce"[^>]*>/)
       assert.include(head, sheet)
       assert.deepStrictEqual(attributes(html, "style"), [])
-      // Not a hex code: nothing is set, and the page keeps the palette's own colour.
-      assert.strictEqual(Standard.accent("#nope").css, "")
+      // Not a hex code: nothing is set, and the page keeps the red.
+      assert.strictEqual(Standard.theme("#nope").css, "")
     })
   )
 
@@ -363,7 +363,7 @@ const Travelling = Standard.component(
     s.page(
       {},
       s.section(
-        { as: "main", accent: "green" },
+        { as: "main" },
         s.grid(
           {},
           s.col(
@@ -463,6 +463,10 @@ export const refused = (s: Standard.S<"Clicked">) => [
   s.stack({}, Html.tags.div),
   // @ts-expect-error a node can't be built by hand
   s.stack({}, { content: "x" }),
-  // @ts-expect-error the app's own colour is a hex code
-  Standard.accent("0a7cff")
+  // @ts-expect-error the colour of the theme is a hex code
+  Standard.theme("0a7cff"),
+  // @ts-expect-error a page is in the app's one colour, and picks none of its own
+  s.page({ accent: "blue" }),
+  // @ts-expect-error and so is a region
+  s.section({ accent: "green" })
 ]

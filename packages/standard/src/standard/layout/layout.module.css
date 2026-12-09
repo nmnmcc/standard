@@ -1,16 +1,6 @@
 /* The layout: section, grid, col, stack, row and rule. */
 
 @layer standard.tokens {
-  /*
-   * A region that picks a colour but no ground keeps the ground it is on, and
-   * its colour as text is the one that can be read there: on paper, on ink,
-   * or, on a block of another colour, what that block carries.
-   */
-  .section[class*="accent-"]:not([class*="tone-"]) {
-    --s-mark: var(--s-accent);
-    --s-on-mark: var(--s-on-accent);
-  }
-
   .span-1 {
     --s-span: 1;
   }

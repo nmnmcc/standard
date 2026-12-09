@@ -41,13 +41,11 @@ const groups = (
 ): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
-  readonly colour: Standard.Colour
   readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
 }> => [
   {
     label: "Read",
     icon: "article",
-    colour: "red",
     links: [
       { label: "Latest", icon: "article", href: BlogRoute.Latest.href() },
       { label: "Archive", icon: "inventory-2", href: BlogRoute.Archive.href() },
@@ -57,7 +55,6 @@ const groups = (
   {
     label: "Yours",
     icon: "bookmark",
-    colour: "blue",
     links: [
       // How many are on it is said where you would go to see them.
       {
@@ -71,7 +68,6 @@ const groups = (
   {
     label: "Raster",
     icon: "group",
-    colour: "green",
     links: [
       { label: "Authors", icon: "group", href: BlogRoute.Authors.href() },
       { label: "The letter", icon: "mail", href: BlogRoute.Newsletter.href() }
@@ -80,7 +76,6 @@ const groups = (
   {
     label: "Settings",
     icon: "settings",
-    colour: "teal",
     links: [{ label: "Display", icon: "palette", href: BlogRoute.Display.href() }]
   }
 ]
@@ -483,8 +478,8 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * A journal, in one frame: the navigator holds everywhere there is to go,
- * and beside it is the page, whose header is a block of its group's colour.
- * An article takes the colour of its topic instead.
+ * and beside it is the page, whose header has its name in large type. The
+ * journal is in the red, the accent with no theme.
  */
 export const Blog = Ui.component(BlogLogic, (s, model) => {
   const sections = groups(model)
@@ -494,21 +489,13 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
     Option.getOrElse(() => 0)
   )
   const page = pageOf(s, model)
-  const accent = pipe(
-    model.route._tag === "Post"
-      ? Option.map(find(model, model.route.params.id), (open) => open.topic)
-      : model.route._tag === "Topic"
-        ? Data.topic(model.route.params.id)
-        : Option.none(),
-    Option.match({ onNone: () => sections[at]?.colour ?? "red", onSome: (id) => Data.topics[id].colour })
-  )
 
   return s.page(
-    { accent, scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Raster",
-        brand: { name: "Raster", icon: "grid-view", colour: "red" },
+        brand: { name: "Raster", icon: "grid-view" },
         // Back goes to the page before this one.
         back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? at,
@@ -526,7 +513,7 @@ export const Blog = Ui.component(BlogLogic, (s, model) => {
       s.stack(
         { gap: 0 },
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 3 },
+          { as: "header", pad: 6, gap: 3 },
           page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
           s.text("display", page.title),
           page.lead !== undefined && s.text("lead", page.lead)

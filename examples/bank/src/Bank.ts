@@ -33,7 +33,6 @@ const groups = (model: Model) =>
     {
       label: "Home",
       icon: "home",
-      colour: "red",
       links: [
         { label: "Overview", icon: "dashboard", href: BankRoute.Overview.href() },
         { label: "Insights", icon: "bar-chart", href: BankRoute.Insights.href() }
@@ -42,7 +41,6 @@ const groups = (model: Model) =>
     {
       label: "Accounts",
       icon: "account-balance",
-      colour: "blue",
       links: [
         ...model.accounts.map((entry) => ({
           label: entry.name,
@@ -55,7 +53,6 @@ const groups = (model: Model) =>
     {
       label: "Payments",
       icon: "payments",
-      colour: "green",
       links: [
         { label: "Transfer", icon: "send", href: BankRoute.Transfer.href() },
         { label: "Payees", icon: "group", href: BankRoute.Payees.href() },
@@ -65,7 +62,6 @@ const groups = (model: Model) =>
     {
       label: "Cards",
       icon: "credit-card",
-      colour: "purple",
       links: model.cards.map((entry) => ({
         label: entry.name,
         icon: "credit-card",
@@ -75,7 +71,6 @@ const groups = (model: Model) =>
     {
       label: "Settings",
       icon: "settings",
-      colour: "teal",
       links: [
         { label: "Profile", icon: "person", href: BankRoute.Profile.href() },
         { label: "Security", icon: "shield", href: BankRoute.Security.href() },
@@ -86,7 +81,6 @@ const groups = (model: Model) =>
   ] as const satisfies ReadonlyArray<{
     readonly label: string
     readonly icon: Standard.Icon
-    readonly colour: Standard.Colour
     readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
   }>
 
@@ -518,11 +512,11 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * The whole bank in one frame: the navigator holds everywhere there is to
- * go, and beside it is the page, whose header is a block of its group's
- * colour. Until someone signs in, there is only the door.
+ * go, and beside it is the page, whose header has its name in large type.
+ * Until someone signs in, there is only the door.
  */
 export const Bank = Ui.component(BankLogic, (s, model) => {
-  if (!model.signedIn) return s.page({ accent: "red", scheme: model.scheme }, ...signIn(s, model))
+  if (!model.signedIn) return s.page({ scheme: model.scheme }, ...signIn(s, model))
 
   const all = groups(model)
   const here = hrefOf(model.route)
@@ -534,11 +528,11 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
   const page = pageOf(s, model)
 
   return s.page(
-    { accent: all[at]?.colour ?? "red", scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Quartier Bank",
-        brand: { name: "Quartier", icon: "account-balance", colour: "red" },
+        brand: { name: "Quartier", icon: "account-balance" },
         // Back goes to the page before this one.
         back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? at,
@@ -555,9 +549,9 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       },
       s.stack(
         { gap: 0 },
-        // Where you are: the name of the page, on its group's colour.
+        // Where you are: the name of the page, in large type.
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 4 },
+          { as: "header", pad: 6, gap: 4 },
           s.grid(
             { align: "start" },
             s.col(

@@ -26,7 +26,7 @@ import { table } from "./standard/table/table.ts"
 import { text } from "./standard/text/text.ts"
 
 export { Icon } from "./standard/icon/icon.ts"
-export { accent } from "./standard/tokens/accent.ts"
+export { theme } from "./standard/tokens/theme.ts"
 export * from "./standard/tokens/tokens.ts"
 
 export type { Child, Head, Kind, Node } from "./Node.ts"

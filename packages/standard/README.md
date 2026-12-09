@@ -104,7 +104,7 @@ const Logic = Component.define({
 // The view gets s, not h
 export const Counter = Standard.component(Logic, (s, count) =>
   s.page(
-    { accent: "red" },
+    {},
     s.section(
       { as: "main", pad: 8 },
       s.grid({}, s.col({ span: 8 }, s.text("display", String(count)), s.button({ onClick: "ClickedAdd" }, "Add one")))
@@ -118,14 +118,14 @@ route to it or call `Component.provide`, use the API of `effect/ui` itself.
 
 ### Guarantees
 
-| Rule                                      | How it is guaranteed                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A twelve-column grid                      | `span` and `start` can only be 1–12; when a start is out of range, CSS shortens the span                                                                                                                                                                                                                                  |
-| A fixed type scale                        | The `role` of `s.text(role, …)` is one of seven string literals                                                                                                                                                                                                                                                           |
-| The same spacing everywhere               | `gap` and `pad` can only be values on the spacing scale                                                                                                                                                                                                                                                                   |
-| Colour is flat and comes from the palette | There is no limit on the number of colours: `accent` can be any colour of the palette, and the page and every `section` can each choose their own. The colour values are only in the stylesheet                                                                                                                           |
-| Flush left, not centred                   | `align` has no `center`. What is written in a block starts at its top left, however large the block is made: tiles, cards, tabs and segments in a row all start on one line. Only a single glyph in a square of its own (a pictogram in a button, a page number, the letter of a roundel) has the same room on every side |
-| No ornament                               | There are no rounded corners or shadows to choose                                                                                                                                                                                                                                                                         |
+| Rule                             | How it is guaranteed                                                                                                                                                                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A twelve-column grid             | `span` and `start` can only be 1–12; when a start is out of range, CSS shortens the span                                                                                                                                                                                                                                  |
+| A fixed type scale               | The `role` of `s.text(role, …)` is one of seven string literals                                                                                                                                                                                                                                                           |
+| The same spacing everywhere      | `gap` and `pad` can only be values on the spacing scale                                                                                                                                                                                                                                                                   |
+| Colour is flat and has a meaning | An app has one theme, and every page and region is in its one colour. The eight colours of the palette are for marks that tell things apart (a tag, a card, a series of a chart). Their values are only in the stylesheet                                                                                                 |
+| Flush left, not centred          | `align` has no `center`. What is written in a block starts at its top left, however large the block is made: tiles, cards, tabs and segments in a row all start on one line. Only a single glyph in a square of its own (a pictogram in a button, a page number, the letter of a roundel) has the same room on every side |
+| No ornament                      | There are no rounded corners or shadows to choose                                                                                                                                                                                                                                                                         |
 
 There is no `class`, `style` or `attr` on `s`. The key of the node type `Standard.Node` is a `symbol` that is
 not exported, so the builders of `s` are the only way to make a node.
@@ -141,26 +141,26 @@ not exported, so the builders of `s` are the only way to make a node.
 
 ### Builders
 
-| Builder                                                            | What it is                                                                                                                                                                                                              |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `s.page({ accent? }, …)`                                           | The root of a page: the font, the ground, the accent (one of the eight colours of the palette; left out, the app's own colour or the red). It is also the container that the folding of the columns is measured against |
-| `s.section({ as?, tone?, pad?, gap?, label? }, …)`                 | A full-width region; its children are stacked vertically                                                                                                                                                                |
-| `s.grid({ gap?, align? }, …)`                                      | Twelve columns; a child that is not a `col` takes the full row                                                                                                                                                          |
-| `s.col({ span, start?, gap?, align? }, …)`                         | Spans a number of columns; its children are stacked vertically                                                                                                                                                          |
-| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article`                                                                                                     |
-| `s.rule({ weight?, accent? })`                                     | A horizontal rule                                                                                                                                                                                                       |
-| `s.text(role, …)`                                                  | A block of text: `display` `title` `heading` `lead` `body` `caption` `label`                                                                                                                                            |
-| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br`    | Inline                                                                                                                                                                                                                  |
-| `s.list({ marker?, ruled? }, …)`                                   | A list; every child is one item                                                                                                                                                                                         |
-| `s.facts({ beside? }, { name, value }, …)`                         | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside`                                                                                          |
-| `s.image({ src, alt, ratio?, caption?, srcset?, sizes? })`         | An image cropped to a ratio; with a `caption`, a figure; with `srcset` (`{ src, width }[]`), the browser loads the width that fits                                                                                      |
-| `s.quote({ by?, from? }, …)`                                       | A quotation, with who said it and where                                                                                                                                                                                 |
-| `s.table({ columns, rows })`                                       | A table of text; number columns are aligned right, with tabular figures                                                                                                                                                 |
-| `s.button({ onClick?, kind?, type?, disabled? }, label)`           | A button                                                                                                                                                                                                                |
-| `s.field({ name, label, value, onInput, error?, … })`              | An input with a label and an error message                                                                                                                                                                              |
-| `s.form({ onSubmit, gap? }, …)`                                    | A form                                                                                                                                                                                                                  |
-| `s.child(place)`                                                   | Puts in another component                                                                                                                                                                                               |
-| `s.props`                                                          | The props of the current component                                                                                                                                                                                      |
+| Builder                                                            | What it is                                                                                                                         |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `s.page({ scheme? }, …)`                                           | The root of a page: the font and the ground. It is also the container that the folding of the columns is measured against          |
+| `s.section({ as?, tone?, pad?, gap?, label? }, …)`                 | A full-width region; its children are stacked vertically                                                                           |
+| `s.grid({ gap?, align? }, …)`                                      | Twelve columns; a child that is not a `col` takes the full row                                                                     |
+| `s.col({ span, start?, gap?, align? }, …)`                         | Spans a number of columns; its children are stacked vertically                                                                     |
+| `s.stack({ gap?, as?, label? }, …)` / `s.row({ gap?, align? }, …)` | Vertical / horizontal (wraps automatically). With `as`, a stack is a landmark inside a column, such as an `article`                |
+| `s.rule({ weight?, accent? })`                                     | A horizontal rule                                                                                                                  |
+| `s.text(role, …)`                                                  | A block of text: `display` `title` `heading` `lead` `body` `caption` `label`                                                       |
+| `s.em(emphasis, …)` / `s.link({ href, external? }, …)` / `s.br`    | Inline                                                                                                                             |
+| `s.list({ marker?, ruled? }, …)`                                   | A list; every child is one item                                                                                                    |
+| `s.facts({ beside? }, { name, value }, …)`                         | Facts about one thing: each a name and what it is. The names are small labels above their values, or beside them with `beside`     |
+| `s.image({ src, alt, ratio?, caption?, srcset?, sizes? })`         | An image cropped to a ratio; with a `caption`, a figure; with `srcset` (`{ src, width }[]`), the browser loads the width that fits |
+| `s.quote({ by?, from? }, …)`                                       | A quotation, with who said it and where                                                                                            |
+| `s.table({ columns, rows })`                                       | A table of text; number columns are aligned right, with tabular figures                                                            |
+| `s.button({ onClick?, kind?, type?, disabled? }, label)`           | A button                                                                                                                           |
+| `s.field({ name, label, value, onInput, error?, … })`              | An input with a label and an error message                                                                                         |
+| `s.form({ onSubmit, gap? }, …)`                                    | A form                                                                                                                             |
+| `s.child(place)`                                                   | Puts in another component                                                                                                          |
+| `s.props`                                                          | The props of the current component                                                                                                 |
 
 The tokens are exported as Schemas (`Standard.Span`, `Space`, `Colour`, `Tone`, `Role`, `Emphasis`,
 `Align`, `Ratio`, `Landmark`), so you can use them directly in the Schemas of a Model and of messages.
@@ -237,8 +237,7 @@ The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the syste
 ### New builders and options in this version
 
 `s.code`, `s.listing` (code), `s.textarea`, `s.select`; `hint`, `suggestions`, `date` / `time` on `s.field`;
-`current` on `s.link` (an external link gets an arrow automatically); `only`, `sticky`, `fill` on `s.col` (the first child fills the height left in this row, so cards side by side are the same height); `only` on `s.stack`;
-`accent` on `s.section`.
+`current` on `s.link` (an external link gets an arrow automatically); `only`, `sticky`, `fill` on `s.col` (the first child fills the height left in this row, so cards side by side are the same height); `only` on `s.stack`.
 
 ### Added while building the bank example
 
@@ -346,19 +345,21 @@ The tests check this for every degree of hue, 0–359:
 | A colour used as text is readable on paper and on ink | Contrast ≥ 4.5, and this also holds on surfaces slightly tinted from the ground, such as cards |
 | Muted text is readable on every ground                | Contrast ≥ 4.5                                                                                 |
 
-### The app's own colour
+### The theme
 
-An app may have a colour of its own in place of the red: any colour, as a hex code. Give it in the `head` of the root component:
+An app has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it; no part of the app has a colour of its own. With no theme the accent is the red. To change it, give any colour, as a hex code, in the `head` of the root component:
 
 ```ts
 Standard.component(Logic, view, {
-  head: () => [Standard.accent("#0a7cff")]
+  head: () => [Standard.theme("#0a7cff")]
 })
 ```
 
-Only the hue of the colour and its chroma (up to the same cap of 0.22) are taken; how light it is is not. `Palette.like` makes the colours from them in the same way as for the palette, so every guarantee above holds. The tests check them for every hue 5 degrees apart, from grey to more chroma than a screen can show. A colour with little chroma gives a quiet palette, and a grey gives the greys. A block of the colour is then only as vivid as the colour given.
+From that one colour, `Palette.like` works out the other colours of the theme: the block of the accent, what is written on it, muted text on it, and the accent as text on paper and on ink. Only the hue of the colour and its chroma (up to the same cap of 0.22) are taken; how light it is is not. So every guarantee above holds. The tests check them for every hue 5 degrees apart, from grey to more chroma than a screen can show. A colour with little chroma gives a quiet theme, and a grey gives the greys. A block of the accent is then only as vivid as the colour given.
 
-It is a stylesheet in the head (`:root { --s-accent: … }`), not a `style` on an element, so it works under a Content Security Policy with no `'unsafe-inline'` for styles: `effect/ui` puts the page's nonce on it, on the server and in the browser. It may change while the app runs. A page or a section given a colour of the palette (`accent: "blue"`) takes that colour, not this one. A text that is not a hex code changes nothing.
+It is a stylesheet in the head (`:root { --s-accent: … }`), not a `style` on an element, so it works under a Content Security Policy with no `'unsafe-inline'` for styles: `effect/ui` puts the page's nonce on it, on the server and in the browser. It may change while the app runs. A text that is not a hex code changes nothing.
+
+The eight colours of the palette are not part of the theme. They are for marks that tell things of one kind apart: a tag, a bullet, a card, a tile, a series of a chart.
 
 Every value of the eight colours in the stylesheet must equal the output of the algorithm, and the tests compare them line by line. To use a different hue, change `hues` in `colour.ts`, then copy the computed values into `tokens.module.css`.
 
@@ -455,7 +456,7 @@ context menus and so on) and what to use instead, see the Not provided page of t
 `lines`, `bars`, `pie`, `radial` and `radar` show numbers. They are SVG, made on the server and drawn with no script, and they keep the rules of every other component:
 
 - **What is written in them keeps its size.** The marks are scaled to the size of the chart; the values on an axis and the names of the series are on the type scale, in tabular figures, and are never scaled with it.
-- **Names are on the data.** In `lines` and `bars` the name of each series is beside its end, in its colour as text, as a group of the navigator is written in its colour, and there is no legend. Round a middle there is no such place: a small part of a `pie` has no room for a name, and the lines of a `radar` cross. There the parts or the things are a list beside the chart, flush left, in the order they have in it, each with a square of its colour. Colour helps; the name says which.
+- **Names are on the data.** In `lines` and `bars` the name of each series is beside its end, in its colour as text, and there is no legend. Round a middle there is no such place: a small part of a `pie` has no room for a name, and the lines of a `radar` cross. There the parts or the things are a list beside the chart, flush left, in the order they have in it, each with a square of its colour. Colour helps; the name says which.
 - **No tooltip.** With `onSelect`, a press anywhere in a column chooses its point. Held down and moved along the chart, a finger or a mouse takes the point with it, so a column narrower than a finger never has to be hit. The arrow keys move from point to point, because the points are native radio buttons, as in `tabs`. The values there are in the readout over the chart, on split flaps (`flap`), and a stop marks the point on each line. `at` is the point chosen, and the Model keeps it.
 - **The numbers are a table.** Under every chart is `s.table` of its numbers, in a `disclosure`. A screen reader reads the table; the chart itself is hidden from it. A `compact` chart, to be read at a glance beside a number, has no table: its name, said to a screen reader, gives the numbers.
 - **The type keeps them readable.** Eight series at most (there are eight colours), five parts in a `pie`, one value in a `radial`, three series in a `radar`. A `compact` chart has one series.
@@ -475,18 +476,18 @@ The navigator (`navigator`) is the old sidebar made general: every place in the 
 In a narrow window (a mobile device) it is always the bottom bar, whatever `place` says.
 
 ```ts
-s.page({ accent },
+s.page({},
   s.navigator(
     {
       label: "Contents",
-      brand: { name: "Standard", colour: "red" },
+      brand: { name: "Standard" },
       place: "side",      // or "top", "bottom"
       shown: model.group, onShow: (index, as) => Message.ShowedGroup({ index, as }),
       open: model.pane !== null,   // only the groups, by default
       onClose: (as) => Message.ToggledPane({ open: false, as }),
       onLeave: (as) => Message.LeftNavigator({ as }),   // show the group of the current page again, and close a sheet or a menu
       home: { label: "Home", href: "/" },
-      groups   // { label, icon, colour?, links: { label, href, icon?, current? }[] }[]
+      groups   // { label, icon, links: { label, href, icon?, current? }[] }[]
     },
     s.section({ as: "main" }, …),
     s.toasts({ label: "Notifications" })
@@ -494,7 +495,7 @@ s.page({ accent },
 )
 ```
 
-- **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first in the first level, as a house. There is no hamburger button. When `brand: { name, icon?, src?, colour? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of colour (in `colour` if that is given, otherwise in the accent). With the bottom bar it is in the bar along the top of the page.
+- **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first in the first level, as a house. There is no hamburger button. When `brand: { name, icon?, src? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of the accent. With the bottom bar it is in the bar along the top of the page.
 - **The back button**: with `back: { label, onPress, disabled? }`, an arrow sits in the corner where the page starts, before the brand mark. It points back, always.
 - **Closing and opening**: normally only the first level shows. Pressing any group opens the second level; pressing a group only changes what the second level shows. It does not navigate to a page, and it is the Model that opens it in the same `onShow`. `onClose` is sent when the second level is to go: by pressing the selected group in the top bar and the bottom bar, and by the row that goes back at the head of the second level in the sidebar.
 - **Leaving it**: `onLeave(as)` is sent when a press or the focus lands outside the navigator, while it shows a group that the current page is not in, or while its second level is open in a top bar or a bottom bar. The Model shows the group of the current page again, and closes the second level unless `as` is `"docked"`: the sidebar stays as it is. A small script listens for this, and only while there is something to put back. The second level that closes is the one that was open: it turns back with the list it had, and the list of the current page's group takes its place only after, when nothing of it is seen.
@@ -504,7 +505,7 @@ s.page({ accent },
 - **The top bar**: the list turns down out of the bar and hangs over the page. It takes up no space; for the Model it is a `"menu"`. After a page is chosen it closes, as the new page turns in.
 - **`as`**: the last argument of `onShow` and of `onClose` tells the Model how the navigator is held in the window where the press happened: `"docked"` for the sidebar, `"menu"` for the top bar, `"sheet"` for the bottom bar (in a narrow window it is always `"sheet"`). From this the Model decides whether to close it on a page change.
 - **A page change is always the same movement**: the door turns. The sidebar stays as it is. A bottom bar or a top bar is closed in the same update: its second level was in front of the page that is left, so it goes with that page.
-- **Colour**: the selected group and all of its second level are one block of the group's colour. That is the colour of the group if one is given, otherwise the accent. The text on it is the ink or the paper that goes with this colour. The current page is the other way round: its ground is the colour of the text, and its text is the group's colour. In all three positions the list runs vertically, and the block of colour sweeps from the old row to the new one, in step with the page; the names do not move.
+- **Colour**: the selected group and all of its second level are one block of the accent. Every group is in it: a group has no colour of its own. A group that is not shown is in the text colour, as the link home is: only what is active is in colour. The text on the block is the ink or the paper that goes with the accent. The current page is the other way round: its ground is the colour of the text, and its text is the accent. In all three positions the list runs vertically, and the block of colour sweeps from the old row to the new one, in step with the page; the names do not move.
 - **A group must have an icon**: in the bottom bar the icon is over the name, and in the others before it.
 - **A name along the bottom is never cut off**: the tabs are as wide as each other while they fit, a tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more groups are given than fit, the bar scrolls sideways, as `tabs` do. There is no “More” tab, which would put places out of sight: the pages are already one press behind each group. Name each group in one or two short words.
 - **Popover direction**: `menu` and `popover` open downwards by default; they open upwards when there is not enough room below the button and there is more room above it. The arrow on the button points in the direction it will open, even before it is open, and the opening animation is pulled out from the button in that direction. The direction is decided again when the page scrolls and when the window changes.

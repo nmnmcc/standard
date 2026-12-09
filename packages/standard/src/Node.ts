@@ -34,7 +34,7 @@ export const content = <K extends Kind, Msg, R>(self: Node<K, Msg, R>): View.Con
 export const contents = <K extends Kind, Msg, R>(children: ReadonlyArray<Child<K, Msg, R>>) =>
   children.map((child) => (typeof child === "object" && child !== null ? child[TypeId] : child))
 
-/** What a component may put in the document's head, from its model and props: such as `Standard.accent`. */
+/** What a component may put in the document's head, from its model and props: such as `Standard.theme`. */
 export interface Head<Model, Props> {
   readonly head?: ($: Component.Current<Model, Props, unknown>) => ReadonlyArray<HtmlHead.Entry>
 }

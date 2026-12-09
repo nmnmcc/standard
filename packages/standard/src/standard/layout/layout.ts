@@ -5,17 +5,16 @@
  */
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
-import { accent, align, gap, on, pad, selectable, tone } from "../tokens/classes.ts"
+import { align, gap, on, pad, selectable, tone } from "../tokens/classes.ts"
 import styles from "./layout.module.css"
-import type { Align, Colour, Landmark, Only, Space, Span, Tone } from "../tokens/tokens.ts"
+import type { Align, Landmark, Only, Space, Span, Tone } from "../tokens/tokens.ts"
 
 export const layout = <Msg>(h: Html.H<Msg>) => ({
-  /** A full-width region with its own ground, accent colour and padding. Its children stack. */
+  /** A full-width region with its own ground and padding. Its children stack. */
   section: <R = never>(
     options: {
       readonly as?: Landmark
       readonly tone?: Tone
-      readonly accent?: Colour
       readonly pad?: Space
       readonly gap?: Space
       readonly label?: string
@@ -28,7 +27,6 @@ export const layout = <Msg>(h: Html.H<Msg>) => ({
       h[options.as ?? "section"]
         .class(
           styles.section,
-          on(options.accent, accent),
           on(options.tone, tone),
           on(options.pad, pad),
           on(options.gap, gap),

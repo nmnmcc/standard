@@ -34,13 +34,11 @@ const place = Subscription.make(
 const groups = (): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
-  readonly colour: Standard.Colour
   readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
 }> => [
   {
     label: "Homes",
     icon: "home",
-    colour: "red",
     links: [
       { label: "Search", icon: "search", href: EstateRoute.Search.href() },
       { label: "Saved", icon: "favorite", href: EstateRoute.Saved.href() }
@@ -49,7 +47,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Visits",
     icon: "calendar-today",
-    colour: "blue",
     links: [
       { label: "Viewings", icon: "schedule", href: EstateRoute.Viewings.href() },
       { label: "Agents", icon: "group", href: EstateRoute.Agents.href() }
@@ -58,7 +55,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Owners",
     icon: "key",
-    colour: "orange",
     links: [
       { label: "Valuation", icon: "verified", href: EstateRoute.Valuation.href() },
       { label: "Mortgage", icon: "payments", href: EstateRoute.Mortgage.href() }
@@ -67,7 +63,6 @@ const groups = (): ReadonlyArray<{
   {
     label: "Account",
     icon: "person",
-    colour: "teal",
     links: [
       { label: "Alerts", icon: "notifications", href: EstateRoute.Alerts.href() },
       { label: "Display", icon: "palette", href: EstateRoute.Display.href() }
@@ -394,8 +389,8 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * An estate agency in one frame: the navigator holds everywhere there is to
- * go, and beside it is the page, whose header is a block of its group's
- * colour. Nobody signs in: a search is for anyone.
+ * go, and beside it is the page, whose header has its name in large type.
+ * Nobody signs in: a search is for anyone.
  */
 export const Estate = Ui.component(EstateLogic, (s, model) => {
   const all = groups()
@@ -407,11 +402,11 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
   const page = pageOf(s, model)
 
   return s.page(
-    { accent: all[at]?.colour ?? "red", scheme: model.scheme },
+    { scheme: model.scheme },
     s.navigator(
       {
         label: "Ufer Estates",
-        brand: { name: "Ufer", icon: "location-on", colour: "red" },
+        brand: { name: "Ufer", icon: "location-on" },
         // Back goes to the page before this one.
         back: { label: "Back", onPress: Message.WentBackPage(), disabled: model.behind === 0 },
         shown: model.group ?? at,
@@ -429,7 +424,7 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
       s.stack(
         { gap: 0 },
         s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 3 },
+          { as: "header", pad: 6, gap: 3 },
           page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
           s.text("display", page.title),
           page.lead !== undefined && s.text("lead", page.lead)

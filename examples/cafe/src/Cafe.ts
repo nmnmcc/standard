@@ -50,13 +50,11 @@ const groups = (
 ): ReadonlyArray<{
   readonly label: string
   readonly icon: Standard.Icon
-  readonly colour: Standard.Colour
   readonly links: ReadonlyArray<{ readonly label: string; readonly icon: Standard.Icon; readonly href: string }>
 }> => [
   {
     label: "Order",
     icon: "local-cafe",
-    colour: "orange",
     links: [
       { label: "Menu", icon: "menu-book", href: CafeRoute.Menu.href() },
       // How many things are in it is said where you would go to see them.
@@ -70,13 +68,11 @@ const groups = (
   {
     label: "Orders",
     icon: "receipt-long",
-    colour: "blue",
     links: [{ label: "Your orders", icon: "history", href: CafeRoute.Orders.href() }]
   },
   {
     label: "Club",
     icon: "loyalty",
-    colour: "green",
     links: [
       { label: "Stamp card", icon: "redeem", href: CafeRoute.Rewards.href() },
       { label: "Cafés", icon: "storefront", href: CafeRoute.Cafes.href() }
@@ -85,7 +81,6 @@ const groups = (
   {
     label: "Account",
     icon: "person",
-    colour: "teal",
     links: [
       { label: "Your details", icon: "person", href: CafeRoute.Details.href() },
       { label: "Display", icon: "palette", href: CafeRoute.Display.href() }
@@ -597,59 +592,65 @@ const pageOf = (s: S, model: Model): Page =>
 
 /*
  * A café to order from, in one frame: the navigator holds everywhere there
- * is to go, and beside it is the page, whose header is a block of its
- * group's colour. Nobody signs in: the card and the name are already here.
+ * is to go, and beside it is the page, whose header has its name in large
+ * type. The café's theme is a coffee brown, and all of it is in that.
+ * Nobody signs in: the card and the name are already here.
  */
-export const Cafe = Ui.component(CafeLogic, (s, model) => {
-  const all = groups(model)
-  const here = hrefOf(model.route)
-  const at = pipe(
-    Array.findFirstIndex(all, (group) => group.links.some((link) => Option.contains(here, link.href))),
-    Option.getOrElse(() => 0)
-  )
-  const page = pageOf(s, model)
+export const Cafe = Ui.component(
+  CafeLogic,
+  (s, model) => {
+    const all = groups(model)
+    const here = hrefOf(model.route)
+    const at = pipe(
+      Array.findFirstIndex(all, (group) => group.links.some((link) => Option.contains(here, link.href))),
+      Option.getOrElse(() => 0)
+    )
+    const page = pageOf(s, model)
 
-  return s.page(
-    { accent: all[at]?.colour ?? "orange", scheme: model.scheme },
-    s.navigator(
-      {
-        label: "Bohne",
-        brand: { name: "Bohne", icon: "local-cafe", colour: "orange" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
-        shown: model.group ?? at,
-        onShow: (index, as) => Message.ShowedGroup({ index, as }),
-        place: model.place,
-        open: model.pane !== null,
-        onClose: (as) => Message.ToggledPane({ open: false, as }),
-        onLeave: (as) => Message.LeftNavigator({ as }),
-        home: { label: "Home", href: CafeRoute.Menu.href() },
-        groups: all.map((group) => ({
-          ...group,
-          links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-        }))
-      },
-      s.stack(
-        { gap: 0 },
-        s.section(
-          { as: "header", tone: "accent", pad: 6, gap: 3 },
-          page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
-          s.text("display", page.title),
-          page.lead !== undefined && s.text("lead", page.lead)
+    return s.page(
+      { scheme: model.scheme },
+      s.navigator(
+        {
+          label: "Bohne",
+          brand: { name: "Bohne", icon: "local-cafe" },
+          // Back goes to the page before this one.
+          back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
+          shown: model.group ?? at,
+          onShow: (index, as) => Message.ShowedGroup({ index, as }),
+          place: model.place,
+          open: model.pane !== null,
+          onClose: (as) => Message.ToggledPane({ open: false, as }),
+          onLeave: (as) => Message.LeftNavigator({ as }),
+          home: { label: "Home", href: CafeRoute.Menu.href() },
+          groups: all.map((group) => ({
+            ...group,
+            links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
+          }))
+        },
+        s.stack(
+          { gap: 0 },
+          s.section(
+            { as: "header", pad: 6, gap: 3 },
+            page.trail !== undefined && s.trail({ label: "You are here", steps: page.trail, here: page.title }),
+            s.text("display", page.title),
+            page.lead !== undefined && s.text("lead", page.lead)
+          ),
+          s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
         ),
-        s.section({ as: "main", pad: 6, gap: 8 }, ...page.body)
-      ),
-      s.toasts(
-        { label: "Notifications" },
-        ...model.toasts.map((toast) =>
-          s.notice({
-            key: toast.id,
-            title: toast.text,
-            icon: "check-circle",
-            dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
-          })
+        s.toasts(
+          { label: "Notifications" },
+          ...model.toasts.map((toast) =>
+            s.notice({
+              key: toast.id,
+              title: toast.text,
+              icon: "check-circle",
+              dismiss: { label: "Dismiss", onPress: Message.DismissedToast({ id: toast.id }) }
+            })
+          )
         )
       )
     )
-  )
-})
+  },
+  // The café's coffee brown. Every page and every group is in it.
+  { head: () => [Standard.theme("#a0522d")] }
+)

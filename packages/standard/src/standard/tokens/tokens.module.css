@@ -191,7 +191,6 @@
   .tone-paper,
   .tone-ink,
   .tone-accent,
-  :global(.s-section)[class*="accent-"],
   :global(.s-ui-notice),
   :global(.s-ui-sheet) {
     --s-read: color-mix(

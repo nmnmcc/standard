@@ -1,0 +1,32 @@
+---
+default: major
+---
+
+# Give an app one theme
+
+An app now has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it. No part of an app has a colour of its own any more.
+
+These are gone:
+
+- `accent` on `s.page` and on `s.section`.
+- `colour` on a group of `s.navigator`, and on its `brand`. A group that is shown, and its places, are a block of the accent. A brand mark with no picture and no pictogram is a square of the accent.
+
+In the navigator only what is active is in colour. A group that is not shown is in the text colour, as the link home is. It was in its colour as text.
+
+With no theme the accent is the red, as before. To change it, give any colour, as a hex code, in the head of the root component:
+
+```ts
+Standard.component(Logic, view, {
+  head: () => [Standard.theme("#0a7cff")]
+})
+```
+
+From that one colour the rest of the theme is worked out: how light the block of the accent is, what is written on it, muted text on it, and the accent as text on paper and on ink. Only the hue of the colour and its chroma are taken, so all of it can be read at 4.5 to 1, whatever the colour. The theme is a stylesheet in the head of the document, not a style on an element, so it works under a Content Security Policy that allows no inline style. It may change while the app runs.
+
+To move an app over: take `accent` off its pages and sections and `colour` off its navigator, and give its colour to `Standard.theme` once, at the root. For a colour of the palette, give its hex code: the red is `#e02421`, the blue `#236af5`.
+
+The eight colours of the palette are still there, for marks that tell things of one kind apart: `colour` on a tag, a bullet, a card, a tile, a progress bar, a radial, a route, and a series of a chart.
+
+- `Standard.component` and `Ui.component` take a third argument, `{ head }`, for what a component puts in the head of the document.
+- `Standard.Hex` is the type of a hex code, `#rrggbb` or `#rgb`.
+- `Palette.oklch` reads a hex code, and `Palette.like` makes the colours of a theme from any colour.

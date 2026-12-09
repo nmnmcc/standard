@@ -14,13 +14,15 @@ export const Space = Schema.Literals([0, 1, 2, 3, 4, 6, 8, 12, 16, 24])
 export type Space = typeof Space.Type
 
 /**
- * The colours. Swiss Style does not limit how much colour is used: it asks
- * that colour be flat and mean something. Any region can pick its own.
+ * The colours of the palette, for marks that tell things of one kind
+ * apart: a tag, a bullet, a card, a series of a chart. Swiss Style asks
+ * that colour be flat and mean something. The regions of an app are all
+ * in one colour, its theme's (`Standard.theme`).
  */
 export const Colour = Schema.Literals(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"])
 export type Colour = typeof Colour.Type
 
-/** Any colour, as a hex code: `#rrggbb` or `#rgb`. The app's own colour is given as one, to `Standard.accent`. */
+/** Any colour, as a hex code: `#rrggbb` or `#rgb`. The app's theme is given as one, to `Standard.theme`. */
 export const Hex = Schema.TemplateLiteral(["#", Schema.String]).pipe(
   Schema.check(Schema.isPattern(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i))
 )

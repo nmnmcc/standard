@@ -9,9 +9,8 @@ import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { type Icon, iconOf, leading } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
-import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
+import type { Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
-import { line } from "../control/control.ts"
 import styles from "./navigator.module.css"
 
 /** Where a navigator is: at the side of the page, along its top, or along its bottom. */
@@ -220,9 +219,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * The navigator, and the page it leads you round. It has two layers.
    * First the groups, each by its pictogram and its name. Then the places
    * of the group that is shown. The group shown and its places are a block
-   * of colour: the group's colour if it was given one, the accent if not.
-   * A group that is not shown has its pictogram and name written in that
-   * colour. The current place is the two colours swapped.
+   * of the accent, the app's one colour: every group is in it. A group
+   * that is not shown is in the text's colour: only what is active is in
+   * colour.
+   * The current place is the two colours swapped.
    *
    * `place` says where it is. Along the `"top"`, the groups are a row and
    * the places hang under the group that is shown, in a list read
@@ -287,7 +287,6 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         readonly label: string
         /** Its pictogram. */
         readonly icon: Icon
-        readonly colour?: Colour
         readonly links: ReadonlyArray<{
           readonly label: string
           readonly href: string
@@ -319,10 +318,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
        * Whose app this is: a mark and a name, at the start of the bar, in
        * place of the house. It is the link to the page the app starts at.
        * The mark is a picture, or a pictogram, or, with neither, a square
-       * of colour: its colour if it was given one, the accent if not.
+       * of the accent.
        * Along the bottom it is in the bar along the top.
        */
-      readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string; readonly colour?: Colour }
+      readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string }
       /**
        * The button that goes back: an arrow, in the corner where the page
        * starts. Where it goes is the Model's to say; usually to the page
@@ -356,7 +355,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     // The app's mark and its name.
     const sign = (of: NonNullable<typeof brand>) => [
       h.span
-        .class(styles["nav-mark"], line(of.colour))
+        .class(styles["nav-mark"])
         .attr("aria-hidden", "true")
         .children(
           of.src !== undefined ? h.img.attr("src", of.src).attr("alt", "") : of.icon !== undefined && iconOf(h, of.icon)
@@ -374,7 +373,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     const cells = (as: Hold) =>
       options.groups.map((group, index) =>
         h.button
-          .class(control.control, styles["nav-cell"], line(group.colour))
+          .class(control.control, styles["nav-cell"])
           .attr("type", "button")
           .attr("aria-controls", id)
           .attr("aria-pressed", index === options.shown ? "true" : "false")
@@ -434,7 +433,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   // At the side, the row that goes back to the groups: the places turn out, and the groups are there as they were.
                   here !== undefined &&
                     h.button
-                      .class(control.control, styles["nav-up"], line(here.colour))
+                      .class(control.control, styles["nav-up"])
                       .attr("type", "button")
                       .on("click", options.onClose(hold))
                       .children(iconOf(h, "arrow-back"), h.span.class(styles["nav-name"]).children(here.label)),
@@ -446,8 +445,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                       .class(
                         styles["nav-list"],
                         index < options.shown && styles["is-before"],
-                        index > options.shown && styles["is-after"],
-                        line(group.colour)
+                        index > options.shown && styles["is-after"]
                       )
                       .children(
                         h.div.class(styles["nav-rows"]).children(

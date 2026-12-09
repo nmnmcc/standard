@@ -484,8 +484,7 @@ describe("Ui", () => {
         // A group: a pictogram and its name, pressed for the one that is shown. Once in the bar of a wide window, once among the tabs along the bottom.
         const cell = (look: string, pressed: boolean, icon: string, name: string) =>
           `<button class="s-ui-control s-ui-nav-cell${look}" type="button" aria-controls="[^"]+" aria-pressed="${pressed}"><span class="s-icon s-icon-${icon}" aria-hidden="true"></span><span class="s-ui-nav-name">${name}</span></button>`
-        const groups =
-          cell(" s-accent-green s-ui-lined", false, "map", "Lines") + cell("", true, "description", "Fares")
+        const groups = cell("", false, "map", "Lines") + cell("", true, "description", "Fares")
         assert.match(
           html,
           new RegExp(
@@ -504,7 +503,7 @@ describe("Ui", () => {
         // Then every group's list, and the block under the current place.
         assert.match(
           html,
-          /<div class="s-ui-nav-list s-ui-is-before s-accent-green s-ui-lined"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/
+          /<div class="s-ui-nav-list s-ui-is-before"><div class="s-ui-nav-rows"><ul class="s-ui-nav-places" aria-label="Lines">/
         )
         // The block is every name again, with the row it is on; the names under it stay links.
         assert.include(
@@ -528,7 +527,7 @@ describe("Ui", () => {
         // With a brand, the link home is the app's mark and name, instead of the house.
         assert.match(
           sheet.html,
-          /<a class="s-ui-control s-ui-nav-home s-ui-nav-brand" href="\/" aria-label="Home"><span class="s-ui-nav-mark s-accent-blue s-ui-lined" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/a>/
+          /<a class="s-ui-control s-ui-nav-home s-ui-nav-brand" href="\/" aria-label="Home"><span class="s-ui-nav-mark" aria-hidden="true"><\/span><span class="s-ui-nav-name">App<\/span><\/a>/
         )
         assert.notInclude(sheet.html, "s-icon-home")
         // A rule separates the mark from the groups. Among the tabs along the bottom there is neither.
@@ -895,7 +894,7 @@ const Beside = Ui.component(
       s.navigator(
         {
           label: "Menu",
-          brand: { name: "App", colour: "blue" },
+          brand: { name: "App" },
           place: "top",
           open: true,
           tone: "accent",
@@ -970,7 +969,6 @@ const Wayfinding = Ui.component(
             {
               label: "Lines",
               icon: "map",
-              colour: "green",
               links: [
                 { label: "Ring", href: "/2" },
                 { label: "Hafen", href: "/4", current: true }
@@ -1185,6 +1183,9 @@ export const refused = (s: Ui.S<"Pressed">) => [
   styles["dir-north"],
   // @ts-expect-error a line is one of the language's colours
   s.bullet({ colour: "pink" }, "9"),
+  // prettier-ignore
+  // @ts-expect-error a group of the navigator is in the app's one colour, and has none of its own
+  s.navigator({ label: "N", shown: 0, onShow: () => "Pressed", onClose: () => "Pressed", home: { label: "H", href: "/" }, groups: [{ label: "G", icon: "map", colour: "green", links: [] }] }),
   // @ts-expect-error an arrow points one of eight ways
   s.arrow("north"),
   // @ts-expect-error a message is one of the component's

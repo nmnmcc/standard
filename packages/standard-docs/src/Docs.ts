@@ -10,21 +10,11 @@ import { DocsRoute } from "./routes.ts"
 /** Every page, in the order the navigator lists them: group by group, top to bottom. */
 const pages: ReadonlyArray<Page> = [...language, ...components, ...reference]
 
-/** Each group has a colour. It is the colour of its name in the navigator when the group is shown, of its place there, and of the header of its pages. */
-const colourOf = (group: Group): Standard.Colour =>
-  Match.value(group).pipe(
-    Match.when("Introduction", () => "red" as const),
-    Match.when("Foundations", () => "blue" as const),
-    Match.when("Components", () => "yellow" as const),
-    Match.when("Reference", () => "green" as const),
-    Match.exhaustive
-  )
-
-/** The reader's own colour, given on the Colour page, if it is a hex code. While there is one, the whole site is in it, in place of the colours of the groups. */
+/** The colour of the reader's theme, given on the Colour page, if it is a hex code. While there is one, the whole site is in it, in place of the red. */
 const ownColour = (model: Model): Option.Option<Standard.Hex> =>
-  Schema.decodeUnknownOption(Standard.Hex)(model.texts["accent"])
+  Schema.decodeUnknownOption(Standard.Hex)(model.texts["theme"])
 
-/** And a pictogram, before its name in the navigator. */
+/** Each group has a pictogram, before its name in the navigator. */
 const iconOf = (group: Group): Standard.Icon =>
   Match.value(group).pipe(
     Match.when("Introduction", () => "flag" as const),
@@ -126,9 +116,9 @@ const DocsLogic = Component.define({
 
 /*
  * The site is its own best example. Every place you can go is in the
- * navigator: a pane of ink with the four groups in it, each in its colour.
- * Under it is the page, whose header is a block of its group's colour with
- * the page's name in the largest type there is. A change of page moves the
+ * navigator: a pane of ink with the four groups in it, in the site's one
+ * colour. Under it is the page, whose header is on the page's own ground,
+ * with the page's name in the largest type there is. A change of page moves the
  * page and leaves the navigator where it is.
  */
 const view = (s: S, model: Model) => {
@@ -141,24 +131,18 @@ const view = (s: S, model: Model) => {
     Option.flatMap((entry) => Array.findFirstIndex(Group.literals, (label) => label === entry.group)),
     Option.getOrElse(() => 0)
   )
-  const accent = Option.match(page, { onNone: () => "grey" as const, onSome: (entry) => colourOf(entry.group) })
-  const own = ownColour(model)
 
   const body = Option.match(page, {
     onNone: () => [
       s.section(
-        { as: "header", tone: "accent", pad: 8, gap: 4 },
+        { as: "header", pad: 8, gap: 4 },
         s.text("display", "Nowhere"),
         s.text("lead", "There is nothing at this address. Every page there is, is in the navigator.")
       )
     ],
     onSome: (entry) => [
-      // Where you are: the name of the page, on its group's colour.
-      s.section(
-        { as: "header", tone: "accent", pad: 8, gap: 4 },
-        s.text("display", entry.title),
-        s.text("lead", entry.summary)
-      ),
+      // Where you are: the name of the page, in the largest type there is.
+      s.section({ as: "header", pad: 8, gap: 4 }, s.text("display", entry.title), s.text("lead", entry.summary)),
       s.section(
         // The text here is meant to be quoted and copied: the one region of the site whose text can be selected.
         { as: "main", pad: 8, gap: 6, select: true },
@@ -185,7 +169,6 @@ const view = (s: S, model: Model) => {
   return s.page(
     // The Colour page has a control for the scheme. Until it is used, the reader's system decides.
     {
-      ...(Option.isNone(own) ? { accent } : {}),
       scheme: Option.getOrElse(
         Schema.decodeUnknownOption(Standard.Scheme)(model.texts["scheme"]),
         () => "auto" as const
@@ -194,8 +177,8 @@ const view = (s: S, model: Model) => {
     s.navigator(
       {
         label: "Contents",
-        // The mark of the site: a square of its red, whatever group is shown.
-        brand: { name: "Standard", colour: "red" },
+        // The mark of the site: a square of the accent.
+        brand: { name: "Standard" },
         // Back goes to the page before this one.
         back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         shown: model.group ?? here,
@@ -212,7 +195,6 @@ const view = (s: S, model: Model) => {
         groups: Group.literals.map((label) => ({
           label,
           icon: iconOf(label),
-          colour: colourOf(label),
           links: pages
             .filter((entry) => entry.group === label)
             .map((entry) => ({
@@ -239,6 +221,6 @@ const view = (s: S, model: Model) => {
 }
 
 export const Docs = Ui.component(DocsLogic, view, {
-  // The reader's own colour is a stylesheet in the head, so the site's Content Security Policy needs no inline style for it.
-  head: ($) => Option.match(ownColour($.model), { onNone: () => [], onSome: (code) => [Standard.accent(code)] })
+  // The reader's theme is a stylesheet in the head, so the site's Content Security Policy needs no inline style for it.
+  head: ($) => Option.match(ownColour($.model), { onNone: () => [], onSome: (code) => [Standard.theme(code)] })
 })

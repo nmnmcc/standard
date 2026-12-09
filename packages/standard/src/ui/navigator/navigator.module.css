@@ -311,22 +311,14 @@
     column-gap: var(--s-ui-inset);
     padding-inline: var(--s-ui-inset);
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
-    /*
-     * A group that is not shown is written in its colour: the colour as
-     * text, which can be read on the bar. It is worked out here and not
-     * taken from `--s-read`, because a group may have a colour of its own.
-     */
-    color: color-mix(
-      in srgb,
-      var(--s-fg) calc(var(--s-flat) * 100%),
-      color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white))
-    );
+    /* A group that is not shown is in the text's colour, as the link home is: only what is active is in colour. */
+    color: inherit;
     /* The size of the pictogram. The name has its own. */
     font-size: 1.25rem;
     white-space: nowrap;
     overflow: clip;
 
-    /* The group that is shown is a block of its colour. */
+    /* The group that is shown is a block of the colour. */
     &[aria-pressed="true"] {
       background: color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line));
       color: var(--s-on-line);
@@ -451,8 +443,8 @@
   }
 
   /*
-   * A list is set on its group's colour: the pane is a block of it, as the
-   * group is in the bar. The text on it is in the colour that goes on that
+   * A list is set on the colour: the pane is a block of it, as the group
+   * is in the bar. The text on it is in the colour that goes on that
    * colour, and the current place is the two swapped.
    */
   .nav-list {
@@ -464,11 +456,6 @@
     background: var(--s-bg);
     color: var(--s-fg);
     forced-color-adjust: none;
-
-    /* A group that was given a colour is set on that. */
-    &:global(.s-ui-lined) {
-      --s-muted: var(--s-accent-soft);
-    }
   }
 
   .nav-list {
@@ -696,7 +683,7 @@
         transform: none;
       }
 
-      /* At its head, the row that goes back to the groups: an arrow and the name of the group, on the group's colour. */
+      /* At its head, the row that goes back to the groups: an arrow and the name of the group, on the accent. */
       & .nav-up {
         display: flex;
         align-items: center;

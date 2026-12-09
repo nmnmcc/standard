@@ -97,7 +97,7 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "Everywhere you can go is in the navigator, which has two layers. The first is the four groups, each a pictogram and its name. The second is the pages of the group that was pressed. Here each group has a colour: the group shown, the pane with its pages and the head of every page in the group are blocks of it, and the current page is the two colours swapped. A colour is optional: without one, the blocks are the accent. Until a group is pressed only the groups are there; a press on one shows its pages. On a narrow window the groups are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
+          "Everywhere you can go is in the navigator, which has two layers. The first is the four groups, each a pictogram and its name. The second is the pages of the group that was pressed. The site has one colour, the accent of its theme: the group shown and the pane with its pages are a block of it, and the current page is the two colours swapped. Until a group is pressed only the groups are there; a press on one shows its pages. On a narrow window the groups are a row of tabs along the bottom. Choose a page, and it turns in on the navigator, whole, over the page you leave, while the block in the pane moves to its new row in step with it."
         )
       ),
       part(
@@ -269,7 +269,7 @@ export const language: ReadonlyArray<Page> = [
         "3. Colour is flat, and means something",
         s.text(
           "body",
-          "Standard does not limit colour: there is a palette of eight, an app may have one colour of its own, and any region may pick its own. What it asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
+          "An app has one theme, and the theme has one colour: the accent. Every page, region and group of the navigator is in it, so the app is one thing wherever you are in it. A palette of eight is there for marks that tell things of one kind apart, such as a tag or a series of a chart. What Standard asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
         )
       ),
       part(
@@ -305,7 +305,7 @@ export const language: ReadonlyArray<Page> = [
           "A few steps into an interface that hides its structure, a person no longer knows where they are or how they got there. At any moment a page says three things, and says them plainly."
         ),
         points(s, [
-          "Where you are: the name of the page, in the largest type on it, on the colour of its group; and in the navigator, the same page as a block of that colour.",
+          "Where you are: the name of the page, in the largest type on it; and in the navigator, the same page as a block of the text colour, under its group.",
           "Where you can go: the page before and the page after, by name, at its foot; and everywhere else in the navigator, one press away.",
           "Where you came from: it went off the way you saw it go. Going back moves the window the other way."
         ]),
@@ -395,7 +395,7 @@ const Logic = Component.define({
 }).logic({ init: () => false, update: ($) => !$.model })
 
 export const Unread = Ui.component(Logic, (s, on) =>
-  s.page({ accent: "red" },
+  s.page({},
     s.section({ as: "main" },
       s.grid({},
         s.col({ span: 6 },
@@ -532,11 +532,11 @@ s.page({},
           columns: [{ title: "Builder" }, { title: "What it is" }],
           rows: [
             [
-              "s.page({ accent? })",
-              "The root. It sets the type, the ground and the accent colour, and its width is what makes columns collapse."
+              "s.page({ scheme? })",
+              "The root. It sets the type and the ground, and its width is what makes columns collapse."
             ],
             [
-              "s.section({ as?, tone?, accent?, pad?, gap?, label?, select? })",
+              "s.section({ as?, tone?, pad?, gap?, label?, select? })",
               "A full-width region with its own ground. Its children stack. With select, its text can be selected and copied: nothing on a page can be, unless a region says so."
             ],
             ["s.grid({ gap?, align? })", "The twelve columns."],
@@ -691,12 +691,47 @@ s.page({},
     group: "Foundations",
     title: "Colour",
     summary:
-      "Black, white, and a palette of eight flat colours, worked out from their hues so that each is vivid and whatever is set on it or in it can be read.",
+      "Black, white, the one colour of the app's theme, and a palette of eight flat colours for marks, all worked out so that each is vivid and whatever is set on it or in it can be read.",
     body: (s, d) => [
       example(
         s,
+        "The theme",
+        `// The root component of the app\nStandard.component(Logic, view, {\n  head: () => [Standard.theme("#0a7cff")]\n})`,
+        s.text(
+          "body",
+          "An app has one theme, and the theme has one colour: the accent. Every page, every region and every group of the navigator is in it; none has a colour of its own. With no theme it is the red. Give any colour, as a hex code, and the rest of the theme is worked out from it: how light the block of it is, what is written on it, muted text on it, and the colour as text on paper and on ink. Only its hue and how much chroma it has are taken, so all of it can be read. Give one here, and this site is in it until you clear it."
+        ),
+        s.field({
+          name: "theme",
+          label: "The colour of the theme",
+          value: d.text("theme"),
+          onInput: d.setText("theme"),
+          hint: "A hex code, such as #0a7cff",
+          error:
+            d.text("theme") === "" || Option.isSome(Schema.decodeUnknownOption(Standard.Hex)(d.text("theme")))
+              ? null
+              : "Write it as # and six digits, such as #0a7cff"
+        }),
+        s.grid(
+          { gap: 2 },
+          s.col(
+            { span: 6 },
+            s.card({ tone: "accent" }, s.text("label", "accent"), s.text("body", "The colour as ground."))
+          ),
+          s.col(
+            { span: 6 },
+            s.card({}, s.text("label", "as text"), s.text("body", "The colour as ", s.em("accent", "text"), "."))
+          )
+        )
+      ),
+      example(
+        s,
         "The palette",
-        `s.page({ accent: "red" }, …)          // the page's colour\ns.section({ accent: "blue" }, …)      // a region's own\ns.bullet({ colour: "green" }, "4")      // one thing of a kind`,
+        `s.card({ colour: "green" }, …)     // one thing of a kind\ns.bullet({ colour: "green" }, "4")`,
+        s.text(
+          "body",
+          "The eight colours of the palette are not part of the theme, and no region takes one. They are for marks that tell things of one kind apart: a tag, a bullet, a card, a tile, a series of a chart."
+        ),
         s.grid(
           { gap: 2 },
           ...(["red", "orange", "yellow", "green", "teal", "blue", "purple", "grey"] as const).map((colour) =>
@@ -709,27 +744,6 @@ s.page({},
             (colour, index) => [s.bullet({ colour: colour }, String(index + 1)), " "]
           )
         )
-      ),
-      example(
-        s,
-        "Your own colour",
-        `// The root component of the app\nStandard.component(Logic, view, {\n  head: () => [Standard.accent("#0a7cff")]\n})`,
-        s.text(
-          "body",
-          "An app may have a colour of its own in place of the red: any colour, as a hex code. Only its hue and how much chroma it has are taken. How light it is, what is written on it and the colour as text are worked out, as they are for the palette, so all of it can be read. Give one here, and this site is in it until you clear it."
-        ),
-        s.field({
-          name: "accent",
-          label: "Your colour",
-          value: d.text("accent"),
-          onInput: d.setText("accent"),
-          hint: "A hex code, such as #0a7cff",
-          error:
-            d.text("accent") === "" || Option.isSome(Schema.decodeUnknownOption(Standard.Hex)(d.text("accent")))
-              ? null
-              : "Write it as # and six digits, such as #0a7cff"
-        }),
-        s.card({ tone: "accent" }, s.text("label", "accent"), s.text("body", "The colour as ground."))
       ),
       example(
         s,
@@ -813,11 +827,11 @@ s.page({},
         ),
         s.text(
           "body",
-          s.em("strong", "Any colour."),
+          s.em("strong", "The theme."),
           " ",
           s.code("Palette.like"),
-          " takes the hue of any colour and its chroma, up to the same limit, and makes the colours the same way. A colour with little chroma gives a quiet palette, and a grey gives the greys. ",
-          s.code("Standard.accent"),
+          " takes the hue of any colour and its chroma, up to the same limit, and makes the colours of the theme the same way. A colour with little chroma gives a quiet theme, and a grey gives the greys. ",
+          s.code("Standard.theme"),
           " puts what it makes in a stylesheet in the head of the document, not in a style on an element, so it works under a Content Security Policy that allows no inline style: ",
           s.code("effect/ui"),
           " gives the stylesheet the page's nonce."
@@ -924,9 +938,9 @@ s.page({},
         "Where am I?",
         s.text(
           "body",
-          "The name of the page is the largest thing on it, on the colour of its group. In the ",
+          "The name of the page is the largest thing on it. In the ",
           s.link({ href: doc("navigator") }, "navigator"),
-          " the same page is a block of that colour, under the group it belongs to. A task with ordered steps shows its position as a ",
+          " the same page is a block of the text colour, under the group it belongs to. A task with ordered steps shows its position as a ",
           s.link({ href: doc("route") }, "route"),
           ": the steps done, the step you are on, the steps still to come."
         ),
