@@ -614,12 +614,12 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
         )
-        // A narrow window names the one you are at. It is always first, so it stays where it is from page to page. The others are after it in their order, by their pictograms alone, each a link with its name for a screen reader. At the end of the row is the button of three bars.
+        // A narrow window names the one you are at. The pages are in their order, and none changes its place: the others are by their pictograms alone, each a link with its name for a screen reader. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><span class="s-ui-nav-under-here s-ui-under-2">Payees<\/span><a class="s-ui-control s-ui-nav-under-other s-ui-under-1" href="\/transfer" aria-label="Transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><\/a><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><a class="s-ui-control s-ui-nav-under-other s-ui-under-1" href="\/transfer" aria-label="Transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><\/a><span class="s-ui-nav-under-here s-ui-under-2">Payees<\/span><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
         )
-        // Each page keeps a name of its own in a change of page, by its place among the pages: so it moves to its new place in the row, and the one you chose opens into its name.
+        // Each page keeps a name of its own in a change of page, by its place among the pages: so the one you chose opens into its name where it is, and the one you left closes to its pictogram.
         assert.include(css, ".under-2 { view-transition-name: s-ui-navigator-under-2; }")
         assert.match(
           css,

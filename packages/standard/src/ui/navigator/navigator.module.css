@@ -65,9 +65,9 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * a row of them: it names the one you are at, always at the start of
-   * the row, with the others after it by their pictograms alone, and at
-   * the end of the row is the button that shows them all by name. The shell says which of the two.
+   * a row of them: they are in their order, the one you are at by its
+   * name and the others by their pictograms alone, and at the end of the
+   * row is the button that shows them all by name. The shell says which of the two.
    */
   .nav-under {
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
@@ -94,7 +94,7 @@
     align-items: stretch;
   }
 
-  /* The page you are at, and after it the others in their order. What does not fit is cut off: the list behind the button has them all. */
+  /* The pages, in their order: none changes its place. What does not fit is cut off: the list behind the button has them all. */
   .nav-under-pages {
     display: flex;
     min-inline-size: 0;
@@ -114,9 +114,9 @@
 
   /*
    * Each page has a name of its own in a change of page, by its place
-   * among the pages. So when you go to another, each moves to its new
-   * place in the row: the one you chose goes to the start and opens into
-   * its name, and the one you left closes to its pictogram.
+   * among the pages. So when you go to another, the one you chose opens
+   * into its name where it is, the one you left closes to its pictogram,
+   * and those between them move to make room.
    */
   .under-1 {
     view-transition-name: s-ui-navigator-under-1;
@@ -583,11 +583,12 @@
 }
 
 /*
- * A page of the second layer that changes place in its row. Its box goes
- * from where it was to where it is, and from the size it had to the size
- * it has. What is in the box is not pulled to fit: it is at its own size
- * from the first, at the start of the box, and the box is a window on it.
- * So a pictogram that moves to the start of the row opens into its name.
+ * A page of the second layer, in its row, in a change of page. Its box
+ * goes from the size it had to the size it has, and from where it was to
+ * where it is, if what is before it changed size. What is in the box is
+ * not pulled to fit: it is at its own size from the first, at the start
+ * of the box, and the box is a window on it. So a pictogram opens into
+ * its name.
  */
 ::view-transition-group(s-ui-navigator-under-1),
 ::view-transition-group(s-ui-navigator-under-2),
