@@ -97,7 +97,6 @@ export type Model = typeof Model.Type
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: BankRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
-  WentBack: {},
 
   TypedSignIn: { field: Schema.Literals(["customer", "pin"]), value: Schema.String },
   SubmittedSignIn: {},

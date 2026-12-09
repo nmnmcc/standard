@@ -108,7 +108,6 @@ export type Model = typeof Model.Type
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: EstateRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
-  WentBackPage: {},
   ChoseScheme: { scheme: Standard.Scheme },
   ChosePlace: { place: Ui.Place },
 

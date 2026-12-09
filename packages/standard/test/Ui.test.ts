@@ -543,13 +543,24 @@ describe("Ui", () => {
       const foot = yield* HtmlServer.renderToHtml(Underfoot, {})
       assert.match(foot.html, /<div class="s-ui-shell"><nav class="s-ui-navigator"/)
       assert.notInclude(css, ".place-bottom")
-      // The arrow that goes back points back, always: it does not turn.
+      // There is no button that goes back: the browser has one.
+      assert.notInclude(foot.html, "s-icon-arrow-back")
+      assert.notInclude(css, "nav-back")
+      // At the end of the navigator is the one thing the app is most for: a button, after the places in the bar. A narrow window has it at the end of the bar along its top, not among the tabs.
+      const action = `<button class="s-ui-control s-ui-nav-cell s-ui-nav-action" type="button"><span class="s-icon s-icon-edit-note" aria-hidden="true"></span><span class="s-ui-nav-name">Write</span></button>`
+      assert.include(foot.html, `</div></div>${action}</div><div class="s-ui-nav-tabs">`)
+      assert.include(foot.html, `</nav><div class="s-ui-nav-top">${action}</div><div class="s-ui-shell-body">`)
+      assert.notMatch(foot.html, /<div class="s-ui-nav-tabs">(?:(?!<\/nav>).)*nav-action/)
+      // It is a block of the text's colour, as a primary button is: never the accent, which says where you are.
       assert.include(
-        foot.html,
-        `<button class="s-ui-control s-ui-nav-back" type="button" aria-label="Back"><span class="s-icon s-icon-arrow-back" aria-hidden="true"></span></button>`
+        css,
+        ".nav-action.nav-action { background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-fg)); color: var(--s-bg); }"
       )
-      assert.notInclude(css, "nav-way")
-      assert.notInclude(css, "s-ui-navigator-back")
+      // With an href it is a link.
+      assert.include(
+        sheet.html,
+        `<a class="s-ui-control s-ui-nav-cell s-ui-nav-action" href="/new"><span class="s-icon s-icon-add" aria-hidden="true"></span><span class="s-ui-nav-name">New</span></a>`
+      )
       // In a change of view the navigator is not part of what moves: it stays, over the views.
       assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
       assert.include(
@@ -908,6 +919,7 @@ const Beside = Ui.component(
           place: "top",
           tone: "accent",
           home: { label: "Home", href: "/" },
+          action: { label: "New", icon: "add", href: "/new" },
           links: []
         },
         s.section(
@@ -1000,7 +1012,7 @@ const Underfoot = Ui.component(
       s.navigator(
         {
           label: "Menu",
-          back: { label: "Back", onPress: "Pressed" },
+          action: { label: "Write", icon: "edit-note", onPress: "Pressed" },
           place: "bottom",
           home: { label: "Home", href: "/" },
           links: []
@@ -1229,6 +1241,9 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // prettier-ignore
   // @ts-expect-error a place of the navigator is in the app's one colour, and has none of its own
   s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", colour: "green" }] }),
+  // prettier-ignore
+  // @ts-expect-error there is no button that goes back: the browser has one
+  s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [], back: { label: "Back", onPress: "Pressed" } }),
   // prettier-ignore
   // @ts-expect-error a place is a page, or has pages under it: not both
   s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", links: [] }] }),

@@ -38,6 +38,9 @@ s.tabs({
 })
 ```
 
-To move an app over: give each group as a place with `links`, say `current` on the page you are at, and take the five options above and their messages out of the Model.
+- `back` is gone: the navigator has no button that goes back. The browser has one, and so has the device.
+- `action` is new: the one thing the app is most for, at the end of the navigator, and in a narrow window at the end of the bar along the top. Give `{ label, icon, href }` for a link, or `{ label, icon, onPress }` for a button. It is a block of the text colour, as a primary button is.
+
+To move an app over: give each group as a place with `links`, say `current` on the page you are at, and take the five options above, `back`, and their messages out of the Model.
 
 A page that the navigator names does not need to say its name again: the block on its place says where you are. The examples and the documentation site now start such a page with what is on it.

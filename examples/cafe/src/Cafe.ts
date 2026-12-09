@@ -248,8 +248,6 @@ const CafeLogic = Component.define({
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     Went: ($, { to }) =>
       $.run(
         (to === "menu"
@@ -605,8 +603,8 @@ export const Cafe = Ui.component(
         {
           label: "Bohne",
           brand: { name: "Bohne", icon: "local-cafe" },
-          // Back goes to the page before this one.
-          back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
+          // The one thing the app is most for, at the end of the navigator.
+          action: { label: "Basket", icon: "shopping-bag", href: CafeRoute.Basket.href() },
           place: model.place,
           home: { label: "Home", href: CafeRoute.Menu.href() },
           // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.

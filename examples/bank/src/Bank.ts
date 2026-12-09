@@ -207,8 +207,6 @@ const BankLogic = Component.define({
     },
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
 
     TypedSignIn: ($, { field, value }) => $.evolve({ [field]: value, signInError: null }),
     SubmittedSignIn: ($) =>
@@ -523,8 +521,8 @@ export const Bank = Ui.component(BankLogic, (s, model) => {
       {
         label: "Quartier Bank",
         brand: { name: "Quartier", icon: "account-balance" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
+        // The one thing the app is most for, at the end of the navigator.
+        action: { label: "Transfer", icon: "send", href: BankRoute.Transfer.href() },
         place: model.place,
         home: { label: "Home", href: BankRoute.Overview.href() },
         // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.

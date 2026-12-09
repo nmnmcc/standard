@@ -11,10 +11,11 @@
    * Along the bottom, which is where a thumb is, it is a row of tabs. A
    * narrow window always has it along the bottom.
    *
-   * The button that goes back, and the link home, which is a house or the
-   * app's mark, are at the start of the bar. The tabs along the bottom
-   * have no room for them: there they are in a bar of their own, along
-   * the top of the page.
+   * The link home, which is a house or the app's mark, is at the start of
+   * the bar. The tabs along the bottom have no room for the mark: there
+   * it is in a bar of its own, along the top of the page. At the end of
+   * the navigator is the app's one action, if it has one; in a narrow
+   * window, at the end of that bar along the top.
    *
    * A dialog is never over it: the navigator says how much of the window
    * is its own, and a dialog keeps to the rest. In a change of view the
@@ -205,7 +206,7 @@
 
   /*
    * The bar along the top of a page that has its tabs along the bottom:
-   * the button that goes back, and the app's mark and name. A wide window
+   * the app's mark and name. A wide window
    * that has the navigator at its side or along its top has no need of it.
    */
   .nav-top {
@@ -230,11 +231,6 @@
     color: inherit;
     font-size: 1.25rem;
     text-decoration: none;
-
-    /* After the button, its pictogram's own margin is all the room it needs. */
-    .nav-back + & {
-      padding-inline-start: 0;
-    }
   }
 
   .navigator {
@@ -332,14 +328,25 @@
     }
   }
 
-  /* The button that goes back is as wide as the bar is high. */
-  .nav-back {
-    inline-size: var(--s-ui-row);
+  /*
+   * The one thing the app is most for, at the end of the navigator: a
+   * block of the text's colour, as a primary button is. It is not a place,
+   * so it is never the accent, which says where you are. In a narrow
+   * window it is at the end of the bar along the top.
+   */
+  .nav-action.nav-action {
+    background: color-mix(in oklch, var(--s-bg) var(--s-ui-press), var(--s-fg));
+    color: var(--s-bg);
   }
 
-  /* The button that goes back: an arrow, in a square. And the link home: a house, or the app's mark and its name. */
-  .nav-home,
-  .nav-back {
+  .nav-top > .nav-action {
+    margin-inline-start: auto;
+    column-gap: var(--s-unit);
+    padding-inline: calc(2 * var(--s-unit));
+  }
+
+  /* The link home: a house, or the app's mark and its name. */
+  .nav-home {
     flex: none;
     display: flex;
     align-items: center;
@@ -440,7 +447,12 @@
         min-inline-size: 0;
       }
 
-      & :is(.nav-back, .nav-home, .nav-cell) {
+      /* The action is at the foot of the column. */
+      & .nav-action {
+        margin-block-start: auto;
+      }
+
+      & :is(.nav-home, .nav-cell) {
         flex: none;
         inline-size: 100%;
         block-size: var(--s-ui-row);
@@ -495,6 +507,11 @@
       }
       & .nav-places {
         flex: none;
+      }
+
+      /* The action is at the end of the row. */
+      & .nav-action {
+        margin-inline-start: auto;
       }
 
       /* A name is a word's width from its pictogram, as in a line of text. */

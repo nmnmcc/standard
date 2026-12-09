@@ -126,7 +126,6 @@ export type Model = typeof Model.Type
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: CafeRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
-  WentBack: {},
   /** A button that leads somewhere: a link would, but this is the next step of what is being done. */
   Went: { to: Schema.Literals(["menu", "basket", "checkout", "orders"]) },
   ChoseScheme: { scheme: Standard.Scheme },

@@ -112,12 +112,21 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    *
    * At the start of the bar is `home`: a link to the page the app starts
    * at. It is a pictogram of a house, or with a `brand`, the app's mark
-   * and name. With a `back`, the button that goes back is before it, in
-   * the corner where the page starts.
+   * and name.
    *
-   * Along the bottom the tabs have no room for either. There, and so in
-   * every narrow window, a navigator with a `back` or a `brand` has a bar
-   * along the top of the page as well, with the two in it.
+   * Along the bottom the tabs have no room for a `brand` or an `action`.
+   * There, and so in every narrow window, a navigator with either has a
+   * bar along the top of the page as well: the mark and the name at its
+   * start, and the action at its end.
+   *
+   * At the end of the navigator is its `action`, if it has one: the one
+   * thing the app is most for, such as writing a message. It is a block
+   * of the text's colour, as a primary button is, with a pictogram and
+   * its name: at the foot of the column at the side, and at the end of
+   * the row along the top. A narrow window has it at the end of the bar
+   * along its top. It is a
+   * link with an `href`, or a button with `onPress`. There is no button
+   * that goes back: the browser has one, and so has the device.
    *
    * A `dialog` is never over the navigator: it is in the part of the
    * window that is not the navigator's, and comes in from the edge of
@@ -153,33 +162,31 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
        */
       readonly brand?: { readonly name: string; readonly icon?: Icon; readonly src?: string }
       /**
-       * The button that goes back: an arrow, in the corner where the page
-       * starts. Where it goes is the Model's to say; usually to the page
-       * you were on before.
+       * The one thing the app is most for, at the end of the navigator: a
+       * block of the text's colour, with a pictogram and its name. A link
+       * with an `href`, or a button with `onPress`.
        */
-      readonly back?: {
-        /** The button's name, for anyone who can't see its pictogram. */
-        readonly label: string
-        readonly onPress: Msg
-        /** True when there is nowhere to go back to: no page before this one, or one that is not the app's. */
-        readonly disabled?: boolean
-      }
+      readonly action?:
+        | { readonly label: string; readonly icon: Icon; readonly href: string; readonly onPress?: never }
+        | { readonly label: string; readonly icon: Icon; readonly onPress: Msg; readonly href?: never }
       readonly place?: Place
       readonly tone?: Tone
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
   ): Node<"block", Msg, R> => {
-    const { back, brand } = options
-    // The button that goes back: in the bar of a wide window, and in the bar along the top of a narrow one.
-    const goBack = () =>
-      back !== undefined &&
-      h.button
-        .class(control.control, styles["nav-back"])
-        .attr("type", "button")
-        .attr("aria-label", back.label)
-        .disabled(back.disabled === true)
-        .on("click", back.onPress)
-        .children(iconOf(h, "arrow-back"))
+    const { action, brand } = options
+    // The one thing the app is most for: at the end of the bar of a wide window, and of the bar along the top of a narrow one.
+    const act = () => {
+      if (action === undefined) return false
+      const said = [iconOf(h, action.icon), h.span.class(styles["nav-name"]).children(action.label)]
+      return action.href !== undefined
+        ? h.a.class(control.control, styles["nav-cell"], styles["nav-action"]).attr("href", action.href).children(said)
+        : h.button
+            .class(control.control, styles["nav-cell"], styles["nav-action"])
+            .attr("type", "button")
+            .on("click", action.onPress)
+            .children(said)
+    }
     // The app's mark and its name.
     const sign = (of: NonNullable<typeof brand>) => [
       h.span
@@ -306,7 +313,6 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             .attr("aria-label", options.label)
             .children(
               h.div.class(styles["nav-bar"]).children(
-                goBack(),
                 h.a
                   .class(control.control, styles["nav-home"], brand !== undefined && styles["nav-brand"])
                   .attr("href", options.home.href)
@@ -314,22 +320,23 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   .children(brand === undefined ? iconOf(h, "home") : sign(brand)),
                 // The app's mark is not one of the places to go: a rule sets it apart from them.
                 brand !== undefined && h.div.class(styles["nav-rule"]).attr("aria-hidden", "true"),
-                cells()
+                cells(),
+                act()
               ),
               h.div.class(styles["nav-tabs"]).children(cells())
             ),
           // The bar along the top of a narrow window. A wide one has what is in it in its own bar.
-          (back !== undefined || brand !== undefined) &&
+          (brand !== undefined || action !== undefined) &&
             h.div
               .class(styles["nav-top"], options.tone !== undefined && tone(options.tone))
               .children(
-                goBack(),
                 brand !== undefined &&
                   h.a
                     .class(control.control, styles["nav-sign"])
                     .attr("href", options.home.href)
                     .attr("aria-label", options.home.label)
-                    .children(sign(brand))
+                    .children(sign(brand)),
+                act()
               ),
           h.div.class(styles["shell-body"]).children(second(), inner(children))
         )

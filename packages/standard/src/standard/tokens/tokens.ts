@@ -70,7 +70,7 @@ export type Travel = typeof Travel.Type
  * The way a view changes when the history goes from one entry to another,
  * for `$.viewTransition(...)`: `in` when it goes on to a later entry, as it
  * does for a link that is pressed, and `out` when it goes back to an
- * earlier one, as it does for the button that goes back. So what moved in
+ * earlier one, as it does for the browser's button that goes back. So what moved in
  * moves out again the way it came. No way at all when the entry is the
  * same one, as it is when an address is replaced.
  *

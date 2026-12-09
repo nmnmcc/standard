@@ -89,8 +89,6 @@ const DocsLogic = Component.define({
       $.evolve({ route, seen: { ...$.model.seen, [at]: route } }).viewTransition(Standard.travel($.model.behind, at)),
     // The entry is this page's: the same page can be at more than one, and a reload starts with none of them seen.
     Placed: ($, { behind }) => $.evolve({ behind, seen: { ...$.model.seen, [behind]: $.model.route } }),
-    // The route comes back through the subscription, as it does for the browser's own button.
-    WentBack: ($) => $.run(Router.Back.make({}).pipe(Command.asNoop)),
     SetFlag: ($, { key, on }) => $.evolve({ flags: (flags) => ({ ...flags, [key]: on }) }),
     SetText: ($, { key, value }) => $.evolve({ texts: (texts) => ({ ...texts, [key]: value }) }),
     SetNumber: ($, { key, value }) => $.evolve({ numbers: (numbers) => ({ ...numbers, [key]: value }) }),
@@ -190,8 +188,6 @@ const view = (s: S, model: Model) => {
         label: "Contents",
         // The mark of the site: a square of the accent.
         brand: { name: "Standard" },
-        // Back goes to the page before this one.
-        back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },
         // The Navigator page has a control for this, so each place can be tried.
         place: Option.getOrElse(
           Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]),

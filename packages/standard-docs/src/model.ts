@@ -23,7 +23,6 @@ export type Model = typeof Model.Type
 export const Message = UiSchema.TaggedEnum({
   Navigated: { route: DocsRoute, at: Schema.Number },
   Placed: { behind: Schema.Number },
-  WentBack: {},
   SetFlag: { key: Schema.String, on: Schema.Boolean },
   SetText: { key: Schema.String, value: Schema.String },
   SetNumber: { key: Schema.String, value: Schema.Number },

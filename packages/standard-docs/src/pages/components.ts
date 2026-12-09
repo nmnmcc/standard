@@ -857,7 +857,7 @@ export const components: ReadonlyArray<Page> = [
     summary:
       "The places of the app, every one a link and one press away, and under a place its pages, if it has any. At the side, along the top, or along the bottom.",
     when: "Use one for an app or a site with more than one place. It has one layer: the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app's one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the page you are at is named, and at the end of its row is a button of three bars; a press on it brings the list of them down in front of the page, as a dialog comes, and a press on one goes there.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      action: { label: "Write", icon: "edit-note", href: "/new" }, // or onPress\n      place: "side", // or "top", or "bottom"\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -898,9 +898,9 @@ export const components: ReadonlyArray<Page> = [
         "Whose app this is: a mark and a name at the start of the bar, in place of the house. It is the link home. The mark is a picture, a pictogram, or with neither a square of the accent. Along the bottom it is in the bar along the top of the page."
       ],
       [
-        "back",
-        "{ label, onPress, disabled? }?",
-        "The button that goes back: an arrow in the corner where the page starts, before the mark. Along the bottom, and in every narrow window, it is in a bar along the top of the page, with the mark. Disable it when there is nowhere to go back to: no page before this one, or one that is not the app's."
+        "action",
+        "{ label, icon, href } | { label, icon, onPress }",
+        "The one thing the app is most for, at the end of the navigator: at the foot of the column at the side, and at the end of the row along the top. In a narrow window it is at the end of the bar along the top of the page. It is a block of the text colour, as a primary button is, with a pictogram and its name."
       ],
       [
         "place",
@@ -919,7 +919,8 @@ export const components: ReadonlyArray<Page> = [
       "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
       "The pages under a place are at the top of the page. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.",
-      "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
+      "There is no button that goes back: the browser has one, and so has the device. Going back moves the page the other way, as it always did.",
+      "The action is never the accent: the accent says where you are, and the action is not a place. One action, or none.",
       "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",
       "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",
       "The block that marks where you are sweeps from the place you left to the place you reached, in step with the page; no name moves. Where its edge crosses a name, the name is cut there, in the block's colours on one side and the bar's on the other.",
