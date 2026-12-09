@@ -78,21 +78,19 @@ const CloseWhenGone = Mount.make(
 )
 
 /**
- * The names the pages of a second layer go by in a change of page, in
- * the row a narrow window has for them: one for each of the first eight,
- * by its place among the pages. With a name, a page that opens into its
- * name or closes to its pictogram does so by degrees, and those beside
- * it move to make room.
+ * How many pages are before the one you are at, in the row a narrow window
+ * has for them: the row is moved along by that many, so that the one you
+ * are at is at its start.
  */
-const names = [
-  styles["under-1"],
-  styles["under-2"],
-  styles["under-3"],
-  styles["under-4"],
-  styles["under-5"],
-  styles["under-6"],
-  styles["under-7"],
-  styles["under-8"]
+const along = [
+  styles["at-0"],
+  styles["at-1"],
+  styles["at-2"],
+  styles["at-3"],
+  styles["at-4"],
+  styles["at-5"],
+  styles["at-6"],
+  styles["at-7"]
 ] as const
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
@@ -113,12 +111,11 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * the first of them. While you are at one of them, they are all at the
    * top of the page, and the navigator puts them there. In a wide window
    * they are `tabs`, each a link. A narrow window has no room for a row of
-   * them: there they are in their order, the one you are at by its name
-   * and the others by their pictograms alone, and at the end of the row
-   * is a button of three bars. No page changes its place in the row. A
-   * press on a pictogram opens it into its name where it is, as the one
-   * you were at closes to its pictogram, and those between them make
-   * room. A press on it brings the list of them down
+   * them: there they are one strip, in their order, the one you are at
+   * by its name and the others by their pictograms alone, and at the end
+   * of the row is a button of three bars. The one you are at is always
+   * at the start of the row: the strip moves along to put it there, and
+   * the pages before it go off the edge of the window. A press on it brings the list of them down
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
    *
@@ -236,8 +233,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     const second = () => {
       if (here === undefined || pages === undefined) return false
       const current = up ?? pages.find((under) => under.current === true)
-      // The name a page keeps from page to page.
-      const named = (under: Under) => names[(all ?? pages).indexOf(under)]
+      // The pages the row shows: the one you are at, and each other that has a pictogram to be shown by.
+      const shown = pages.filter((under) => under === current || under.icon !== undefined)
+      const before = current === undefined ? 0 : Math.max(0, shown.indexOf(current))
       return h.div.class(styles["nav-under"]).children(
         // A wide window: tabs, each a link.
         h.div.class(styles["nav-under-tabs"]).children(
@@ -250,26 +248,29 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         ),
         // A narrow window: the page you are at, and the button that shows the others.
         h.div.class(styles["nav-under-row"]).children(
-          // The pages in their order, and each stays in its place: the one you are at by its name, the others by their pictograms alone, each a link.
+          // The pages in their order, in one strip: the one you are at by its name, the others by their pictograms alone, each a link.
+          // The strip is moved along so that the one you are at is at the start of the row: those before it go off the edge of the window.
           // Under one of them, its name is the link back to it, and there is nothing else to choose.
           h.div.class(styles["nav-under-pages"]).children(
-            pages.map((under) =>
-              under === current
-                ? up === undefined
-                  ? h.span.class(styles["nav-under-here"], named(under)).children(leading(h, under.icon), under.label)
-                  : h.a
-                      .class(control.control, styles["nav-under-here"], named(under))
+            h.div.class(styles["nav-under-strip"], along[before]).children(
+              shown.map((under) =>
+                under === current
+                  ? up === undefined
+                    ? h.span.class(styles["nav-under-here"]).children(leading(h, under.icon), under.label)
+                    : h.a
+                        .class(control.control, styles["nav-under-here"])
+                        .attr("href", under.href)
+                        .children(leading(h, under.icon), under.label)
+                  : under.icon !== undefined &&
+                    h.a
+                      .class(control.control, styles["nav-under-other"])
                       .attr("href", under.href)
-                      .children(leading(h, under.icon), under.label)
-                : under.icon !== undefined &&
-                  h.a
-                    .class(control.control, styles["nav-under-other"], named(under))
-                    .attr("href", under.href)
-                    .attr("aria-label", under.label)
-                    .children(iconOf(h, under.icon))
-            ),
-            // With no page said to be current, the place is named.
-            current === undefined && h.span.class(styles["nav-under-here"]).children(here.label)
+                      .attr("aria-label", under.label)
+                      .children(iconOf(h, under.icon))
+              ),
+              // With no page said to be current, the place is named.
+              current === undefined && h.span.class(styles["nav-under-here"]).children(here.label)
+            )
           ),
           up === undefined &&
             h.button

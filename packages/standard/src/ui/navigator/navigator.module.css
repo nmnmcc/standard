@@ -65,9 +65,9 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * a row of them: they are in their order, the one you are at by its
-   * name and the others by their pictograms alone, and at the end of the
-   * row is the button that shows them all by name. The shell says which of the two.
+   * a row of them: they are one strip, in their order, the one you are
+   * at by its name and the others by their pictograms alone, and at the
+   * end of the row is the button that shows them all by name. The shell says which of the two.
    */
   .nav-under {
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
@@ -94,11 +94,62 @@
     align-items: stretch;
   }
 
-  /* The pages, in their order: none changes its place. What does not fit is cut off: the list behind the button has them all. */
+  /*
+   * The strip of pages is seen through this: from the edge of the window,
+   * through the page's margin, to the button. What is past either end is
+   * cut off.
+   */
   .nav-under-pages {
-    display: flex;
+    flex: 1;
     min-inline-size: 0;
+    margin-inline-start: calc(-1 * var(--s-margin));
+    padding-inline-start: var(--s-margin);
     overflow: clip;
+  }
+
+  /*
+   * The pages, in their order. The strip is moved along by as many
+   * pictograms as are before the page you are at, so that page is at the
+   * start of the row, flush with the page's margin. The ones before it
+   * are past it, in the margin and off the edge of the window. When you
+   * go to another page the strip moves there, in the time a view takes.
+   */
+  .nav-under-strip {
+    --s-ui-at: 0;
+
+    display: flex;
+    inline-size: max-content;
+    translate: calc(var(--s-ui-at) * -1 * var(--s-target)) 0;
+    transition: translate var(--s-travel) var(--s-glide);
+
+    [dir="rtl"] & {
+      translate: calc(var(--s-ui-at) * var(--s-target)) 0;
+    }
+  }
+
+  .at-0 {
+    --s-ui-at: 0;
+  }
+  .at-1 {
+    --s-ui-at: 1;
+  }
+  .at-2 {
+    --s-ui-at: 2;
+  }
+  .at-3 {
+    --s-ui-at: 3;
+  }
+  .at-4 {
+    --s-ui-at: 4;
+  }
+  .at-5 {
+    --s-ui-at: 5;
+  }
+  .at-6 {
+    --s-ui-at: 6;
+  }
+  .at-7 {
+    --s-ui-at: 7;
   }
 
   /* A page you are not at: its pictogram alone, as high as the name beside it, in the text's colour. */
@@ -110,37 +161,6 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     color: var(--s-fg);
     font-size: 1.5rem;
-  }
-
-  /*
-   * Each page has a name of its own in a change of page, by its place
-   * among the pages. So when you go to another, the one you chose opens
-   * into its name where it is, the one you left closes to its pictogram,
-   * and those between them move to make room.
-   */
-  .under-1 {
-    view-transition-name: s-ui-navigator-under-1;
-  }
-  .under-2 {
-    view-transition-name: s-ui-navigator-under-2;
-  }
-  .under-3 {
-    view-transition-name: s-ui-navigator-under-3;
-  }
-  .under-4 {
-    view-transition-name: s-ui-navigator-under-4;
-  }
-  .under-5 {
-    view-transition-name: s-ui-navigator-under-5;
-  }
-  .under-6 {
-    view-transition-name: s-ui-navigator-under-6;
-  }
-  .under-7 {
-    view-transition-name: s-ui-navigator-under-7;
-  }
-  .under-8 {
-    view-transition-name: s-ui-navigator-under-8;
   }
 
   /* The page you are at, as the tab shown is: a block of the accent. */
@@ -580,40 +600,6 @@
 ::view-transition-group(s-ui-navigator-top),
 ::view-transition-group(s-ui-navigator-under) {
   z-index: 2;
-}
-
-/*
- * A page of the second layer, in its row, in a change of page. Its box
- * goes from the size it had to the size it has, and from where it was to
- * where it is, if what is before it changed size. What is in the box is
- * not pulled to fit: it is at its own size from the first, at the start
- * of the box, and the box is a window on it. So a pictogram opens into
- * its name.
- */
-::view-transition-group(s-ui-navigator-under-1),
-::view-transition-group(s-ui-navigator-under-2),
-::view-transition-group(s-ui-navigator-under-3),
-::view-transition-group(s-ui-navigator-under-4),
-::view-transition-group(s-ui-navigator-under-5),
-::view-transition-group(s-ui-navigator-under-6),
-::view-transition-group(s-ui-navigator-under-7),
-::view-transition-group(s-ui-navigator-under-8) {
-  z-index: 2;
-  overflow: clip;
-}
-
-::view-transition-new(s-ui-navigator-under-1),
-::view-transition-new(s-ui-navigator-under-2),
-::view-transition-new(s-ui-navigator-under-3),
-::view-transition-new(s-ui-navigator-under-4),
-::view-transition-new(s-ui-navigator-under-5),
-::view-transition-new(s-ui-navigator-under-6),
-::view-transition-new(s-ui-navigator-under-7),
-::view-transition-new(s-ui-navigator-under-8) {
-  inline-size: auto;
-  max-inline-size: none;
-  object-fit: none;
-  object-position: 0 0;
 }
 
 @media print {
