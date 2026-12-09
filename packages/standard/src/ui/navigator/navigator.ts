@@ -95,8 +95,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * the first of them. While you are at one of them, they are all at the
    * top of the page, and the navigator puts them there. In a wide window
    * they are `tabs`, each a link. A narrow window has no room for a row of
-   * them: there the one you are at is named, and at the end of its row is
-   * a button of three bars. A press on it brings the list of them down
+   * them: there the one you are at is named, with the others before and
+   * after it by their pictograms alone, and at the end of the row is a
+   * button of three bars. A press on it brings the list of them down
    * in front of the page, as a `dialog` comes, and a press on one goes
    * there. `more` names that button and the one that closes the list.
    *
@@ -214,7 +215,6 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     const second = () => {
       if (here === undefined || pages === undefined) return false
       const current = up ?? pages.find((under) => under.current === true)
-      const label = current?.label ?? here.label
       return h.div.class(styles["nav-under"]).children(
         // A wide window: tabs, each a link.
         h.div.class(styles["nav-under-tabs"]).children(
@@ -227,13 +227,27 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         ),
         // A narrow window: the page you are at, and the button that shows the others.
         h.div.class(styles["nav-under-row"]).children(
+          // The pages in their order: the one you are at by its name, and the others by their pictograms alone, each a link.
           // Under one of them, its name is the link back to it, and there is nothing else to choose.
-          up === undefined
-            ? h.span.class(styles["nav-under-here"]).children(leading(h, current?.icon), label)
-            : h.a
-                .class(control.control, styles["nav-under-here"])
-                .attr("href", up.href)
-                .children(leading(h, current?.icon), label),
+          h.div.class(styles["nav-under-pages"]).children(
+            pages.map((under) =>
+              under === current
+                ? up === undefined
+                  ? h.span.class(styles["nav-under-here"]).children(leading(h, under.icon), under.label)
+                  : h.a
+                      .class(control.control, styles["nav-under-here"])
+                      .attr("href", under.href)
+                      .children(leading(h, under.icon), under.label)
+                : under.icon !== undefined &&
+                  h.a
+                    .class(control.control, styles["nav-under-other"])
+                    .attr("href", under.href)
+                    .attr("aria-label", under.label)
+                    .children(iconOf(h, under.icon))
+            ),
+            // With no page said to be current, the place is named.
+            current === undefined && h.span.class(styles["nav-under-here"]).children(here.label)
+          ),
           up === undefined &&
             h.button
               .class(control.control, styles["nav-under-more"])

@@ -65,8 +65,9 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * a row of them: it names the one you are at, and at the end of the row
-   * is the button that shows the others. The shell says which of the two.
+   * a row of them: it names the one you are at, with the others beside it
+   * by their pictograms alone, and at the end of the row is the button
+   * that shows them all by name. The shell says which of the two.
    */
   .nav-under {
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
@@ -93,8 +94,28 @@
     align-items: stretch;
   }
 
+  /* The pages, in their order. What does not fit is cut off: the list behind the button has them all. */
+  .nav-under-pages {
+    display: flex;
+    min-inline-size: 0;
+    overflow: clip;
+  }
+
+  /* A page you are not at: its pictogram alone, as high as the name beside it, in the text's colour. */
+  .nav-under-other {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--s-target);
+    background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
+    color: var(--s-fg);
+    font-size: 1.5rem;
+  }
+
   /* The page you are at, as the tab shown is: a block of the accent. */
   .nav-under-here {
+    flex: none;
+    white-space: nowrap;
     padding: var(--s-unit) calc(2 * var(--s-unit));
     background: var(--s-mark);
     color: var(--s-on-mark);
