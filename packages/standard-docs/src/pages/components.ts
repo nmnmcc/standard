@@ -918,7 +918,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
-      "The pages under a place are at the top of the page, and move with it. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.",
+      "The pages under a place are at the top of the page. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
       "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",
       "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",

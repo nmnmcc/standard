@@ -554,7 +554,7 @@ describe("Ui", () => {
       assert.include(css, ".nav-bar, .nav-tabs { view-transition-name: s-ui-navigator; }")
       assert.include(
         css,
-        "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top) { z-index: 2; }"
+        "::view-transition-group(s-ui-navigator), ::view-transition-group(s-ui-navigator-top), ::view-transition-group(s-ui-navigator-under) { z-index: 2; }"
       )
       // Nothing turns, anywhere: there is no revolving door. What turns is a split flap, an arrow and a chart, which are not movements of the page.
       assert.notInclude(css, "perspective(")
@@ -623,6 +623,8 @@ describe("Ui", () => {
           css,
           "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
         )
+        // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
+        assert.include(css, ".nav-under-tabs, .nav-under-row { view-transition-name: s-ui-navigator-under; }")
         // A navigator of one layer has none of this.
         const one = yield* HtmlServer.renderToHtml(Wayfinding, {})
         assert.notInclude(one.html, "nav-under")

@@ -75,6 +75,17 @@
     display: var(--s-ui-under-tabs, none);
   }
 
+  /*
+   * In a change of page the second layer is not part of what moves, as
+   * the navigator is not: it stays where it is, the page moves under it,
+   * and only the block goes from one page to the next. Only one of the
+   * two is ever there.
+   */
+  .nav-under-tabs,
+  .nav-under-row {
+    view-transition-name: s-ui-navigator-under;
+  }
+
   .nav-under-row {
     display: var(--s-ui-under-row, flex);
     justify-content: space-between;
@@ -496,7 +507,8 @@
 
 /* In a change of view the navigator stays as it is, over the views that move. */
 ::view-transition-group(s-ui-navigator),
-::view-transition-group(s-ui-navigator-top) {
+::view-transition-group(s-ui-navigator-top),
+::view-transition-group(s-ui-navigator-under) {
   z-index: 2;
 }
 
