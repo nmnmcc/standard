@@ -65,9 +65,9 @@
   /*
    * The second layer: the pages under the place you are at, at the top of
    * the page. In a wide window they are tabs. A narrow one has no room for
-   * a row of them: it names the one you are at, with the others beside it
-   * by their pictograms alone, and at the end of the row is the button
-   * that shows them all by name. The shell says which of the two.
+   * a row of them: it names the one you are at, always at the start of
+   * the row, with the others after it by their pictograms alone, and at
+   * the end of the row is the button that shows them all by name. The shell says which of the two.
    */
   .nav-under {
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
@@ -94,7 +94,7 @@
     align-items: stretch;
   }
 
-  /* The pages, in their order. What does not fit is cut off: the list behind the button has them all. */
+  /* The page you are at, and after it the others in their order. What does not fit is cut off: the list behind the button has them all. */
   .nav-under-pages {
     display: flex;
     min-inline-size: 0;
