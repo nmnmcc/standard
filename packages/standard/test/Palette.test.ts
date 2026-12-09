@@ -186,79 +186,7 @@ describe("Palette", () => {
     assert.deepStrictEqual(Palette.grounds({ l: 0.5, c: 0, h: 0 }), Palette.neutral)
   })
 
-  it("tints the page by how much of the window a picture fills, and never with a hue in neither", () => {
-    const red: Palette.Oklch = { l: 0.6, c: 0.22, h: 28 }
-    const teal: Palette.Oklch = { l: 0.7, c: 0.12, h: 200 }
-    const orange: Palette.Oklch = { l: 0.7, c: 0.18, h: 55 }
-    // With nothing sampled, the page is in the theme's colour.
-    assert.deepStrictEqual(Palette.mix(red, []), { ground: red, accent: red })
-    // As a picture comes in, the grounds take its colour by degrees, from the first part of it that is seen.
-    const steps = Array.makeBy(21, (step) => Palette.mix(red, [{ colour: orange, weight: step / 20 }]).ground.h)
-    assert.closeTo(steps[0] ?? 0, 28, 0.0001)
-    assert.isAbove(steps[1] ?? 0, 28)
-    for (const [before, after] of Array.zip(steps, steps.slice(1))) {
-      assert.isAtLeast(after, before, "the hue goes one way only")
-      assert.isBelow(after, 55, "and never past the picture's")
-    }
-    // Between two hues far apart, the tint goes towards none, and what is left of it is never another hue.
-    for (const weight of Array.makeBy(41, (step) => step / 40)) {
-      const { ground } = Palette.mix(red, [{ colour: teal, weight }])
-      const near = Math.min(Math.abs(ground.h - 28), Math.abs(ground.h - 200))
-      assert.isTrue(near < 30 || ground.c < 0.004, `at ${weight}: hue ${ground.h}, chroma ${ground.c}`)
-    }
-    // The accent is one hue: the theme's until a picture counts more than it does.
-    assert.deepStrictEqual(Palette.mix(red, [{ colour: teal, weight: Palette.keep / 2 }]).accent, red)
-    const { accent } = Palette.mix(red, [{ colour: teal, weight: 0.6 }])
-    // Turned towards the theme's own, by 15 degrees at most, the short way round, and as vivid as the theme's own.
-    assert.closeTo(accent.h, 200 - 15, 0.0001)
-    assert.strictEqual(accent.c, red.c)
-    assert.strictEqual(Palette.mix({ ...red, c: 0.05 }, [{ colour: teal, weight: 0.6 }]).accent.c, teal.c)
-    assert.closeTo(Palette.mix(red, [{ colour: orange, weight: 0.6 }]).accent.h, 55 - 13.5, 0.0001)
-    assert.closeTo(Palette.mix({ ...red, h: 350 }, [{ colour: { ...orange, h: 10 }, weight: 1 }]).accent.h, 0, 0.0001)
-    // Of two, the one that fills more of the window.
-    const two = [
-      { colour: teal, weight: 0.3 },
-      { colour: orange, weight: 0.5 }
-    ]
-    assert.closeTo(Palette.mix(red, two).accent.h, 41.5, 0.0001)
-    // An app with no theme has grounds of no colour: a picture tints them from there, and not from the red of its accent.
-    const blue: Palette.Oklch = { l: 0.5, c: 0.2, h: 262 }
-    const plain = Palette.mix(red, [{ colour: blue, weight: 0.3 }], { l: 0.6, c: 0, h: 0 })
-    assert.closeTo(plain.ground.h, 262, 0.0001)
-    assert.closeTo(plain.ground.c, (Palette.faint * 0.3) / (0.3 + Palette.keep), 0.0001)
-    // A pale picture pulls as hard as a vivid one: what is mixed is the tint each would give.
-    const pale = Palette.mix(red, [{ colour: { ...teal, c: 0.03 }, weight: 1 }]).ground
-    assert.closeTo(pale.h, Palette.mix(red, [{ colour: teal, weight: 1 }]).ground.h, 0.0001)
-    // A grey photograph has no hue to give the accent; the grounds go quieter with it.
-    const grey = Palette.mix(red, [{ colour: { l: 0.5, c: 0.01, h: 120 }, weight: 1 }])
-    assert.deepStrictEqual(grey.accent, red)
-    assert.isBelow(grey.ground.c, Palette.faint)
-  })
-
-  it("takes the colour the eye takes from a picture, not its average", () => {
-    const pixel = (r: number, g: number, b: number, a = 255) => [r, g, b, a]
-    // A third of a picture in a strong blue, the rest grey and white: it is blue.
-    const picture = [
-      ...Array.makeBy(30, () => pixel(10, 90, 240)),
-      ...Array.makeBy(40, () => pixel(128, 128, 128)),
-      ...Array.makeBy(30, () => pixel(250, 250, 250))
-    ].flat()
-    const found = Palette.dominant(picture)
-    assert.isDefined(found)
-    assert.isBelow(Math.abs((found?.h ?? 0) - (Palette.oklch("#0a5af0")?.h ?? 0)), 3)
-    // Mostly grey, with a little colour: it is grey.
-    const quiet = [...Array.makeBy(95, () => pixel(120, 120, 120)), ...Array.makeBy(5, () => pixel(240, 20, 20))].flat()
-    assert.isBelow(Palette.dominant(quiet)?.c ?? 1, 0.04)
-    // What is transparent is not there.
-    const clear = [
-      ...Array.makeBy(50, () => pixel(240, 20, 20, 0)),
-      ...Array.makeBy(50, () => pixel(20, 160, 60))
-    ].flat()
-    assert.isBelow(Math.abs((Palette.dominant(clear)?.h ?? 0) - (Palette.oklch("#14a03c")?.h ?? 0)), 3)
-    assert.isUndefined(Palette.dominant(pixel(0, 0, 0, 0)))
-  })
-
-  it("registers every colour a theme sets, so the page can move between themes", () => {
+  it("registers every colour a theme sets, so the root has them too", () => {
     const registered = (name: string, value: string) =>
       assert.include(css, `@property --s-${name} { syntax: "<color>"; inherits: true; initial-value: ${value}; }`)
     registered("white", `oklch(${Palette.white.l} ${Palette.white.c} ${Palette.white.h})`)
@@ -267,23 +195,8 @@ describe("Palette", () => {
     registered("soft-on-black", Palette.hex(Palette.muted(Palette.white, Palette.black)))
     registered("wrong-on-white", Palette.hex(Palette.swatch(Palette.hues.red).onWhite))
     registered("wrong-on-black", Palette.hex(Palette.swatch(Palette.hues.red).onBlack))
-    const moved = css.match(/transition-property: ([^;]+); transition-duration: var\(--s-tint\);/)?.[1] ?? ""
-    for (const name of [
-      "white",
-      "black",
-      "soft-on-white",
-      "soft-on-black",
-      "wrong-on-white",
-      "wrong-on-black",
-      "accent"
-    ]) {
-      assert.include(moved, `--s-${name},`)
-    }
-    for (const name of ["on-accent", "accent-soft", "accent-on-white", "accent-on-black"]) {
-      assert.include(moved, `--s-${name}`)
-    }
-    // With reduced motion, at once.
-    assert.include(css, "--s-tint: 0s;")
+    // A theme changes the colours at once: nothing fades.
+    assert.notInclude(css, "transition-property: --s-")
   })
 
   it("sets a page to the light or the dark scheme, or follows the reader's preference", () => {

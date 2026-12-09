@@ -15,12 +15,9 @@ const written = (colour: Oklch): string => `oklch(${colour.l} ${colour.c} ${colo
  * comes before the values the stylesheets of the language give. It is set
  * on the root, for what is behind the page, and on the page itself, which
  * gives the neutrals their values.
- *
- * `seed` is the colour the theme was made from. The page keeps it, so that
- * the colours of what is on it can be mixed with it in the browser.
  */
-export const sheet = (theme: Theme, seed?: Oklch): string =>
-  `:root,.s-page{${seed === undefined ? "" : `--s-seed:${written(seed)};`}--s-white:${written(
+export const sheet = (theme: Theme): string =>
+  `:root,.s-page{--s-white:${written(
     theme.grounds.white
   )};--s-black:${written(theme.grounds.black)};--s-soft-on-white:${hex(theme.softOnWhite)};--s-soft-on-black:${hex(
     theme.softOnBlack
@@ -31,37 +28,28 @@ export const sheet = (theme: Theme, seed?: Oklch): string =>
   )};--s-accent-on-black:${hex(theme.accent.onBlack)}}`
 
 /**
- * The themes last made, by colour. A view runs again at every change, the
- * colour of the page can change as it is scrolled, and the algorithm takes
- * a few milliseconds. A colour is rounded first: to a degree of hue and a
- * step of chroma no eye can tell apart.
+ * The themes last made, by code. A view runs again at every change, and
+ * the algorithm takes a few milliseconds.
  */
-const made = new Map<string, Theme>()
-const kept = 128
+const made = new Map<string, string>()
+const kept = 32
 
-export const themeOf = (colour: Oklch, ground: Oklch = colour): Theme => {
-  const rounded = { l: 0.6, c: Math.round(colour.c * 200) / 200, h: Math.round(colour.h) % 360 }
-  // The grounds have little chroma, and are rounded finer.
-  const under = { l: 0.6, c: Math.round(Math.min(ground.c, 0.1) * 1000) / 1000, h: Math.round(ground.h) % 360 }
-  const key = `${rounded.c} ${rounded.h} ${under.c} ${under.h}`
+const sheetOf = (code: string): string => {
+  const key = code.toLowerCase()
   const found = made.get(key)
   if (found !== undefined) {
     return found
   }
-  const theme = themed(rounded, under)
+  const colour = oklch(key)
+  const text = colour === undefined ? "" : sheet(themed(colour))
   if (made.size >= kept) {
     const oldest = made.keys().next()
     if (oldest.done !== true) {
       made.delete(oldest.value)
     }
   }
-  made.set(key, theme)
-  return theme
-}
-
-const sheetOf = (code: string): string => {
-  const colour = oklch(code)
-  return colour === undefined ? "" : sheet(themeOf(colour), colour)
+  made.set(key, text)
+  return text
 }
 
 /**
@@ -78,9 +66,7 @@ const sheetOf = (code: string): string => {
  * the hue of the colour and how much chroma it has are taken, so all of it
  * is readable at 4.5 to 1, whatever the colour. With no theme, the accent
  * is the red, on neutral paper and ink.
- *
- * A picture given `sample` gives the page its colour, turned towards this
- * one, while it counts: see `s.image`.
+
  *
  * It is a stylesheet in the document's head, not a style on an element, so
  * a Content Security Policy that allows no inline style still lets it in:

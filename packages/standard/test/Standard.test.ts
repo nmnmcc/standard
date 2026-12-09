@@ -6,7 +6,7 @@ import { Html, HtmlServer } from "effect/ui/html"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { Palette, Standard } from "../src/index.ts"
 import styles from "../src/standard/layout/layout.module.css"
-import { sheet, themeOf } from "../src/standard/tokens/theme.ts"
+import { sheet } from "../src/standard/tokens/theme.ts"
 
 /** Every stylesheet of the language, by file. */
 const sheets = import.meta.glob("../src/standard/*/*.module.css", { query: "?raw", import: "default", eager: true })
@@ -81,7 +81,7 @@ const Home = Standard.component(
             s.list({ marker: "number", ruled: true }, "Grid", false, s.text("body", "Type")),
             s.row({ gap: 1 }, s.em("muted", "a"), "b"),
             s.table({ columns: [{ title: "Year" }, { title: "Copies", numeric: true }], rows: [["1958", "2,000"]] }),
-            s.image({ src: "/poster.jpg", alt: "A poster", ratio: "3/4", sample: "visible" }),
+            s.image({ src: "/poster.jpg", alt: "A poster", ratio: "3/4" }),
             // A grid in a column: the nesting is free.
             s.grid({}, s.col({ span: 3 }, s.stack({ gap: 0 }, s.text("caption", "Nested"))))
           ),
@@ -123,8 +123,7 @@ describe("Standard", () => {
       assert.include(rendered.html, `<span class="s-em-accent">function</span>`)
       assert.include(rendered.html, `<ol class="s-list s-marker-number s-ruled"><li>Grid</li><li><p`)
       assert.include(rendered.html, `<td class="s-numeric">2,000</td>`)
-      // A picture that is sampled is the same picture: the colour is read in the browser, and it is loaded as any other.
-      assert.include(rendered.html, `<img class="s-image s-ratio-3x4" src="/poster.jpg" alt="A poster" loading="lazy"`)
+      assert.include(rendered.html, `class="s-image s-ratio-3x4"`)
     })
   )
 
@@ -181,10 +180,10 @@ describe("Standard", () => {
     Effect.gen(function* () {
       const { head, html } = yield* HtmlServer.renderToHtml(Branded, {}, { nonce: "n0nce" })
       const seed = Palette.oklch("#0a7cff") ?? Palette.black
-      // Every colour of the theme, worked out from the one, and the one itself, for what the page samples to be mixed with.
-      const text = sheet(themeOf(seed), seed)
-      assert.match(text, /^:root,\.s-page\{--s-seed:oklch\([\d. ]+\);--s-white:oklch\(/)
-      assert.include(text, `--s-accent:${Palette.hex(themeOf(seed).accent.fill)};`)
+      // Every colour of the theme, worked out from the one.
+      const text = sheet(Palette.themed(seed))
+      assert.match(text, /^:root,\.s-page\{--s-white:oklch\(/)
+      assert.include(text, `--s-accent:${Palette.hex(Palette.themed(seed).accent.fill)};`)
       assert.match(head, /<style[^>]* nonce="n0nce"[^>]*>/)
       assert.include(head, text)
       assert.deepStrictEqual(attributes(html, "style"), [])
@@ -473,7 +472,5 @@ export const refused = (s: Standard.S<"Clicked">) => [
   // @ts-expect-error a page is in the app's one colour, and picks none of its own
   s.page({ accent: "blue" }),
   // @ts-expect-error and so is a region
-  s.section({ accent: "green" }),
-  // @ts-expect-error a picture is sampled while it is in the window, or while it is on the page
-  s.image({ src: "/a.jpg", alt: "", sample: "always" })
+  s.section({ accent: "green" })
 ]

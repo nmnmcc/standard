@@ -2,7 +2,7 @@ import { Palette, Standard } from "@nmnmcc/standard"
 import { Option, Schema } from "effect"
 import { browsers, touches } from "../../../standard/browsers.ts"
 import type { Block, Page, S } from "../model.ts"
-import { example, gridPicture, options, part, points, scenePicture } from "../parts.ts"
+import { example, gridPicture, options, part, points } from "../parts.ts"
 import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
@@ -269,7 +269,7 @@ export const language: ReadonlyArray<Page> = [
         "3. Colour is flat, and means something",
         s.text(
           "body",
-          "An app has one theme, and the theme has one colour: the accent. It is everywhere, faintly, in the paper, the ink and every surface, and fully in what is active, so the app is one thing wherever you are in it. The content has a say in it: a picture the app samples gives the page its colour, turned towards the theme's own. A palette of eight is there for marks that tell things of one kind apart, such as a tag or a series of a chart. What Standard asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
+          "An app has one theme, and the theme has one colour: the accent. It is everywhere, faintly, in the paper, the ink and every surface, and fully in what is active, so the app is one thing wherever you are in it. A palette of eight is there for marks that tell things of one kind apart, such as a tag or a series of a chart. What Standard asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
         )
       ),
       part(
@@ -316,7 +316,7 @@ export const language: ReadonlyArray<Page> = [
         "8. Things move. Nothing fades.",
         s.text(
           "body",
-          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. A page that has turned away is shaded by how far back it is, and the shade comes and goes with the turn, not by itself. The colour of the page is the one thing that changes by degrees, because it is not a state: it follows what is on the page, slowly, as the light in a room follows the window. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
+          "A fade is a thing disappearing in one place and appearing in another, with nothing said about how. Standard does not use one anywhere. A state changes at once; a thing that changes place moves there, whole, and the eye can follow it. A page that has turned away is shaded by how far back it is, and the shade comes and goes with the turn, not by itself. Nothing moves just to be looked at. For anyone who asks for reduced motion, there is no motion at all."
         ),
         s.text("body", s.link({ href: doc("motion") }, "Motion"), " lists every motion and its reason.")
       ),
@@ -726,29 +726,6 @@ s.page({},
       ),
       example(
         s,
-        "The colour of the content",
-        `s.image({ src, alt, sample: "visible" }) // while it is in the window\ns.image({ src, alt, sample: "mounted" }) // while it is on the page`,
-        s.text(
-          "body",
-          "The colour of the page is not fixed: the content has a say in it. A picture given ",
-          s.code("sample"),
-          " is read in the browser. The grounds and the surfaces take its colour by degrees, as much as it counts, mixed in a straight line and never round the circle of hues, where halfway from red to teal is an orange that is in neither. The accent is one vivid hue, so it takes the picture's, turned a little towards the theme's own, once the picture counts more than the theme. With ",
-          s.code('"visible"'),
-          " it counts while it is in the window, for as much of the window as it fills, so the page changes as you scroll past these three. With ",
-          s.code('"mounted"'),
-          " it counts for as long as it is on the page."
-        ),
-        ...[Palette.hues.teal, Palette.hues.orange, Palette.hues.purple].map((hue) =>
-          s.image({
-            src: scenePicture(hue),
-            alt: "A sun over flat land, in one colour",
-            ratio: "16/9",
-            sample: "visible"
-          })
-        )
-      ),
-      example(
-        s,
         "The palette",
         `s.card({ colour: "green" }, …)     // one thing of a kind\ns.bullet({ colour: "green" }, "4")`,
         s.text(
@@ -1139,7 +1116,7 @@ Navigated: ($, { route, at }) =>
         "Rules",
         points(s, [
           "Hold Shift down, and every movement takes ten times as long, so that it can be looked at. A link of the app pressed with Shift down is followed in this window.",
-          "Nothing fades, in or out, anywhere. A state changes at once, and its colour with it. Two things come by degrees: the shade on a page that turns away, which comes with the turn, and the colour of the page, which follows its content (see Colour) and is never a state.",
+          "Nothing fades, in or out, anywhere. A colour does not ease into another: a state changes at once. The shade on a page that turns away is the one thing that comes by degrees, and it comes with the turn.",
           "A motion has a from and a to. Without both, it is ornament, and is left out.",
           "In a change of view only one of the two views moves, and the other is still: the one that turns is over the other.",
           "The turn is the same every time: a view comes in or goes out by a quarter of a turn, and a page turns away by the same 15 degrees from whatever comes in front of it.",

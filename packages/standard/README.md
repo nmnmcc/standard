@@ -231,7 +231,7 @@ Navigated: ($, { route, at }) => $.evolve({ route, at }).viewTransition(Standard
 You do not need to mark which part will turn: what turns is the screen seen in the window, wherever the page is scrolled to, with whatever was in front of the page.
 Things that should stay in place (for example the `navigator` of ui) carry a `view-transition-name`. The view in front of the window is over them for as long as it turns,
 and the view behind it is under them. With no navigator a view turns on the edge of the window where the page starts.
-**Nothing fades**: state changes instantly, and what changes place really moves. The colour of the page is the one thing that changes by degrees (`--s-tint`): it is not a state, it follows the content.
+**Nothing fades**: state changes instantly, and what changes place really moves.
 The duration tokens are `--s-quick`, `--s-move` and `--s-travel`; with the system's “reduce motion” setting, all of them are 0.
 
 ### New builders and options in this version
@@ -360,24 +360,6 @@ From that one colour, `Palette.themed` works out the other colours of the theme:
 It is a stylesheet in the head (`:root { --s-accent: … }`), not a `style` on an element, so it works under a Content Security Policy with no `'unsafe-inline'` for styles: `effect/ui` puts the page's nonce on it, on the server and in the browser. It may change while the app runs. A text that is not a hex code changes nothing.
 
 The tinted paper is never darker than the neutral white, and the tinted ink never lighter than the neutral black, to the eye. So the eight colours of the palette, which are worked out for the neutrals, are as readable in any theme; the tests check this for every hue 5 degrees apart.
-
-### The colour of the content
-
-The content has a say in the colour of the page. A picture given `sample` is read in the browser:
-
-```ts
-s.image({ src, alt, sample: "visible" }) // counts while it is in the window
-s.image({ src, alt, sample: "mounted" }) // counts for as long as it is on the page
-```
-
-- **What it takes**: the colour the eye takes from the picture, not its average (`Palette.dominant`). The pixels are sorted by hue, a pixel with more chroma counts for more, and the colour is the mean of the hue there is most of. A picture with almost no colour is grey.
-- **How much it counts**: with `"visible"`, the share of the window it fills, from the first part of it that comes into the window; with `"mounted"`, as much as one that fills the window. The theme's own colour counts as much as a quarter of the window (`Palette.keep`).
-- **The grounds go by proportion** (`Palette.mix`): the paper, the ink and the surfaces take the colours by how much each counts, so the page takes a picture's colour by degrees as it comes in. What is mixed is the faint tint each would give on its own, so a pale picture pulls as hard as a vivid one, and a vivid theme no harder than a quiet one. An app with no theme has grounds of no colour, and a picture tints them from there. They are mixed in a straight line through OKLab, not round the circle of hues, where halfway from red to teal is an orange that is in neither. Where the hues do not agree, the tint goes towards none: what is seen is a quieter hue, never another one.
-- **The accent is one hue**: it must be vivid, so it can't be halfway between two. The picture that counts most gives it, as soon as it counts more than the theme's own colour; one with too little chroma to have a hue never does. Its hue is turned towards the theme's own by half the difference, and by 15 degrees at most, so it is the content's colour and still the app's, and it has at least the chroma of the theme's own. From these two colours the whole theme is worked out again, with every guarantee above.
-- **How it changes**: every colour of the theme is registered with `@property`, and the page moves from one theme to the next in `--s-tint` (900 ms; at once with reduced motion). As the page is scrolled, the colour follows what is in the window; when nothing counts, it goes back to the theme's own.
-- **Content Security Policy**: the colours are a stylesheet the script makes (`document.adoptedStyleSheets`), not a `style` element or attribute, so a policy with no `'unsafe-inline'` and no nonce lets it in. The page is read only in the browser; on the server, and until the pictures have loaded, the page is in the theme's own colour.
-- **Pictures from another origin**: a canvas can read a picture from another origin only with that origin's leave (CORS). The picture on the page is loaded as it is; for its colour it is loaded again with `crossorigin="anonymous"`, and if the origin does not allow that, it is not sampled.
-- A browser without constructable stylesheets or `IntersectionObserver` keeps the theme as it is.
 
 The eight colours of the palette are not part of the theme. They are for marks that tell things of one kind apart: a tag, a bullet, a card, a tile, a series of a chart.
 
@@ -537,7 +519,7 @@ s.page({},
 
 ### Motion
 
-**Nothing fades.** State changes instantly; a thing whose position changes moves over as a whole block, so that the eye can follow it. The colour of the page follows the content, slowly (see “The colour of the content”); it is never a state.
+**Nothing fades.** State changes instantly; a thing whose position changes moves over as a whole block, so that the eye can follow it.
 
 - **A view change is the door turning**: `Standard.turn(from, to)` says from two entries of the history whether the view turns in (the history goes on) or out (it goes back). What turns is the screen seen in the window (wherever the page is scrolled to): the new one in from the front as the old one turns on to the back, or the other way round; `navigator` and `toasts` stay in place.
 - **The page turns away from what opens**: a `sheet`, a `dialog` and the pane of the navigator come in front of the page. The page does not slide: it turns by 15 degrees on the navigator, and the shade on it comes and goes with the turn. A page with no navigator has nothing to turn on: it slides away from a sheet by as much as the sheet slides in.

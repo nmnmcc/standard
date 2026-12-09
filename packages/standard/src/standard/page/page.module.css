@@ -67,8 +67,6 @@
     --s-quick: 60ms;
     --s-move: 140ms;
     --s-travel: 260ms;
-    /* The colour of the page, as what is on it changes: slower than anything that moves, so it is felt more than seen. */
-    --s-tint: 900ms;
     /* Fast at the start and slow to settle: it reads as something arriving. */
     --s-ease: cubic-bezier(0.2, 0, 0, 1);
     /* Pulls away and brakes, as a train does between two stops. */
@@ -78,21 +76,7 @@
       --s-quick: 0s;
       --s-move: 0s;
       --s-travel: 0s;
-      --s-tint: 0s;
     }
-
-    /*
-     * The one thing that changes by degrees. The colours of the theme move
-     * from one to the next as the page's colour changes with what is on it
-     * (`Standard.theme`, and a picture that is sampled). Every ground,
-     * surface and text set in them goes with them. Nothing fades in or
-     * out: the page is in one colour and then in another.
-     */
-    transition-property:
-      --s-white, --s-black, --s-soft-on-white, --s-soft-on-black, --s-wrong-on-white, --s-wrong-on-black, --s-accent,
-      --s-on-accent, --s-accent-soft, --s-accent-on-white, --s-accent-on-black;
-    transition-duration: var(--s-tint);
-    transition-timing-function: var(--s-ease);
 
     container: s-page / inline-size;
     /* A column, so that a region can sit at the bottom of a short page. */

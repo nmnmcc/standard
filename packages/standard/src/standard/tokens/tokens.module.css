@@ -64,8 +64,8 @@
 /*
  * The two neutrals, and what is written on them: muted text, and the red
  * that says something is wrong. A theme gives each its hue (`theme.ts`).
- * Registered as colours, like the accent, so that the page can move from
- * one theme to the next.
+ * Registered, so that they have their values on the root as well, for what
+ * is seen behind the page while a view turns.
  */
 @property --s-white {
   syntax: "<color>";
