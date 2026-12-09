@@ -22,11 +22,7 @@
       color: var(--s-muted);
     }
 
-    /* One that is a link, in a list of pages, reads as a row and not as a link in a line of text. */
-    text-decoration: none;
-
-    &:has(:checked),
-    &[aria-current="page"] {
+    &:has(:checked) {
       background: var(--s-mark);
       color: var(--s-on-mark);
       font-weight: 700;

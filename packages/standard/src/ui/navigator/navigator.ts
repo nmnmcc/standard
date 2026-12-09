@@ -7,13 +7,12 @@ import { Effect, Schema, Stream } from "effect"
 import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
-import { type Icon, iconOf, leading } from "../../standard/icon/icon.ts"
+import { type Icon, iconOf } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import { swept } from "../control/control.ts"
 import modal from "../modal/modal.module.css"
-import list from "../options/options.module.css"
 import { tabs } from "../tabs/tabs.ts"
 import styles from "./navigator.module.css"
 
@@ -324,16 +323,24 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     .attr("aria-label", options.more?.close ?? here.label)
                     .children(iconOf(h, "close"))
                 ),
+                // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
                 h.nav
-                  .class(list.options)
+                  .class(styles["nav-under-list"])
                   .attr("aria-label", here.label)
                   .children(
                     pages.map((under) =>
                       h.a
-                        .class(control.control, list.option)
+                        .class(
+                          control.control,
+                          styles["nav-under-item"],
+                          under.current === true && styles["nav-under-here"]
+                        )
                         .attr("href", under.href)
                         .attr("aria-current", under.current === true ? "page" : undefined)
-                        .children(h.span.children(leading(h, under.icon), under.label))
+                        .children(
+                          under.icon !== undefined && iconOf(h, under.icon),
+                          h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                        )
                     )
                   )
               )

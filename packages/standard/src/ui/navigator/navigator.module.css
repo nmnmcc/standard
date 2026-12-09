@@ -210,6 +210,21 @@
     }
   }
 
+  /*
+   * The pages in the list a narrow window has behind the button: one to a
+   * row, each as it is in the row outside, at the same size. Every name
+   * is open, and a row is as wide as the list.
+   */
+  .nav-under-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+
+    & .nav-under-name {
+      grid-template-columns: 1fr;
+    }
+  }
+
   /* The button of three bars, and the one that closes the list: a square, a step from its ground. */
   .nav-under-more {
     flex: none;
@@ -277,11 +292,6 @@
     overscroll-behavior: contain;
     translate: 0 -100%;
     transition: translate var(--s-travel) var(--s-glide);
-
-    /* The pages are rows at its top, each as high as a row is, however few there are. */
-    & > :global(.s-ui-options) {
-      align-self: start;
-    }
 
     :popover-open > & {
       translate: 0 0;

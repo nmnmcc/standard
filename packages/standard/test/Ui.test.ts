@@ -631,12 +631,13 @@ describe("Ui", () => {
         )
         assert.include(css, "& > .nav-under-name { grid-template-columns: 1fr; }")
         assert.include(css, ".at-1 { --s-ui-at: 1; }")
-        // The list it opens: a title, the button that closes it, and the pages as rows, each a link. The browser opens and closes it; the Model keeps nothing.
+        // The list it opens: a title, the button that closes it, and the pages as rows, each a link, drawn as it is in the row outside and at the same size, with every name open. The browser opens and closes it; the Model keeps nothing.
         assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
         assert.include(
           html,
-          `<nav class="s-ui-options" aria-label="Payments"><a class="s-ui-control s-ui-option" href="/transfer"><span><span class="s-icon s-icon-send s-leads" aria-hidden="true"></span> Transfer</span></a><a class="s-ui-control s-ui-option" href="/payees" aria-current="page"><span>Payees</span></a></nav>`
+          `<nav class="s-ui-nav-under-list" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav>`
         )
+        assert.include(css, "& .nav-under-name { grid-template-columns: 1fr; }")
         // The shell says which of the two is shown: the row until the window is wide, then the tabs.
         assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
         assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
