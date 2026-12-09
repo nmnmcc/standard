@@ -614,41 +614,40 @@ describe("Ui", () => {
           html,
           `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
         )
-        // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
-        assert.match(
+        // A narrow window has the pages in a row that is scrolled along, in their order: each a link, with its pictogram and its name. A page with no pictogram has only its name.
+        assert.include(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          `<nav class="s-ui-nav-under-row" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav></div>`
         )
-        // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
+        // There is no button of three bars, and no list behind one.
+        assert.notInclude(html, "s-icon-menu")
+        assert.notInclude(html, "popover")
+        // The row scrolls sideways, and a page comes to rest at its start, where the page's margin ends. After the last page there is room for it to come there too.
         assert.match(
           css,
-          /\.nav-under-strip \{ --s-ui-at: 0; display: flex; inline-size: max-content; translate: calc\(var\(--s-ui-at\) \* -1 \* var\(--s-target\)\) 0;/
+          /\.nav-under-row \{[^}]*overflow: auto hidden;[^}]*scroll-snap-type: inline mandatory; scroll-padding-inline-start: var\(--s-margin\);[^}]*&::after \{ content: ""; flex: none; inline-size: 100%; \}/
         )
-        // As the strip moves, the name of the page you chose is uncovered and the name of the one you left is covered, in the same time. A name has no width until then.
+        assert.match(css, /\.nav-under-item \{[^}]*scroll-snap-align: start; \}/)
+        // A name has no width until it is open, and is uncovered and covered in the time a view takes to move. Before the script has looked, the name of the page you are at is open; after, the names the script says.
         assert.match(
           css,
           /\.nav-under-name \{ display: grid; grid-template-columns: 0fr; transition: grid-template-columns var\(--s-travel\) var\(--s-glide\);/
         )
-        assert.include(css, "& > .nav-under-name { grid-template-columns: 1fr; }")
-        assert.include(css, ".at-1 { --s-ui-at: 1; }")
-        // The list it opens: a title, the button that closes it, and the pages as rows, each a link. The browser opens and closes it; the Model keeps nothing.
-        assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
         assert.include(
-          html,
-          `<nav class="s-ui-options" aria-label="Payments"><a class="s-ui-control s-ui-option" href="/transfer"><span><span class="s-icon s-icon-send s-leads" aria-hidden="true"></span> Transfer</span></a><a class="s-ui-control s-ui-option" href="/payees" aria-current="page"><span>Payees</span></a></nav>`
+          css,
+          ".nav-under-here > .nav-under-name, .nav-under-plain > .nav-under-name { grid-template-columns: 1fr; }"
+        )
+        assert.include(
+          css,
+          ".nav-under-row[data-live] > .nav-under-item[data-open] > .nav-under-name { grid-template-columns: 1fr; }"
         )
         // The shell says which of the two is shown: the row until the window is wide, then the tabs.
         assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
-        assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
+        assert.match(css, /\.nav-under-row \{ position: relative; display: var\(--s-ui-under-row, flex\);/)
         assert.include(css, ".shell { --s-ui-under-tabs: block; --s-ui-under-row: none; }")
-        // The list comes down as a dialog does, behind the same veil.
-        assert.include(
-          css,
-          "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
-        )
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
         assert.include(css, ".nav-under-tabs, .nav-under-row { view-transition-name: s-ui-navigator-under; }")
-        // A page under one of them shows that one alone, as the way back up: no page beside it, and no list.
+        // A page under one of them shows that one alone, as the way back up: no page beside it.
         const deep = yield* HtmlServer.renderToHtml(Deep, {})
         assert.include(
           deep.html,
@@ -656,9 +655,8 @@ describe("Ui", () => {
         )
         assert.include(
           deep.html,
-          `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
+          `<nav class="s-ui-nav-under-row" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here s-ui-nav-under-plain" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav></div>`
         )
-        assert.notInclude(deep.html, "s-ui-nav-pages")
         assert.notInclude(deep.html, "Transfer")
         // The place it is in is still the current one.
         assert.include(deep.html, `<a class="s-ui-control s-ui-nav-cell" href="/transfer" aria-current="page">`)
@@ -967,7 +965,6 @@ const Layered = Ui.component(
         {
           label: "Bank",
           home: { label: "Home", href: "/" },
-          more: { label: "Pages here", close: "Close" },
           links: [
             {
               label: "Payments",
