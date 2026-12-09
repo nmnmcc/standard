@@ -27,7 +27,7 @@ const place = Subscription.make(
 
 /**
  * Everywhere there is to go: the places of the navigator, and the pages
- * of each, which are tabs at its top. It is worked out when asked
+ * under each: its second layer. It is worked out when asked
  * for and not once at the start: an address is written with the router's
  * base, and the router sets that after this file is read.
  */
@@ -393,11 +393,6 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
   // A page the navigator names does not say its name again: what is on it starts at the top.
   // A page under one of those, which has a trail, is not named there, and says its own name.
   const named = page.trail === undefined && Option.isSome(at)
-  // A place with more than one page has them as tabs at its top: each is a link.
-  const under = pipe(
-    at,
-    Option.filter((group) => named && group.links.length > 1)
-  )
 
   return s.page(
     { scheme: model.scheme },
@@ -409,18 +404,13 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
         back: { label: "Back", onPress: Message.WentBackPage(), disabled: model.behind === 0 },
         place: model.place,
         home: { label: "Home", href: EstateRoute.Search.href() },
-        // One layer: each place is a link to the first of its pages, and one press goes there.
-        links: all.flatMap((group) =>
-          pipe(
-            Array.head(group.links),
-            Option.match({
-              onNone: () => [],
-              onSome: (first) => [
-                { label: group.label, icon: group.icon, href: first.href, current: Option.contains(at, group) }
-              ]
-            })
-          )
-        )
+        // Two layers: a place, and the pages under it. The navigator puts those at the top of the page.
+        links: all.map((group) => ({
+          label: group.label,
+          icon: group.icon,
+          links: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       s.stack(
         { gap: 0 },
@@ -434,16 +424,6 @@ export const Estate = Ui.component(EstateLogic, (s, model) => {
           ),
         s.section(
           { as: "main", pad: 6, gap: 8 },
-          pipe(
-            under,
-            Option.map((group) =>
-              s.tabs({
-                label: group.label,
-                items: group.links.map((link) => ({ ...link, current: Option.contains(here, link.href) }))
-              })
-            ),
-            Option.getOrNull
-          ),
           // Where the name was is what the page has to say first, in the same large type.
           named && page.lead !== undefined && s.text("title", page.lead),
           ...page.body

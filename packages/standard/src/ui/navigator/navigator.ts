@@ -3,19 +3,72 @@
  *
  * @since 0.4.0
  */
-import { Schema } from "effect"
+import { Effect, Schema, Stream } from "effect"
+import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
-import { type Icon, iconOf } from "../../standard/icon/icon.ts"
+import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
+import { type Icon, iconOf, leading } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import { swept } from "../control/control.ts"
+import modal from "../modal/modal.module.css"
+import list from "../options/options.module.css"
+import { tabs } from "../tabs/tabs.ts"
 import styles from "./navigator.module.css"
 
 /** Where a navigator is: at the side of the page, along its top, or along its bottom. */
 export const Place = Schema.Literals(["side", "top", "bottom"])
 export type Place = typeof Place.Type
+
+/** A page under a place of the navigator. */
+export interface Under {
+  readonly label: string
+  readonly href: string
+  /** A pictogram before the label. */
+  readonly icon?: Icon
+  /** True for the page you are on, or the one the page you are on is under. */
+  readonly current?: boolean
+}
+
+/**
+ * A place of the navigator. It is a page, with an `href`, or it has pages
+ * under it, as `links`: then a press on it goes to the first of them.
+ */
+export type Destination =
+  | {
+      readonly label: string
+      /** Its pictogram. */
+      readonly icon: Icon
+      readonly href: string
+      /** True for the place you are at, or the one the page you are on is under. */
+      readonly current?: boolean
+      readonly links?: never
+    }
+  | {
+      readonly label: string
+      /** Its pictogram. */
+      readonly icon: Icon
+      /** The pages under it: the second layer. One of them says `current`. */
+      readonly links: ReadonlyArray<Under>
+      readonly href?: never
+      readonly current?: never
+    }
+
+/**
+ * Closes the list of pages when the page changes: a place pressed in it is
+ * a link, and a link does not close what it is in.
+ */
+const CloseWhenGone = Mount.make(
+  "CloseWhenGone",
+  { args: { at: Schema.String } },
+  (list: HTMLElement, _args, changes) =>
+    Stream.runForEach(changes, () =>
+      Effect.sync(() => {
+        if (typeof list.hidePopover === "function" && list.matches(":popover-open")) list.hidePopover()
+      })
+    ).pipe(Effect.as(Component.noop))
+)
 
 export const navigator = <Msg>(h: Html.H<Msg>) => ({
   /**
@@ -28,9 +81,17 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * with the page, and no name moves.
    *
    * Give it the few places the whole app is made of: five at most, which
-   * is what the bottom of a narrow window has room for. What is under a
-   * place is reached from that place's page: by `tabs` at its top, or by
-   * what is on it.
+   * is what the bottom of a narrow window has room for.
+   *
+   * It may have a second layer. A place that has pages under it gives
+   * them as `links`, in place of an `href`: a press on the place goes to
+   * the first of them. While you are at one of them, they are all at the
+   * top of the page, and the navigator puts them there. In a wide window
+   * they are `tabs`, each a link. A narrow window has no room for a row of
+   * them: there the one you are at is named, and at the end of its row is
+   * a button of three bars. A press on it brings the list of them down
+   * in front of the page, as a `dialog` comes, and a press on one goes
+   * there. `more` names that button and the one that closes the list.
    *
    * `place` says where it is. At the `"side"` it is one column down the
    * edge where the page starts, always there and always as wide. Along
@@ -59,14 +120,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     options: {
       readonly label: string
       /** The places of the app: five at most. */
-      readonly links: ReadonlyArray<{
-        readonly label: string
-        /** Its pictogram. */
-        readonly icon: Icon
-        readonly href: string
-        /** True for the place you are at, or the one the page you are on is under. */
-        readonly current?: boolean
-      }>
+      readonly links: ReadonlyArray<Destination>
+      /**
+       * For a navigator with a second layer: the names of the button that
+       * shows the pages of a place in a narrow window, and of the one
+       * that closes the list, for anyone who can't see their pictograms.
+       */
+      readonly more?: { readonly label: string; readonly close: string }
       /** The link to the page the app starts at, at the start of the bar. */
       readonly home: {
         /** The link's name, for anyone who can't see its pictogram. */
@@ -120,18 +180,79 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       h.span.class(styles["nav-name"]).children(of.name)
     ]
     const place = options.place ?? "side"
+    // Where a press on a place goes: to the place, or to the first of the pages under it.
+    const hrefOf = (link: Destination): string => link.href ?? link.links[0]?.href ?? options.home.href
+    const at = (link: Destination): boolean =>
+      link.links === undefined ? link.current === true : link.links.some((under) => under.current === true)
+    // The second layer: the pages under the place you are at, when it has more than one.
+    const here = options.links.find((link) => at(link))
+    const pages = here?.links !== undefined && here.links.length > 1 ? here.links : undefined
+    const menu = h.id("s-ui-navigator-pages")
+    const second = () => {
+      if (here === undefined || pages === undefined) return false
+      const current = pages.find((under) => under.current === true)
+      return h.div.class(styles["nav-under"]).children(
+        // A wide window: tabs, each a link.
+        h.div.class(styles["nav-under-tabs"]).children(content(tabs(h).tabs({ label: here.label, items: pages }))),
+        // A narrow window: the page you are at, and the button that shows the others.
+        h.div.class(styles["nav-under-row"]).children(
+          h.span.class(styles["nav-under-here"]).children(leading(h, current?.icon), current?.label ?? here.label),
+          h.button
+            .class(control.control, styles["nav-under-more"])
+            .attr("type", "button")
+            .attr("popovertarget", menu)
+            .attr("aria-haspopup", "dialog")
+            .attr("aria-label", options.more?.label ?? here.label)
+            .children(iconOf(h, "menu"))
+        ),
+        // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
+        h.div
+          .class(styles["nav-pages"])
+          .attr("id", menu)
+          .attr("popover", "auto")
+          .attr("role", "dialog")
+          .attr("aria-label", here.label)
+          .onMount(CloseWhenGone({ at: current?.href ?? "" }))
+          .children(
+            h.div.class(styles["nav-sheet"]).children(
+              h.div.class(modal["modal-head"]).children(
+                h.h2.class(modal["modal-title"]).children(here.label),
+                h.button
+                  .class(control.control, styles["nav-under-more"])
+                  .attr("type", "button")
+                  .attr("popovertarget", menu)
+                  .attr("popovertargetaction", "hide")
+                  .attr("aria-label", options.more?.close ?? here.label)
+                  .children(iconOf(h, "close"))
+              ),
+              h.nav
+                .class(list.options)
+                .attr("aria-label", here.label)
+                .children(
+                  pages.map((under) =>
+                    h.a
+                      .class(control.control, list.option)
+                      .attr("href", under.href)
+                      .attr("aria-current", under.current === true ? "page" : undefined)
+                      .children(h.span.children(leading(h, under.icon), under.label))
+                  )
+                )
+            )
+          )
+      )
+    }
     // The places, in the bar of a wide window or among the tabs along the bottom, and the block that marks the current one.
     const cells = () =>
       swept(
         h,
         styles["nav-places"],
         // Put again when the place changes, and when the navigator is given another edge.
-        `${options.links.find((link) => link.current === true)?.href ?? ""} ${place}`,
+        `${here === undefined ? "" : hrefOf(here)} ${place}`,
         options.links.map((link) =>
           h.a
             .class(control.control, styles["nav-cell"])
-            .attr("href", link.href)
-            .attr("aria-current", link.current === true ? "page" : undefined)
+            .attr("href", hrefOf(link))
+            .attr("aria-current", at(link) ? "page" : undefined)
             .children(iconOf(h, link.icon), h.span.class(styles["nav-name"]).children(link.label))
         ),
         options.links.map((link) =>
@@ -178,7 +299,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     .attr("aria-label", options.home.label)
                     .children(sign(brand))
               ),
-          h.div.class(styles["shell-body"]).children(inner(children))
+          h.div.class(styles["shell-body"]).children(second(), inner(children))
         )
     )
   }

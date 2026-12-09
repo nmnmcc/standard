@@ -490,7 +490,7 @@ describe("Ui", () => {
     })
   )
 
-  it.effect("guides you around the page with a navigator of one layer: every place is a link, one press away", () =>
+  it.effect("guides you around the page with a navigator: every place is a link, one press away", () =>
     Effect.gen(function* () {
       const { failures, html } = yield* HtmlServer.renderToHtml(Wayfinding, {})
       assert.deepStrictEqual(failures, [])
@@ -584,6 +584,50 @@ describe("Ui", () => {
       '&[aria-current="page"] { background: var(--s-ui-lit-bg, color-mix(in oklch, var(--s-on-line) var(--s-ui-press), var(--s-line)));'
     )
   })
+
+  it.effect(
+    "gives the navigator a second layer when a place has pages under it, and puts them at the top of the page",
+    () =>
+      Effect.gen(function* () {
+        const { failures, html } = yield* HtmlServer.renderToHtml(Layered, {})
+        assert.deepStrictEqual(failures, [])
+        // A place with pages under it goes to the first of them, and is current while you are at any of them.
+        assert.include(html, `<a class="s-ui-control s-ui-nav-cell" href="/transfer" aria-current="page">`)
+        assert.include(html, `<a class="s-ui-control s-ui-nav-cell" href="/cards">`)
+        // The pages are at the top of the page, before what the app gives. In a wide window they are tabs that are links.
+        assert.match(
+          html,
+          /<div class="s-ui-shell-body"><div class="s-ui-nav-under"><div class="s-ui-nav-under-tabs"><nav class="s-ui-tabs" aria-label="Payments">/
+        )
+        assert.include(
+          html,
+          `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
+        )
+        // A narrow window names the one you are at, and at the end of the row is the button of three bars.
+        assert.match(
+          html,
+          /<div class="s-ui-nav-under-row"><span class="s-ui-nav-under-here">Payees<\/span><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+        )
+        // The list it opens: a title, the button that closes it, and the pages as rows, each a link. The browser opens and closes it; the Model keeps nothing.
+        assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
+        assert.include(
+          html,
+          `<nav class="s-ui-options" aria-label="Payments"><a class="s-ui-control s-ui-option" href="/transfer"><span>Transfer</span></a><a class="s-ui-control s-ui-option" href="/payees" aria-current="page"><span>Payees</span></a></nav>`
+        )
+        // The shell says which of the two is shown: the row until the window is wide, then the tabs.
+        assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
+        assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
+        assert.include(css, ".shell { --s-ui-under-tabs: block; --s-ui-under-row: none; }")
+        // The list comes down as a dialog does, behind the same veil.
+        assert.include(
+          css,
+          "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
+        )
+        // A navigator of one layer has none of this.
+        const one = yield* HtmlServer.renderToHtml(Wayfinding, {})
+        assert.notInclude(one.html, "nav-under")
+      })
+  )
 
   it.effect("puts a dialog on the side where a page starts, when asked", () =>
     Effect.gen(function* () {
@@ -871,6 +915,36 @@ const Beside = Ui.component(
     )
 )
 
+const Layered = Ui.component(
+  Component.define({ name: "Layered", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.navigator(
+        {
+          label: "Bank",
+          home: { label: "Home", href: "/" },
+          more: { label: "Pages here", close: "Close" },
+          links: [
+            {
+              label: "Payments",
+              icon: "payments",
+              links: [
+                { label: "Transfer", href: "/transfer" },
+                { label: "Payees", href: "/payees", current: true }
+              ]
+            },
+            { label: "Cards", icon: "credit-card", href: "/cards" }
+          ]
+        },
+        s.section({ as: "main" }, s.text("body", "The payees."))
+      )
+    )
+)
+
 const Underfoot = Ui.component(
   Component.define({ name: "Underfoot", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
     init: () => 0,
@@ -1112,7 +1186,7 @@ export const refused = (s: Ui.S<"Pressed">) => [
   // @ts-expect-error a place of the navigator is in the app's one colour, and has none of its own
   s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", colour: "green" }] }),
   // prettier-ignore
-  // @ts-expect-error the navigator has one layer: a place has no places of its own
+  // @ts-expect-error a place is a page, or has pages under it: not both
   s.navigator({ label: "N", home: { label: "H", href: "/" }, links: [{ label: "G", icon: "map", href: "/g", links: [] }] }),
   // @ts-expect-error an arrow points one of eight ways
   s.arrow("north"),

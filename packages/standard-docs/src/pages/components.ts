@@ -855,9 +855,9 @@ export const components: ReadonlyArray<Page> = [
     slug: "navigator",
     title: "Navigator",
     summary:
-      "The places of the app, in one layer: every one a link, and one press away. At the side, along the top, or along the bottom.",
-    when: "Use one for an app or a site with more than one place. It has one layer: the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app's one colour. The others are in the text colour, so only what is active is in colour. What is under a place is reached from that place's page: by tabs at its top, or by what is on it. The navigator does not hold it.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        { label: "Calendar", icon: "calendar-today", href: "/week" }\n      ]\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+      "The places of the app, every one a link and one press away, and under a place its pages, if it has any. At the side, along the top, or along the bottom.",
+    when: "Use one for an app or a site with more than one place. It has one layer: the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app's one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the page you are at is named, and at the end of its row is a button of three bars; a press on it brings the list of them down in front of the page, as a dialog comes, and a press on one goes there.",
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      back: { label: "Back", onPress: Message.WentBack(), disabled: model.behind === 0 },\n      place: "side", // or "top", or "bottom"\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -881,6 +881,16 @@ export const components: ReadonlyArray<Page> = [
         "links",
         "{ label, icon, href, current? }[]",
         "The places of the app. Each needs a pictogram, and a name of one or two short words. Give five at most: that is what the tabs along the bottom have room for. A place has no colour of its own: the current one is set on the accent. Say current for the place you are at, and for the place the page you are on is under."
+      ],
+      [
+        "links, with a second layer",
+        "{ label, icon, links }[]",
+        "A place with pages under it has links in place of href and current: each is { label, href, icon?, current? }. A press on the place goes to the first of them, and the place is current while one of them is."
+      ],
+      [
+        "more",
+        "{ label, close }?",
+        "For a navigator with a second layer: the names of the button of three bars, and of the button that closes the list it opens."
       ],
       [
         "brand",
@@ -908,7 +918,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
-      "A place with more than one page has tabs at the top of the page, or a list of what is in it. Both are part of the page, and turn with it.",
+      "The pages under a place are at the top of the page, and move with it. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.",
       "The arrow goes back a page. It is disabled on the first page of the site you came to: before it there is nothing, or somewhere else.",
       "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",
       "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",
