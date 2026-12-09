@@ -1,5 +1,92 @@
 # Changelog
 
+## 0.6.0 (2026-12-09)
+
+### Breaking Changes
+
+#### Give an app one theme
+
+An app now has one theme, and the theme has one colour: the accent. Every page, every region and every place of the navigator is in it. No part of an app has a colour of its own any more.
+
+These are gone:
+
+- `accent` on `s.page` and on `s.section`.
+- `colour` on `s.navigator`: on a group, and on its `brand`. The current place is a block of the accent. A brand mark with no picture and no pictogram is a square of the accent.
+
+In the navigator only what is active is in colour. A place you are not at is in the text colour, as the link home is.
+
+With no theme the accent is the red, as before. To change it, give any colour, as a hex code, in the head of the root component:
+
+```ts
+Standard.component(Logic, view, {
+  head: () => [Standard.theme("#0a7cff")]
+})
+```
+
+The theme is everywhere, but faint. The paper and the ink take the hue of its colour at a low chroma, and so does every surface. What is active is a block of the accent at full strength. From that one colour the rest of the theme is worked out: the paper and the ink, muted text and the red of an error on each, how light the block of the accent is, what is written on it, muted text on it, and the accent as text on paper and on ink. The tinted paper is never darker than the neutral white, and the tinted ink never lighter than the neutral black, so the colours of the palette stay as readable. Only the hue of the colour and its chroma are taken, so all of it can be read at 4.5 to 1, whatever the colour. The theme is a stylesheet in the head of the document, not a style on an element, so it works under a Content Security Policy that allows no inline style. It may change while the app runs.
+
+To move an app over: take `accent` off its pages and sections and `colour` off its navigator, and give its colour to `Standard.theme` once, at the root. For a colour of the palette, give its hex code: the red is `#e02421`, the blue `#236af5`.
+
+The eight colours of the palette are still there, for marks that tell things of one kind apart: `colour` on a tag, a bullet, a card, a tile, a progress bar, a radial, a route, and a series of a chart.
+
+- `Standard.component` and `Ui.component` take a third argument, `{ head }`, for what a component puts in the head of the document.
+- `Standard.Hex` is the type of a hex code, `#rrggbb` or `#rgb`.
+- `Palette.oklch` reads a hex code. `Palette.themed` makes every colour of a theme from any colour, and `Palette.grounds` the tinted paper and ink. `Palette.swatch` and `Palette.like` take the grounds to work on.
+
+#### Make every place of the navigator one press away
+
+In `s.navigator` every place is now a link, and one press goes there. Before, a press on a group only showed its places, so every place was two presses away. A place may still have pages under it, as a second layer, and the navigator puts those at the top of the page.
+
+```ts
+s.navigator(
+  {
+    label: "Contents",
+    home: { label: "Home", href: "/" },
+    links: [
+      { label: "Inbox", icon: "inbox", href: "/inbox", current: true },
+      { label: "Drafts", icon: "edit-note", href: "/drafts" }
+    ]
+  },
+  …
+)
+```
+
+- `links` takes the place of `groups`. A link is `{ label, icon, href, current? }`. Give five at most: that is what the tabs along the bottom of a narrow window have room for.
+- `shown`, `onShow`, `open`, `onClose` and `onLeave` are gone, and so is `Ui.Hold`. Nothing of the navigator opens, and the Model keeps nothing for it.
+- The current place is a block of the accent. In a change of place the block sweeps from the place you left to the one you reached, as it did between the rows of the pane. The block of `s.tabs` now moves the same way, between views and between links.
+
+A place with pages under it gives them as `links`, in place of its `href`: `{ label: "Payments", icon: "payments", links: [{ label: "Transfer", href: "/transfer", current: true }, { label: "Payees", href: "/payees" }] }`. A press on the place goes to the first of them. While you are at one of them, they are at the top of the page: tabs in a wide window; in a narrow one, the pages as one strip in their order, the one you are at by its name and the others by their pictograms alone, moved along so that the one you are at is always at the start of the row, and a button of three bars, which brings the list of them down in front of the page as a dialog comes. `more: { label, close }` names that button and the one that closes the list. On a page that is under one of them, say `above` on that one: then it alone is shown, as the way back up. The list opens and closes by itself, and the Model keeps nothing for it.
+
+`s.tabs` can also be links by itself: give every item an `href` in place of `value`, and no `name` or `onChange`.
+
+```ts
+s.tabs({
+  label: "Payments",
+  items: [
+    { label: "Transfer", href: "/transfer", current: true },
+    { label: "Payees", href: "/payees" }
+  ]
+})
+```
+
+- `back` is gone: the navigator has no button that goes back. The browser has one, and so has the device.
+- `action` is new: the one thing the app is most for, at the end of the navigator, and in a narrow window at the end of the bar along the top. Give `{ label, icon, href }` for a link, or `{ label, icon, onPress }` for a button. It is a block of the text colour, as a primary button is.
+
+To move an app over: give each group as a place with `links`, say `current` on the page you are at, and take the five options above, `back`, and their messages out of the Model.
+
+A page that the navigator names does not need to say its name again: the block on its place says where you are. The examples and the documentation site now start such a page with what is on it.
+
+#### Take the revolving door out
+
+Nothing turns any more. What turned now moves across, and what is in front of the page stands out by a veil, not by the page turning away.
+
+- **A change of view** moves across the window. When the history goes on, the new view comes in from the side where a line ends, as the old one goes out at the side where it starts. When it goes back they move the other way. `Standard.turn` is now `Standard.travel`; it takes and returns the same things.
+- **`s.sheet` is gone, and `s.dialog` is what it was.** A dialog is at the side of the window, moves in from that edge and out again, and takes `side: "start"` and `actions` as a sheet did. With `alert` it is still a question that needs an answer. It is no longer a block of the accent let down from above. Write `s.dialog` where there was `s.sheet`; the options are the same.
+- **The page behind a dialog stays where it is.** It does not turn away, and with no navigator it does not slide aside. A veil of half the page's own ground is over everything else in the window: the page is paler in the light scheme and darker in the dark scheme. The veil is there at once and gone at once.
+- **A toast** moves in from past the edge of the window, and out the same way.
+
+Principle 6 was "The app is a revolving door". It is now "The app is one canvas": the navigator stays in the window, and everything else moves across.
+
 ## 0.5.4 (2026-12-09)
 
 ### Fixes
