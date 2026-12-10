@@ -167,7 +167,6 @@
    * target, with the pictogram in the middle of it, in the text's colour.
    */
   .nav-under-item {
-    composes: role-heading from "../../standard/text/text.module.css";
     flex: none;
     display: flex;
     align-items: center;
@@ -239,61 +238,20 @@
   }
 
   /*
-   * The list of the pages, in a narrow window. It is a frame, as a
-   * dialog's is: the part of the window that is not the navigator's, with
-   * nothing of its own to see. What is in it comes down from its top, from
-   * behind the bar, and goes back up. Behind it is the veil a dialog has:
-   * half of the page's ground, there at once and gone at once. A press
-   * outside it, or Escape, closes it: the browser does that.
+   * The list of the pages, in a narrow window. It is a dialog's frame
+   * (`modal-frame`): the part of the window that is not the navigator's,
+   * with the veil behind it. What is in it is a dialog's surface (`modal`),
+   * and comes down from the top of the frame, from behind the bar, and goes
+   * back up, as a dialog does in a narrow window. A press outside it, or
+   * Escape, closes it: the browser does that.
    */
-  .nav-pages {
-    position: fixed;
-    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) 0;
-    inline-size: auto;
-    block-size: auto;
-    max-inline-size: none;
-    max-block-size: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    overflow: clip;
-    transition:
-      display var(--s-travel) allow-discrete,
-      overlay var(--s-travel) allow-discrete;
-
-    &::backdrop {
-      background: transparent;
-    }
-
-    &:popover-open::backdrop {
-      background: color-mix(in oklch, var(--s-paper) 50%, transparent);
-    }
-  }
-
   .nav-sheet {
-    /* It is on the page's own ground (`tone-paper`), a step towards its text, as a dialog is. */
-    --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    inset: 0;
     grid-template-rows: auto minmax(0, 1fr);
-    align-content: start;
-    row-gap: calc(3 * var(--s-unit));
-    block-size: 100%;
-    padding: calc(3 * var(--s-unit));
-    background: var(--s-bg);
-    color: var(--s-fg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
     translate: 0 -100%;
-    transition: translate var(--s-travel) var(--s-glide);
 
-    :popover-open > & {
-      translate: 0 0;
-
-      @starting-style {
+    @starting-style {
+      :popover-open > & {
         translate: 0 -100%;
       }
     }

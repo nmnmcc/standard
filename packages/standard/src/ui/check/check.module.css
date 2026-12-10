@@ -58,7 +58,6 @@
   }
 
   .check-error {
-    composes: role-caption from "../../standard/text/text.module.css";
     color: var(--s-wrong);
   }
 }

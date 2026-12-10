@@ -7,6 +7,7 @@ import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, node, type Node } from "../../Node.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Only, Tone } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import styles from "./board.module.css"
 
@@ -53,7 +54,7 @@ export const board = <Msg>(h: Html.H<Msg>) => ({
                 options.columns.map((column, index) =>
                   h.th
                     .attr("scope", "col")
-                    .class(control.legend, ...numeric(index))
+                    .class(text["role-label"], ...numeric(index))
                     .children(column.title)
                 )
               )

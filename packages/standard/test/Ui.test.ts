@@ -484,7 +484,7 @@ describe("Ui", () => {
       // where to: the previous and next places by name, each with an arrow pointing its way
       assert.match(
         html,
-        /rel="prev"><span class="s-ui-legend s-role-label">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
+        /rel="prev"><span class="s-role-label">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
       )
       assert.match(html, /rel="next">.*s-ui-dir-right.*Oper/)
     })
@@ -617,7 +617,7 @@ describe("Ui", () => {
         // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu s-alone" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu s-alone" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-modal-frame" id="\1" popover="auto" role="dialog" aria-label="Payments"><div class="s-ui-modal s-ui-nav-sheet s-tone-paper">/
         )
         // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
         assert.match(
@@ -642,11 +642,10 @@ describe("Ui", () => {
         assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
         assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
         assert.include(css, ".shell { --s-ui-under-tabs: block; --s-ui-under-row: none; }")
-        // The list comes down as a dialog does, behind the same veil.
-        assert.include(
-          css,
-          "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
-        )
+        // The list comes down as a dialog does, behind the same veil: it is a dialog's frame and surface, not a copy of them.
+        assert.include(css, "&:not([open], :popover-open)::backdrop { background: transparent; }")
+        assert.include(css, ":is([open], :popover-open) > & { translate: 0 0; }")
+        assert.notInclude(css, ".nav-pages")
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
         assert.include(
           css,
@@ -662,7 +661,7 @@ describe("Ui", () => {
           deep.html,
           `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
         )
-        assert.notInclude(deep.html, "s-ui-nav-pages")
+        assert.notInclude(deep.html, "s-ui-nav-sheet")
         assert.notInclude(deep.html, "Transfer")
         // The place it is in is still the current one.
         assert.include(deep.html, `<a class="s-ui-control s-ui-nav-cell" href="/transfer" aria-current="page">`)
@@ -802,7 +801,7 @@ describe("Ui", () => {
     assert.match(css, /\.modal \{[^}]*transition: translate var\(--s-travel\) var\(--s-glide\);/)
     // What makes it stand out is the veil behind it: half of the page's own ground, so the page is paler in the light scheme and darker in the dark one. The veil does not fade.
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }")
-    assert.include(css, "&:not([open])::backdrop { background: transparent; }")
+    assert.include(css, "&:not([open], :popover-open)::backdrop { background: transparent; }")
     // The `dialog` element is a frame that keeps clear of the navigator: a dialog is never over it, and comes in from the edge of the frame.
     assert.match(
       css,
@@ -891,7 +890,7 @@ describe("Ui", () => {
       // The readout says the values at the point chosen, each on split flaps, all written to the same length.
       assert.match(
         html,
-        /<div class="s-ui-plot-readout" aria-live="polite"><span class="s-ui-legend s-role-label s-ui-plot-at">Feb<\/span>/
+        /<div class="s-ui-plot-readout" aria-live="polite"><span class="s-role-label s-ui-plot-at">Feb<\/span>/
       )
       assert.include(html, `<span class="s-ui-flap" role="img" aria-label=" 9">`)
       // The points are native radio buttons under one name: the arrow keys move between them.

@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { arrowOf, type Direction } from "../arrow/arrow.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import styles from "./pager.module.css"
 
@@ -32,7 +33,7 @@ export const pager = <Msg>(h: Html.H<Msg>) => ({
         .attr("href", to.href)
         .attr("rel", rel)
         .children(
-          h.span.class(control.legend).children(to.label),
+          h.span.class(text["role-label"]).children(to.label),
           h.span.class(styles["pager-title"]).children(arrowOf(h, direction), " ", to.title)
         )
     return node(

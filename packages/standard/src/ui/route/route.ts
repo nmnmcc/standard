@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import type { Colour } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { line } from "../control/control.ts"
 import styles from "./route.module.css"
@@ -33,7 +34,7 @@ export const route = <Msg>(h: Html.H<Msg>) => ({
           options.stops.map((stop, index) => {
             const body = [
               h.span.children(stop.name),
-              stop.note !== undefined && h.span.class(styles["stop-note"]).children(stop.note)
+              stop.note !== undefined && h.span.class(styles["stop-note"], text["role-caption"]).children(stop.note)
             ]
             return h.li
               .class(

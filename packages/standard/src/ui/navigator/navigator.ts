@@ -10,6 +10,7 @@ import { type Child, content, contents as inner, type Kind, node, type Node } fr
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { swept } from "../control/control.ts"
 import modal from "../modal/modal.module.css"
@@ -316,12 +317,14 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             current?.href ?? "",
             pages.map((under) =>
               h.a
-                .class(control.control, styles["nav-under-item"])
+                .class(control.control, styles["nav-under-item"], text["role-heading"])
                 .attr("href", under.href)
                 .attr("aria-current", under === current ? "page" : undefined)
                 .children(said(under))
             ),
-            pages.map((under) => h.div.class(control.control, styles["nav-under-item"]).children(said(under)))
+            pages.map((under) =>
+              h.div.class(control.control, styles["nav-under-item"], text["role-heading"]).children(said(under))
+            )
           )
         )
     }
@@ -362,7 +365,12 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     ]
                     // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
                     return h.a
-                      .class(control.control, styles["nav-under-item"], under === current && styles["nav-under-here"])
+                      .class(
+                        control.control,
+                        styles["nav-under-item"],
+                        text["role-heading"],
+                        under === current && styles["nav-under-here"]
+                      )
                       .attr("href", under.href)
                       .attr("aria-current", under === current && up === undefined ? "page" : undefined)
                       .children(said)
@@ -370,7 +378,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   // With no page said to be current, the place is named.
                   current === undefined &&
                     h.span
-                      .class(styles["nav-under-item"], styles["nav-under-here"])
+                      .class(styles["nav-under-item"], text["role-heading"], styles["nav-under-here"])
                       .children(h.span.class(styles["nav-under-name"]).children(h.span.children(here.label)))
                 )
             ),
@@ -386,16 +394,16 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
           // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
           up === undefined &&
             h.div
-              .class(styles["nav-pages"])
+              .class(modal["modal-frame"])
               .attr("id", menu)
               .attr("popover", "auto")
               .attr("role", "dialog")
               .attr("aria-label", here.label)
               .onMount(CloseWhenGone({ at: current?.href ?? "" }))
               .children(
-                h.div.class(styles["nav-sheet"], tone("paper")).children(
+                h.div.class(modal.modal, styles["nav-sheet"], tone("paper")).children(
                   h.div.class(modal["modal-head"]).children(
-                    h.h2.class(modal["modal-title"]).children(here.label),
+                    h.h2.class(modal["modal-title"], text["role-heading"]).children(here.label),
                     h.button
                       .class(control.control, styles["nav-under-more"])
                       .attr("type", "button")
@@ -414,6 +422,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                           .class(
                             control.control,
                             styles["nav-under-item"],
+                            text["role-heading"],
                             under.current === true && styles["nav-under-here"]
                           )
                           .attr("href", under.href)

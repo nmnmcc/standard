@@ -18,6 +18,7 @@ import { content, node, type Node } from "../../Node.ts"
 import { table } from "../../standard/table/table.ts"
 import type { Colour } from "../../standard/tokens/tokens.ts"
 import { line } from "../control/control.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { disclosure } from "../disclosure/disclosure.ts"
 import { flap } from "../flap/flap.ts"
@@ -173,7 +174,7 @@ export const readout = <Msg>(
     .class(styles["plot-readout"])
     .attr("aria-live", "polite")
     .children(
-      h.span.class(control.legend, styles["plot-at"]).children(at),
+      h.span.class(text["role-label"], styles["plot-at"]).children(at),
       readings.map((one) => reading(h, one.name, one.colour, one.value))
     )
 

@@ -67,7 +67,6 @@
   }
 
   .tile-note {
-    composes: role-caption from "../../standard/text/text.module.css";
   }
 
   /* What gives under a press is the tile itself. */

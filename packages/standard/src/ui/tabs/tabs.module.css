@@ -18,7 +18,6 @@
 
   /* A tab's name is a heading. */
   .tab {
-    composes: role-heading from "../../standard/text/text.module.css";
     position: relative;
     flex: none;
     display: grid;

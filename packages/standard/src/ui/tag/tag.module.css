@@ -9,7 +9,6 @@
 
   /* A label, in a block a little higher than its line. */
   .tag {
-    composes: role-label from "../../standard/text/text.module.css";
     display: inline-block;
     padding: calc(var(--s-unit) / 4) calc(0.6em + var(--s-unit) / 4);
     background: var(--s-line);

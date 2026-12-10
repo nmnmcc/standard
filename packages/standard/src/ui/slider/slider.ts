@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import styles from "./slider.module.css"
 
@@ -28,7 +29,7 @@ export const slider = <Msg>(h: Html.H<Msg>) => ({
         h.div
           .class(styles["slider-head"])
           .children(
-            h.label.class(control.legend).attr("for", id).children(options.label),
+            h.label.class(text["role-label"]).attr("for", id).children(options.label),
             h.span.children(options.shown ?? String(options.value))
           ),
         h.input

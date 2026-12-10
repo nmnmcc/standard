@@ -85,7 +85,6 @@
 
   /* A caption, regular even under the name of the stop it has reached. */
   .stop-note {
-    composes: role-caption from "../../standard/text/text.module.css";
     font-weight: 400;
   }
 

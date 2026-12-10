@@ -7,6 +7,7 @@ import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { type Actions, actions, line } from "../control/control.ts"
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
@@ -62,7 +63,7 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
       options.value !== undefined &&
         h.span.class(styles["tile-value"], options.value.length > 8 && styles["tile-long"]).children(options.value),
       h.span.class(styles["tile-label"]).children(options.label),
-      options.note !== undefined && h.span.class(styles["tile-note"]).children(options.note)
+      options.note !== undefined && h.span.class(styles["tile-note"], text["role-caption"]).children(options.note)
     ]
     const button = h.button
       .class(...look)

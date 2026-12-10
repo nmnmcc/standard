@@ -12,6 +12,7 @@ import { Mount, type View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Child, content, contents as inner, type Kind } from "../../Node.ts"
 import { button } from "../../standard/button/button.ts"
+import text from "../../standard/text/text.module.css"
 import styles from "./modal.module.css"
 
 /** Whether a press is outside what is seen of a dialog. */
@@ -96,7 +97,7 @@ export const modal = <Msg, R>(
           h.div
             .class(styles["modal-head"])
             .children(
-              h.h2.class(styles["modal-title"]).attr("id", id).children(options.title),
+              h.h2.class(styles["modal-title"], text["role-heading"]).attr("id", id).children(options.title),
               content(
                 button(h).button(
                   { kind: "secondary", icon: "close", onClick: options.close.onPress },

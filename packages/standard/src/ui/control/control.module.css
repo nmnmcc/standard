@@ -47,11 +47,6 @@
     }
   }
 
-  /* What a group of controls is: a label. */
-  .legend {
-    composes: role-label from "../../standard/text/text.module.css";
-  }
-
   .field {
     display: grid;
     row-gap: var(--s-unit);
