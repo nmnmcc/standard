@@ -58,6 +58,27 @@
     justify-items: start;
   }
 
+  /*
+   * Waiting for something whose end is not known: a block a third as long
+   * as the line runs along it, again and again. It is the same in a
+   * skeleton and in a progress bar. Not a pulse: nothing fades. With
+   * reduced motion it stands still. What it is filled with is the
+   * component's `--s-ui-run`.
+   */
+  .running {
+    position: relative;
+    overflow: clip;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inline-size: 30%;
+      background: var(--s-ui-run);
+      animation: run 0.8s var(--s-glide) infinite;
+    }
+  }
+
   /* A component given a colour takes it as its line's: `--s-line`, and `--s-on-line` for text on it. */
   .lined {
     --s-line: var(--s-accent);
@@ -174,5 +195,20 @@
     inset: var(--s-ui-t, 0px) var(--s-ui-r, 100%) var(--s-ui-b, 0px) var(--s-ui-l, 0px);
     outline: calc(var(--s-unit) / 4) solid currentColor;
     outline-offset: calc(var(--s-unit) / -4);
+  }
+}
+
+@keyframes run {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running::after {
+    animation: none;
   }
 }

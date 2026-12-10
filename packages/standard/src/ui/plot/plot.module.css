@@ -100,10 +100,27 @@
     pointer-events: none;
   }
 
-  /* A rule at each value on the axis: a hairline, as light as the track of a progress bar. */
+  /* A rule across a chart, at each value on the axis or round a radar: a hairline, as light as the track of a progress bar. */
   .plot-rule {
+    fill: none;
     stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
     stroke-width: var(--s-hair);
+  }
+
+  /*
+   * A line through the values of a series, in a chart of lines or a radar:
+   * the colour of its series as text, so it can be read on the ground it is
+   * on, as thick as the focus ring. Its corners are mitred, and cut short
+   * where they would be sharp: no curve and no round end. When the values
+   * change, it moves to the new ones.
+   */
+  .plot-line {
+    fill: none;
+    stroke: var(--s-read);
+    stroke-width: calc(var(--s-unit) / 4);
+    stroke-linejoin: miter;
+    stroke-miterlimit: 2;
+    transition: d var(--s-move) var(--s-ease);
   }
 
   /* What is written in a chart: the type of a caption, in tabular figures, so the values in a column line up as in a board. */

@@ -5,12 +5,10 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
-import { on } from "../tokens/classes.ts"
+import { on, ratio } from "../tokens/classes.ts"
 import text from "../text/text.module.css"
 import styles from "./image.module.css"
 import type { Ratio } from "../tokens/tokens.ts"
-
-const ratios = { "1/1": "1x1", "4/3": "4x3", "3/2": "3x2", "16/9": "16x9", "3/4": "3x4", "2/3": "2x3" } as const
 
 /** The same picture at one more width: where it is, and how many pixels wide it is. */
 export interface Source {
@@ -64,10 +62,7 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
   ): Node<"block", Msg> => {
     const { srcset, sizes } = sourcesOf(options)
     const img = h.img
-      .class(
-        styles.image,
-        on(options.ratio, (ratio) => styles[`ratio-${ratios[ratio]}`])
-      )
+      .class(styles.image, on(options.ratio, ratio))
       .attr("src", options.src)
       .attr("srcset", srcset)
       .attr("sizes", sizes)

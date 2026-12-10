@@ -19,6 +19,7 @@ import {
   short,
   type UpToEight
 } from "../plot/plot.ts"
+import plot from "../plot/plot.module.css"
 import styles from "./lines.module.css"
 
 export const lines = <Msg>(h: Html.H<Msg>) => ({
@@ -88,7 +89,7 @@ export const lines = <Msg>(h: Html.H<Msg>) => ({
             series.map((_, index) => {
               const d = fill ? areaOf(tops[index] ?? [], bottoms[index] ?? []) : pathOf(tops[index] ?? [])
               return h.path
-                .class(fill ? styles["lines-area"] : styles["lines-line"], ...seriesClass(colours[index]))
+                .class(fill ? styles["lines-area"] : plot["plot-line"], ...seriesClass(colours[index]))
                 .attrs({ d, "vector-effect": "non-scaling-stroke" })
                 .onMount(MoveTheShape({ d }))
             })

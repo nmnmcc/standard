@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import control from "../control/control.module.css"
 import styles from "./skeleton.module.css"
 
 export const skeleton = <Msg>(h: Html.H<Msg>) => ({
@@ -15,6 +16,6 @@ export const skeleton = <Msg>(h: Html.H<Msg>) => ({
         .class(styles.skeleton)
         .attr("role", "status")
         .attr("aria-label", options.label)
-        .children(Array.from({ length: options.lines ?? 3 }, () => h.span))
+        .children(Array.from({ length: options.lines ?? 3 }, () => h.span.class(control.running)))
     )
 })

@@ -19,6 +19,7 @@ import {
   type UpToThree,
   widthOf
 } from "../plot/plot.ts"
+import plot from "../plot/plot.module.css"
 import styles from "./radar.module.css"
 
 /** A point at a distance from the middle, on the axis of an index of so many, in the square of 100 by 100 the chart is drawn on. */
@@ -108,13 +109,13 @@ export const radar = <Msg>(h: Html.H<Msg>) => ({
                   .children(
                     // A rule round the middle at each value of the scale, and one out along each axis.
                     rings.map((tick) =>
-                      h.path.class(styles["radar-rule"]).attrs({
+                      h.path.class(plot["plot-rule"]).attrs({
                         d: shapeOf(options.axes.names.map(() => distance(tick))),
                         "vector-effect": "non-scaling-stroke"
                       })
                     ),
                     options.axes.names.map((_, index) =>
-                      h.path.class(styles["radar-rule"]).attrs({
+                      h.path.class(plot["plot-rule"]).attrs({
                         d: `M50 50 L${pointAt(index, count, 1)}`,
                         "vector-effect": "non-scaling-stroke"
                       })
@@ -122,7 +123,7 @@ export const radar = <Msg>(h: Html.H<Msg>) => ({
                     series.map((one, index) => {
                       const d = shapeOf(options.axes.names.map((__, axis) => distance(one.values[axis] ?? 0)))
                       return h.path
-                        .class(styles["radar-line"], ...seriesClass(colours[index]))
+                        .class(plot["plot-line"], ...seriesClass(colours[index]))
                         .attrs({ d, "vector-effect": "non-scaling-stroke" })
                         .onMount(MoveTheShape({ d }))
                     })

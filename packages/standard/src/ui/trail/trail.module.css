@@ -17,13 +17,9 @@
       column-gap: var(--s-unit);
     }
 
-    & > li + li::before {
-      content: "";
-      inline-size: 0.7em;
-      block-size: 0.7em;
-      background: var(--s-muted);
-      clip-path: polygon(50% 0, 95% 45%, 83.7% 56.3%, 58% 30.6%, 58% 100%, 42% 100%, 42% 30.6%, 16.3% 56.3%, 5% 45%);
-      rotate: 90deg;
+    /* Between two steps, the arrow of a direction sign, pointing on. */
+    & :global(.s-ui-arrow) {
+      color: var(--s-muted);
     }
 
     & a {

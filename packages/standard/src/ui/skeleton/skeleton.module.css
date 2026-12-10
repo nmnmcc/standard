@@ -5,40 +5,16 @@
     display: grid;
     row-gap: var(--s-unit);
 
+    /* Each line waits: a block runs along it (`running`). */
     & > span {
-      position: relative;
+      --s-ui-run: color-mix(in oklch, var(--s-fg) 14%, transparent);
+
       block-size: calc(2 * var(--s-unit));
-      background: color-mix(in oklch, var(--s-fg) 14%, transparent);
-      overflow: clip;
+      background: var(--s-ui-run);
 
       &:last-child:not(:first-child) {
         inline-size: 60%;
       }
-
-      /* Waiting is shown by a block that runs along the line, not by a pulse. */
-      &::after {
-        content: "";
-        position: absolute;
-        inset-block: 0;
-        inline-size: 30%;
-        background: color-mix(in oklch, var(--s-fg) 14%, transparent);
-        animation: skeleton-run 0.8s var(--s-glide) infinite;
-      }
     }
-  }
-}
-
-@keyframes skeleton-run {
-  from {
-    inset-inline-start: -30%;
-  }
-  to {
-    inset-inline-start: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton > span::after {
-    animation: none;
   }
 }

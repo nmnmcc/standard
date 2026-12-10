@@ -8,10 +8,9 @@ import { Mount } from "effect/ui"
 import { type Html, HtmlSubscription } from "effect/ui/html"
 import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { button } from "../../standard/button/button.ts"
+import { ratio } from "../../standard/tokens/classes.ts"
 import type { Ratio } from "../../standard/tokens/tokens.ts"
 import styles from "./fullscreen.module.css"
-
-const ratios = { "1/1": "1x1", "4/3": "4x3", "3/2": "3x2", "16/9": "16x9", "3/4": "3x4", "2/3": "2x3" } as const
 
 /** A time of the stylesheet, such as `260ms` or `0s`, in milliseconds. */
 const millisecondsOf = (time: string): number => {
@@ -195,7 +194,7 @@ export const fullscreen = <Msg>(h: Html.H<Msg>) => ({
   ): Node<"block", Msg, R> => {
     const way = options.open ? options.leave : options.enter
     return node(
-      h.div.class(styles.fullscreen, styles[`ratio-${ratios[options.ratio ?? "16/9"]}`]).children(
+      h.div.class(styles.fullscreen, ratio(options.ratio ?? "16/9")).children(
         h.dialog
           .class(styles["fullscreen-frame"], options.open && styles["fullscreen-open"])
           // On the page it is a part of the page, and is not said to be a dialog. Over the window it is one.

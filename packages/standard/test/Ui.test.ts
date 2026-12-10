@@ -474,7 +474,7 @@ describe("Ui", () => {
       // where from: every step a link back, the last one the page itself
       assert.match(
         html,
-        /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span aria-current="page">Line 4<\/span>/
+        /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span class="s-ui-arrow s-ui-dir-right" aria-hidden="true"><\/span><span aria-current="page">Line 4<\/span>/
       )
       // where: one current place in the navigator, in its bar and among its tabs
       assert.strictEqual(
@@ -818,13 +818,13 @@ describe("Ui", () => {
       const { html } = yield* render
       assert.include(
         html,
-        `<div class="s-ui-fullscreen s-ui-ratio-4x3"><dialog class="s-ui-fullscreen-frame" role="group" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-open-in-full s-leads" aria-hidden="true"></span> Full screen</button></div><div class="s-ui-fullscreen-content"><img class="s-image" src="line.svg" alt="Line 4 on a map" loading="lazy"></div></dialog></div>`
+        `<div class="s-ui-fullscreen s-ratio-4x3"><dialog class="s-ui-fullscreen-frame" role="group" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-open-in-full s-leads" aria-hidden="true"></span> Full screen</button></div><div class="s-ui-fullscreen-content"><img class="s-image" src="line.svg" alt="Line 4 on a map" loading="lazy"></div></dialog></div>`
       )
       // Given the window, the same element is a dialog, and the same button is the way out. The script shows it as a modal: nothing on the server says it is open.
       const open = yield* HtmlServer.renderToHtml(Beside, {})
       assert.include(
         open.html,
-        `<div class="s-ui-fullscreen s-ui-ratio-16x9"><dialog class="s-ui-fullscreen-frame s-ui-fullscreen-open" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close-fullscreen s-leads" aria-hidden="true"></span> Back to the page</button></div>`
+        `<div class="s-ui-fullscreen s-ratio-16x9"><dialog class="s-ui-fullscreen-frame s-ui-fullscreen-open" aria-label="The line on a map"><div class="s-ui-fullscreen-way"><button class="s-button s-kind-secondary" type="button"><span class="s-icon s-icon-close-fullscreen s-leads" aria-hidden="true"></span> Back to the page</button></div>`
       )
       // On the page it is seen in its place; over the window it fills the window, over the navigator too. The page does not scroll under it.
       assert.match(
@@ -912,7 +912,7 @@ describe("Ui", () => {
       // The lines are drawn on a square pulled to the chart's size, and are not made thicker by it.
       assert.match(
         html,
-        /<path class="s-ui-lines-line s-ui-plot-series s-accent-blue s-ui-lined" d="M0 [\d.]+ L33\.3+ [\d.]+ L66\.6+7 [\d.]+" vector-effect="non-scaling-stroke">/
+        /<path class="s-ui-plot-line s-ui-plot-series s-accent-blue s-ui-lined" d="M0 [\d.]+ L33\.3+ [\d.]+ L66\.6+7 [\d.]+" vector-effect="non-scaling-stroke">/
       )
       // A bar starts at 0.
       assert.match(html, /<rect class="s-ui-bar" x="0%" y="[\d.]+%" width="25%" height="[\d.]+%">/)
@@ -945,15 +945,15 @@ describe("Ui", () => {
       // A radar keeps the order of its axes, and draws its things as lines, not areas.
       assert.match(
         html,
-        /<path class="s-ui-radar-line s-ui-plot-series s-accent-blue s-ui-lined" d="M50 [\d.]+ L[\d.]+ 50 L50 [\d.]+ L[\d.]+ 50 Z"/
+        /<path class="s-ui-plot-line s-ui-plot-series s-accent-blue s-ui-lined" d="M50 [\d.]+ L[\d.]+ 50 L50 [\d.]+ L[\d.]+ 50 Z"/
       )
-      assert.match(css, /\.radar-line \{ fill: none;/)
+      assert.match(css, /\.plot-line \{ fill: none;/)
       // The name of an axis is just past its end: over the top one, and after one on the end side. The room at each side is as wide as the longest name there needs.
       assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-top" x="50%" y="0%">Light</text>`)
       assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-end" x="100%" y="50%">Space</text>`)
       assert.include(html, `<div class="s-ui-radar-chart s-ui-radar-start-3 s-ui-radar-end-3 s-ui-radar-foot">`)
       // The last rule is at the end of the axes, and a small whole max has a rule at each whole number.
-      assert.strictEqual((html.match(/<path class="s-ui-radar-rule" d="M50 [\d.]+ L[\d.]+ 50 L/g) ?? []).length, 5)
+      assert.strictEqual((html.match(/<path class="s-ui-plot-rule" d="M50 [\d.]+ L[\d.]+ 50 L/g) ?? []).length, 5)
       // The things are a list beside the chart, each with a square of the colour of its line.
       assert.include(
         html,

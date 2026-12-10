@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import { arrowOf } from "../arrow/arrow.ts"
 import styles from "./trail.module.css"
 
 export const trail = <Msg>(h: Html.H<Msg>) => ({
@@ -20,8 +21,13 @@ export const trail = <Msg>(h: Html.H<Msg>) => ({
     node(
       h.nav.attr("aria-label", options.label).children(
         h.ol.class(styles.trail).children(
-          options.steps.map((step) => h.li.children(h.a.attr("href", step.href).children(step.label))),
-          h.li.children(h.span.attr("aria-current", "page").children(options.here))
+          options.steps.map((step, index) =>
+            h.li.children(index > 0 && arrowOf(h, "right"), h.a.attr("href", step.href).children(step.label))
+          ),
+          h.li.children(
+            options.steps.length > 0 && arrowOf(h, "right"),
+            h.span.attr("aria-current", "page").children(options.here)
+          )
         )
       )
     )
