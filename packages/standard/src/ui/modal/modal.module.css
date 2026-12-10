@@ -11,16 +11,18 @@
    */
 
   /*
-   * The `dialog` element is a frame, and nothing of it is seen. It is the
-   * part of the window that is not the navigator's, and what is in it is
-   * placed in that: a dialog is beside the navigator's bar and never over
-   * it. What is past the frame is cut off, so a dialog comes in from the
-   * edge of the frame, from behind the bar it is beside. With no navigator
-   * the frame is the whole window.
+   * The `dialog` element is a frame, and nothing of it is seen. It goes
+   * from the top of the window down to the navigator's tabs, and from the
+   * navigator's column at the side to the other edge, and what is in it is
+   * placed in that. So a dialog has all the height it can get: it is over
+   * a bar along the top, but never over the tabs at the bottom or the
+   * column at the side. What is past the frame is cut off, so a dialog
+   * comes in from the edge of the frame. With no navigator the frame is
+   * the whole window.
    */
   .modal-frame {
     position: fixed;
-    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) var(--s-ui-clear-start, 0px);
+    inset: 0 0 var(--s-ui-clear-bottom, 0px) var(--s-ui-clear-start, 0px);
     inline-size: auto;
     block-size: auto;
     max-inline-size: none;

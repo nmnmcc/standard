@@ -617,7 +617,7 @@ describe("Ui", () => {
         // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" commandfor="([^"]+)" command="show-modal" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><dialog class="s-ui-modal-frame" id="\1" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\2">Payments<\/h2><button class="s-button s-kind-secondary" type="button" commandfor="\1" command="close"><span class="s-icon s-icon-close s-leads" aria-hidden="true"><\/span> Close<\/button><\/div><div class="s-ui-modal-body">/
         )
         // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
         assert.match(
@@ -631,8 +631,7 @@ describe("Ui", () => {
         )
         assert.include(css, "& > .nav-under-name { grid-template-columns: 1fr; }")
         assert.include(css, ".at-1 { --s-ui-at: 1; }")
-        // The list it opens: a title, the button that closes it, and the pages as rows, each a link, drawn as it is in the row outside and at the same size, with every name open. The browser opens and closes it; the Model keeps nothing.
-        assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
+        // The list it opens is a dialog, the same one `dialog` makes: its frame, its ground, its title and the same button that closes it. In it are the pages as rows, each a link, drawn as it is in the row outside and at the same size, with every name open. It is a modal dialog, which the browser opens and closes: the Model keeps nothing.
         assert.include(
           html,
           `<nav class="s-ui-nav-under-list" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav>`
@@ -642,11 +641,6 @@ describe("Ui", () => {
         assert.include(css, ".nav-under-tabs { display: var(--s-ui-under-tabs, none); }")
         assert.match(css, /\.nav-under-row \{ display: var\(--s-ui-under-row, flex\);/)
         assert.include(css, ".shell { --s-ui-under-tabs: block; --s-ui-under-row: none; }")
-        // The list comes down as a dialog does, behind the same veil.
-        assert.include(
-          css,
-          "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
-        )
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
         assert.include(
           css,
@@ -662,7 +656,7 @@ describe("Ui", () => {
           deep.html,
           `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
         )
-        assert.notInclude(deep.html, "s-ui-nav-pages")
+        assert.notInclude(deep.html, 'command="show-modal"')
         assert.notInclude(deep.html, "Transfer")
         // The place it is in is still the current one.
         assert.include(deep.html, `<a class="s-ui-control s-ui-nav-cell" href="/transfer" aria-current="page">`)
@@ -799,10 +793,20 @@ describe("Ui", () => {
     // What makes it stand out is the veil behind it: half of the page's own ground, so the page is paler in the light scheme and darker in the dark one. The veil does not fade.
     assert.include(css, "&::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }")
     assert.include(css, "&:not([open])::backdrop { background: transparent; }")
-    // The `dialog` element is a frame that keeps clear of the navigator: a dialog is never over it, and comes in from the edge of the frame.
+    // The `dialog` element is a frame that keeps clear of the navigator's tabs and its column, and goes up to the top of the window, over a bar there. A dialog comes in from the edge of the frame.
     assert.match(
       css,
-      /\.modal-frame \{[^}]*inset: var\(--s-ui-clear-top, 0px\) 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
+      /\.modal-frame \{[^}]*inset: 0 0 var\(--s-ui-clear-bottom, 0px\) var\(--s-ui-clear-start, 0px\);[^}]*overflow: clip;/
+    )
+    // What is in a dialog keeps clear of the edge of the device at the top, in a wide window and a narrow one.
+    assert.include(css, "inset-block: 0 calc(var(--s-ui-bare, 1) * env(safe-area-inset-bottom, 0px));")
+    assert.match(
+      css,
+      /\.dialog \{[^}]*padding-block-start: calc\(3 \* var\(--s-unit\) \+ env\(safe-area-inset-top, 0px\)\);/
+    )
+    assert.include(
+      css,
+      "& > :global(.s-ui-modal-head) { padding: calc(3 * var(--s-unit)); padding-block-start: calc(3 * var(--s-unit) + env(safe-area-inset-top, 0px)); }"
     )
     // The page behind it does not move and does not turn.
     assert.notMatch(css, /\.shell-body \{[^}]*(?:translate|transform):/)
