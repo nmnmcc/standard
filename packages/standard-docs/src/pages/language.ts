@@ -1192,7 +1192,7 @@ Navigated: ($, { route, at }) =>
           "Keyboard behaviour is the browser's own wherever it has one: arrow keys in a group of radio buttons, Escape and the focus trap of a dialog, the picker of a select.",
           "A press responds at once: there is no wait for a second tap.",
           "What scrolls sideways snaps to fixed points, stays inside its own edges, and shows a scrollbar for a mouse with no sideways wheel.",
-          "A dialog opens at the side under a mouse. On a narrow screen it comes down from the top bar, and its actions are across the bottom, where a thumb is.",
+          "A dialog opens at the side under a mouse. It goes from the top of the window, over the top bar. On a narrow screen it comes down from there, and its actions are across the bottom, where a thumb is.",
           "Nothing is shown only on hover. What grows under a pointer can be pressed at its small size too, with a full target under a finger."
         ])
       )
