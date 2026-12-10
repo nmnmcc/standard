@@ -82,7 +82,7 @@ export const field = <Msg>(h: Html.H<Msg>) => {
       .attr("aria-label", action.label)
       .disabled(disabled === true)
       .on("click", action.onPress)
-      .children(iconOf(h, action.icon))
+      .children(iconOf(h, action.icon, undefined, "alone"))
 
   return {
     /** A labelled text input, a filled block that is framed only while it is written in, with the error the Model holds for it. */

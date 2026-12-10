@@ -43,9 +43,8 @@ export const notice = <Msg>(h: Html.H<Msg>) => ({
       (options.key === undefined ? h.div : h.div.key(String(options.key)))
         .class(
           styles.notice,
-          styles[`level-${options.level ?? "info"}`],
           // A caution is the yellow and black of a warning sign, whatever the page's accent: the yellow, as a block.
-          ...(options.level === "caution" ? [accent("yellow"), tone("accent")] : [tone("paper")])
+          ...(options.level === "caution" ? [accent("yellow"), tone("accent")] : [styles["level-info"], tone("paper")])
         )
         .attr("role", options.level === "caution" ? "alert" : "status")
         .children(

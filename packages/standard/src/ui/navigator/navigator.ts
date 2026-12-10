@@ -381,7 +381,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                 .attr("popovertarget", menu)
                 .attr("aria-haspopup", "dialog")
                 .attr("aria-label", options.more?.label ?? here.label)
-                .children(iconOf(h, "menu"))
+                .children(iconOf(h, "menu", undefined, "alone"))
           ),
           // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
           up === undefined &&
@@ -402,7 +402,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                       .attr("popovertarget", menu)
                       .attr("popovertargetaction", "hide")
                       .attr("aria-label", options.more?.close ?? here.label)
-                      .children(iconOf(h, "close"))
+                      .children(iconOf(h, "close", undefined, "alone"))
                   ),
                   // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
                   h.nav

@@ -7,11 +7,10 @@
     align-items: stretch;
   }
 
-  /* Each button is a square block. One that can't go further is muted. */
+  /* Each button is a square block, its pictogram alone in it. One that can't go further is muted. */
   .step {
-    display: grid;
-    place-items: center;
     inline-size: var(--s-target);
+    padding: var(--s-inset);
     background: color-mix(in oklch, var(--s-fg) calc(10% + var(--s-ui-press)), transparent);
     color: var(--s-fg);
 

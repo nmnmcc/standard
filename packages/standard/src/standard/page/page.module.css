@@ -115,6 +115,9 @@
     @media (pointer: coarse) {
       --s-target: 3rem;
     }
+
+    /* The room over and under a line of text, 1.5rem high, in a control a finger high: so a line is in the middle of every one. */
+    --s-inset: calc((var(--s-target) - 1.5rem) / 2);
   }
 
   /* The dark scheme: when the page asks for it, or, when the page asks for neither scheme, when the reader's system does. */

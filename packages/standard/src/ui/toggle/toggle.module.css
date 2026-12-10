@@ -7,7 +7,7 @@
     align-items: start;
     column-gap: calc(2 * var(--s-unit));
     justify-self: start;
-    padding-block: calc((var(--s-target) - 1.5rem) / 2);
+    padding-block: var(--s-inset);
     background: transparent;
     font-weight: 700;
     line-height: 1.5rem;

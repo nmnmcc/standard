@@ -12,7 +12,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     column-gap: calc(2 * var(--s-unit));
-    padding: calc((var(--s-target) - 1.5rem) / 2) calc(2 * var(--s-unit));
+    padding: var(--s-inset) calc(2 * var(--s-unit));
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     /* One that can be chosen is in the text's colour; only one that can't is muted. */
     color: var(--s-fg);

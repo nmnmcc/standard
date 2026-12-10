@@ -28,11 +28,6 @@
     padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
   }
 
-  /* An info notice is a tint of its text, so what is pressed in it steps on towards the text; a caution is a block of colour, and leaves it to step away. */
-  .notice:not(.level-caution) > :is(.notice-dismiss, .notice-actions) {
-    --s-ui-step: var(--s-fg);
-  }
-
   /* The button that dismisses it: at its end, as high as the notice, and out to its edge. */
   .notice-dismiss {
     grid-column: 2;

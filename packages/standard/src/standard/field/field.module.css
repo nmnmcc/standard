@@ -83,9 +83,10 @@
      * What is typed, a word or a pictogram before or after it, the arrow of a
      * list and the pictogram of a button are all in that line. So they have
      * one middle, and the words one baseline, by the way the box is made,
-     * not by a correction for each part.
+     * not by a correction for each part. The room is `--s-inset`, less the
+     * frame round the box.
      */
-    --s-field-inset: calc((var(--s-target) - var(--s-unit) / 2 - 1.5rem) / 2);
+    --s-field-inset: calc(var(--s-inset) - var(--s-unit) / 4);
     position: relative;
     display: flex;
     align-items: stretch;
@@ -192,12 +193,11 @@
   /* Something to do with what is typed, such as clearing it or showing it: a button at the end of the box. */
   .act {
     flex: none;
-    /* A square: its pictogram, a line high and wide, with the same room all round it. */
+    /* A square: its pictogram, alone in it, with the same room all round it. */
     inline-size: calc(var(--s-target) - var(--s-unit) / 2);
     padding: var(--s-field-inset);
     background: var(--s-fg);
     color: var(--s-bg);
-    font-size: 1.25rem;
     cursor: pointer;
     touch-action: manipulation;
 

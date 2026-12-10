@@ -20,12 +20,9 @@
     /*
      * What ends the task, or answers the question, across its bottom: out
      * to its edges, through its padding, and in view whatever the dialog
-     * is scrolled to. The dialog is a tint of its text, so they step on
-     * towards the text.
+     * is scrolled to.
      */
     & > .dialog-actions {
-      --s-ui-step: var(--s-fg);
-
       position: sticky;
       inset-block-end: calc(-3 * var(--s-unit));
       margin: 0 calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));

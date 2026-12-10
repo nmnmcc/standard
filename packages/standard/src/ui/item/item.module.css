@@ -16,10 +16,8 @@
     padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));
   }
 
-  /* A row is a tint of its text, so its actions step on towards the text. Smaller than a dialog's, as the row is. */
+  /* Smaller than a dialog's, as the row is. */
   .item-actions {
-    --s-ui-step: var(--s-fg);
-
     & > button {
       min-block-size: var(--s-target);
       padding: calc(1.5 * var(--s-unit)) calc(2 * var(--s-unit));

@@ -236,7 +236,8 @@ describe("Standard", () => {
         /<\/select><span class="s-opens"><span class="s-icon s-icon-keyboard-arrow-down" aria-hidden="true"><\/span><\/span>/
       )
       // Every part of a box is one line with the same room over and under it, and a pictogram in it is that line high.
-      assert.include(css, "--s-field-inset: calc((var(--s-target) - var(--s-unit) / 2 - 1.5rem) / 2);")
+      assert.include(css, "--s-inset: calc((var(--s-target) - 1.5rem) / 2);")
+      assert.include(css, "--s-field-inset: calc(var(--s-inset) - var(--s-unit) / 4);")
       assert.include(css, ".s-icon) { display: block; block-size: 1.5rem; }")
       // Each of the two ways a view moves has a rule, and reduced motion stops them both.
       for (const travel of Standard.Travel.literals) {

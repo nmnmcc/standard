@@ -404,7 +404,7 @@ describe("Ui", () => {
       // Two buttons and the number between them. At the least it can be, the button that takes one off is disabled.
       assert.include(
         html,
-        `<div class="s-ui-stepper" role="group" aria-label="How many: Flat white"><button class="s-ui-control s-ui-step" type="button" aria-label="One less" disabled><span class="s-icon s-icon-remove" aria-hidden="true"></span></button><output class="s-ui-stepper-value" aria-live="polite">1</output><button class="s-ui-control s-ui-step" type="button" aria-label="One more"><span class="s-icon s-icon-add" aria-hidden="true"></span></button></div>`
+        `<div class="s-ui-stepper" role="group" aria-label="How many: Flat white"><button class="s-ui-control s-ui-step" type="button" aria-label="One less" disabled><span class="s-icon s-icon-remove s-alone" aria-hidden="true"></span></button><output class="s-ui-stepper-value" aria-live="polite">1</output><button class="s-ui-control s-ui-step" type="button" aria-label="One more"><span class="s-icon s-icon-add s-alone" aria-hidden="true"></span></button></div>`
       )
       assert.match(css, /\.step \{[^}]*color: var\(--s-fg\);[^}]*&:disabled \{ color: var\(--s-muted\); \}/)
       // A ruled list in a card is cut out of it, so muted text in it keeps its contrast.
@@ -617,7 +617,7 @@ describe("Ui", () => {
         // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu s-alone" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
         )
         // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
         assert.match(
@@ -754,12 +754,16 @@ describe("Ui", () => {
         html,
         `<div class="s-ui-actions s-ui-dialog-actions"><button class="s-ui-control s-ui-action" type="button">Keep it</button><button class="s-ui-control s-ui-action s-ui-action-primary" type="button"><span class="s-icon s-icon-delete s-leads" aria-hidden="true"></span> Cancel it</button></div></div></dialog>`
       )
-      // They reach the edges of the dialog, through its padding, and the one that doesn't go ahead steps away from the text, never towards it.
+      // They reach the edges of the dialog, through its padding. The one that doesn't go ahead steps towards the text, and on a block of colour away from it.
       assert.match(
         css,
         /& > \.dialog-actions \{[^}]*margin: 0 calc\(-3 \* var\(--s-unit\)\) calc\(-3 \* var\(--s-unit\)\);/
       )
-      assert.include(css, "--s-ui-away: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0);")
+      assert.include(css, ".action { --s-ui-step: var(--s-fg);")
+      assert.include(
+        css,
+        ":global(.s-tone-accent) > .actions > .action { --s-ui-step: oklch(from var(--s-fg) clamp(0, (0.5 - l) * 1000, 1) 0 0); }"
+      )
       assert.include(html, `<progress class="s-ui-progress" aria-label="Loading" max="1" value="0.5">`)
       assert.match(
         html,

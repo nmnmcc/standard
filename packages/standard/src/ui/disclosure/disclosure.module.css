@@ -32,7 +32,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--s-gutter);
     align-items: baseline;
-    padding-block: calc((var(--s-target) - 1.5rem) / 2);
+    padding-block: var(--s-inset);
     padding-inline: calc(2 * var(--s-unit));
     background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), transparent);
     font-weight: 700;

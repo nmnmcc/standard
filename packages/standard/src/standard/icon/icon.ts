@@ -127,17 +127,21 @@ export const Icon = Schema.Literals([
 ])
 export type Icon = typeof Icon.Type
 
-/** The pictogram itself, for a builder that has one in it. A screen reader reads it out only when it is given a label. One that `leads` a word keeps its distance from it. */
-export const iconOf = <Msg>(h: Html.H<Msg>, name: Icon, label?: string, leads = false) =>
+/**
+ * The pictogram itself, for a builder that has one in it. A screen reader reads it out only when it is given a
+ * label. One that `leads` a word keeps its distance from it; one that is `alone` in a control is a line high and
+ * wide, for the control to give the same room on every side.
+ */
+export const iconOf = <Msg>(h: Html.H<Msg>, name: Icon, label?: string, fit?: "leads" | "alone") =>
   h.span
-    .class(styles.icon, styles[`icon-${name}`], leads && styles.leads)
+    .class(styles.icon, styles[`icon-${name}`], fit !== undefined && styles[fit])
     .attr("role", label === undefined ? undefined : "img")
     .attr("aria-label", label)
     .attr("aria-hidden", label === undefined ? "true" : undefined)
 
 /** A pictogram before words, with the space that separates it from them: half an em, with what the stylesheet adds. Nothing when there is none. */
 export const leading = <Msg>(h: Html.H<Msg>, name: Icon | undefined) =>
-  name === undefined ? [] : [iconOf(h, name, undefined, true), " "]
+  name === undefined ? [] : [iconOf(h, name, undefined, "leads"), " "]
 
 export const icon = <Msg>(h: Html.H<Msg>) => ({
   /**
@@ -147,5 +151,6 @@ export const icon = <Msg>(h: Html.H<Msg>) => ({
    * Without one it stands before its word: write a space between the two,
    * and it is as far from the word as the pictogram of a button is.
    */
-  icon: (name: Icon, label?: string): Node<"inline", Msg> => node(iconOf(h, name, label, label === undefined))
+  icon: (name: Icon, label?: string): Node<"inline", Msg> =>
+    node(iconOf(h, name, label, label === undefined ? "leads" : undefined))
 })

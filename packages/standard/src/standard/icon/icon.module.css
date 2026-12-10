@@ -28,6 +28,19 @@
     margin-inline-end: 0.22em;
   }
 
+  /*
+   * One that is all there is in a control, as on a button that clears a
+   * field: a line high and wide, so its shape is in the middle of a square
+   * a line high. The control gives it the same room on every side
+   * (`--s-inset` in one a finger high), and so it is in the middle of the
+   * control by the way the two are made.
+   */
+  .alone {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
   .icon-menu {
     --s-icon: url("@material-symbols/svg-700/sharp/menu-fill.svg");
   }

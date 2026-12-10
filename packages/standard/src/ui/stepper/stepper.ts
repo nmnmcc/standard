@@ -42,7 +42,7 @@ export const stepper = <Msg>(h: Html.H<Msg>) => ({
         .attr("aria-label", label)
         .disabled(options.disabled === true || to < min || to > max)
         .on("click", options.onChange(to))
-        .children(iconOf(h, icon))
+        .children(iconOf(h, icon, undefined, "alone"))
     return node(
       h.div
         .class(styles.stepper)

@@ -51,11 +51,6 @@
     margin: auto calc(-3 * var(--s-unit)) calc(-3 * var(--s-unit));
   }
 
-  /* A card with no colour is its text's colour or a tint of it, so its actions step towards the text; one filled with a colour leaves them to step away. */
-  .card:not(:global(.s-ui-lined), [class*="tone-accent"]) > .card-actions {
-    --s-ui-step: var(--s-fg);
-  }
-
   /*
    * On a ground of its own, the colour of the text may be the very ground the
    * page is on, and a block of it would be a hole in the surface. So there the

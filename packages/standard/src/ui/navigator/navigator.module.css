@@ -235,12 +235,10 @@
   /* The button of three bars, and the one that closes the list: a square, a step from its ground. */
   .nav-under-more {
     flex: none;
-    display: grid;
-    place-items: center;
     inline-size: var(--s-target);
+    padding: var(--s-inset);
     background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
-    font-size: 1.25rem;
   }
 
   /*
