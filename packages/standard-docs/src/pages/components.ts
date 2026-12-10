@@ -424,8 +424,8 @@ export const components: ReadonlyArray<Page> = [
       ]
     ],
     input: [
-      "The focus moves into it, stays inside it, and returns to where it was when the dialog closes.",
-      "Escape, a press on the page behind, and its own button all ask to close it. The Model decides. With alert, a press on the page behind does not.",
+      "The focus moves into it, and returns to where it was when the dialog closes. While it is open, the page behind it takes no press and no focus. Only the toasts do: they are over it.",
+      "Escape, a press on the page behind, and its own button all ask to close it. The Model decides. With alert, a press on the page behind does not. A press on a toast is not a press on the page behind, and Escape in a toast is for the toast.",
       "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
       "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the dialog is scrolled to.",
       "It moves in from the edge of the window, and out the same way. Nothing turns, and the page behind it stays where it is. It is never over the navigator.",
@@ -705,7 +705,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One button is the way in and the way out. A mouse, a finger and the keyboard all press it, and it is in the same corner of what it gives the window to.",
       "Escape asks to leave. So may the browser's back button: to have it do so, put an entry in the history when it opens, as for a dialog.",
-      "Over the window it is a modal dialog: the focus goes to the way out and is kept inside, and goes back to where it was when it leaves. On the page it is a part of the page, and is not said to be a dialog.",
+      "Over the window it is a dialog in front of the page: the focus goes to the way out, the page behind takes no press and no focus, and the focus goes back to where it was when it leaves. The toasts are over it and take presses. On the page it is a part of the page, and is not said to be a dialog.",
       "It is one element all the time, so what is in it is never made again. A map or a chart only gets a new size: one that draws on a canvas should watch the size of its box, as MapLibre does.",
       "It moves and grows, whole, from its place to the edges of the window, and goes back the same way. Nothing fades, and the page behind does not turn. With the system's “reduce motion” setting on, it changes at once.",
       "Over the window a picture is seen whole. On the page it is cropped to the place.",
@@ -1569,7 +1569,8 @@ export const components: ReadonlyArray<Page> = [
       ["children", "notices", "The notices to show, oldest first."]
     ],
     input: [
-      "They take no room in the page, and they are over everything else in the window, always: over a dialog, and over whatever is moving.",
+      "They take no room in the page, and they are over everything else in the window, always: over a dialog, a menu, a popover, something given the whole window, and whatever is moving.",
+      "They are over it for the hand too. While a dialog is open, the page behind it takes no press and no focus, but the toasts do: press one, or Tab to it. That does not close the dialog.",
       "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
       "Each one moves in from past the window's edge, and out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that moves out.",
       "The toasts under one that goes stay where they are until it is out, and then move up into its place.",
