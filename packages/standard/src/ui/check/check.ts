@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import styles from "./check.module.css"
 
@@ -49,7 +50,14 @@ export const check = <Msg>(h: Html.H<Msg>) => ({
         ? check
         : h.div
             .class(styles["check-field"])
-            .children(check, h.p.class(styles["check-error"]).attr("id", id).attr("role", "alert").children(error))
+            .children(
+              check,
+              h.p
+                .class(styles["check-error"], text["role-caption"])
+                .attr("id", id)
+                .attr("role", "alert")
+                .children(error)
+            )
     )
   }
 })

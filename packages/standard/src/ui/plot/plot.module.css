@@ -16,18 +16,10 @@
     row-gap: calc(2 * var(--s-unit));
   }
 
-  /* A series: with no colour of its own, the accent. Its colour as a block, and as text on the ground it is on. */
+  /* A series: with no colour of its own, the accent. Its colour as a block is its line; as text on the ground it is on, it is `--s-read`. */
   :where(.plot-series) {
     --s-line: var(--s-mark);
     --s-on-line: var(--s-on-mark);
-  }
-
-  .plot-series {
-    --s-ui-ink: color-mix(
-      in srgb,
-      var(--s-fg) calc(var(--s-flat) * 100%),
-      color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white))
-    );
   }
 
   /*
@@ -108,17 +100,33 @@
     pointer-events: none;
   }
 
-  /* A rule at each value on the axis: a hairline, as light as the track of a progress bar. */
+  /* A rule across a chart, at each value on the axis or round a radar: a hairline, as light as the track of a progress bar. */
   .plot-rule {
+    fill: none;
     stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
     stroke-width: var(--s-hair);
   }
 
-  /* What is written in a chart: the type of a caption, in tabular figures, so the values in a column line up as in a board. */
+  /*
+   * A line through the values of a series, in a chart of lines or a radar:
+   * the colour of its series as text, so it can be read on the ground it is
+   * on, as thick as the focus ring. Its corners are mitred, and cut short
+   * where they would be sharp: no curve and no round end. When the values
+   * change, it moves to the new ones.
+   */
+  .plot-line {
+    fill: none;
+    stroke: var(--s-read);
+    stroke-width: calc(var(--s-unit) / 4);
+    stroke-linejoin: miter;
+    stroke-miterlimit: 2;
+    transition: d var(--s-move) var(--s-ease);
+  }
+
+  /* What is written in a chart is a caption (`role-caption`), in tabular figures, so the values in a column line up as in a board. */
   .plot-value,
   .plot-point-name,
   .plot-name {
-    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -156,10 +164,10 @@
     }
   }
 
-  /* The name of a series, in its colour as text. A name that is not a series' (the axis of a radar) is in the text's colour. */
+  /* The name of a series, in its colour as text. */
   .plot-name {
     font-weight: 700;
-    fill: var(--s-ui-ink, var(--s-fg));
+    fill: var(--s-read);
     dominant-baseline: central;
   }
 
@@ -193,7 +201,7 @@
 
   /* In the colour the thing is drawn in as a line. */
   .plot-key-ink {
-    background: var(--s-ui-ink);
+    background: var(--s-read);
   }
 
   /*

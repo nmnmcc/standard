@@ -32,7 +32,9 @@ export const card = <Msg>(h: Html.H<Msg>) => ({
           styles.card,
           options.tone === undefined ? undefined : tone(options.tone),
           options.gap === undefined ? undefined : gap(options.gap),
-          line(options.colour)
+          line(options.colour),
+          // Given a colour, it is a block of it, edge to edge.
+          options.colour !== undefined && tone("accent")
         )
         .children(
           inner(children),

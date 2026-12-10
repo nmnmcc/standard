@@ -95,26 +95,8 @@
     overflow: visible;
   }
 
-  /* The rules: hairlines, as light as the rules across a chart. */
-  .radar-rule {
-    fill: none;
-    stroke: color-mix(in oklch, var(--s-fg) 14%, transparent);
-    stroke-width: var(--s-hair);
-  }
-
-  /* A thing: a line through its values, as a line of a chart is drawn, and not filled. When the values change, it moves to the new ones. */
-  .radar-line {
-    fill: none;
-    stroke: var(--s-ui-ink);
-    stroke-width: calc(var(--s-unit) / 4);
-    stroke-linejoin: miter;
-    stroke-miterlimit: 2;
-    transition: d var(--s-move) var(--s-ease);
-  }
-
-  /* The name of an axis, in the type of a caption, just past the end of its axis: after it at the end side, before it at the start side, and on the middle over the top and under the bottom. */
+  /* The name of an axis, a caption (`role-caption`), bold, just past the end of its axis: after it at the end side, before it at the start side, and on the middle over the top and under the bottom. */
   .radar-name {
-    font-size: 0.875rem;
     font-weight: 700;
     fill: var(--s-fg);
     dominant-baseline: central;

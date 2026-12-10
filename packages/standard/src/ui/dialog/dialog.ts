@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { type Child, type Kind, node, type Node } from "../../Node.ts"
 import { type Actions, actions } from "../control/control.ts"
+import { tone } from "../../standard/tokens/classes.ts"
 import { modal } from "../modal/modal.ts"
 import styles from "./dialog.module.css"
 
@@ -49,7 +50,7 @@ export const dialog = <Msg>(h: Html.H<Msg>) => ({
     return node(
       modal(
         h,
-        [styles.dialog, options.side === "start" && styles["side-start"]],
+        [styles.dialog, tone("paper"), options.side === "start" && styles["side-start"]],
         options,
         children,
         list.length > 0 && actions(h, styles["dialog-actions"], list)

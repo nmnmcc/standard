@@ -10,21 +10,6 @@
     overflow: visible;
   }
 
-  /*
-   * A line: the colour of its series as text, so it can be read on the
-   * ground it is on, as thick as the focus ring. Its corners are mitred,
-   * and cut short where they would be sharp: no curve and no round end.
-   * When the values change, it moves to the new ones.
-   */
-  .lines-line {
-    fill: none;
-    stroke: var(--s-ui-ink);
-    stroke-width: calc(var(--s-unit) / 4);
-    stroke-linejoin: miter;
-    stroke-miterlimit: 2;
-    transition: d var(--s-move) var(--s-ease);
-  }
-
   /* An area: a flat block of the colour of its series. */
   .lines-area {
     fill: var(--s-line);

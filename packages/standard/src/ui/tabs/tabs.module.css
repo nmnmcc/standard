@@ -16,6 +16,7 @@
     display: flex;
   }
 
+  /* A tab's name is a heading. */
   .tab {
     position: relative;
     flex: none;
@@ -25,10 +26,6 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     /* A view that can be shown is in the text's colour; only one that can't be is muted. */
     color: var(--s-fg);
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
     white-space: nowrap;
     scroll-snap-align: start;
 

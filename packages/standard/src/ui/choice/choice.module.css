@@ -13,7 +13,7 @@
     display: grid;
     /* Its label starts at its top, at the same inset in every segment, however many lines a neighbour's runs to. */
     align-content: start;
-    padding: calc((var(--s-target) - 1.5rem) / 2) calc(2.25 * var(--s-unit));
+    padding: var(--s-inset) calc(2.25 * var(--s-unit));
     background: color-mix(in oklch, var(--s-fg) calc(16% + var(--s-ui-press)), transparent);
     font-weight: 700;
     line-height: 1.5rem;

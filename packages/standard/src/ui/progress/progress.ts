@@ -7,6 +7,7 @@ import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import type { Colour } from "../../standard/tokens/tokens.ts"
 import { line } from "../control/control.ts"
+import control from "../control/control.module.css"
 import styles from "./progress.module.css"
 
 export const progress = <Msg>(h: Html.H<Msg>) => ({
@@ -18,7 +19,7 @@ export const progress = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> =>
     node(
       h.progress
-        .class(styles.progress, line(options.colour))
+        .class(styles.progress, line(options.colour), options.value === undefined && control.running)
         .attr("aria-label", options.label)
         .attr("max", "1")
         .attr("value", options.value === undefined ? undefined : String(Math.min(1, Math.max(0, options.value))))

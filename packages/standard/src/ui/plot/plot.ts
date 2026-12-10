@@ -18,6 +18,7 @@ import { content, node, type Node } from "../../Node.ts"
 import { table } from "../../standard/table/table.ts"
 import type { Colour } from "../../standard/tokens/tokens.ts"
 import { line } from "../control/control.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { disclosure } from "../disclosure/disclosure.ts"
 import { flap } from "../flap/flap.ts"
@@ -173,7 +174,7 @@ export const readout = <Msg>(
     .class(styles["plot-readout"])
     .attr("aria-live", "polite")
     .children(
-      h.span.class(control.legend, styles["plot-at"]).children(at),
+      h.span.class(text["role-label"], styles["plot-at"]).children(at),
       readings.map((one) => reading(h, one.name, one.colour, one.value))
     )
 
@@ -493,7 +494,7 @@ export const frame = <Msg>(
               .children(
                 scale.ticks.map((tick, index) =>
                   h.svgText
-                    .class(styles["plot-value"])
+                    .class(styles["plot-value"], text["role-caption"])
                     .attrs({ x: "100%", y: percent(heightOf(scale, tick)) })
                     .children(ticks[index] ?? "")
                 )
@@ -515,7 +516,7 @@ export const frame = <Msg>(
               .children(
                 spread(options.ends, 9).map((y, index) =>
                   h.svgText
-                    .class(styles["plot-name"], ...seriesClass(options.colours[index]))
+                    .class(styles["plot-name"], text["role-caption"], ...seriesClass(options.colours[index]))
                     .attrs({ x: "0", y: percent(y) })
                     .children(series[index]?.name ?? "")
                 )
@@ -529,6 +530,7 @@ export const frame = <Msg>(
                   h.svgText
                     .class(
                       styles["plot-point-name"],
+                      text["role-caption"],
                       index % every !== 0 && styles["plot-many"],
                       index % (2 * every) !== 0 && styles["plot-wide"],
                       index % (4 * every) !== 0 && styles["plot-roomy"]

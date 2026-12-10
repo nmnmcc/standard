@@ -22,17 +22,8 @@
     }
   }
 
-  /* A surface given a line is filled with it, edge to edge. */
+  /* A tile given a colour is a block of it (`tone-accent`), and a block of colour is the colour itself. */
   :is(.tile, .tile-set):global(.s-ui-lined) {
-    --s-bg: var(--s-line);
-    --s-fg: var(--s-on-line);
-    --s-mark: var(--s-on-line);
-    --s-on-mark: var(--s-line);
-    --s-read: var(--s-on-line);
-    --s-wrong: var(--s-on-line);
-    --s-muted: var(--s-accent-soft);
-    --s-flat: 1;
-    /* A block of colour is the colour itself. */
     --s-ui-tint: 0%;
   }
 
@@ -41,7 +32,7 @@
     display: block;
     inline-size: calc(100% + 4 * var(--s-unit));
     max-inline-size: none;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: var(--s-ratio);
     margin: calc(-2 * var(--s-unit)) calc(-2 * var(--s-unit)) var(--s-unit);
     object-fit: cover;
     background: var(--s-muted);
@@ -76,9 +67,6 @@
   }
 
   .tile-note {
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: var(--s-muted);
   }
 
   /* What gives under a press is the tile itself. */
@@ -104,11 +92,6 @@
   /* Where there is no action, the tile's surface goes on. */
   .tile-actions {
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-tint, 8%), var(--s-bg));
-  }
-
-  /* A tile with no colour is a tint of its text, so its actions step on towards the text; one filled with a colour leaves them to step away. */
-  .tile-set:not(:global(.s-ui-lined), [class*="tone-accent"]) > .tile-actions {
-    --s-ui-step: var(--s-fg);
   }
 
   /*

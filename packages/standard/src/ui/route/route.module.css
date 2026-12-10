@@ -83,10 +83,9 @@
     }
   }
 
+  /* A caption, regular even under the name of the stop it has reached. */
   .stop-note {
-    font-size: 0.875rem;
     font-weight: 400;
-    color: var(--s-muted);
   }
 
   /* On a page with the room, a journey's line can run across instead of down. */

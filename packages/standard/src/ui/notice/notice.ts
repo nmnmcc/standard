@@ -7,6 +7,7 @@ import { Schema } from "effect"
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { type Icon, leading } from "../../standard/icon/icon.ts"
+import { accent, tone } from "../../standard/tokens/classes.ts"
 import { type Actions, actions } from "../control/control.ts"
 import styles from "./notice.module.css"
 
@@ -40,7 +41,11 @@ export const notice = <Msg>(h: Html.H<Msg>) => ({
   ): Node<"block", Msg, R> =>
     node(
       (options.key === undefined ? h.div : h.div.key(String(options.key)))
-        .class(styles.notice, options.level === "caution" && styles["level-caution"])
+        .class(
+          styles.notice,
+          // A caution is the yellow and black of a warning sign, whatever the page's accent: the yellow, as a block.
+          ...(options.level === "caution" ? [accent("yellow"), tone("accent")] : [styles["level-info"], tone("paper")])
+        )
         .attr("role", options.level === "caution" ? "alert" : "status")
         .children(
           h.div

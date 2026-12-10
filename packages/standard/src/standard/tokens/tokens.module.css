@@ -30,6 +30,11 @@
   inherits: false;
   initial-value: 0px;
 }
+/* The ratio of a picture or of a place on the page. Its own, not its children's. */
+@property --s-ratio {
+  syntax: "*";
+  inherits: false;
+}
 @property --s-align {
   syntax: "start | end | baseline | stretch";
   inherits: false;
@@ -213,22 +218,22 @@
   }
 
   /*
-   * What can be read on a ground, wherever one is set: the colour as text
-   * (`--s-read`) and muted text (`--s-muted`). On a dark ground,
-   * the ones for the black; on a light one, the ones for the white; on a
-   * block of colour, what the block carries. A `color-mix` at 0% or at
-   * 100% picks one of two colours whole: nothing here is a blend.
+   * What can be read on a ground: the colour as text (`--s-read`) and
+   * muted text (`--s-muted`). On a dark ground, the ones for the black; on
+   * a light one, the ones for the white; on a block of colour, what the
+   * block carries. A `color-mix` at 0% or at 100% picks one of two colours
+   * whole: nothing here is a blend.
    *
    * And the colour that says something is wrong (`--s-wrong`): the red, as
    * text, whatever the accent is. An error set in the accent would be green
    * on a green page, and green says the opposite.
+   *
+   * They are worked out again on every element, from what it has. So
+   * whatever gives a thing a ground or a colour of its own, a tone, a
+   * surface, a series of a chart, has them right with nothing more said.
    */
   :global(.s-page),
-  .tone-paper,
-  .tone-ink,
-  .tone-accent,
-  :global(.s-ui-notice),
-  :global(.s-ui-dialog) {
+  :global(.s-page) * {
     --s-read: color-mix(
       in srgb,
       var(--s-fg) calc(var(--s-flat) * 100%),
@@ -312,6 +317,25 @@
   }
   .pad-24 {
     --s-pad: calc(24 * var(--s-unit));
+  }
+
+  .ratio-1x1 {
+    --s-ratio: 1 / 1;
+  }
+  .ratio-4x3 {
+    --s-ratio: 4 / 3;
+  }
+  .ratio-3x2 {
+    --s-ratio: 3 / 2;
+  }
+  .ratio-16x9 {
+    --s-ratio: 16 / 9;
+  }
+  .ratio-3x4 {
+    --s-ratio: 3 / 4;
+  }
+  .ratio-2x3 {
+    --s-ratio: 2 / 3;
   }
 
   .align-start {

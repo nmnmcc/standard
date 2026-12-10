@@ -23,18 +23,9 @@
       background: var(--s-mark);
     }
 
-    /* Not yet known how far: a block runs the length of the track. */
+    /* Not yet known how far: a block runs the length of the track (`running`). */
     &:indeterminate {
-      position: relative;
-
-      &::after {
-        content: "";
-        position: absolute;
-        inset-block: 0;
-        inline-size: 30%;
-        background: var(--s-mark);
-        animation: progress-run 0.6s var(--s-ease) infinite;
-      }
+      --s-ui-run: var(--s-mark);
 
       &::-webkit-progress-value {
         background: transparent;
@@ -50,20 +41,5 @@
   /* Given a colour, what is done is a block of it. */
   .progress:global(.s-ui-lined) {
     --s-mark: var(--s-line);
-  }
-}
-
-@keyframes progress-run {
-  from {
-    inset-inline-start: -30%;
-  }
-  to {
-    inset-inline-start: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .progress:indeterminate::after {
-    animation: none;
   }
 }

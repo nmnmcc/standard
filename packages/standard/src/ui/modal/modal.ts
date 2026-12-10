@@ -16,6 +16,7 @@ import { type Child, content, contents as inner, type Kind } from "../../Node.ts
 import { button, look as buttonLook } from "../../standard/button/button.ts"
 import { leading } from "../../standard/icon/icon.ts"
 import { inToasts, raiseToasts, toastsSelector } from "../toasts/toasts.ts"
+import text from "../../standard/text/text.module.css"
 import styles from "./modal.module.css"
 
 /**
@@ -296,7 +297,9 @@ const surface = <Msg, R>(
   foot?: View.Input<Msg>
 ) =>
   h.div.class(styles.modal, ...look).children(
-    h.div.class(styles["modal-head"]).children(h.h2.class(styles["modal-title"]).attr("id", id).children(title), close),
+    h.div
+      .class(styles["modal-head"])
+      .children(h.h2.class(styles["modal-title"], text["role-heading"]).attr("id", id).children(title), close),
     // Its own box only where a narrow window needs one to scroll in; everywhere else what is in it is laid out as the dialog's own.
     h.div.class(styles["modal-body"]).children(body),
     foot

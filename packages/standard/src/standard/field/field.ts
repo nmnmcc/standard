@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { type Icon, iconOf } from "../icon/icon.ts"
+import text from "../text/text.module.css"
 import styles from "./field.module.css"
 
 /** What every input has around it: its name, its label, and what is said about it. */
@@ -47,6 +48,7 @@ const parts = <Msg>(h: Html.H<Msg>, options: Frame & { readonly value?: string; 
     /** The label, and across from it how much of the room is used. */
     head: [
       h.label
+        .class(text["role-label"])
         .attr("for", id)
         .children(
           options.label,
@@ -60,8 +62,9 @@ const parts = <Msg>(h: Html.H<Msg>, options: Frame & { readonly value?: string; 
     ],
     /** What is said under the box. */
     foot: [
-      options.hint !== undefined && h.p.class(styles.hint).attr("id", `${id}-hint`).children(options.hint),
-      error !== undefined && h.p.attr("id", `${id}-error`).attr("role", "alert").children(error)
+      options.hint !== undefined && h.p.class(text["role-caption"]).attr("id", `${id}-hint`).children(options.hint),
+      error !== undefined &&
+        h.p.class(text["role-caption"]).attr("id", `${id}-error`).attr("role", "alert").children(error)
     ]
   }
 }
@@ -82,7 +85,7 @@ export const field = <Msg>(h: Html.H<Msg>) => {
       .attr("aria-label", action.label)
       .disabled(disabled === true)
       .on("click", action.onPress)
-      .children(iconOf(h, action.icon))
+      .children(iconOf(h, action.icon, undefined, "alone"))
 
   return {
     /** A labelled text input, a filled block that is framed only while it is written in, with the error the Model holds for it. */

@@ -10,6 +10,7 @@ import { type Child, content, contents as inner, type Kind, node, type Node } fr
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
 import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { swept } from "../control/control.ts"
 import dialog from "../dialog/dialog.module.css"
@@ -305,12 +306,14 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
             current?.href ?? "",
             pages.map((under) =>
               h.a
-                .class(control.control, styles["nav-under-item"])
+                .class(control.control, styles["nav-under-item"], text["role-heading"])
                 .attr("href", under.href)
                 .attr("aria-current", under === current ? "page" : undefined)
                 .children(said(under))
             ),
-            pages.map((under) => h.div.class(control.control, styles["nav-under-item"]).children(said(under)))
+            pages.map((under) =>
+              h.div.class(control.control, styles["nav-under-item"], text["role-heading"]).children(said(under))
+            )
           )
         )
     }
@@ -351,7 +354,12 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     ]
                     // Every page is the same element whether you are at it or not, so that it can open and close by degrees.
                     return h.a
-                      .class(control.control, styles["nav-under-item"], under === current && styles["nav-under-here"])
+                      .class(
+                        control.control,
+                        styles["nav-under-item"],
+                        text["role-heading"],
+                        under === current && styles["nav-under-here"]
+                      )
                       .attr("href", under.href)
                       .attr("aria-current", under === current && up === undefined ? "page" : undefined)
                       .children(said)
@@ -359,7 +367,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                   // With no page said to be current, the place is named.
                   current === undefined &&
                     h.span
-                      .class(styles["nav-under-item"], styles["nav-under-here"])
+                      .class(styles["nav-under-item"], text["role-heading"], styles["nav-under-here"])
                       .children(h.span.class(styles["nav-under-name"]).children(h.span.children(here.label)))
                 )
             ),
@@ -371,13 +379,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                 .attr("command", "show-modal")
                 .attr("aria-haspopup", "dialog")
                 .attr("aria-label", options.more?.label ?? here.label)
-                .children(iconOf(h, "menu"))
+                .children(iconOf(h, "menu", undefined, "alone"))
           ),
           // The list of them: a dialog, the same one `dialog` makes, which the browser opens and closes. The Model keeps nothing for it.
           up === undefined &&
             browserModal(
               h,
-              [dialog.dialog],
+              [dialog.dialog, tone("paper")],
               { id: menu, title: here.label, close: options.more?.close ?? here.label, at: current?.href ?? "" },
               [
                 // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
@@ -390,6 +398,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                         .class(
                           control.control,
                           styles["nav-under-item"],
+                          text["role-heading"],
                           under.current === true && styles["nav-under-here"]
                         )
                         .attr("href", under.href)

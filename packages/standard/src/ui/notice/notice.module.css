@@ -11,28 +11,13 @@
      * In a narrower column it is as wide as the column.
      */
     max-inline-size: calc(68ch + 6 * var(--s-unit));
-    /* A surface of its own: it is set on the page's own ground, a step towards its text: light in the light scheme, dark in the dark scheme. */
-    --s-bg: color-mix(in oklch, var(--s-ink) 10%, var(--s-paper));
-    --s-fg: var(--s-ink);
-    --s-mark: var(--s-accent);
-    --s-on-mark: var(--s-on-accent);
-    --s-dark: var(--s-night);
-    --s-flat: 0;
-
     background: var(--s-bg);
     color: var(--s-fg);
+  }
 
-    /* The yellow and black of a warning sign, whatever the page's accent. */
-    &.level-caution {
-      --s-bg: #fedd00;
-      --s-fg: var(--s-black);
-      --s-mark: var(--s-black);
-      --s-on-mark: #fedd00;
-      --s-read: var(--s-black);
-      --s-wrong: var(--s-black);
-      --s-muted: #584f20;
-      --s-flat: 1;
-    }
+  /* A surface of its own: on the page's own ground (`tone-paper`), a step towards its text: light in the light scheme, dark in the dark scheme. */
+  .level-info {
+    --s-bg: color-mix(in oklch, var(--s-ink) 10%, var(--s-paper));
   }
 
   .notice-body {
@@ -41,11 +26,6 @@
     row-gap: calc(var(--s-unit) / 2);
     align-content: start;
     padding: calc(2 * var(--s-unit)) calc(3 * var(--s-unit));
-  }
-
-  /* An info notice is a tint of its text, so what is pressed in it steps on towards the text; a caution is a block of colour, and leaves it to step away. */
-  .notice:not(.level-caution) > :is(.notice-dismiss, .notice-actions) {
-    --s-ui-step: var(--s-fg);
   }
 
   /* The button that dismisses it: at its end, as high as the notice, and out to its edge. */

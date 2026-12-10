@@ -45,12 +45,16 @@
       background: color-mix(in oklch, var(--s-paper) 50%, transparent);
     }
 
-    &:not([open])::backdrop {
+    /* Open as a `dialog` or as a popover: the veil is there while it is open, and gone at once when it closes. */
+    &:not([open], :popover-open)::backdrop {
       background: transparent;
     }
   }
 
+  /* What is in the frame: a surface on the page's own ground (`tone-paper`), a step towards its text: light in the light scheme, dark in the dark scheme. */
   .modal {
+    --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
+
     position: absolute;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -64,7 +68,7 @@
     pointer-events: auto;
     transition: translate var(--s-travel) var(--s-glide);
 
-    [open] > & {
+    :is([open], :popover-open) > & {
       translate: 0 0;
     }
   }
@@ -81,10 +85,6 @@
   }
 
   .modal-title {
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
   }
 }
 

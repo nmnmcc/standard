@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { type Icon, leading } from "../../standard/icon/icon.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { type Item, radios, swept } from "../control/control.ts"
 import styles from "./tabs.module.css"
@@ -61,21 +62,24 @@ export const tabs = <Msg>(h: Html.H<Msg>) => ({
                 options.items.find((item) => item.current === true)?.href ?? "",
                 options.items.map((item) =>
                   h.a
-                    .class(control.control, styles.tab)
+                    .class(control.control, styles.tab, text["role-heading"])
                     .attr("href", item.href)
                     .attr("aria-current", item.current === true ? "page" : undefined)
                     .children(h.span.children(leading(h, item.icon), item.label))
                 ),
                 options.items.map((item) =>
-                  h.div.class(control.control, styles.tab).children(h.span.children(leading(h, item.icon), item.label))
+                  h.div
+                    .class(control.control, styles.tab, text["role-heading"])
+                    .children(h.span.children(leading(h, item.icon), item.label))
                 )
               )
             )
         )
       : node(
-          radios(h, { group: styles.tabs, item: styles.tab, row: styles["tab-row"] }, options).attr(
-            "aria-label",
-            options.label
-          )
+          radios(
+            h,
+            { group: styles.tabs, item: `${styles.tab} ${text["role-heading"]}`, row: styles["tab-row"] },
+            options
+          ).attr("aria-label", options.label)
         )
 })

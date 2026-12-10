@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { type Counted, radios } from "../control/control.ts"
 import styles from "./options.module.css"
@@ -26,7 +27,7 @@ export const options = <Msg>(h: Html.H<Msg>) => ({
       h.div
         .class(control.field)
         .children(
-          h.p.class(control.legend).attr("id", id).children(options.label),
+          h.p.class(text["role-label"]).attr("id", id).children(options.label),
           radios(h, { group: styles.options, item: styles.option, count: styles["option-count"] }, options).attr(
             "aria-labelledby",
             id

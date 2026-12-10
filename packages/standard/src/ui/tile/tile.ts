@@ -5,8 +5,9 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
-import { tone } from "../../standard/tokens/classes.ts"
+import { ratio, tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
+import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
 import { type Actions, actions, line } from "../control/control.ts"
 import { type Icon, iconOf } from "../../standard/icon/icon.ts"
@@ -41,13 +42,18 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> => {
     const list = options.actions ?? []
     // The ground and the colour are those of the whole block: with an action they are set on what holds the two.
-    const ground = [options.tone !== undefined && tone(options.tone), line(options.colour)]
+    const ground = [
+      options.tone !== undefined && tone(options.tone),
+      line(options.colour),
+      // Given a colour, it is a block of it, edge to edge.
+      options.colour !== undefined && tone("accent")
+    ]
     const look = [control.control, styles.tile, ...(list.length === 0 ? ground : [])]
     const sources = options.image === undefined ? {} : sourcesOf(options.image)
     const body = [
       options.image !== undefined &&
         h.img
-          .class(styles["tile-image"])
+          .class(styles["tile-image"], ratio("3/2"))
           .attr("src", options.image.src)
           .attr("srcset", sources.srcset)
           .attr("sizes", sources.sizes)
@@ -57,7 +63,7 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
       options.value !== undefined &&
         h.span.class(styles["tile-value"], options.value.length > 8 && styles["tile-long"]).children(options.value),
       h.span.class(styles["tile-label"]).children(options.label),
-      options.note !== undefined && h.span.class(styles["tile-note"]).children(options.note)
+      options.note !== undefined && h.span.class(styles["tile-note"], text["role-caption"]).children(options.note)
     ]
     const button = h.button
       .class(...look)

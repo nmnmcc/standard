@@ -7,16 +7,13 @@
     --s-on-line: currentColor;
   }
 
+  /* A label, in a block a little higher than its line. */
   .tag {
     display: inline-block;
     padding: calc(var(--s-unit) / 4) calc(0.6em + var(--s-unit) / 4);
     background: var(--s-line);
     color: var(--s-on-line);
-    font-size: 0.75rem;
     line-height: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     vertical-align: 0.1em;
     white-space: nowrap;
   }

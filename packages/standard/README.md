@@ -77,6 +77,12 @@ The conventions between stylesheets (the tests check them):
 - A class is defined in only one stylesheet: the one of the component it belongs to.
 - To refer to the class of another component, use its built name: `:global(.s-ui-toasts)`.
 - The order of the layers is declared only once, in `tokens.module.css`, and `Standard.ts` imports that file first.
+- A case that many components have is made in one place, and they all use it (`test/Stylesheets.test.ts`):
+  - Type: a label, a caption or a heading is the class of its role in `text.module.css`.
+  - Grounds: a surface on the page's own ground is `tone-paper`, with only its own `--s-bg`. A block of colour is `tone-accent`. `--s-read`, `--s-muted` and `--s-wrong` are worked out on every element, so nothing sets them by hand.
+  - Sizes: the room over and under a line in a control is `--s-inset`. A pictogram that is all there is in a control is `iconOf(h, name, label, "alone")`. A ratio is the `ratio-*` token.
+  - Shapes and motion: the arrow, the line and rule of a chart, the block that runs while something waits, and the frame and veil of a dialog are each in one stylesheet.
+- A builder gives the class of another stylesheet itself, for example `text["role-label"]`. A stylesheet never uses `composes` from another file: it would put that file's rules in a second time, after the rules that were to change them.
 
 ## `Standard`: the language
 
