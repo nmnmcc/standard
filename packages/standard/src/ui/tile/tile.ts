@@ -5,7 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
-import { tone } from "../../standard/tokens/classes.ts"
+import { ratio, tone } from "../../standard/tokens/classes.ts"
 import type { Colour, Tone } from "../../standard/tokens/tokens.ts"
 import text from "../../standard/text/text.module.css"
 import control from "../control/control.module.css"
@@ -53,7 +53,7 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
     const body = [
       options.image !== undefined &&
         h.img
-          .class(styles["tile-image"])
+          .class(styles["tile-image"], ratio("3/2"))
           .attr("src", options.image.src)
           .attr("srcset", sources.srcset)
           .attr("sizes", sources.sizes)

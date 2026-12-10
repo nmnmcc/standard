@@ -95,9 +95,8 @@
     overflow: visible;
   }
 
-  /* The name of an axis, in the type of a caption, just past the end of its axis: after it at the end side, before it at the start side, and on the middle over the top and under the bottom. */
+  /* The name of an axis, a caption (`role-caption`), bold, just past the end of its axis: after it at the end side, before it at the start side, and on the middle over the top and under the bottom. */
   .radar-name {
-    font-size: 0.875rem;
     font-weight: 700;
     fill: var(--s-fg);
     dominant-baseline: central;

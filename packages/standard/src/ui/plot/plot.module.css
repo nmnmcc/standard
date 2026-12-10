@@ -123,11 +123,10 @@
     transition: d var(--s-move) var(--s-ease);
   }
 
-  /* What is written in a chart: the type of a caption, in tabular figures, so the values in a column line up as in a board. */
+  /* What is written in a chart is a caption (`role-caption`), in tabular figures, so the values in a column line up as in a board. */
   .plot-value,
   .plot-point-name,
   .plot-name {
-    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
 

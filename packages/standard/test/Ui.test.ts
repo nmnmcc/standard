@@ -342,7 +342,7 @@ describe("Ui", () => {
         )
         assert.include(
           html,
-          `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image" src="depot.svg" alt="The depot from the street" loading="lazy">`
+          `<a class="s-ui-control s-ui-tile" href="#/depot"><img class="s-ui-tile-image s-ratio-3x2" src="depot.svg" alt="The depot from the street" loading="lazy">`
         )
         // Without sizes, the picture of a tile is as wide as the window, unless the browser can see its width.
         assert.include(html, `src="yard-400.png" srcset="yard-800.png 800w" sizes="auto, 100vw" alt="The yard"`)
@@ -474,7 +474,7 @@ describe("Ui", () => {
       // where from: every step a link back, the last one the page itself
       assert.match(
         html,
-        /<nav aria-label="You are here"><ol class="s-ui-trail"><li><a href="\/">Network<\/a><\/li><li><span class="s-ui-arrow s-ui-dir-right" aria-hidden="true"><\/span><span aria-current="page">Line 4<\/span>/
+        /<nav aria-label="You are here"><ol class="s-ui-trail s-role-caption"><li><a href="\/">Network<\/a><\/li><li><span class="s-ui-arrow s-ui-dir-right" aria-hidden="true"><\/span><span aria-current="page">Line 4<\/span>/
       )
       // where: one current place in the navigator, in its bar and among its tabs
       assert.strictEqual(
@@ -906,7 +906,10 @@ describe("Ui", () => {
       assert.strictEqual(new Set(names).size, 2)
       assert.strictEqual((html.match(/value="1" aria-label="Feb" checked/g) ?? []).length, 2)
       // Two series: each has its name beside its end, in its colour, and a stop marks the point chosen.
-      assert.match(html, /<text class="s-ui-plot-name s-ui-plot-series s-accent-orange s-ui-lined"[^>]*>Island<\/text>/)
+      assert.match(
+        html,
+        /<text class="s-ui-plot-name s-role-caption s-ui-plot-series s-accent-orange s-ui-lined"[^>]*>Island<\/text>/
+      )
       assert.strictEqual((html.match(/<circle class="s-ui-lines-stop"/g) ?? []).length, 2)
       // The lines are drawn on a square pulled to the chart's size, and are not made thicker by it.
       assert.match(
@@ -948,8 +951,14 @@ describe("Ui", () => {
       )
       assert.match(css, /\.plot-line \{ fill: none;/)
       // The name of an axis is just past its end: over the top one, and after one on the end side. The room at each side is as wide as the longest name there needs.
-      assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-top" x="50%" y="0%">Light</text>`)
-      assert.include(html, `<text class="s-ui-radar-name s-ui-radar-name-end" x="100%" y="50%">Space</text>`)
+      assert.include(
+        html,
+        `<text class="s-ui-radar-name s-role-caption s-ui-radar-name-top" x="50%" y="0%">Light</text>`
+      )
+      assert.include(
+        html,
+        `<text class="s-ui-radar-name s-role-caption s-ui-radar-name-end" x="100%" y="50%">Space</text>`
+      )
       assert.include(html, `<div class="s-ui-radar-chart s-ui-radar-start-3 s-ui-radar-end-3 s-ui-radar-foot">`)
       // The last rule is at the end of the axes, and a small whole max has a rule at each whole number.
       assert.strictEqual((html.match(/<path class="s-ui-plot-rule" d="M50 [\d.]+ L[\d.]+ 50 L/g) ?? []).length, 5)

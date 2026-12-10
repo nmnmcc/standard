@@ -494,7 +494,7 @@ export const frame = <Msg>(
               .children(
                 scale.ticks.map((tick, index) =>
                   h.svgText
-                    .class(styles["plot-value"])
+                    .class(styles["plot-value"], text["role-caption"])
                     .attrs({ x: "100%", y: percent(heightOf(scale, tick)) })
                     .children(ticks[index] ?? "")
                 )
@@ -516,7 +516,7 @@ export const frame = <Msg>(
               .children(
                 spread(options.ends, 9).map((y, index) =>
                   h.svgText
-                    .class(styles["plot-name"], ...seriesClass(options.colours[index]))
+                    .class(styles["plot-name"], text["role-caption"], ...seriesClass(options.colours[index]))
                     .attrs({ x: "0", y: percent(y) })
                     .children(series[index]?.name ?? "")
                 )
@@ -530,6 +530,7 @@ export const frame = <Msg>(
                   h.svgText
                     .class(
                       styles["plot-point-name"],
+                      text["role-caption"],
                       index % every !== 0 && styles["plot-many"],
                       index % (2 * every) !== 0 && styles["plot-wide"],
                       index % (4 * every) !== 0 && styles["plot-roomy"]

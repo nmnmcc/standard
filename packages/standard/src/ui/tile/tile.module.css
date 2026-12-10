@@ -32,7 +32,7 @@
     display: block;
     inline-size: calc(100% + 4 * var(--s-unit));
     max-inline-size: none;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: var(--s-ratio);
     margin: calc(-2 * var(--s-unit)) calc(-2 * var(--s-unit)) var(--s-unit);
     object-fit: cover;
     background: var(--s-muted);

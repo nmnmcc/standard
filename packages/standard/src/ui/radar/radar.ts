@@ -20,6 +20,7 @@ import {
   widthOf
 } from "../plot/plot.ts"
 import plot from "../plot/plot.module.css"
+import text from "../../standard/text/text.module.css"
 import styles from "./radar.module.css"
 
 /** A point at a distance from the middle, on the axis of an index of so many, in the square of 100 by 100 the chart is drawn on. */
@@ -136,7 +137,7 @@ export const radar = <Msg>(h: Html.H<Msg>) => ({
                     options.axes.names.map((name, index) => {
                       const [x = "50", y = "50"] = pointAt(index, count, 1).split(" ")
                       return h.svgText
-                        .class(styles["radar-name"], styles[`radar-name-${sideOf(index, count)}`])
+                        .class(styles["radar-name"], text["role-caption"], styles[`radar-name-${sideOf(index, count)}`])
                         .attrs({ x: `${x}%`, y: `${y}%` })
                         .children(name)
                     })
