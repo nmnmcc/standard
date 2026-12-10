@@ -1,5 +1,94 @@
 # Changelog
 
+## 0.6.2 (2026-12-10)
+
+### Features
+
+#### Keep the toasts over every dialog, for the hand too
+
+The toasts were over a dialog for the eye, but not for the hand: a modal `dialog` of the browser makes all of the page inert but itself, and the toasts too. So a toast over an open dialog could not be pressed.
+
+Now a `dialog` and an open `fullscreen` are not modal dialogs of the browser's. They are in the browser's top layer as popovers, and Standard makes the rest of the page inert itself, but not the toasts. While one is open:
+
+- A toast takes presses and focus. Tab gets to it.
+- A press on a toast does not close the dialog, and Escape while the focus is in a toast does not either.
+- The page behind takes no press and no focus, as before, and a press on it does not take the focus out of the dialog.
+- The focus goes into the dialog when it opens, and back to where it was when it closes, as before.
+
+The toasts also go over a popover or a menu before it is first drawn, and over something given the whole screen.
+
+A `dialog` element now has `aria-modal="true"` and `popover="manual"` in place of `closedby`.
+
+#### Let the pages under a place go down the side
+
+`s.navigator` takes `pages: "side"`. Then a wide window has the pages under a place in a column down the side of the page, in place of tabs along its top. This is for a place with more pages than a row of tabs has room for, as a documentation site or a book has.
+
+```ts
+s.navigator(
+  {
+    label: "Contents",
+    place: "top",
+    pages: "side",
+    home: { label: "Home", href: "/" },
+    links: [
+      {
+        label: "Components",
+        icon: "widgets",
+        links: [
+          { label: "Button", href: "/button", current: true },
+          { label: "Dialog", href: "/dialog" }
+        ]
+      }
+    ]
+  },
+  …
+)
+```
+
+- The pages are one to a row, as in the list a narrow window has, with every name open. A name too long for the column goes onto a second line.
+- The column is under the bar, between the navigator and the page, and is there all the time. It is a surface, as the bar is, so it is not taken for part of the page. It stays where it is while the page scrolls. A column longer than the window scrolls by itself, so that the page you are on is always in it.
+- The block that marks the page you are on goes down the column from the page you left to the one you reached.
+- A dialog keeps clear of the column, as it does of the navigator.
+- A narrow window has the pages as it always does: one strip along the top of the page, and the list behind the button of three bars.
+
+`pages: "top"`, which is how it is if `pages` is not given, keeps them as tabs at the top of the page. `Ui.Pages` is the Schema of the two.
+
+The documentation site now has its pages this way: each group of pages is a place of the navigator, and its pages are in a column down the side.
+
+### Fixes
+
+#### Let a dialog go up over the top bar
+
+A `dialog` now goes up to the top of the window, in a wide window and a narrow one. It is over a bar of the navigator along the top, so the dialog has all the height it can get for its task.
+
+- Its ground goes up past the edge of the device, and its title and its button keep clear of that edge.
+- The tabs along the bottom and the column at the side are still never under a dialog.
+- On a narrow screen it comes down from the top of the window, and goes back up.
+
+The list of pages a narrow window has behind the navigator's button of three bars is now a `dialog` too: the same one, made by the same code. So it goes up to the top of the window as a dialog does, and has the same ground, title and button. It is modal now: the focus stays inside it while it is open, and goes back to the button of three bars when it closes. The name you give as `more.close` is now on its button, as on the button of a dialog, not only read out. The browser still opens and closes the list, and the Model still keeps nothing for it.
+
+#### Let the toasts be pressed over the list of pages
+
+The list of pages that a narrow window has behind the navigator's button is a dialog. Before, it was a modal dialog, so the toasts were seen over it but took no press and no focus. Now it is put in front as a dialog the Model opens is: the page behind it takes no press and no focus, but the toasts do, and a press on a toast does not close the list. Escape and a press outside it close it, as before. With no script, the browser still opens it as a modal dialog.
+
+#### Make each case in the stylesheets in one place
+
+A case that many components have is now made once, and every component that has it uses that one. So two things that are the same look the same. Nothing that worked before stops working.
+
+- A label, a caption or a heading in a component is the class of its role: `s-role-label`, `s-role-caption` or `s-role-heading`. Field labels, facts, table heads, tags, the label of a group of controls, the names of tabs and dialogs, the notes of tiles and stops, the trail, and what is written in a chart all take them.
+- The colours that can be read on a ground (`--s-read`, `--s-muted`, `--s-wrong`) are worked out on every element. A thing given an accent of its own now has the right ones, wherever it is.
+- A notice, a dialog and the navigator's list of pages are on the page's own ground (`s-tone-paper`). A caution notice, and a card or tile given a colour, are a block of colour (`s-tone-accent`). The navigator's list of pages is a dialog's frame and surface.
+- The room over and under a line in a control is `--s-inset`. A pictogram that is all there is in a control is a line high and wide: the buttons of `s.stepper` now have the same pictogram as the button of a field and of the navigator, which is a little larger than before.
+- A ratio is a token (`s-ratio-*`), for an image, for `s.fullscreen` and for the picture of a tile.
+- The steps of `s.trail` are separated by the arrow of `s.arrow`, a little larger than before.
+- A progress bar that does not know how far it is runs in the same way and at the same speed as a skeleton.
+
+#### Put every pictogram in a field in the line of its text
+
+In a field, every part of the box is now made the same way: one line, with the same room over and under it. So the pictogram before what is typed, a word before or after it, the pictogram on the button at its end and the arrow of a list all have their middle in the middle of the box, and the words have one baseline. Before, the pictogram before what is typed was a little high, the words before and after it were higher than what was typed, the pictogram on the button was at its left, and the arrow of a list was low.
+
+The arrow of `s.select` is now `keyboard-arrow-down` from the icon set, which `s.icon` also takes.
+
 ## 0.6.1 (2026-12-09)
 
 ### Fixes
