@@ -230,6 +230,14 @@ describe("Standard", () => {
         /<select id="[^"]+" name="zone"><option value="a">A<\/option><option value="b" selected>B<\/option>/
       )
       assert.match(html, /aria-describedby="\S+-hint" list="\S+-list"/)
+      // A list says it opens with a pictogram from the set, like every other one in a box.
+      assert.match(
+        html,
+        /<\/select><span class="s-opens"><span class="s-icon s-icon-keyboard-arrow-down" aria-hidden="true"><\/span><\/span>/
+      )
+      // Every part of a box is one line with the same room over and under it, and a pictogram in it is that line high.
+      assert.include(css, "--s-field-inset: calc((var(--s-target) - var(--s-unit) / 2 - 1.5rem) / 2);")
+      assert.include(css, ".s-icon) { display: block; block-size: 1.5rem; }")
       // Each of the two ways a view moves has a rule, and reduced motion stops them both.
       for (const travel of Standard.Travel.literals) {
         assert.include(css, `:root:active-view-transition-type(${travel})`)

@@ -352,4 +352,7 @@
   .icon-close-fullscreen {
     --s-icon: url("@material-symbols/svg-700/sharp/close_fullscreen-fill.svg");
   }
+  .icon-keyboard-arrow-down {
+    --s-icon: url("@material-symbols/svg-700/sharp/keyboard_arrow_down-fill.svg");
+  }
 }

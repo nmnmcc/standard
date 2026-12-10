@@ -260,7 +260,8 @@ export const field = <Msg>(h: Html.H<Msg>) => {
                     .disabled(option.disabled === true)
                     .children(option.label)
                 )
-              )
+              ),
+            h.span.class(styles.opens).children(iconOf(h, "keyboard-arrow-down"))
           ),
           foot
         )

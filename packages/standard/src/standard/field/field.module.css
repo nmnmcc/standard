@@ -77,6 +77,15 @@
    * outlined thing is where the typing goes.
    */
   .box {
+    /*
+     * The box is as high as a finger needs, and every part of it is made the
+     * same way: one line, 1.5rem high, with the same room over and under it.
+     * What is typed, a word or a pictogram before or after it, the arrow of a
+     * list and the pictogram of a button are all in that line. So they have
+     * one middle, and the words one baseline, by the way the box is made,
+     * not by a correction for each part.
+     */
+    --s-field-inset: calc((var(--s-target) - var(--s-unit) / 2 - 1.5rem) / 2);
     position: relative;
     display: flex;
     align-items: stretch;
@@ -94,7 +103,8 @@
       flex: 1;
       min-inline-size: 0;
       inline-size: 100%;
-      padding: calc(0.75 * var(--s-unit)) calc(1.5 * var(--s-unit));
+      /* An input puts its line in the middle of its own height, which is the box's: that is the same room over and under it. */
+      padding-inline: calc(1.5 * var(--s-unit));
       background: transparent;
       line-height: 1.5rem;
       appearance: none;
@@ -112,7 +122,9 @@
       }
     }
 
+    /* A text area grows, so it does not put its lines in the middle: the first one is where an input's line is. */
     & > textarea {
+      padding-block: var(--s-field-inset);
       field-sizing: content;
       min-block-size: calc(9 * var(--s-unit));
       resize: none;
@@ -120,6 +132,12 @@
 
     & > select {
       cursor: pointer;
+    }
+
+    /* A pictogram in the box is a line high, so its shape, which is in the middle of its square, is in the middle of the line. */
+    & :global(.s-icon) {
+      display: block;
+      block-size: 1.5rem;
     }
 
     /* With the caret in it, the box is framed, twice over, in the colour that is read. */
@@ -146,10 +164,12 @@
     }
   }
 
-  /* A pictogram or a unit before or after what is typed: part of the box, and a press on it puts the caret in. */
+  /*
+   * A pictogram or a unit before or after what is typed: part of the box, and a press on it puts the caret in.
+   */
   .affix {
     flex: none;
-    padding-block: calc(0.75 * var(--s-unit));
+    padding-block: var(--s-field-inset);
     color: var(--s-muted);
     line-height: 1.5rem;
     cursor: inherit;
@@ -172,11 +192,12 @@
   /* Something to do with what is typed, such as clearing it or showing it: a button at the end of the box. */
   .act {
     flex: none;
+    /* A square: its pictogram, a line high and wide, with the same room all round it. */
     inline-size: calc(var(--s-target) - var(--s-unit) / 2);
+    padding: var(--s-field-inset);
     background: var(--s-fg);
     color: var(--s-bg);
     font-size: 1.25rem;
-    line-height: 1.5rem;
     cursor: pointer;
     touch-action: manipulation;
 
@@ -197,7 +218,7 @@
     }
   }
 
-  /* The arrow that says a field opens a list. */
+  /* A list, with the arrow that says it opens. */
   .select {
     & > select {
       padding-inline-end: calc(5 * var(--s-unit));
@@ -206,17 +227,14 @@
     & > select:has(> option[hidden]:checked) {
       color: var(--s-muted);
     }
+  }
 
-    &::after {
-      content: "";
-      position: absolute;
-      inset-block-start: calc(50% - 0.4em);
-      inset-inline-end: calc(1.5 * var(--s-unit));
-      inline-size: 0.8em;
-      block-size: 0.8em;
-      background: currentColor;
-      clip-path: polygon(50% 100%, 95% 55%, 83.7% 43.7%, 50% 77.4%, 16.3% 43.7%, 5% 55%);
-      pointer-events: none;
-    }
+  /* A pictogram like the others, in the same line, over the end of the list; a press on it goes through to the list. */
+  .opens {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(1.5 * var(--s-unit));
+    padding-block: var(--s-field-inset);
+    pointer-events: none;
   }
 }
