@@ -18,7 +18,9 @@
    * window, at the end of that bar along the top.
    *
    * A dialog is never over it: the navigator says how much of the window
-   * is its own, and a dialog keeps to the rest. In a change of view the
+   * is its own, and a dialog keeps to the rest. Only a bar along the top
+   * is under a dialog: the dialog goes up to the top of the window, to
+   * have all the height it can get. In a change of view the
    * views move under it, and it stays as it is.
    */
   .shell {
@@ -35,7 +37,8 @@
     /*
      * How much of the window is the navigator's, at its top, at its bottom
      * and where the page starts. A dialog keeps to the rest, and is cut
-     * off at its edges: it is never over the navigator.
+     * off at its edges: it is never over the navigator, but for a bar
+     * along the top, which it goes over to reach the top of the window.
      */
     --s-ui-clear-top: calc(var(--s-ui-top) + env(safe-area-inset-top, 0px));
     --s-ui-clear-bottom: calc(var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
@@ -220,7 +223,11 @@
   /*
    * The pages in the list a narrow window has behind the button: one to a
    * row, each as it is in the row outside, at the same size. Every name
-   * is open, and a row is as wide as the list.
+   * is open, and a row is as wide as the list. The list is a dialog: the
+   * same one `dialog` makes, with the same frame, ground, veil and
+   * button, which the browser opens and closes. It comes down from the
+   * top of the window, and goes back up. A press outside it, or Escape,
+   * closes it.
    */
   .nav-under-list {
     display: grid;
@@ -232,7 +239,7 @@
     }
   }
 
-  /* The button of three bars, and the one that closes the list: a square, a step from its ground. */
+  /* The button of three bars: a square, a step from its ground. */
   .nav-under-more {
     flex: none;
     display: grid;
@@ -241,72 +248,6 @@
     background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
     font-size: 1.25rem;
-  }
-
-  /*
-   * The list of the pages, in a narrow window. It is a frame, as a
-   * dialog's is: the part of the window that is not the navigator's, with
-   * nothing of its own to see. What is in it comes down from its top, from
-   * behind the bar, and goes back up. Behind it is the veil a dialog has:
-   * half of the page's ground, there at once and gone at once. A press
-   * outside it, or Escape, closes it: the browser does that.
-   */
-  .nav-pages {
-    position: fixed;
-    inset: var(--s-ui-clear-top, 0px) 0 var(--s-ui-clear-bottom, 0px) 0;
-    inline-size: auto;
-    block-size: auto;
-    max-inline-size: none;
-    max-block-size: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    overflow: clip;
-    transition:
-      display var(--s-travel) allow-discrete,
-      overlay var(--s-travel) allow-discrete;
-
-    &::backdrop {
-      background: transparent;
-    }
-
-    &:popover-open::backdrop {
-      background: color-mix(in oklch, var(--s-paper) 50%, transparent);
-    }
-  }
-
-  .nav-sheet {
-    /* It is set on the page's own ground, a step towards its text, as a dialog is. */
-    --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
-    --s-fg: var(--s-ink);
-    --s-mark: var(--s-accent);
-    --s-on-mark: var(--s-on-accent);
-    --s-dark: var(--s-night);
-    --s-flat: 0;
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-content: start;
-    row-gap: calc(3 * var(--s-unit));
-    block-size: 100%;
-    padding: calc(3 * var(--s-unit));
-    background: var(--s-bg);
-    color: var(--s-fg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    translate: 0 -100%;
-    transition: translate var(--s-travel) var(--s-glide);
-
-    :popover-open > & {
-      translate: 0 0;
-
-      @starting-style {
-        translate: 0 -100%;
-      }
-    }
   }
 
   :where(.nav-cell, .nav-mark) {

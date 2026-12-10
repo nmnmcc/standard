@@ -12,7 +12,8 @@ import { tone } from "../../standard/tokens/classes.ts"
 import type { Tone } from "../../standard/tokens/tokens.ts"
 import control from "../control/control.module.css"
 import { swept } from "../control/control.ts"
-import modal from "../modal/modal.module.css"
+import dialog from "../dialog/dialog.module.css"
+import { browserModal } from "../modal/modal.ts"
 import { tabs } from "../tabs/tabs.ts"
 import styles from "./navigator.module.css"
 
@@ -67,21 +68,6 @@ export type Destination =
       readonly href?: never
       readonly current?: never
     }
-
-/**
- * Closes the list of pages when the page changes: a place pressed in it is
- * a link, and a link does not close what it is in.
- */
-const CloseWhenGone = Mount.make(
-  "CloseWhenGone",
-  { args: { at: Schema.String } },
-  (list: HTMLElement, _args, changes) =>
-    Stream.runForEach(changes, () =>
-      Effect.sync(() => {
-        if (typeof list.hidePopover === "function" && list.matches(":popover-open")) list.hidePopover()
-      })
-    ).pipe(Effect.as(Component.noop))
-)
 
 /**
  * Keeps the page you are on in view in the column of pages, whose list
@@ -161,8 +147,10 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * the pages before it go off the edge of the window. As it moves, the
    * page you chose opens into its name and the one you left closes to
    * its pictogram, in the same time. A press on it brings the list of them down
-   * in front of the page, as a `dialog` comes, and a press on one goes
-   * there. `more` names that button and the one that closes the list.
+   * in front of the page, and a press on one goes there. The list is a
+   * `dialog`, the same one, which the browser opens and closes in place
+   * of the Model. `more` names that button and the one that closes the
+   * list.
    *
    * From one place to another the second layer changes at once: the
    * pages of the one are gone and the pages of the other are there, and
@@ -220,8 +208,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
       readonly links: ReadonlyArray<Destination>
       /**
        * For a navigator with a second layer: the names of the button that
-       * shows the pages of a place in a narrow window, and of the one
-       * that closes the list, for anyone who can't see their pictograms.
+       * shows the pages of a place in a narrow window, for anyone who
+       * can't see its pictogram, and of the one that closes the list,
+       * which is on it as on the button of a dialog.
        */
       readonly more?: { readonly label: string; readonly close: string }
       /** The link to the page the app starts at, at the start of the bar. */
@@ -378,54 +367,41 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
               h.button
                 .class(control.control, styles["nav-under-more"])
                 .attr("type", "button")
-                .attr("popovertarget", menu)
+                .attr("commandfor", menu)
+                .attr("command", "show-modal")
                 .attr("aria-haspopup", "dialog")
                 .attr("aria-label", options.more?.label ?? here.label)
                 .children(iconOf(h, "menu"))
           ),
-          // The list of them: it comes down in front of the page as a dialog does, and closes by itself.
+          // The list of them: a dialog, the same one `dialog` makes, which the browser opens and closes. The Model keeps nothing for it.
           up === undefined &&
-            h.div
-              .class(styles["nav-pages"])
-              .attr("id", menu)
-              .attr("popover", "auto")
-              .attr("role", "dialog")
-              .attr("aria-label", here.label)
-              .onMount(CloseWhenGone({ at: current?.href ?? "" }))
-              .children(
-                h.div.class(styles["nav-sheet"]).children(
-                  h.div.class(modal["modal-head"]).children(
-                    h.h2.class(modal["modal-title"]).children(here.label),
-                    h.button
-                      .class(control.control, styles["nav-under-more"])
-                      .attr("type", "button")
-                      .attr("popovertarget", menu)
-                      .attr("popovertargetaction", "hide")
-                      .attr("aria-label", options.more?.close ?? here.label)
-                      .children(iconOf(h, "close"))
-                  ),
-                  // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
-                  h.nav
-                    .class(styles["nav-under-list"])
-                    .attr("aria-label", here.label)
-                    .children(
-                      pages.map((under) =>
-                        h.a
-                          .class(
-                            control.control,
-                            styles["nav-under-item"],
-                            under.current === true && styles["nav-under-here"]
-                          )
-                          .attr("href", under.href)
-                          .attr("aria-current", under.current === true ? "page" : undefined)
-                          .children(
-                            under.icon !== undefined && iconOf(h, under.icon),
-                            h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
-                          )
-                      )
+            browserModal(
+              h,
+              [dialog.dialog],
+              { id: menu, title: here.label, close: options.more?.close ?? here.label, at: current?.href ?? "" },
+              [
+                // The pages again, one to a row, each as it is in the row outside: the same size, the same pictogram, and the same block for the one you are at. Here every name is open.
+                h.nav
+                  .class(styles["nav-under-list"])
+                  .attr("aria-label", here.label)
+                  .children(
+                    pages.map((under) =>
+                      h.a
+                        .class(
+                          control.control,
+                          styles["nav-under-item"],
+                          under.current === true && styles["nav-under-here"]
+                        )
+                        .attr("href", under.href)
+                        .attr("aria-current", under.current === true ? "page" : undefined)
+                        .children(
+                          under.icon !== undefined && iconOf(h, under.icon),
+                          h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+                        )
                     )
-                )
-              )
+                  )
+              ]
+            )
         )
     }
     // The places, in the bar of a wide window or among the tabs along the bottom, and the block that marks the current one.
