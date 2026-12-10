@@ -41,7 +41,12 @@ export const tile = <Msg>(h: Html.H<Msg>) => ({
   }): Node<"block", Msg> => {
     const list = options.actions ?? []
     // The ground and the colour are those of the whole block: with an action they are set on what holds the two.
-    const ground = [options.tone !== undefined && tone(options.tone), line(options.colour)]
+    const ground = [
+      options.tone !== undefined && tone(options.tone),
+      line(options.colour),
+      // Given a colour, it is a block of it, edge to edge.
+      options.colour !== undefined && tone("accent")
+    ]
     const look = [control.control, styles.tile, ...(list.length === 0 ? ground : [])]
     const sources = options.image === undefined ? {} : sourcesOf(options.image)
     const body = [

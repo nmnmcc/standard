@@ -278,13 +278,8 @@
   }
 
   .nav-sheet {
-    /* It is set on the page's own ground, a step towards its text, as a dialog is. */
+    /* It is on the page's own ground (`tone-paper`), a step towards its text, as a dialog is. */
     --s-bg: color-mix(in oklch, var(--s-ink) 4%, var(--s-paper));
-    --s-fg: var(--s-ink);
-    --s-mark: var(--s-accent);
-    --s-on-mark: var(--s-on-accent);
-    --s-dark: var(--s-night);
-    --s-flat: 0;
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);

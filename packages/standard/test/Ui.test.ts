@@ -311,7 +311,7 @@ describe("Ui", () => {
       )
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog s-tone-paper"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
       )
     })
   )
@@ -349,7 +349,7 @@ describe("Ui", () => {
         // A tile with actions is one block: the colour is on what holds them, and the actions are the same large buttons a dialog has, after the link, never inside it.
         assert.include(
           html,
-          `<div class="s-ui-tile-set s-accent-red s-ui-lined"><a class="s-ui-control s-ui-tile" href="#/yard"><span class="s-ui-tile-label">Yard</span></a><div class="s-ui-actions s-ui-tile-actions"><button class="s-ui-control s-ui-action" type="button">`
+          `<div class="s-ui-tile-set s-accent-red s-ui-lined s-tone-accent"><a class="s-ui-control s-ui-tile" href="#/yard"><span class="s-ui-tile-label">Yard</span></a><div class="s-ui-actions s-ui-tile-actions"><button class="s-ui-control s-ui-action" type="button">`
         )
         assert.include(
           html,
@@ -728,7 +728,7 @@ describe("Ui", () => {
       assert.deepStrictEqual(failures, [])
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" aria-labelledby="[^"]+" closedby="any"><div class="s-ui-modal s-ui-dialog s-ui-side-start">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="[^"]+" closedby="any"><div class="s-ui-modal s-ui-dialog s-tone-paper s-ui-side-start">/
       )
       // It comes in from past that edge, and the page stays where it is.
       assert.match(css, /\.dialog\.side-start \{ inset-inline: 0 auto; translate: -100% 0;/)
@@ -747,7 +747,7 @@ describe("Ui", () => {
       assert.match(html, /<details class="s-ui-disclosure" name="faq" open(="")?>/)
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest"><div class="s-ui-modal s-ui-dialog">/
+        /<dialog class="s-ui-modal-frame" role="alertdialog" aria-labelledby="[^"]+" closedby="closerequest"><div class="s-ui-modal s-ui-dialog s-tone-paper">/
       )
       // Its answers: two large buttons along its bottom, the one that goes ahead last.
       assert.include(

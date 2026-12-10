@@ -22,17 +22,8 @@
     }
   }
 
-  /* A surface given a line is filled with it, edge to edge. */
+  /* A tile given a colour is a block of it (`tone-accent`), and a block of colour is the colour itself. */
   :is(.tile, .tile-set):global(.s-ui-lined) {
-    --s-bg: var(--s-line);
-    --s-fg: var(--s-on-line);
-    --s-mark: var(--s-on-line);
-    --s-on-mark: var(--s-line);
-    --s-read: var(--s-on-line);
-    --s-wrong: var(--s-on-line);
-    --s-muted: var(--s-accent-soft);
-    --s-flat: 1;
-    /* A block of colour is the colour itself. */
     --s-ui-tint: 0%;
   }
 

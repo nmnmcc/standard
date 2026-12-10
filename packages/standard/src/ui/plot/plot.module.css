@@ -16,18 +16,10 @@
     row-gap: calc(2 * var(--s-unit));
   }
 
-  /* A series: with no colour of its own, the accent. Its colour as a block, and as text on the ground it is on. */
+  /* A series: with no colour of its own, the accent. Its colour as a block is its line; as text on the ground it is on, it is `--s-read`. */
   :where(.plot-series) {
     --s-line: var(--s-mark);
     --s-on-line: var(--s-on-mark);
-  }
-
-  .plot-series {
-    --s-ui-ink: color-mix(
-      in srgb,
-      var(--s-fg) calc(var(--s-flat) * 100%),
-      color-mix(in srgb, var(--s-accent-on-black) calc(var(--s-dark) * 100%), var(--s-accent-on-white))
-    );
   }
 
   /*
@@ -156,10 +148,10 @@
     }
   }
 
-  /* The name of a series, in its colour as text. A name that is not a series' (the axis of a radar) is in the text's colour. */
+  /* The name of a series, in its colour as text. */
   .plot-name {
     font-weight: 700;
-    fill: var(--s-ui-ink, var(--s-fg));
+    fill: var(--s-read);
     dominant-baseline: central;
   }
 
@@ -193,7 +185,7 @@
 
   /* In the colour the thing is drawn in as a line. */
   .plot-key-ink {
-    background: var(--s-ui-ink);
+    background: var(--s-read);
   }
 
   /*

@@ -18,7 +18,7 @@
    */
   .lines-line {
     fill: none;
-    stroke: var(--s-ui-ink);
+    stroke: var(--s-read);
     stroke-width: calc(var(--s-unit) / 4);
     stroke-linejoin: miter;
     stroke-miterlimit: 2;

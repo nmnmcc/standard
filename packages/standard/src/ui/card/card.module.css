@@ -65,16 +65,4 @@
     --s-ui-go: var(--s-mark);
     --s-ui-on-go: var(--s-on-mark);
   }
-
-  /* A surface given a line is filled with it, edge to edge. */
-  .card:global(.s-ui-lined) {
-    --s-bg: var(--s-line);
-    --s-fg: var(--s-on-line);
-    --s-mark: var(--s-on-line);
-    --s-on-mark: var(--s-line);
-    --s-read: var(--s-on-line);
-    --s-wrong: var(--s-on-line);
-    --s-muted: var(--s-accent-soft);
-    --s-flat: 1;
-  }
 }

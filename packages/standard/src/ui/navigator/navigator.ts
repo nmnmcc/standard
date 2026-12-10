@@ -393,7 +393,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
               .attr("aria-label", here.label)
               .onMount(CloseWhenGone({ at: current?.href ?? "" }))
               .children(
-                h.div.class(styles["nav-sheet"]).children(
+                h.div.class(styles["nav-sheet"], tone("paper")).children(
                   h.div.class(modal["modal-head"]).children(
                     h.h2.class(modal["modal-title"]).children(here.label),
                     h.button
