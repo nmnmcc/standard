@@ -193,71 +193,48 @@ const outside = (frame: HTMLElement, seen: string, { target }: Event): boolean =
 }
 
 /**
- * Calls `press` for every press that starts and ends outside what is seen
- * of a dialog, at the moment it ends. Both ends are listened for from the
- * first, so that no press is too quick to be seen. It gives back what
- * stops it.
- */
-const onPressOutside = (frame: HTMLElement, press: () => void): (() => void) => {
-  const seen = `.${styles.modal}`
-  let started = false
-  const down = (event: Event) => {
-    started = outside(frame, seen, event)
-  }
-  const up = (event: Event) => {
-    if (started && outside(frame, seen, event)) press()
-    started = false
-  }
-  document.addEventListener("pointerdown", down, { capture: true, passive: true })
-  document.addEventListener("pointerup", up, { capture: true, passive: true })
-  return () => {
-    document.removeEventListener("pointerdown", down, { capture: true })
-    document.removeEventListener("pointerup", up, { capture: true })
-  }
-}
-
-/**
- * Every time the frame in front is asked to close: Escape, or, where it
- * says what is `seen` of it, a press that starts and ends outside that.
- * Both ends of a press are listened for from the first, so that no press
- * is too quick to be seen.
+ * Calls `ask` every time the frame in front is asked to close: Escape, or,
+ * where it says what is `seen` of it, a press that starts and ends outside
+ * that. Both ends of a press are listened for from the first, so that no
+ * press is too quick to be seen. It gives back what stops it.
  *
  * Nothing done to the toasts asks it to close: not a press on them, and
  * not Escape while the focus is in them. Escape that something else has
  * used, or that is for an open popover, does not either. A frame under
  * another is not asked.
  */
+const onAsksToClose = (frame: HTMLElement, seen: string | undefined, ask: () => void): (() => void) => {
+  const document = frame.ownerDocument
+  let started = false
+  const key = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return
+    if (!isFront(frame) || inToasts(event.target) || document.querySelector(closesByItself) !== null) return
+    event.preventDefault()
+    ask()
+  }
+  const down = (event: Event) => {
+    started = seen !== undefined && isFront(frame) && outside(frame, seen, event)
+  }
+  const up = (event: Event) => {
+    if (started && seen !== undefined && isFront(frame) && outside(frame, seen, event)) ask()
+    started = false
+  }
+  document.addEventListener("keydown", key)
+  document.addEventListener("pointerdown", down, { capture: true, passive: true })
+  document.addEventListener("pointerup", up, { capture: true, passive: true })
+  return () => {
+    document.removeEventListener("keydown", key)
+    document.removeEventListener("pointerdown", down, { capture: true })
+    document.removeEventListener("pointerup", up, { capture: true })
+  }
+}
+
+/** Every time the frame in front is asked to close, as `onAsksToClose` says. */
 export const asksToClose = (frame: HTMLElement, seen?: string): Stream.Stream<void> =>
   Stream.callback<void>((queue) =>
     Effect.acquireRelease(
-      Effect.sync(() => {
-        const document = frame.ownerDocument
-        let started = false
-        const key = (event: KeyboardEvent) => {
-          if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return
-          if (!isFront(frame) || inToasts(event.target) || document.querySelector(closesByItself) !== null) return
-          event.preventDefault()
-          Queue.offerUnsafe(queue, undefined)
-        }
-        const down = (event: Event) => {
-          started = seen !== undefined && isFront(frame) && outside(frame, seen, event)
-        }
-        const up = (event: Event) => {
-          if (started && seen !== undefined && isFront(frame) && outside(frame, seen, event))
-            Queue.offerUnsafe(queue, undefined)
-          started = false
-        }
-        document.addEventListener("keydown", key)
-        document.addEventListener("pointerdown", down, { capture: true, passive: true })
-        document.addEventListener("pointerup", up, { capture: true, passive: true })
-        return { document, key, down, up }
-      }),
-      ({ document, key, down, up }) =>
-        Effect.sync(() => {
-          document.removeEventListener("keydown", key)
-          document.removeEventListener("pointerdown", down, { capture: true })
-          document.removeEventListener("pointerup", up, { capture: true })
-        })
+      Effect.sync(() => onAsksToClose(frame, seen, () => Queue.offerUnsafe(queue, undefined))),
+      (stop) => Effect.sync(stop)
     )
   )
 
@@ -350,14 +327,15 @@ export const modal = <Msg, R>(
 }
 
 /**
- * A dialog the browser opens and closes, with nothing in the Model: a
- * button says so with `commandfor`, the `id` of the dialog, and
- * `command`, which is `show-modal` or `close`. `closedby="any"` closes it
- * on a press outside it. Where the browser does not know these, this does
- * the same: a press on such a button opens or closes the dialog, and a
- * press outside it closes it. It also closes when `at` changes, such as
- * when a link in it goes to another page: a link does not close what it
- * is in.
+ * A dialog with nothing in the Model: a button says what to do with
+ * `commandfor`, the `id` of the dialog, and `command`, which is
+ * `show-modal` or `close`. With no script, the browser does that, and the
+ * dialog is a modal `dialog`. With the script, a press on such a button
+ * puts the dialog in front, as one the Model opens, or takes it back: so
+ * the toasts are over it, and can be pressed. Escape and a press outside
+ * it close it, as they close a dialog the Model opens. It also closes when
+ * `at` changes, such as when a link in it goes to another page: a link
+ * does not close what it is in.
  */
 const ByTheBrowser = Mount.make(
   "ByTheBrowser",
@@ -365,27 +343,43 @@ const ByTheBrowser = Mount.make(
   (frame: HTMLElement, _args, changes) => {
     const dialog = frame instanceof HTMLDialogElement ? frame : undefined
     if (dialog === undefined) return Effect.succeed(Component.noop)
+    let held: { readonly back: () => void; readonly stop: () => void } | undefined
     const close = () => {
-      if (dialog.open) dialog.close()
+      const now = held
+      held = undefined
+      if (now !== undefined) {
+        now.stop()
+        now.back()
+      } else if (dialog.open) dialog.close()
     }
-    // What the browser does not know is done here, at the moment of the press. So a press outside is judged by whether the dialog
-    // is open as the press ends, not after the press that opens it.
+    const open = () => {
+      if (held !== undefined || dialog.open) return
+      // The press that opens it is over before this listens: it is not a press outside it.
+      held = { back: inFront(dialog), stop: onAsksToClose(dialog, `.${styles.modal}`, close) }
+    }
     const stand = Stream.callback<void>(() =>
       Effect.acquireRelease(
         Effect.sync(() => {
-          const press = (event: Event) => {
+          // A press that is taken here is not done by the browser too.
+          const press = (event: MouseEvent) => {
             const button = event.target instanceof Element ? event.target.closest("button[commandfor]") : null
             if (button === null || button.getAttribute("commandfor") !== dialog.id) return
             const command = button.getAttribute("command")
-            if (command === "show-modal" && !dialog.open) dialog.showModal()
-            if (command === "close") close()
+            if (command !== "show-modal" && command !== "close") return
+            event.preventDefault()
+            if (command === "show-modal") open()
+            else close()
           }
-          const commands = !("command" in HTMLButtonElement.prototype)
-          if (commands) document.addEventListener("click", press)
-          const stopOutside = "closedBy" in HTMLDialogElement.prototype ? () => {} : onPressOutside(dialog, close)
+          // Closed some other way, such as by a script: the page is made as it was.
+          const closed = () => {
+            if (held !== undefined) close()
+          }
+          document.addEventListener("click", press, { capture: true })
+          dialog.addEventListener("close", closed)
           return () => {
-            if (commands) document.removeEventListener("click", press)
-            stopOutside()
+            document.removeEventListener("click", press, { capture: true })
+            dialog.removeEventListener("close", closed)
+            close()
           }
         }),
         (stop) => Effect.sync(stop)
@@ -397,13 +391,13 @@ const ByTheBrowser = Mount.make(
 )
 
 /**
- * The same dialog, opened and closed by the browser in place of the Model.
- * A button with `commandfor` set to its `id` and `command="show-modal"`
- * opens it. A press outside it, Escape or its own button closes it, and
- * the focus goes back to where it was. It closes too when `at` changes.
- * The Model keeps nothing for it. It
- * is for what keeps nothing in the Model, such as the list of pages a
- * narrow window has behind the navigator's button.
+ * The same dialog, opened and closed with no Model. A button with
+ * `commandfor` set to its `id` and `command="show-modal"` opens it. A
+ * press outside it, Escape or its own button closes it, and the focus goes
+ * back to where it was. It closes too when `at` changes. The toasts are
+ * over it, and can be pressed, as over a dialog the Model opens. It is for
+ * what keeps nothing in the Model, such as the list of pages a narrow
+ * window has behind the navigator's button.
  */
 export const browserModal = <Msg>(
   h: Html.H<Msg>,
@@ -412,26 +406,31 @@ export const browserModal = <Msg>(
   body: View.Input<Msg>
 ) => {
   const id = h.id("s-ui-dialog-title")
-  return h.dialog
-    .class(styles["modal-frame"])
-    .attr("id", options.id)
-    .attr("aria-labelledby", id)
-    .attr("closedby", "any")
-    .onMount(ByTheBrowser({ at: options.at }))
-    .children(
-      surface(
-        h,
-        look,
-        id,
-        options.title,
-        // The same button as the one that closes a dialog the Model opens.
-        h.button
-          .class(buttonLook("secondary"))
-          .attr("type", "button")
-          .attr("commandfor", options.id)
-          .attr("command", "close")
-          .children(leading(h, "close"), options.close),
-        body
+  return (
+    h.dialog
+      .class(styles["modal-frame"])
+      .attr("id", options.id)
+      .attr("aria-labelledby", id)
+      // It is the only part of the page that can be used while it is open, but for the toasts.
+      .attr("aria-modal", "true")
+      // In front of the page, over everything but the toasts, while it is open. The script puts it there.
+      .attr("popover", "manual")
+      .onMount(ByTheBrowser({ at: options.at }))
+      .children(
+        surface(
+          h,
+          look,
+          id,
+          options.title,
+          // The same button as the one that closes a dialog the Model opens.
+          h.button
+            .class(buttonLook("secondary"))
+            .attr("type", "button")
+            .attr("commandfor", options.id)
+            .attr("command", "close")
+            .children(leading(h, "close"), options.close),
+          body
+        )
       )
-    )
+  )
 }
