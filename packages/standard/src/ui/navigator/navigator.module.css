@@ -18,7 +18,9 @@
    * window, at the end of that bar along the top.
    *
    * A dialog is never over it: the navigator says how much of the window
-   * is its own, and a dialog keeps to the rest. In a change of view the
+   * is its own, and a dialog keeps to the rest. Only a bar along the top
+   * is under a dialog: the dialog goes up to the top of the window, to
+   * have all the height it can get. In a change of view the
    * views move under it, and it stays as it is.
    */
   .shell {
@@ -35,7 +37,8 @@
     /*
      * How much of the window is the navigator's, at its top, at its bottom
      * and where the page starts. A dialog keeps to the rest, and is cut
-     * off at its edges: it is never over the navigator.
+     * off at its edges: it is never over the navigator, but for a bar
+     * along the top, which it goes over to reach the top of the window.
      */
     --s-ui-clear-top: calc(var(--s-ui-top) + env(safe-area-inset-top, 0px));
     --s-ui-clear-bottom: calc(var(--s-ui-tabs) + env(safe-area-inset-bottom, 0px));
@@ -216,7 +219,11 @@
   /*
    * The pages in the list a narrow window has behind the button: one to a
    * row, each as it is in the row outside, at the same size. Every name
-   * is open, and a row is as wide as the list.
+   * is open, and a row is as wide as the list. The list is a dialog: the
+   * same one `dialog` makes, with the same frame, ground, veil and
+   * button, which the browser opens and closes. It comes down from the
+   * top of the window, and goes back up. A press outside it, or Escape,
+   * closes it.
    */
   .nav-under-list {
     display: grid;
@@ -228,33 +235,13 @@
     }
   }
 
-  /* The button of three bars, and the one that closes the list: a square, a step from its ground. */
+  /* The button of three bars: a square, a step from its ground. */
   .nav-under-more {
     flex: none;
     inline-size: var(--s-target);
     padding: var(--s-inset);
     background: color-mix(in oklch, var(--s-fg) calc(8% + var(--s-ui-press)), var(--s-bg));
     color: var(--s-fg);
-  }
-
-  /*
-   * The list of the pages, in a narrow window. It is a dialog's frame
-   * (`modal-frame`): the part of the window that is not the navigator's,
-   * with the veil behind it. What is in it is a dialog's surface (`modal`),
-   * and comes down from the top of the frame, from behind the bar, and goes
-   * back up, as a dialog does in a narrow window. A press outside it, or
-   * Escape, closes it: the browser does that.
-   */
-  .nav-sheet {
-    inset: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-    translate: 0 -100%;
-
-    @starting-style {
-      :popover-open > & {
-        translate: 0 -100%;
-      }
-    }
   }
 
   :where(.nav-cell, .nav-mark) {

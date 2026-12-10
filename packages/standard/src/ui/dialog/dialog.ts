@@ -13,13 +13,15 @@ import styles from "./dialog.module.css"
 export const dialog = <Msg>(h: Html.H<Msg>) => ({
   /**
    * A task, some detail, or a question, at the side of the window, in
-   * front of the page. It moves in from the edge of the window and out
+   * front of the page, from the top of the window to its bottom: it is
+   * over a bar along the top, but never over the navigator's tabs or its
+   * column at the side. It moves in from the edge of the window and out
    * the same way; the page stays where it is, under a veil of half its
    * own ground, so it is paler in the light scheme and darker in the dark
    * scheme, and the dialog is what stands out. It is at the end of the
    * page, or with `side: "start"` at its start. On a narrow screen it
-   * fills the window between the navigator's top bar and its tabs, and
-   * its button is at its top, beside its title, as on a wide one.
+   * fills the window from its top down to the navigator's tabs, and its
+   * button is at its top, beside its title, as on a wide one.
    *
    * It keeps the focus inside, gives it back when it closes, and asks to
    * close on Escape, on a press outside it, and by its button. The Model

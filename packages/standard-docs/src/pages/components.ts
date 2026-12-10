@@ -424,11 +424,11 @@ export const components: ReadonlyArray<Page> = [
       ]
     ],
     input: [
-      "The focus moves into it, stays inside it, and returns to where it was when the dialog closes.",
-      "Escape, a press on the page behind, and its own button all ask to close it. The Model decides. With alert, a press on the page behind does not.",
-      "With a mouse it opens at the side. On a narrow screen it comes down out of the navigator's top bar and fills the window down to its tabs; both bars stay where they are.",
+      "The focus moves into it, and returns to where it was when the dialog closes. While it is open, the page behind it takes no press and no focus. Only the toasts do: they are over it.",
+      "Escape, a press on the page behind, and its own button all ask to close it. The Model decides. With alert, a press on the page behind does not. A press on a toast is not a press on the page behind, and Escape in a toast is for the toast.",
+      "With a mouse it opens at the side. On a narrow screen it comes down from the top of the window and fills it down to the navigator's tabs, which stay where they are.",
       "On a narrow screen its title and its button stay at its top, and its actions at its bottom, whatever the dialog is scrolled to.",
-      "It moves in from the edge of the window, and out the same way. Nothing turns, and the page behind it stays where it is. It is never over the navigator.",
+      "It moves in from the edge of the window, and out the same way. Nothing turns, and the page behind it stays where it is. It goes from the top of the window to its bottom, over a bar along the top, but never over the navigator's tabs or its column at the side.",
       "What makes it stand out is the veil behind it: half of the page's own ground, over everything else in the window. So the page is paler in the light scheme and darker in the dark scheme. The veil is there at once and gone at once: it does not fade."
     ]
   }),
@@ -705,7 +705,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One button is the way in and the way out. A mouse, a finger and the keyboard all press it, and it is in the same corner of what it gives the window to.",
       "Escape asks to leave. So may the browser's back button: to have it do so, put an entry in the history when it opens, as for a dialog.",
-      "Over the window it is a modal dialog: the focus goes to the way out and is kept inside, and goes back to where it was when it leaves. On the page it is a part of the page, and is not said to be a dialog.",
+      "Over the window it is a dialog in front of the page: the focus goes to the way out, the page behind takes no press and no focus, and the focus goes back to where it was when it leaves. The toasts are over it and take presses. On the page it is a part of the page, and is not said to be a dialog.",
       "It is one element all the time, so what is in it is never made again. A map or a chart only gets a new size: one that draws on a canvas should watch the size of its box, as MapLibre does.",
       "It moves and grows, whole, from its place to the edges of the window, and goes back the same way. Nothing fades, and the page behind does not turn. With the system's “reduce motion” setting on, it changes at once.",
       "Over the window a picture is seen whole. On the page it is cropped to the place.",
@@ -856,7 +856,7 @@ export const components: ReadonlyArray<Page> = [
     title: "Navigator",
     summary:
       "The places of the app, every one a link and one press away, and under a place its pages, if it has any. At the side, along the top, or along the bottom.",
-    when: 'Use one for an app or a site with more than one place. Its first layer is the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app\'s one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the pages are one strip, in their order, the one you are at by its name and the others by their pictograms alone. The one you are at is always at the start of the row: the strip moves along to put it there, and the pages before it go off the edge of the window. At the end of the row is a button of three bars; a press on it brings the list of them down in front of the page, as a dialog comes, and a press on one goes there. When a place has more pages than a row of tabs has room for, as a documentation site or a book has, say pages: "side". Then a wide window has them in a column down the side of the page, one to a row, always there, with the page beside it. This site has its pages there.',
+    when: 'Use one for an app or a site with more than one place. Its first layer is the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app\'s one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the pages are one strip, in their order, the one you are at by its name and the others by their pictograms alone. The one you are at is always at the start of the row: the strip moves along to put it there, and the pages before it go off the edge of the window. At the end of the row is a button of three bars; a press on it brings the list of them down in front of the page, and a press on one goes there. The list is a dialog, the same one, with its title and its button. When a place has more pages than a row of tabs has room for, as a documentation site or a book has, say pages: "side". Then a wide window has them in a column down the side of the page, one to a row, always there, with the page beside it. This site has its pages there.',
     code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      action: { label: "Write", icon: "edit-note", href: "/new" }, // or onPress\n      place: "side", // or "top", or "bottom"\n      pages: "top", // or "side": where the pages under a place are in a wide window\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
@@ -900,7 +900,7 @@ export const components: ReadonlyArray<Page> = [
       [
         "more",
         "{ label, close }?",
-        "For a navigator with a second layer: the names of the button of three bars, and of the button that closes the list it opens."
+        "For a navigator with a second layer: the names of the button of three bars, and of the button that closes the list it opens. The second is on that button, as on the button of a dialog."
       ],
       [
         "brand",
@@ -933,10 +933,10 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
-      'The pages under a place are at the top of the page, or with pages: "side" in a column down its side. The column stays where it is while the page scrolls, and a column longer than the window scrolls by itself, so the page you are on is always in it. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.',
+      'The pages under a place are at the top of the page, or with pages: "side" in a column down its side. The column stays where it is while the page scrolls, and a column longer than the window scrolls by itself, so the page you are on is always in it. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them is a modal dialog, the same one dialog makes: the focus stays inside it, and goes back to the button when it closes. It opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.',
       "There is no button that goes back: the browser has one, and so has the device. Going back moves the page the other way, as it always did.",
       "The action is never the accent: the accent says where you are, and the action is not a place. One action, or none.",
-      "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",
+      "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's. It is over a bar along the top, to have all the height it can get, but never over the tabs or the column.",
       "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",
       "The block that marks where you are sweeps from the place you left to the place you reached, in step with the page; no name moves. Where its edge crosses a name, the name is cut there, in the block's colours on one side and the bar's on the other.",
       "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more places are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab."
@@ -1569,7 +1569,8 @@ export const components: ReadonlyArray<Page> = [
       ["children", "notices", "The notices to show, oldest first."]
     ],
     input: [
-      "They take no room in the page, and they are over everything else in the window, always: over a dialog, and over whatever is moving.",
+      "They take no room in the page, and they are over everything else in the window, always: over a dialog, a menu, a popover, something given the whole window, and whatever is moving.",
+      "They are over it for the hand too. While a dialog is open, the page behind it takes no press and no focus, but the toasts do: press one, or Tab to it. That does not close the dialog.",
       "They are in the top corner of the window, at the end of the line: under a bar along the top, and against the window's edge. They are one under another with no room between them: a hairline tells one from the next.",
       "Each one moves in from past the window's edge, and out the same way when it is taken away. Give each notice a key, such as its id, so that the one taken away is the one that moves out.",
       "The toasts under one that goes stay where they are until it is out, and then move up into its place.",

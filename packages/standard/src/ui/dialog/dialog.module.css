@@ -6,6 +6,8 @@
     inset-inline: auto 0;
     inline-size: min(28rem, 100vi);
     block-size: 100%;
+    /* It goes up to the top of the window, past the edge of the device: what is in it keeps clear of that. */
+    padding-block-start: calc(3 * var(--s-unit) + env(safe-area-inset-top, 0px));
     /* Out, it is past the edge it is at, by all its width. */
     translate: 100% 0;
 
@@ -49,16 +51,15 @@
     }
 
     /*
-     * On a narrow screen it fills the window between the navigator's bar
-     * at the top and its tabs at the bottom, which both stay where they
-     * are. It comes down from the top of its frame, from behind the bar,
-     * and goes back up. The button that closes it is at its top, beside
-     * its title, as in a wide window.
+     * On a narrow screen it fills the window from its top edge down to the
+     * navigator's tabs, which stay where they are: it is over a bar along
+     * the top, as in a wide window. It comes down from the top of the
+     * window, and goes back up. The button that closes it is at its top,
+     * beside its title, as in a wide window.
      */
     @media (width < 48rem) {
-      /* With a navigator, its frame is between the bars already. */
-      inset-block: calc(var(--s-ui-bare, 1) * env(safe-area-inset-top, 0px))
-        calc(var(--s-ui-bare, 1) * env(safe-area-inset-bottom, 0px));
+      /* Its ground goes up to the top of the window, past the edge of the device; its title keeps clear of that. With a navigator, its frame stops at the tabs already. */
+      inset-block: 0 calc(var(--s-ui-bare, 1) * env(safe-area-inset-bottom, 0px));
       inset-inline: 0;
       inline-size: 100%;
       block-size: auto;
@@ -89,6 +90,7 @@
       /* Its title and the button that closes it are at its top, as in a wide window, and stay there whatever the dialog is scrolled to. */
       & > :global(.s-ui-modal-head) {
         padding: calc(3 * var(--s-unit));
+        padding-block-start: calc(3 * var(--s-unit) + env(safe-area-inset-top, 0px));
       }
 
       & > :global(.s-ui-modal-body) {

@@ -3,13 +3,14 @@
  *
  * @since 0.5.3
  */
-import { Effect, Queue, Schema, Stream } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
-import { type Html, HtmlSubscription } from "effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { type Child, content, contents as inner, type Kind, node, type Node } from "../../Node.ts"
 import { button } from "../../standard/button/button.ts"
 import { ratio } from "../../standard/tokens/classes.ts"
 import type { Ratio } from "../../standard/tokens/tokens.ts"
+import { asksToClose, inFront } from "../modal/modal.ts"
 import styles from "./fullscreen.module.css"
 
 /** A time of the stylesheet, such as `260ms` or `0s`, in milliseconds. */
@@ -24,40 +25,17 @@ const insetOf = (box: DOMRect, whole: DOMRect): string =>
   `${box.top - whole.top}px ${whole.right - box.right}px ${whole.bottom - box.bottom}px ${box.left - whole.left}px`
 
 /**
- * Keeps the page where it is scrolled to, and every box around an element
- * where it is scrolled to, while the focus moves. A browser that gives the
- * focus to what is in a dialog, or gives it back after, may scroll them to
- * show it; nothing here moves for that. Call what it gives to put them
- * back.
- */
-const keepScroll = (element: Element): (() => void) => {
-  const boxes: Array<readonly [Element, number, number]> = []
-  for (let box = element.parentElement; box !== null; box = box.parentElement) {
-    boxes.push([box, box.scrollLeft, box.scrollTop])
-  }
-  const [left, top] = [window.scrollX, window.scrollY]
-  return () => {
-    for (const [box, x, y] of boxes) {
-      if (box.scrollLeft !== x) box.scrollLeft = x
-      if (box.scrollTop !== y) box.scrollTop = y
-    }
-    if (window.scrollX !== left || window.scrollY !== top) window.scrollTo({ left, top, behavior: "instant" })
-  }
-}
-
-/**
  * Gives the frame the whole window while the Model says it is open, and
  * gives it back after. It is the same element all the time, so what is in
  * it, such as a map, is never made again: it only gets a new size.
  *
  * The frame does not jump. It moves and grows, whole, from its place on the
  * page to the edges of the window, in the time a view takes to move,
- * and goes back to its place the same way. Over the page it is a modal
- * `dialog`: in the browser's top layer, over the navigator too, and what is
- * outside it can not be reached until it is given back.
+ * and goes back to its place the same way. Over the page it is in front, as
+ * a dialog is: over everything, the navigator too, but the toasts, and what
+ * is outside it can not be reached until it is given back. The toasts can.
  *
- * Escape asks to give it back, and the Model decides. If the browser closes
- * it all the same, the Model is told the same thing.
+ * Escape asks to give it back, and the Model decides.
  */
 const FillTheWindow = Mount.makeStream(
   "FillTheWindow",
@@ -65,7 +43,6 @@ const FillTheWindow = Mount.makeStream(
   (frame: HTMLElement, _args, changes) => {
     if (!(frame instanceof HTMLDialogElement) || typeof frame.showModal !== "function") return Stream.empty
     const place = frame.parentElement
-    let wanted = false
     let moving: Animation | undefined
     let release: (() => void) | undefined
 
@@ -75,11 +52,6 @@ const FillTheWindow = Mount.makeStream(
       animation?.cancel()
     }
     const shut = () => {
-      if (frame.open) {
-        const back = keepScroll(frame)
-        frame.close()
-        back()
-      }
       release?.()
       release = undefined
     }
@@ -102,17 +74,12 @@ const FillTheWindow = Mount.makeStream(
       // From where it is now: its place on the page, or where it was on its way back there.
       const from = moving === undefined ? place?.getBoundingClientRect() : frame.getBoundingClientRect()
       stop()
-      if (!frame.open) {
-        const back = keepScroll(frame)
-        frame.showModal()
-        back()
-        release = HtmlSubscription.holdModal(frame)
-      }
+      release ??= inFront(frame)
       const whole = frame.getBoundingClientRect()
       move(from === undefined ? undefined : insetOf(from, whole), "0px", () => undefined)
     }
     const leave = () => {
-      if (!frame.open) return
+      if (release === undefined) return
       const from = frame.getBoundingClientRect()
       stop()
       const whole = frame.getBoundingClientRect()
@@ -123,42 +90,19 @@ const FillTheWindow = Mount.makeStream(
     const follow = changes.pipe(
       Stream.mapEffect(({ open }) =>
         Effect.sync(() => {
-          wanted = open
           if (open) enter()
           else leave()
         })
       ),
       Stream.drain
     )
-    const asks = Stream.callback<void>((queue) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          const cancel = (event: Event) => {
-            event.preventDefault()
-            Queue.offerUnsafe(queue, undefined)
-          }
-          const close = () => {
-            if (!wanted) return
-            stop()
-            release?.()
-            release = undefined
-            Queue.offerUnsafe(queue, undefined)
-          }
-          frame.addEventListener("cancel", cancel)
-          frame.addEventListener("close", close)
-          return { cancel, close }
-        }),
-        ({ cancel, close }) =>
-          Effect.sync(() => {
-            frame.removeEventListener("cancel", cancel)
-            frame.removeEventListener("close", close)
-          })
-      )
+    const asks = changes.pipe(
+      Stream.changesWith((a, b) => a.open === b.open),
+      Stream.switchMap(({ open }) => (open ? asksToClose(frame) : Stream.empty))
     )
     return Stream.merge(follow, asks).pipe(
       Stream.ensuring(
         Effect.sync(() => {
-          wanted = false
           stop()
           shut()
         })
@@ -200,6 +144,9 @@ export const fullscreen = <Msg>(h: Html.H<Msg>) => ({
           // On the page it is a part of the page, and is not said to be a dialog. Over the window it is one.
           .attr("role", options.open ? undefined : "group")
           .attr("aria-label", options.label)
+          .attr("aria-modal", options.open ? "true" : undefined)
+          // Over the window it is in front of the page, over everything but the toasts. The script puts it there.
+          .attr("popover", "manual")
           .onMount(FillTheWindow({ open: options.open }).pipe(Mount.map(() => options.leave.onPress)))
           .children(
             // First, so it is what the focus goes to when the frame is given the window.
