@@ -36,7 +36,8 @@
       display var(--s-travel) allow-discrete,
       overlay var(--s-travel) allow-discrete;
 
-    &[open] {
+    /* Open as a `dialog`, or only as a popover: as a browser with no `commandfor` opens it with no script. */
+    &:is([open], :popover-open) {
       display: block;
     }
 

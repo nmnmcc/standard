@@ -377,6 +377,8 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                 .attr("type", "button")
                 .attr("commandfor", menu)
                 .attr("command", "show-modal")
+                // For a browser with no `commandfor`, when there is no script: it opens the list as a popover.
+                .attr("popovertarget", menu)
                 .attr("aria-haspopup", "dialog")
                 .attr("aria-label", options.more?.label ?? here.label)
                 .children(iconOf(h, "menu", undefined, "alone"))

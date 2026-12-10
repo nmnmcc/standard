@@ -330,7 +330,9 @@ export const modal = <Msg, R>(
  * A dialog with nothing in the Model: a button says what to do with
  * `commandfor`, the `id` of the dialog, and `command`, which is
  * `show-modal` or `close`. With no script, the browser does that, and the
- * dialog is a modal `dialog`. With the script, a press on such a button
+ * dialog is a modal `dialog`. A browser with no `commandfor` takes the
+ * button's `popovertarget` in place of it, and the dialog is a popover:
+ * not modal, but open and closed by the same buttons. With the script, a press on such a button
  * puts the dialog in front, as one the Model opens, or takes it back: so
  * the toasts are over it, and can be pressed. Escape and a press outside
  * it close it, as they close a dialog the Model opens. It also closes when
@@ -392,7 +394,9 @@ const ByTheBrowser = Mount.make(
 
 /**
  * The same dialog, opened and closed with no Model. A button with
- * `commandfor` set to its `id` and `command="show-modal"` opens it. A
+ * `commandfor` set to its `id` and `command="show-modal"` opens it. Give
+ * the button `popovertarget` set to the `id` too, for the browsers that
+ * have no `commandfor` when there is no script. A
  * press outside it, Escape or its own button closes it, and the focus goes
  * back to where it was. It closes too when `at` changes. The toasts are
  * over it, and can be pressed, as over a dialog the Model opens. It is for
@@ -428,6 +432,9 @@ export const browserModal = <Msg>(
             .attr("type", "button")
             .attr("commandfor", options.id)
             .attr("command", "close")
+            // For a browser with no `commandfor`, when there is no script.
+            .attr("popovertarget", options.id)
+            .attr("popovertargetaction", "hide")
             .children(leading(h, "close"), options.close),
           body
         )
