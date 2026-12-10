@@ -31,7 +31,7 @@
 
   /*
    * A `dialog` element that is seen when it is not open: on the page it
-   * fills its place. Given the window, it is a modal `dialog`, over
+   * fills its place. Given the window, it is in front of the page, over
    * everything there is, the navigator too, and it fills the window. The
    * script moves it from the one to the other, whole.
    */
@@ -50,7 +50,7 @@
     color: inherit;
     overflow: clip;
 
-    &:modal {
+    &:popover-open {
       position: fixed;
       background: var(--s-bg);
       color: var(--s-fg);
@@ -88,7 +88,7 @@
   }
 
   /* Over the window a picture is seen whole, on the ground. */
-  .fullscreen-frame:modal :global(.s-image) {
+  .fullscreen-frame:popover-open :global(.s-image) {
     object-fit: contain;
     background: transparent;
   }
@@ -107,13 +107,13 @@
     background: var(--s-bg);
   }
 
-  .fullscreen-frame:modal > .fullscreen-way {
+  .fullscreen-frame:popover-open > .fullscreen-way {
     inset-block-start: env(safe-area-inset-top, 0px);
     inset-inline-start: env(safe-area-inset-left, 0px);
   }
 
   /* While one thing has the window, the page under it does not scroll. */
-  :root:has(.fullscreen-frame:modal) {
+  :root:has(.fullscreen-frame:popover-open) {
     overflow: hidden;
   }
 }

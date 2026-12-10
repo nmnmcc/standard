@@ -106,35 +106,80 @@ const MoveOutWhatGoes = Mount.make("MoveOutWhatGoes", { args: {} }, (list: HTMLE
 )
 
 /**
+ * Puts the toasts last in the browser's top layer, where the last thing to
+ * come in is over the others. Nothing is seen of it: they are taken out
+ * and put back in one step, before the window is drawn, and the focus
+ * stays where it was.
+ */
+const rise = (corner: HTMLElement): void => {
+  if (!corner.isConnected || typeof corner.showPopover !== "function") return
+  if (corner.matches(":popover-open")) corner.hidePopover()
+  corner.showPopover()
+}
+
+/** What the toasts are, for one who looks for them in the page. */
+export const toastsSelector = `.${styles.toasts}`
+
+/** Puts the toasts of the document over all that is in the top layer now. A dialog does this as it comes in front. */
+export const raiseToasts = (document: Document): void => {
+  for (const corner of document.querySelectorAll(`${toastsSelector}[popover]`)) {
+    if (corner instanceof HTMLElement) rise(corner)
+  }
+}
+
+/** Whether what was pressed or has the focus is in the toasts. */
+export const inToasts = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest(toastsSelector) !== null
+
+/**
  * Keeps the toasts over everything, whatever else is in the window. A
- * dialog is in the browser's top layer, which is over the whole
- * page, and in that layer the last thing to come in is over the others.
- * So the toasts are put in the top layer too, and put in again, last,
- * every time something else comes into it or the window. Nothing is seen
- * of that: they are taken out and put back before the window is drawn.
+ * dialog and a popover are in the browser's top layer, which is over the
+ * whole page, and in that layer the last thing to come in is over the
+ * others. So the toasts are in the top layer too, and are put in again,
+ * last, every time something else comes into it:
+ *
+ * - a dialog of Standard puts them over itself as it comes in;
+ * - any other dialog says so by its `open`, and they go over it before the
+ *   window is drawn;
+ * - a popover says so before it comes in, and they go over it at the next
+ *   frame, which is before it is first drawn; if that is too early, its
+ *   `toggle` after puts them over it again;
+ * - something given the whole screen says so, and they go over it.
  */
 const StayOverEverything = Mount.make("StayOverEverything", { args: {} }, (corner: HTMLElement) =>
   Stream.callback<void>(() =>
     Effect.acquireRelease(
       Effect.sync(() => {
-        const rise = () => {
-          if (!corner.isConnected) return
-          if (corner.matches(":popover-open")) corner.hidePopover()
-          corner.showPopover()
+        let frame: number | undefined
+        const now = () => rise(corner)
+        const soon = () => {
+          if (frame !== undefined) return
+          frame = requestAnimationFrame(() => {
+            frame = undefined
+            rise(corner)
+          })
         }
-        // What opens says so, a dialog by its `open` and a popover by its own event. The toasts' own coming and going is not news.
+        // The toasts' own coming and going is not news.
         const opened = (event: Event) => {
-          if (event.target !== corner) rise()
+          if (event.target !== corner) now()
+        }
+        const opening = (event: Event) => {
+          if (event.target !== corner) soon()
         }
         const dialogs = new MutationObserver((records) => {
-          if (records.some((record) => record.target !== corner)) rise()
+          if (records.some((record) => record.target !== corner)) now()
         })
         dialogs.observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true })
+        window.addEventListener("beforetoggle", opening, { capture: true })
         window.addEventListener("toggle", opened, { capture: true })
-        rise()
+        document.addEventListener("fullscreenchange", now)
+        now()
         return () => {
           dialogs.disconnect()
+          window.removeEventListener("beforetoggle", opening, { capture: true })
           window.removeEventListener("toggle", opened, { capture: true })
+          document.removeEventListener("fullscreenchange", now)
+          if (frame !== undefined) cancelAnimationFrame(frame)
         }
       }),
       (stop) => Effect.sync(stop)
@@ -149,9 +194,11 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
    * Its children are `s.notice`s the Model holds, one under another with
    * only a hairline between them. A toast moves in from past the window's
    * edge, and out the same way when the Model takes it away. They are
-   * over everything else in the window, always: over a dialog, and over
-   * whatever is moving. Make it the last
-   * child of the page.
+   * over everything else in the window, always: over a dialog, a popover,
+   * whatever is given the whole window, and whatever is moving. And they
+   * are over it for the hand too: while a dialog is open, what is under it
+   * takes no press and no focus, but the toasts do, and a press on a toast
+   * is not a press outside the dialog. Make it the last child of the page.
    */
   toasts: <R = never>(
     options: { readonly label: string },
@@ -162,7 +209,7 @@ export const toasts = <Msg>(h: Html.H<Msg>) => ({
         .class(styles.toasts)
         .attr("role", "region")
         .attr("aria-label", options.label)
-        // In the browser's top layer, which is the only place that is over a modal dialog. It is never closed by a press outside it.
+        // In the browser's top layer, over all of the page. It is never closed by a press outside it.
         .attr("popover", "manual")
         .onMount(StayOverEverything({}))
         .children(h.div.class(styles["toasts-list"]).onMount(MoveOutWhatGoes({})).children(inner(children)))
