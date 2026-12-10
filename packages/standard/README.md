@@ -467,7 +467,7 @@ context menus and so on) and what to use instead, see the Not provided page of t
 
 ### The navigator, and a block of colour for “selected”
 
-The navigator (`navigator`) has every place of the app in it: each place is an icon and a name, and a link. One press goes there. A place may have pages under it, as a second layer, which the navigator puts at the top of the page. It can be placed in three positions:
+The navigator (`navigator`) has every place of the app in it: each place is an icon and a name, and a link. One press goes there. A place may have pages under it, as a second layer, which the navigator puts at the top of the page, or down its side. It can be placed in three positions:
 
 | `place`                | What it is                                                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -484,6 +484,7 @@ s.page({},
       label: "Contents",
       brand: { name: "Standard" },
       place: "side",      // or "top", "bottom"
+      pages: "top",       // or "side": where the pages under a place are in a wide window
       home: { label: "Home", href: "/" },
       links   // { label, icon, href, current? }[], five at most; or { label, icon, links } for a place with pages under it
     },
@@ -495,6 +496,7 @@ s.page({},
 
 - **Five places at most**: give the few places the whole app is made of. Five is what the bottom bar has room for. The Model keeps nothing for the navigator.
 - **A second layer, if a place has pages under it**: give them to the place as `links: { label, href, icon?, current?, above? }[]`, in place of its `href`. On a page that is under one of them, as an article is under a list of articles, say `above` on that one, not `current`: then it alone is shown, as the way back up. A press on the place goes to the first of them. While you are at one of them, the navigator puts them at the top of the page: as `tabs` that are links in a wide window, and in a narrow one as one strip in their order, the page you are at by its name and the others by their pictograms alone; the strip moves along so that the page you are at is always at the start of the row, and the pages before it go off the edge of the window, and a button of three bars at the end of the row. A press on that brings the list of them down in front of the page, as a `dialog` comes, behind the same veil; a press on one goes there. The list is a popover of the browser's: it closes by itself, and no state is kept for it. `more: { label, close }` names its two buttons. In a change of page the second layer stays where it is, as the navigator does, and only its block moves.
+- **The second layer down the side**: with `pages: "side"`, a wide window has the pages under a place in a column down the side of the page, in place of tabs, as a documentation site or a book has its chapters. They are one to a row, as in the list a narrow window has, with every name open, and a name too long for the column goes onto a second line. The column is under the bar, between the navigator and the page, and is there all the time. It is a surface, as the bar is, so it is not taken for part of the page. It stays where it is while the page scrolls, and a column longer than the window scrolls by itself, so that the page you are on is always in it. The block that marks the page you are on goes down the column from the page you left to the one you reached. A `dialog` keeps clear of the column, as it does of the navigator. A narrow window has the pages as it always does: one strip, and the list.
 - **A page the navigator names does not say its name again**: the block on its place says where you are, so the page starts with what is on it. If it has one thing to say first, a sum or a count, that takes the large type. A page the navigator does not name, such as an article, keeps its name in large type.
 - **Home, and the brand mark**: `home: { label, href }` is the link to the page the app starts at. It comes first, as a house. There is no hamburger button. When `brand: { name, icon?, src? }` is given, the mark and the name of the app are the link home, in place of the house. The mark can be an image or an icon; when neither is given it is a block of the accent. With the bottom bar it is in the bar along the top of the page.
 - **The action**: with `action: { label, icon, href }` or `{ label, icon, onPress }`, the one thing the app is most for is at the end of the navigator: at the foot of the sidebar, and at the end of the top bar. In a narrow window it is at the end of the bar along the top of the page. It is a block of the text colour, as a primary button is, and never the accent, which says where you are. There is no back button: the browser has one, and so has the device.

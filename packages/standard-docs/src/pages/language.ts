@@ -306,7 +306,7 @@ export const language: ReadonlyArray<Page> = [
         ),
         points(s, [
           "Where you are: in the navigator, your place is a block of the accent. A page the navigator names starts with what is on it, and does not say its name again; a page under it has its own name, in the largest type on it.",
-          "Where you can go: every place of the app is in the navigator, one press away, and the pages under the place you are at are at the top of the page. The page before and the page after are at its foot, by name.",
+          "Where you can go: every place of the app is in the navigator, one press away, and the pages under the place you are at are at the top of the page, or down its side. The page before and the page after are at its foot, by name.",
           "Where you came from: it went off the way you saw it go. Going back moves the window the other way."
         ]),
         s.text("body", s.link({ href: doc("wayfinding") }, "Wayfinding"), " sets these out in full.")
@@ -457,7 +457,7 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "Which way is said by where the two views are. From one place of the navigator to another, the view does not move at all: the new one is there at once. Between two pages under one place, it moves by their order there. Anywhere else, it moves by the history: on when it goes on, back when it goes back.",
           "What opens comes in front of the page: a dialog. It moves in from the edge of the window, and out the same way. A menu and a popover are small, and belong to their button.",
           "The page behind a dialog stays where it is. A veil of half the page's own ground is over it, and over everything else in the window: so the page is paler in the light scheme and darker in the dark scheme, and the dialog is what stands out. The veil is there at once, and gone at once.",
-          "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. Every place is one press away. A place may have pages under it; the navigator puts those at the top of the page, and they are one press away too.",
+          "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. Every place is one press away. A place may have pages under it; the navigator puts those at the top of the page, or in a column down its side, and they are one press away too.",
           "The way back is the way you came: closing moves a dialog back out, and going back a page moves the window the other way.",
           "From one place of the navigator to another, the view does not move: the new one is there at once. Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, the way the row of pages moves. Anywhere else it moves by the history.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
@@ -991,7 +991,7 @@ s.page({},
           "body",
           "The ",
           s.link({ href: doc("pager") }, "pager"),
-          " at the foot names the page before and the page after: not just “next”, but what is next. Every place of the app is in the navigator, one press away, and the pages under a place are at the top of its pages, or listed on it."
+          " at the foot names the page before and the page after: not just “next”, but what is next. Every place of the app is in the navigator, one press away, and the pages under a place are at the top of its pages or down their side, or listed on it."
         ),
         s.card(
           {},

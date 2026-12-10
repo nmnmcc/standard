@@ -70,6 +70,7 @@
    * end of the row is the button that shows them all by name. The shell says which of the two.
    */
   .nav-under {
+    display: var(--s-ui-under, block);
     padding: calc(3 * var(--s-unit)) var(--s-margin) 0;
   }
 
@@ -84,8 +85,14 @@
    * two is ever there.
    */
   .nav-under-tabs,
-  .nav-under-row {
+  .nav-under-row,
+  .nav-side {
     view-transition-name: s-ui-navigator-under;
+  }
+
+  /* The column of pages down the side of the page is only for a wide window. */
+  .nav-side {
+    display: none;
   }
 
   .nav-under-row {
@@ -513,6 +520,79 @@
       --s-ui-under-row: none;
     }
 
+    /*
+     * ---- The pages under a place down the side of the page, when they are asked for there. ----
+     *
+     * A column beside the page and under the bar, one page to a row, as
+     * the list a narrow window has for them: the same size, and every name
+     * open. It is there all the time. It stays where it is while the page
+     * scrolls, and a column longer than the window scrolls by itself. The
+     * page is beside it, and is measured against the room that is left.
+     * The column is a surface, as the bar is, so it is not taken for part
+     * of the page. Over it is the block that marks the page you are on.
+     */
+    .shell.pages-side:has(> .nav-side) {
+      --s-ui-clear-start: var(--s-ui-pane);
+      /*
+       * The pages are in the column, so they are not also at the top of the
+       * page. The shell says it, and does not leave it to the page to see:
+       * the page is narrower than the window by the column, and would take
+       * itself to be a narrow window when it is not.
+       */
+      --s-ui-under: none;
+
+      grid-template-columns: auto minmax(0, 1fr);
+
+      & > :is(.navigator, .nav-top) {
+        grid-column: 1 / -1;
+      }
+
+      & > .shell-body {
+        grid-column: -2;
+      }
+    }
+
+    .nav-side {
+      grid-row: 2;
+      grid-column: -3;
+      position: sticky;
+      inset-block-start: var(--s-ui-clear-top);
+      align-self: start;
+      display: block;
+      inline-size: var(--s-ui-pane);
+      /* It is as high as the room under the bar, however few pages it has, so that its ground goes all the way down. */
+      block-size: calc(100dvb - var(--s-ui-clear-top) - var(--s-ui-clear-bottom));
+      /* It is a surface, as the bar is: a step from the page's ground towards its text. So it is not part of the page. */
+      background: color-mix(in oklch, var(--s-fg) 8%, var(--s-bg));
+      color: var(--s-fg);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+
+    .nav-side-pages {
+      display: flex;
+      flex-direction: column;
+
+      /* A name is as far from the edge of the window as the mark in the bar is. A name longer than the column goes onto a second line: it is never cut off. */
+      & .nav-under-item {
+        padding-inline: var(--s-ui-inset);
+        white-space: normal;
+        text-wrap: balance;
+      }
+
+      & .nav-under-name {
+        grid-template-columns: 1fr;
+      }
+
+      /* Until the block is there to mark it, and wherever it can't be, the page you are on is filled itself. */
+      & > [aria-current="page"] {
+        background: var(--s-ui-lit-bg, var(--s-mark));
+        color: var(--s-ui-lit-fg, var(--s-on-mark));
+        forced-color-adjust: none;
+      }
+    }
+
     /* ---- At the side: one column down the edge where the page starts. ---- */
 
     .shell.place-side {
@@ -570,6 +650,21 @@
         flex: none;
         inline-size: 100%;
         block-size: var(--s-ui-row);
+      }
+    }
+
+    /* With the pages at the side as well, they are a second column, between the navigator and the page. */
+    .shell.place-side.pages-side:has(> .nav-side) {
+      --s-ui-clear-start: calc(2 * var(--s-ui-pane));
+
+      grid-template-columns: auto auto minmax(0, 1fr);
+
+      & > .navigator {
+        grid-column: 1;
+      }
+
+      & > .nav-side {
+        grid-row: 1;
       }
     }
 
