@@ -122,7 +122,8 @@ export const Icon = Schema.Literals([
   "inventory-2",
   "edit-note",
   "open-in-full",
-  "close-fullscreen"
+  "close-fullscreen",
+  "keyboard-arrow-down"
 ])
 export type Icon = typeof Icon.Type
 
