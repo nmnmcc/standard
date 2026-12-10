@@ -31,12 +31,5 @@
   .figure {
     display: grid;
     gap: var(--s-unit);
-
-    & figcaption {
-      font-size: 0.875rem;
-      line-height: 1.5rem;
-      color: var(--s-muted);
-      max-inline-size: 68ch;
-    }
   }
 }

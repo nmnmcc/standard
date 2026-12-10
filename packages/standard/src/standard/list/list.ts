@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { type Child, contents as inner, type Kind, node, type Node } from "../../Node.ts"
+import text from "../text/text.module.css"
 import styles from "./list.module.css"
 
 export const list = <Msg>(h: Html.H<Msg>) => ({
@@ -46,7 +47,7 @@ export const list = <Msg>(h: Html.H<Msg>) => ({
           items.flatMap((item) =>
             item === false || item === null || item === undefined
               ? []
-              : [h.div.children(h.dt.children(item.name), h.dd.children(inner([item.value])))]
+              : [h.div.children(h.dt.class(text["role-label"]).children(item.name), h.dd.children(inner([item.value])))]
           )
         )
     )

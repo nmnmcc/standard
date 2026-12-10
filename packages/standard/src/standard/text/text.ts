@@ -44,17 +44,18 @@ export const text = <Msg>(h: Html.H<Msg>) => ({
     ...children: ReadonlyArray<Child<"inline", Msg, R>>
   ): Node<"block", Msg, R> =>
     node(
-      h.figure
-        .class(styles.quote)
-        .children(
-          h.blockquote.children(h.p.children(inner(children))),
-          (options.by !== undefined || options.from !== undefined) &&
-            h.figcaption.children(
+      h.figure.class(styles.quote).children(
+        h.blockquote.children(h.p.children(inner(children))),
+        (options.by !== undefined || options.from !== undefined) &&
+          // Who said it, as a label, in the text's own colour, since muted text has too little contrast on a tint.
+          h.figcaption
+            .class(styles["role-label"])
+            .children(
               options.by,
               options.by !== undefined && options.from !== undefined && ", ",
               options.from !== undefined && h.cite.children(options.from)
             )
-        )
+      )
     ),
 
   /** A link. One that leaves the site says so with a pictogram; the one to the current page is marked. */

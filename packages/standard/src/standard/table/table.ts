@@ -5,6 +5,7 @@
  */
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
+import text from "../text/text.module.css"
 import styles from "./table.module.css"
 
 export const table = <Msg>(h: Html.H<Msg>) => ({
@@ -21,7 +22,7 @@ export const table = <Msg>(h: Html.H<Msg>) => ({
           h.thead.children(
             h.tr.children(
               options.columns.map((column, index) =>
-                h.th.attr("scope", "col").class(numeric(index)).children(column.title)
+                h.th.attr("scope", "col").class(text["role-label"], numeric(index)).children(column.title)
               )
             )
           ),

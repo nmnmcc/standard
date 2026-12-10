@@ -67,9 +67,7 @@
   }
 
   .tile-note {
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: var(--s-muted);
+    composes: role-caption from "../../standard/text/text.module.css";
   }
 
   /* What gives under a press is the tile itself. */

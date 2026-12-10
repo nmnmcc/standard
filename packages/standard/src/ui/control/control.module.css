@@ -47,12 +47,9 @@
     }
   }
 
+  /* What a group of controls is: a label. */
   .legend {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    composes: role-label from "../../standard/text/text.module.css";
   }
 
   .field {

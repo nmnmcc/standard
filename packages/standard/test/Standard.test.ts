@@ -199,7 +199,7 @@ describe("Standard", () => {
       const { html } = yield* HtmlServer.renderToHtml(Travelling, {})
       assert.include(
         html,
-        `<figure class="s-quote"><blockquote><p>Typography has one plain duty.</p></blockquote><figcaption>Emil Ruder, <cite>Typographie</cite></figcaption></figure>`
+        `<figure class="s-quote"><blockquote><p>Typography has one plain duty.</p></blockquote><figcaption class="s-role-label">Emil Ruder, <cite>Typographie</cite></figcaption></figure>`
       )
       // An article inside a column: a landmark, not a region as wide as the page.
       assert.include(html, `<article class="s-stack s-selectable" aria-label="Essay">`)
@@ -207,7 +207,7 @@ describe("Standard", () => {
       assert.include(html, `<figure class="s-quote"><blockquote><p>Anonymous.</p></blockquote></figure>`)
       assert.match(
         html,
-        /<figure class="s-figure"><img class="s-image s-ratio-3x2" src="\/grid.svg" alt="A grid" loading="lazy"\s?\/?><figcaption>Fig. 1<\/figcaption><\/figure>/
+        /<figure class="s-figure"><img class="s-image s-ratio-3x2" src="\/grid.svg" alt="A grid" loading="lazy"\s?\/?><figcaption class="s-role-caption">Fig. 1<\/figcaption><\/figure>/
       )
       // Other widths of the same picture: the browser loads the one that fits, and takes the width it is laid out at when it can.
       assert.include(

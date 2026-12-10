@@ -16,7 +16,9 @@
     display: flex;
   }
 
+  /* A tab's name is a heading. */
   .tab {
+    composes: role-heading from "../../standard/text/text.module.css";
     position: relative;
     flex: none;
     display: grid;
@@ -25,10 +27,6 @@
     background: color-mix(in oklch, var(--s-fg) var(--s-ui-press), transparent);
     /* A view that can be shown is in the text's colour; only one that can't be is muted. */
     color: var(--s-fg);
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
     white-space: nowrap;
     scroll-snap-align: start;
 

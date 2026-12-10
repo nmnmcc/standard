@@ -6,6 +6,7 @@
 import type { Html } from "effect/ui/html"
 import { node, type Node } from "../../Node.ts"
 import { on } from "../tokens/classes.ts"
+import text from "../text/text.module.css"
 import styles from "./image.module.css"
 import type { Ratio } from "../tokens/tokens.ts"
 
@@ -75,7 +76,9 @@ export const image = <Msg>(h: Html.H<Msg>) => ({
     return node(
       options.caption === undefined
         ? img
-        : h.figure.class(styles.figure).children(img, h.figcaption.children(options.caption))
+        : h.figure
+            .class(styles.figure)
+            .children(img, h.figcaption.class(text["role-caption"]).children(options.caption))
     )
   }
 })

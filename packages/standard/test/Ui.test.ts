@@ -227,16 +227,16 @@ describe("Ui", () => {
       // Tabs can be links: then each view is a page of its own, and the current one says so.
       assert.include(
         html,
-        `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab" href="/transfer" aria-current="page"><span>Transfer</span></a><a class="s-ui-control s-ui-tab" href="/payees"><span>Payees</span></a>`
+        `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab s-role-heading" href="/transfer" aria-current="page"><span>Transfer</span></a><a class="s-ui-control s-ui-tab s-role-heading" href="/payees"><span>Payees</span></a>`
       )
       // Over the tabs is the block that marks the one shown: every name again, with nothing to press in it.
       assert.include(
         html,
-        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab"><span>Transfer</span></div><div class="s-ui-control s-ui-tab"><span>Payees</span></div></div></div></nav>`
+        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab s-role-heading"><span>Transfer</span></div><div class="s-ui-control s-ui-tab s-role-heading"><span>Payees</span></div></div></div></nav>`
       )
       assert.include(
         html,
-        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab"><span>Departures</span></div><div class="s-ui-control s-ui-tab"><span>Journey</span></div></div></div></div>`
+        `<div class="s-ui-here" aria-hidden="true"><div class="s-ui-control s-ui-tab s-role-heading"><span>Departures</span></div><div class="s-ui-control s-ui-tab s-role-heading"><span>Journey</span></div></div></div></div>`
       )
       // Until the block is put, the tab shown is filled itself.
       assert.include(
@@ -245,7 +245,7 @@ describe("Ui", () => {
       )
       assert.match(
         html,
-        /<label class="s-ui-control s-ui-tab"><input class="s-ui-native" type="radio" name="[^"]+" value="departures" checked/
+        /<label class="s-ui-control s-ui-tab s-role-heading"><input class="s-ui-native" type="radio" name="[^"]+" value="departures" checked/
       )
       assert.match(html, /value="later" disabled/)
       const names = pipe(
@@ -311,7 +311,7 @@ describe("Ui", () => {
       )
       assert.match(
         html,
-        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog s-tone-paper"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title" id="\1">/
+        /<dialog class="s-ui-modal-frame" aria-labelledby="([^"]+)" closedby="any"><div class="s-ui-modal s-ui-dialog s-tone-paper"><div class="s-ui-modal-head"><h2 class="s-ui-modal-title s-role-heading" id="\1">/
       )
     })
   )
@@ -338,7 +338,7 @@ describe("Ui", () => {
         // Facts are a description list, and a hole among them is no fact.
         assert.include(
           html,
-          `<dl class="s-facts s-beside"><div><dt>From</dt><dd>Everyday</dd></div><div><dt>Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`
+          `<dl class="s-facts s-beside"><div><dt class="s-role-label">From</dt><dd>Everyday</dd></div><div><dt class="s-role-label">Amount</dt><dd><strong class="s-em-strong">CHF 120.50</strong></dd></div></dl>`
         )
         assert.include(
           html,
@@ -379,7 +379,7 @@ describe("Ui", () => {
         // A check says what is wrong under it, and what is wrong is red whatever the accent is.
         assert.match(
           html,
-          /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error" id="\1" role="alert">We need this to answer.<\/p><\/div>/
+          /<div class="s-ui-check-field"><label class="s-ui-control s-ui-check"><input class="s-ui-native" type="checkbox" name="consent" aria-invalid="true" aria-describedby="([^"]+)"><span class="s-ui-box" aria-hidden="true"><\/span><span>You may write to me<\/span><\/label><p class="s-ui-check-error s-role-caption" id="\1" role="alert">We need this to answer.<\/p><\/div>/
         )
         assert.match(css, /\.check-error \{[^}]*color: var\(--s-wrong\);/)
         // Among options, tabs and pages only what can't be chosen is muted: what is merely not chosen is in the text's colour.
@@ -484,7 +484,7 @@ describe("Ui", () => {
       // where to: the previous and next places by name, each with an arrow pointing its way
       assert.match(
         html,
-        /rel="prev"><span class="s-ui-legend">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
+        /rel="prev"><span class="s-ui-legend s-role-label">Previous<\/span><span class="s-ui-pager-title"><span class="s-ui-arrow s-ui-dir-left"/
       )
       assert.match(html, /rel="next">.*s-ui-dir-right.*Oper/)
     })
@@ -612,12 +612,12 @@ describe("Ui", () => {
         )
         assert.include(
           html,
-          `<a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a>`
+          `<a class="s-ui-control s-ui-tab s-role-heading" href="/payees" aria-current="page"><span>Payees</span></a>`
         )
         // A narrow window names the one you are at. The pages are in their order, each with its pictogram and its name: only the one you are at shows its name, and the others are links. At the end of the row is the button of three bars.
         assert.match(
           html,
-          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu s-alone" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
+          /<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-1"><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="\/transfer"><span class="s-icon s-icon-send" aria-hidden="true"><\/span><span class="s-ui-nav-under-name"><span>Transfer<\/span><\/span><\/a><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="\/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees<\/span><\/span><\/a><\/div><\/div><button class="s-ui-control s-ui-nav-under-more" type="button" popovertarget="([^"]+)" aria-haspopup="dialog" aria-label="Pages here"><span class="s-icon s-icon-menu s-alone" aria-hidden="true"><\/span><\/button><\/div><div class="s-ui-nav-pages" id="\1" popover="auto" role="dialog" aria-label="Payments">/
         )
         // The pages are one strip, moved along by as many pictograms as are before the one you are at: so that one is at the start of the row, and those before it are off the edge of the window. It moves there in the time a view takes.
         assert.match(
@@ -635,7 +635,7 @@ describe("Ui", () => {
         assert.match(html, /popovertarget="[^"]+" popovertargetaction="hide" aria-label="Close">/)
         assert.include(
           html,
-          `<nav class="s-ui-nav-under-list" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav>`
+          `<nav class="s-ui-nav-under-list" aria-label="Payments"><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></nav>`
         )
         assert.include(css, "& .nav-under-name { grid-template-columns: 1fr; }")
         // The shell says which of the two is shown: the row until the window is wide, then the tabs.
@@ -656,11 +656,11 @@ describe("Ui", () => {
         const deep = yield* HtmlServer.renderToHtml(Deep, {})
         assert.include(
           deep.html,
-          `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab" href="/payees" aria-current="page"><span>Payees</span></a><div class="s-ui-here"`
+          `<nav class="s-ui-tabs" aria-label="Payments"><div class="s-ui-swept s-ui-tab-row"><a class="s-ui-control s-ui-tab s-role-heading" href="/payees" aria-current="page"><span>Payees</span></a><div class="s-ui-here"`
         )
         assert.include(
           deep.html,
-          `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
+          `<div class="s-ui-nav-under-row"><div class="s-ui-nav-under-pages"><div class="s-ui-nav-under-strip s-ui-at-0"><a class="s-ui-control s-ui-nav-under-item s-role-heading s-ui-nav-under-here" href="/payees"><span class="s-ui-nav-under-name"><span>Payees</span></span></a></div></div></div></div>`
         )
         assert.notInclude(deep.html, "s-ui-nav-pages")
         assert.notInclude(deep.html, "Transfer")
@@ -684,7 +684,7 @@ describe("Ui", () => {
       // One page to a row, each as it is in the list of a narrow window, every one a link. Over them is the block that marks the page you are on.
       assert.include(
         html,
-        `<div class="s-ui-swept s-ui-nav-side-pages"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a><div class="s-ui-here" aria-hidden="true">`
+        `<div class="s-ui-swept s-ui-nav-side-pages"><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item s-role-heading" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a><div class="s-ui-here" aria-hidden="true">`
       )
       // A narrow window still has them as one strip, along the top of the page.
       assert.match(html, /<\/nav><div class="s-ui-shell-body"><div class="s-ui-nav-under">/)
@@ -883,12 +883,15 @@ describe("Ui", () => {
       // The figure is named, and its numbers are a table behind a disclosure.
       assert.include(html, `<figure class="s-ui-plot s-ui-lines" aria-label="Price a square foot">`)
       assert.match(html, /<summary[^>]*><span>The numbers<\/span>/)
-      assert.include(html, `<th scope="col">Month</th><th scope="col" class="s-numeric">Kowloon</th>`)
+      assert.include(
+        html,
+        `<th scope="col" class="s-role-label">Month</th><th scope="col" class="s-role-label s-numeric">Kowloon</th>`
+      )
       assert.include(html, `<td>Mar</td><td class="s-numeric">13</td>`)
       // The readout says the values at the point chosen, each on split flaps, all written to the same length.
       assert.match(
         html,
-        /<div class="s-ui-plot-readout" aria-live="polite"><span class="s-ui-legend s-ui-plot-at">Feb<\/span>/
+        /<div class="s-ui-plot-readout" aria-live="polite"><span class="s-ui-legend s-role-label s-ui-plot-at">Feb<\/span>/
       )
       assert.include(html, `<span class="s-ui-flap" role="img" aria-label=" 9">`)
       // The points are native radio buttons under one name: the arrow keys move between them.

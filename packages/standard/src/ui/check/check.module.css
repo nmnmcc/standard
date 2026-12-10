@@ -58,8 +58,7 @@
   }
 
   .check-error {
-    font-size: 0.875rem;
-    line-height: 1.5rem;
+    composes: role-caption from "../../standard/text/text.module.css";
     color: var(--s-wrong);
   }
 }

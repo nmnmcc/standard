@@ -1,14 +1,6 @@
 /* table: a table of text. */
 
 @layer standard.type {
-  .table th {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
   .table {
     inline-size: 100%;
     border-collapse: collapse;
