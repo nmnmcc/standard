@@ -856,8 +856,8 @@ export const components: ReadonlyArray<Page> = [
     title: "Navigator",
     summary:
       "The places of the app, every one a link and one press away, and under a place its pages, if it has any. At the side, along the top, or along the bottom.",
-    when: "Use one for an app or a site with more than one place. Its first layer is the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app's one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the pages are one strip, in their order, the one you are at by its name and the others by their pictograms alone. The one you are at is always at the start of the row: the strip moves along to put it there, and the pages before it go off the edge of the window. At the end of the row is a button of three bars; a press on it brings the list of them down in front of the page, as a dialog comes, and a press on one goes there.",
-    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      action: { label: "Write", icon: "edit-note", href: "/new" }, // or onPress\n      place: "side", // or "top", or "bottom"\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
+    when: 'Use one for an app or a site with more than one place. Its first layer is the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app\'s one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the pages are one strip, in their order, the one you are at by its name and the others by their pictograms alone. The one you are at is always at the start of the row: the strip moves along to put it there, and the pages before it go off the edge of the window. At the end of the row is a button of three bars; a press on it brings the list of them down in front of the page, as a dialog comes, and a press on one goes there. When a place has more pages than a row of tabs has room for, as a documentation site or a book has, say pages: "side". Then a wide window has them in a column down the side of the page, one to a row, always there, with the page beside it. This site has its pages there.',
+    code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      action: { label: "Write", icon: "edit-note", href: "/new" }, // or onPress\n      place: "side", // or "top", or "bottom"\n      pages: "top", // or "side": where the pages under a place are in a wide window\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
         "body",
@@ -872,6 +872,16 @@ export const components: ReadonlyArray<Page> = [
           { value: "side", label: "Side" },
           { value: "top", label: "Top" },
           { value: "bottom", label: "Bottom" }
+        ]
+      }),
+      s.choice({
+        name: "navigator-pages",
+        label: "Pages of a group",
+        value: d.text("navigator-pages", "side"),
+        onChange: d.setText("navigator-pages"),
+        items: [
+          { value: "side", label: "Side" },
+          { value: "top", label: "Top" }
         ]
       })
     ],
@@ -908,6 +918,11 @@ export const components: ReadonlyArray<Page> = [
         "Where it is. At the side by default; along the bottom in a narrow window, whatever is set."
       ],
       [
+        "pages",
+        '"top" | "side"',
+        "Where the pages under a place are in a wide window: along the top of the page as tabs, by default, or down its side as a column, one to a row. A narrow window has them as one strip along the top, whatever is set."
+      ],
+      [
         "home",
         "{ label, href }",
         "The link to the page the app starts at, at the start of the bar: a house, or with a brand the app's mark and name."
@@ -918,7 +933,7 @@ export const components: ReadonlyArray<Page> = [
     input: [
       "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
       "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
-      "The pages under a place are at the top of the page. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.",
+      'The pages under a place are at the top of the page, or with pages: "side" in a column down its side. The column stays where it is while the page scrolls, and a column longer than the window scrolls by itself, so the page you are on is always in it. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.',
       "There is no button that goes back: the browser has one, and so has the device. Going back moves the page the other way, as it always did.",
       "The action is never the accent: the accent says where you are, and the action is not a place. One action, or none.",
       "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's.",

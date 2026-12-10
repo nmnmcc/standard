@@ -20,6 +20,13 @@ import styles from "./navigator.module.css"
 export const Place = Schema.Literals(["side", "top", "bottom"])
 export type Place = typeof Place.Type
 
+/**
+ * Where the pages under a place are in a wide window: along the top of the
+ * page as tabs, or down its side as a column.
+ */
+export const Pages = Schema.Literals(["top", "side"])
+export type Pages = typeof Pages.Type
+
 /** A page under a place of the navigator. */
 export interface Under {
   readonly label: string
@@ -74,6 +81,26 @@ const CloseWhenGone = Mount.make(
         if (typeof list.hidePopover === "function" && list.matches(":popover-open")) list.hidePopover()
       })
     ).pipe(Effect.as(Component.noop))
+)
+
+/**
+ * Keeps the page you are on in view in the column of pages, whose list
+ * may be longer than the window: when the page changes, the column
+ * scrolls just far enough to show it. Only the column scrolls, never the
+ * page.
+ */
+const ShowCurrent = Mount.make("ShowCurrent", { args: { at: Schema.String } }, (column: HTMLElement, _args, changes) =>
+  Stream.runForEach(changes, () =>
+    Effect.sync(() => {
+      const current = column.querySelector(`[aria-current="page"]`)
+      if (current === null || column.offsetHeight === 0) return
+      const room = column.getBoundingClientRect()
+      const row = current.getBoundingClientRect()
+      if (row.top < room.top || row.bottom > room.bottom) {
+        column.scrollTop += row.top - room.top - (room.height - row.height) / 2
+      }
+    })
+  ).pipe(Effect.as(Component.noop))
 )
 
 /**
@@ -140,6 +167,15 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
    * From one place to another the second layer changes at once: the
    * pages of the one are gone and the pages of the other are there, and
    * nothing of it moves.
+   *
+   * With `pages: "side"`, a wide window has the pages down the side of
+   * the page in place of tabs: a column, one page to a row, each as it is
+   * in the list a narrow window has. It is there all the time, and the
+   * page is beside it. This is for a place with more pages than a row of
+   * tabs has room for, such as the chapters of a book or the pages of a
+   * documentation site. The block that marks the page you are on goes
+   * down the column from the page you left to the one you reached. A
+   * narrow window has them as it always does: one strip, and the list.
    *
    * A page that is under one of those, as an article is under a list of
    * articles, says `above` on the one it is under. Then that one alone
@@ -211,6 +247,13 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         | { readonly label: string; readonly icon: Icon; readonly href: string; readonly onPress?: never }
         | { readonly label: string; readonly icon: Icon; readonly onPress: Msg; readonly href?: never }
       readonly place?: Place
+      /**
+       * Where the pages under a place are in a wide window: along the
+       * `"top"` of the page as tabs, which is how it is if this is not
+       * given, or down its `"side"` as a column. A narrow window always
+       * has them as one strip along the top.
+       */
+      readonly pages?: Pages
       readonly tone?: Tone
     },
     ...children: ReadonlyArray<Child<Kind, Msg, R>>
@@ -251,10 +294,39 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
     // On a page under one of them, that one alone: the way back up.
     const up = all?.find((under) => under.above === true)
     const pages = up === undefined ? all : [up]
+    const current = up ?? pages?.find((under) => under.current === true)
     const menu = h.id("s-ui-navigator-pages")
+    // The column of pages a wide window has down the side of the page, when it is asked for: one to a row, and the block over the one you are on.
+    const column = () => {
+      if (here === undefined || pages === undefined || options.pages !== "side") return false
+      const said = (under: Under) => [
+        under.icon !== undefined && iconOf(h, under.icon),
+        h.span.class(styles["nav-under-name"]).children(h.span.children(under.label))
+      ]
+      // As the second layer at the top of the page is, the column of each place is a thing of its own.
+      return h.nav
+        .key(`s-ui-side-${options.links.indexOf(here)}`)
+        .class(styles["nav-side"], options.tone !== undefined && tone(options.tone))
+        .attr("aria-label", here.label)
+        .onMount(ShowCurrent({ at: current?.href ?? "" }))
+        .children(
+          swept(
+            h,
+            styles["nav-side-pages"],
+            current?.href ?? "",
+            pages.map((under) =>
+              h.a
+                .class(control.control, styles["nav-under-item"])
+                .attr("href", under.href)
+                .attr("aria-current", under === current ? "page" : undefined)
+                .children(said(under))
+            ),
+            pages.map((under) => h.div.class(control.control, styles["nav-under-item"]).children(said(under)))
+          )
+        )
+    }
     const second = () => {
       if (here === undefined || pages === undefined) return false
-      const current = up ?? pages.find((under) => under.current === true)
       // The pages the row shows: the one you are at, and each other that has a pictogram to be shown by.
       const shown = pages.filter((under) => under === current || under.icon !== undefined)
       const before = current === undefined ? 0 : Math.max(0, shown.indexOf(current))
@@ -381,7 +453,9 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
         .class(
           styles.shell,
           // Along the bottom is how the stylesheet has it until told otherwise.
-          place !== "bottom" && styles[`place-${place}`]
+          place !== "bottom" && styles[`place-${place}`],
+          // The pages under a place are along the top of the page, unless they are asked for at its side.
+          options.pages === "side" && styles["pages-side"]
         )
         .children(
           h.nav
@@ -414,6 +488,7 @@ export const navigator = <Msg>(h: Html.H<Msg>) => ({
                     .children(sign(brand)),
                 act()
               ),
+          column(),
           h.div.class(styles["shell-body"]).children(second(), inner(children))
         )
     )

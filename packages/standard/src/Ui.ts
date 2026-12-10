@@ -62,7 +62,7 @@ import { trail } from "./ui/trail/trail.ts"
 
 export { Direction } from "./ui/arrow/arrow.ts"
 export type { Action, Actions, Item } from "./ui/control/control.ts"
-export { Place } from "./ui/navigator/navigator.ts"
+export { Pages, Place } from "./ui/navigator/navigator.ts"
 export { Level } from "./ui/notice/notice.ts"
 export type { Points, Series, UpToEight, UpToFive, UpToThree } from "./ui/plot/plot.ts"
 export type { Part } from "./ui/pie/pie.ts"

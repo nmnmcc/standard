@@ -29,10 +29,6 @@ const routeOf = (page: Page): DocsRoute =>
 
 const href = (page: Page): string => DocsRoute.print(routeOf(page))
 
-/** A group's place: the page that lists what is in it. */
-const placeOf = (group: Group): string =>
-  DocsRoute.print(DocsRoute.Contents({ params: { group: group.toLowerCase() } }))
-
 /** The group a place is for. */
 const groupOf = (route: DocsRoute): Option.Option<Group> =>
   DocsRoute.match(route, {
@@ -156,19 +152,19 @@ const DocsLogic = Component.define({
 
 /*
  * The site is its own best example. The navigator has four places, one
- * for each group of pages, and one press goes to any of them. A place
- * does not say its name again: it starts with what is in it, the pages of
- * the group, each by its name. A page under a place has its own name in
- * large type. A change of page moves the page and leaves the navigator
- * where it is.
+ * for each group of pages, and one press goes to the first page of any of
+ * them. The pages of the group you are in are under its place: in a wide
+ * window, a column down the side of the page. A page has its own name in
+ * large type. A change of page moves the page and leaves the navigator,
+ * and the column, where they are. The list of a group, which the
+ * navigator does not link to, is still at its address.
  */
 const view = (s: S, model: Model) => {
   const at = indexOf(model.route)
   const page = Option.flatMap(at, (index) => Array.get(pages, index))
   const neighbour = (offset: number) => Option.flatMap(at, (index) => Array.get(pages, index + offset))
-  // The place you are at: the group of this page, or the group this place lists.
+  // The group a list of pages is for, when the address is one.
   const group = groupOf(model.route)
-  const here = Option.orElse(group, () => Option.map(page, (entry) => entry.group))
 
   const nowhere = [
     s.section(
@@ -238,13 +234,20 @@ const view = (s: S, model: Model) => {
           Schema.decodeUnknownOption(Ui.Place)(model.texts["navigator-place"]),
           () => "top" as const
         ),
+        // The pages of a group are under its place: a column down the side of the page, as a book has its chapters. The Navigator page has a control for this too.
+        pages: Option.getOrElse(
+          Schema.decodeUnknownOption(Ui.Pages)(model.texts["navigator-pages"]),
+          () => "side" as const
+        ),
         home: { label: "Home", href: DocsRoute.print(DocsRoute.Home()) },
         links: Group.literals.map((label) => ({
           label,
           icon: iconOf(label),
-          href: placeOf(label),
-          current: Option.contains(here, label)
-        }))
+          links: pages
+            .filter((entry) => entry.group === label)
+            .map((entry) => ({ label: entry.title, href: href(entry), current: Option.contains(page, entry) }))
+        })),
+        more: { label: "Pages here", close: "Close" }
       },
       // On a change of page all of this moves, and the navigator stays.
       s.stack({ gap: 0 }, ...body),

@@ -648,7 +648,10 @@ describe("Ui", () => {
           "&:popover-open::backdrop { background: color-mix(in oklch, var(--s-paper) 50%, transparent); }"
         )
         // In a change of page the second layer stays where it is, as the navigator does: only its block moves.
-        assert.include(css, ".nav-under-tabs, .nav-under-row { view-transition-name: s-ui-navigator-under; }")
+        assert.include(
+          css,
+          ".nav-under-tabs, .nav-under-row, .nav-side { view-transition-name: s-ui-navigator-under; }"
+        )
         // A page under one of them shows that one alone, as the way back up: no page beside it, and no list.
         const deep = yield* HtmlServer.renderToHtml(Deep, {})
         assert.include(
@@ -667,6 +670,56 @@ describe("Ui", () => {
         const one = yield* HtmlServer.renderToHtml(Wayfinding, {})
         assert.notInclude(one.html, "nav-under")
       })
+  )
+
+  it.effect("puts the pages under a place in a column down the side of the page, when asked", () =>
+    Effect.gen(function* () {
+      const { failures, html } = yield* HtmlServer.renderToHtml(Shelved, {})
+      assert.deepStrictEqual(failures, [])
+      // The shell says it, and the column is between the navigator and the page: a landmark named by its place.
+      assert.match(
+        html,
+        /<div class="s-ui-shell s-ui-place-top s-ui-pages-side"><nav class="s-ui-navigator" aria-label="Bank">.*<\/nav><nav class="s-ui-nav-side" aria-label="Payments"><div class="s-ui-swept s-ui-nav-side-pages">/
+      )
+      // One page to a row, each as it is in the list of a narrow window, every one a link. Over them is the block that marks the page you are on.
+      assert.include(
+        html,
+        `<div class="s-ui-swept s-ui-nav-side-pages"><a class="s-ui-control s-ui-nav-under-item" href="/transfer"><span class="s-icon s-icon-send" aria-hidden="true"></span><span class="s-ui-nav-under-name"><span>Transfer</span></span></a><a class="s-ui-control s-ui-nav-under-item" href="/payees" aria-current="page"><span class="s-ui-nav-under-name"><span>Payees</span></span></a><div class="s-ui-here" aria-hidden="true">`
+      )
+      // A narrow window still has them as one strip, along the top of the page.
+      assert.match(html, /<\/nav><div class="s-ui-shell-body"><div class="s-ui-nav-under">/)
+      // It is only for a wide window, and there the pages are not at the top of the page as well. A dialog keeps clear of the column.
+      assert.include(css, ".nav-side { display: none; }")
+      assert.match(
+        css,
+        /\.shell\.pages-side:has\(> \.nav-side\) \{ --s-ui-clear-start: var\(--s-ui-pane\);.*?--s-ui-under: none; grid-template-columns: auto minmax\(0, 1fr\);/
+      )
+      // The shell says it to the page, which is narrower than the window by the column: the page does not see for itself whether the window is wide.
+      assert.match(css, /--s-ui-clear-start: var\(--s-ui-pane\); \/\*.*?\*\/ --s-ui-under: none;/)
+      assert.match(css, /\.nav-under \{ display: var\(--s-ui-under, block\);/)
+      assert.notInclude(css, "& .nav-under { display: none; }")
+      // It stays in the window while the page scrolls, and scrolls by itself when it is longer than the window.
+      assert.match(
+        css,
+        /\.nav-side \{ grid-row: 2; grid-column: -3; position: sticky; inset-block-start: var\(--s-ui-clear-top\);/
+      )
+      // It is a surface, as the bar is, and goes all the way down: it is not part of the page.
+      assert.match(
+        css,
+        /block-size: calc\(100dvb - var\(--s-ui-clear-top\) - var\(--s-ui-clear-bottom\)\);.*?background: color-mix\(in oklch, var\(--s-fg\) 8%, var\(--s-bg\)\);/
+      )
+      // Its first page is flush with the bar, and nothing is under its last: the column has no room of its own at its top or its foot.
+      assert.notMatch(css, /\.nav-side \{[^}]*padding-block/)
+      // A name longer than the column goes onto a second line: it is never cut off.
+      assert.include(
+        css,
+        "& .nav-under-item { padding-inline: var(--s-ui-inset); white-space: normal; text-wrap: balance; }"
+      )
+      // By default, and with pages: "top", there is no column.
+      const top = yield* HtmlServer.renderToHtml(Layered, {})
+      assert.notInclude(top.html, "nav-side")
+      assert.notInclude(top.html, "pages-side")
+    })
   )
 
   it.effect("puts a dialog on the side where a page starts, when asked", () =>
@@ -967,6 +1020,38 @@ const Layered = Ui.component(
       s.navigator(
         {
           label: "Bank",
+          home: { label: "Home", href: "/" },
+          more: { label: "Pages here", close: "Close" },
+          links: [
+            {
+              label: "Payments",
+              icon: "payments",
+              links: [
+                { label: "Transfer", icon: "send", href: "/transfer" },
+                { label: "Payees", href: "/payees", current: true }
+              ]
+            },
+            { label: "Cards", icon: "credit-card", href: "/cards" }
+          ]
+        },
+        s.section({ as: "main" }, s.text("body", "The payees."))
+      )
+    )
+)
+
+const Shelved = Ui.component(
+  Component.define({ name: "Shelved", model: Schema.Number, message: Schema.Literal("Pressed") }).logic({
+    init: () => 0,
+    update: ($) => $.model
+  }),
+  (s) =>
+    s.page(
+      {},
+      s.navigator(
+        {
+          label: "Bank",
+          place: "top",
+          pages: "side",
           home: { label: "Home", href: "/" },
           more: { label: "Pages here", close: "Close" },
           links: [
