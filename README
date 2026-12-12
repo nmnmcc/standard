@@ -1,82 +1,134 @@
 STANDARD
 
-A design language for interfaces, and the library that makes it.
-It is the Swiss Style of graphic design, taken as far as an interface
-needs. A page built with it keeps the rules by the way it is made:
-the builders take nothing but tokens.
+A design language for interfaces, and the library that holds a page
+to it. The builders take nothing but tokens, so the compiler and the
+tests keep the grammar for you.
 
 
-THE IDEAS
+FIRST PRINCIPLES
 
-Standard starts from the five ideas of Metro:
+Standard does not start from a look. It starts from five truths
+about how people read and use an interface.
 
-    clean, light, open, fast
-    celebrate typography
-    alive in motion
-    content, not chrome
-    authentically digital
+1. An interface is a tool for reading and acting, not a picture to
+   decorate.
+   Every mark on a screen helps a person read, helps them act, or
+   gets in the way. Shadows, rounded corners, textures, and colour
+   used only to look good compete with meaning. Standard leaves
+   them out.
 
-The ideas were right. The way Metro carried them out was not: it
-kept the structure out of sight, put commands behind corners and
-"...", cut type off at the edge of the screen, and moved things so
-that they would be looked at. Standard keeps the ideas, leaves the
-look, and works each idea out again for today. The Principles page
-of the documentation says how.
+2. Structure is visible.
+   At every moment a person should know where they are, where they
+   can go, where they came from, and what can be pressed. Nothing
+   is hidden behind a hover, a long press, or a corner of the
+   screen. A finger, a mouse, and a keyboard get the same states.
+
+3. Sameness makes difference speak.
+   When the grid, the type scale, the spacing, and the quiet ground
+   stay steady, any change in size, weight, position, or colour
+   carries weight. Colour is computed from math (OKLCH, 4.5 to 1
+   contrast), not guessed by eye.
+
+4. Motion is geometry, not theatre.
+   A state changes at once. Nothing fades. A thing moves only when
+   it changes place, whole, so the eye can follow where it came
+   from and where it went.
+
+5. Fix the floor, free the room.
+   The compiler and the tests hold the rules that every good
+   interface needs: alignment, contrast, readable line length,
+   touch targets, clear focus. That work is done once, so your
+   mind is free for the real design of your product.
 
 
-THE LANGUAGE
+A GRAMMAR, NOT A TEMPLATE
 
-The eight rules that carry out the five ideas.
+A strict system turns into mediocrity when people treat it as a list
+of "don'ts" and copy the default page. "The grid system is an aid,
+not a guarantee" (Josef Müller-Brockmann). A grammar does not write
+the sentence for you.
+
+Standard fixes the grammar. You design the product:
+
+- Voice. Standard ships no typeface and forces no colour. Choose a
+  typeface that fits your work, and one theme colour: vivid, quiet,
+  or pure grey.
+- Proportion. Twelve columns are not for making three equal boxes.
+  Use 3 + 9, 5 + 7, 8 + 4, and open columns to create tension,
+  pacing, and room to breathe.
+- Scale. Without ornament, size and weight carry the page. Use the
+  full scale from display to caption; let what matters most take
+  the largest type.
+- Rhythm. Pair paper, ink, and accent grounds with purpose. Separate
+  dense working views from open reading views with spacing and
+  density.
+- Wayfinding. Place the navigator where your users work (side, top,
+  or bottom), name the real places of your app, and put actions on
+  the exact surface they act on.
+- Own instruments. When your product needs a map, a drawing canvas,
+  or a custom tool, place it cleanly on the grid with s.child, give
+  it the whole window with fullscreen, or build a layer on top with
+  @nmnmcc/standard/Extend.
+
+The Designing with Standard page of the documentation shows how the
+same grammar makes six very different products (a bank, an estate
+agency, a cafe, a journal, a station board, and a poster).
+
+
+THE EIGHT RULES
+
+The rules that carry out the five principles. The first four come
+from the Swiss Style of graphic design; the last four are what an
+interface adds to a poster.
 
 1. Everything sits on the grid.
-   A page has twelve columns. A thing takes a whole number of them
-   and starts on one of them. Nothing is placed freely, and nothing
-   is centred.
+   A page has twelve columns. Content takes a whole number of them
+   and starts on one of them. Nested grids continue the same lines.
+   Nothing is placed freely, and nothing is centred.
 
 2. One typeface, two weights, a fixed scale.
-   A neo-grotesque, regular and bold, in seven sizes. Text is flush
-   left and ragged right.
+   Regular and bold, in seven sizes. Text is flush left and ragged
+   right, with at most 68 characters on a line.
 
 3. Colour is flat, and means something.
-   Black, white, and a palette of eight colours. A colour tells
-   things apart or says what is active. It is never there only to
-   look good.
+   One theme colour runs faintly through paper, ink, and surfaces,
+   and at full strength on what is active. A palette of eight flat
+   colours tells things of the same kind apart.
 
 4. No ornament.
-   No shadows, no rounded corners, no textures. What is selected or
-   current is a whole block of colour, never a line under a word.
+   No shadows, no rounded corners, no textures. What is current or
+   selected is a whole block of colour, never a line under a word.
 
 5. Around the component, not the screen.
-   A component is the same wherever the grid puts it.
+   Every component is one thing a person does: press, choose,
+   switch, follow, dismiss. It behaves the same wherever the grid
+   puts it, under a mouse, a finger, and a keyboard.
 
-6. The app is a revolving door.
-   The navigator is the post. It stays where it is, along the top,
-   along the bottom, or down the side. Only when one thing is given
-   the whole window does it step aside, and the way out stays in view. Every view is a leaf of the
-   door, and turns on the edge of the window the navigator is at.
-
-   When you go on, the new view turns in from the front and the old
-   one turns on to the back. When you go back, the door turns the
-   other way.
-
-   What opens (a sheet, a dialog, the places of the navigator) turns
-   in the same way, in front of the page. The page behind it turns
-   away by 15 degrees. It is seen in depth: its far edge is smaller,
-   and the further back a part of it is, the more of the page's
-   ground it takes.
+6. The app is one canvas.
+   The screen is a window onto one canvas. The navigator stays in
+   the window; views move across it side by side. What opens (a
+   dialog) moves in from the edge of the window over a flat veil of
+   half the page's ground. Nothing turns, and nothing is at an
+   angle.
 
 7. Nobody gets lost.
-   Where you are is the largest text on the page. Where you can go
-   is in the navigator, two presses away at most. Where you came
-   from is one turn of the door back.
+   Where you are is a block of the accent in the navigator, and the
+   largest type on a page under it. Where you can go is one press
+   away. Where you came from is one movement back.
 
 8. Things move. Nothing fades.
    A state changes at once. A thing that changes place moves there,
-   whole, and the eye can follow it. The shade on a page that turns
-   away is the one thing that comes by degrees, and it comes with the
-   turn. With "reduce motion", nothing moves at all.
+   whole. With "reduce motion", nothing moves at all. Hold Shift
+   down to see every movement ten times slower.
 
-   Hold Shift down, and every movement takes ten times as long.
+
+LINEAGE
+
+Standard builds on three traditions: the Swiss Style of graphic
+design (grid, type, objectivity), public transport signage (read by
+anyone, in a hurry, the first time), and the five ideas of Metro
+worked out again without its hidden chrome or decorative motion.
+The Principles page of the documentation sets this out in full.
 
 
 TO USE IT
@@ -98,8 +150,10 @@ came to these browsers later are on the Installation page.
 
 WHAT IS HERE
 
-    packages/standard        the library: the language (Standard)
-                             and the components (Ui)
+    packages/standard        the library: the language (Standard),
+                             the components (Ui), the colour math
+                             (Palette), and the extension door
+                             (Extend)
     packages/standard-docs   the documentation site
     examples/poster          a poster, with the language only
     examples/station         a station page, with the components
@@ -118,7 +172,8 @@ TO WORK ON IT
     pnpm dev      the documentation site
 
 How changes get in is in CONTRIBUTING.md. The changes of every
-version are in CHANGELOG.md. For a security problem, see SECURITY.md.
+version are in CHANGELOG.md. For a security problem, see
+SECURITY.md.
 
 
 LICENCE
@@ -126,5 +181,5 @@ LICENCE
 MIT. See LICENSE.
 
 The pictograms in dist/standard.css are from Material Symbols
-(Apache-2.0). The Geist and Geist Mono typefaces of the documentation
-site are under the SIL Open Font License 1.1.
+(Apache-2.0). The Geist and Geist Mono typefaces of the
+documentation site are under the SIL Open Font License 1.1.
