@@ -22,12 +22,13 @@ export const points = (s: S, items: ReadonlyArray<string>): Block =>
 export const options = (s: S, rows: ReadonlyArray<readonly [name: string, type: string, meaning: string]>): Block =>
   s.table({ columns: [{ title: "Option" }, { title: "Type" }, { title: "Description" }], rows })
 
-/** A component's page: when to use it, a live demo, its options, and how each kind of input reaches it. */
+/** A component's page: when to use it, a live demo, design guidance, its options, and how each kind of input reaches it. */
 export const component = (spec: {
   readonly slug: string
   readonly title: string
   readonly summary: string
   readonly when: string
+  readonly guide?: ReadonlyArray<string> | ((s: S) => ReadonlyArray<Block>)
   readonly code: string
   readonly shown: (s: S, d: Demo) => ReadonlyArray<Block>
   readonly options: ReadonlyArray<readonly [string, string, string]>
@@ -40,6 +41,9 @@ export const component = (spec: {
   body: (s, d) => [
     s.text("body", spec.when),
     example(s, "Example", spec.code, ...spec.shown(s, d)),
+    ...(spec.guide === undefined
+      ? []
+      : [part(s, "Using it well", ...(typeof spec.guide === "function" ? spec.guide(s) : [points(s, spec.guide)]))]),
     part(s, "Options", options(s, spec.options)),
     part(s, "Mouse, touch and keyboard", points(s, spec.input))
   ]

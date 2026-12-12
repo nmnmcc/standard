@@ -48,8 +48,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "avatar",
     title: "Avatar",
-    summary: "A person, shown by a picture or by initials.",
-    when: "Use it beside a name, never in place of one. It is a square: Standard has no rounded corners to give it.",
+    summary: "A person, shown by a picture or initials.",
+    when: "Place an avatar beside a name to help people recognise someone at a glance. Never use it in place of the name.",
+    guide: [
+      "Keep it paired with text: a lone avatar forces people to remember faces or guess initials.",
+      "It is square because Standard has no rounded corners — let it align cleanly with the text beside it."
+    ],
     code: `s.text("body", s.avatar({ name: "Josef Müller" }), " Josef Müller")`,
     shown: (s) => [
       s.text("body", s.avatar({ name: "Josef Müller" }), " Josef Müller"),
@@ -64,8 +68,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "bars",
     title: "Bars",
-    summary: "How large a value is at each point.",
-    when: "Use it to compare amounts, such as the sales of each month. Bars start at 0, so their lengths can be compared; for how a value goes over time, use lines. With compact, it is a small chart to be read at a glance beside a number.",
+    summary: "Compare amounts across points, starting from zero.",
+    when: "Use bars to compare discrete amounts, such as monthly sales or district totals. For continuous change over time, use lines.",
+    guide: [
+      "Bars always start at 0 so lengths are honest; never use them when the difference only shows on a cropped scale.",
+      "Use compact beside a big figure to add context without taking over the layout.",
+      "Give colour only when comparing multiple series — a single series reads cleanest in one quiet tone."
+    ],
     code: `s.bars({\n  label: "Homes sold", numbers: "The numbers",\n  points: { title: "Month", names: ["Jan", "Feb", …] },\n  series: [{ name: "Homes sold", values: [212, 198, …] }],\n  at: model.month, onSelect: (month) => Message.ChoseMonth({ month })\n})\ns.bars({ label: "Homes sold", numbers: "The numbers", compact: true, points, series: [sold] })`,
     shown: (s, d) => [
       s.bars({
@@ -111,8 +120,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "board",
     title: "Board",
-    summary: "A list that is scanned for one row: short text, in tabular figures.",
-    when: "Use it for a list that people scan for one row and then act on: orders, jobs, messages. For a table that is only read, use the plain table.",
+    summary: "A scannable list of rows people act on, set in tabular figures.",
+    when: "Use a board when people scan rows to open or act on one item: orders, departures, transactions. For static reference data, use a plain table.",
+    guide: [
+      "Turn on dense for long operational lists (such as a bank ledger) so more rows fit without losing scan speed.",
+      'Mark secondary columns with only: "wide" so the key figure at the end of the row never gets pushed off a narrow screen.',
+      "Put the primary identifier first and right-align amounts with numeric: true so digits line up down the column."
+    ],
     code: `s.board({
   label: "Orders",
   columns: [{ title: "Order" }, { title: "Customer" }, { title: "Total", numeric: true }],
@@ -171,8 +185,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "button",
     title: "Button",
-    summary: "The simplest thing to press. It is part of the language itself, in the Standard module.",
-    when: "Use the primary kind for the one thing a region is for, and the secondary kind for everything else. A button says what it does: “Save address”, not “OK”.",
+    summary: "One clear action to press. Part of the Standard module.",
+    when: "Use primary for the single main action of a region, and secondary for everything else. Name what the press does: “Save address”, not “OK”.",
+    guide: [
+      "If every button in a view is primary, none of them stands out. Keep one primary action per region.",
+      "When an action belongs to a card, tile, item, notice or dialog, use that surface's actions option instead of floating a button underneath.",
+      "Add an icon to help the eye scan faster, never to replace the label."
+    ],
     code: `s.button({ onClick: Message.Saved(), icon: "save" }, "Save address")\ns.button({ kind: "secondary", onClick: Message.Cancelled() }, "Cancel")`,
     shown: (s, d) => [
       s.row(
@@ -201,8 +220,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "card",
     title: "Card",
-    summary: "A surface that sets some content apart.",
-    when: "Use it to group what belongs together. It is not pressed: a surface that is pressed is a tile, and looks like one. What can be done about what it shows goes in its actions, not in a button under it.",
+    summary: "A flat surface that groups related content.",
+    when: "Use a card to hold related facts, controls or a summary together. A card is not pressed — if the whole surface is a destination, use a tile.",
+    guide: [
+      "Do not wrap every block on a page in a card: plain text on paper with clear spacing and rules often reads better.",
+      'Use tone: "ink" or a palette colour sparingly to give one key summary weight against quieter cards beside it.',
+      "Put actions that apply to the card in its actions option so they sit flush across its foot — never leave a loose button under the card."
+    ],
     code: `s.card({ colour: "green" },\n  s.text("label", "Today"),\n  s.text("heading", "Design review"),\n  s.text("body", "At ten, in the large room.")\n)`,
     shown: (s, d) => [
       s.grid(
@@ -271,8 +295,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "carousel",
     title: "Carousel",
-    summary: "Several things of a kind, one after another.",
-    when: "Use it when the items are alike and any one will do as a start. Do not hide in it something a person has to find: what is off the edge is not seen.",
+    summary: "A horizontal strip of peer items.",
+    when: "Use a carousel for browsing a set of peer items where any one is a fine starting point. Never hide essential information or required actions off the edge.",
+    guide: [
+      "Keep every item the same shape and rhythm so the strip scans as one collection.",
+      "If people must compare all items at once, use a grid or a board instead."
+    ],
     code: `s.carousel({ label: "Projects" },\n  s.card({ colour: "red" }, …),\n  s.card({ colour: "green" }, …)\n)`,
     shown: (s) => [
       s.carousel(
@@ -293,8 +321,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "check",
     title: "Check",
-    summary: "Something a person agrees to or not, as part of a form.",
-    when: "Use it for a choice that is sent with a form. For a setting that takes effect at once, use a toggle.",
+    summary: "A yes-or-no choice inside a form or filter.",
+    when: "Use check for a choice sent with a form or a multi-select filter. For a setting that takes effect immediately, use toggle.",
+    guide: [
+      "Write labels as positive statements (“Include archived”) so checking always means yes.",
+      "In filter lists, pass count so people see how many results match before they press."
+    ],
     code: `s.check({ name: "alerts", label: "Tell me when an order ships", checked, onChange })`,
     shown: (s, d) => [
       s.check({
@@ -343,8 +375,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "choice",
     title: "Choice",
-    summary: "Which of a few values a setting has.",
-    when: "Use it for two to five short values that fit on one line. For more, or for longer ones, use options or a select.",
+    summary: "Pick one of two to five short values on one line.",
+    when: "Use choice for a small set of short, mutually exclusive settings. For longer labels, counts, or more than five values, use options or select.",
+    guide: [
+      "Keep each label to one or two short words so the row stays scannable at a glance.",
+      "Use choice to pick a value or filter; use tabs when switching between whole views."
+    ],
     code: `s.choice({\n  name: "show", label: "Show", value, onChange,\n  items: [{ value: "all", label: "All" }, { value: "open", label: "Open" }, { value: "closed", label: "Closed" }]\n})`,
     shown: (s, d) => [
       s.choice({
@@ -376,8 +412,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "dialog",
     title: "Dialog",
-    summary: "What comes in front of the page: a task, some detail, or a question that needs an answer.",
-    when: "Use it for detail, a short task, or the contents of an app. It moves in from the edge of the window, and the page it came from is still there behind it, under a veil. With alert it is a question that needs an answer before anything else is done: use that rarely, for something that cannot be undone, or cannot go on without an answer. ",
+    summary: "A focused task, detail panel, or urgent question in front of the page.",
+    when: "Use a dialog for detail or a short task that belongs to the page behind it. With alert, it asks a question that must be answered before going on.",
+    guide: [
+      "Keep dialogs for tasks that benefit from staying in context; a deep workflow deserves its own page on the canvas.",
+      "Reserve alert for irreversible actions or decisions that block progress — overusing it trains people to dismiss without reading.",
+      "Put the primary action last in actions so it sits at the end of the foot; an action without onPress submits an enclosing form."
+    ],
     code: `s.dialog(\n  {\n    open, title: "Order 4127",\n    close: { label: "Close", onPress: Message.Closed() }\n  },\n  s.route({ label: "Progress", stops })\n)\n\n// a question that needs an answer\ns.dialog(\n  {\n    open, alert: true, title: "Delete this draft?",\n    close: { label: "Close", onPress: Message.Kept() },\n    actions: [\n      { label: "Keep it", onPress: Message.Kept() },\n      { primary: true, label: "Delete draft", icon: "delete", onPress: Message.Deleted() }\n    ]\n  },\n  s.text("body", "A deleted draft cannot be brought back.")\n)`,
     shown: (s, d) => [
       s.row(
@@ -435,8 +476,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "disclosure",
     title: "Disclosure",
-    summary: "More, on request: a heading that opens what is under it.",
-    when: "Use it for detail most people will not need. Disclosures that share a name are an accordion: opening one closes the others.",
+    summary: "Extra detail kept tucked under a heading until asked for.",
+    when: "Use disclosure for secondary detail that most people can skip. Give several disclosures the same name to form an accordion.",
+    guide: [
+      "Write the heading so a reader knows what is inside before pressing it.",
+      "Do not hide required form fields or key warnings inside a closed disclosure."
+    ],
     code: `s.disclosure({ name: "faq", title: "Can I change my plan later?" },\n  s.text("body", "At any time. The change applies from the next bill.")\n)`,
     shown: (s) => [
       s.stack(
@@ -470,9 +515,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "field",
     title: "Field",
-    summary:
-      "An input with a label: a line of text, several lines, or a pick from a list. It is a filled block with no frame; the frame appears with the caret, so the only outlined thing on a page is where the typing goes. It is part of the language itself, in the Standard module.",
-    when: "Every field has a label that stays in view. A field is a filled block, a step deeper than what is only shown, and one that is read-only is as light as the rest. It is framed only while it is being written in. The Model holds the value and the error: the browser's own validation is off, so the message is yours.",
+    summary: "Text input, textarea and select, each with a permanent label. Part of the Standard module.",
+    when: "Use field, textarea and select to collect typed or chosen input. Your Model owns the value and validation errors; native browser popups stay off.",
+    guide: [
+      "Fields are solid blocks with no outline at rest; the frame appears only while the caret is inside, so the eye spots where typing goes at once.",
+      "Use prefix, suffix and inputMode to match the data (currency, units, decimal keyboards) instead of making users guess the format.",
+      "Validate on blur or submit rather than flashing red errors on the first keystroke."
+    ],
     code: `s.field({\n  name: "city", label: "Send to", value, onInput,\n  required: true, icon: "location-on",\n  hint: "A city or a postcode",\n  suggestions: ["Basel", "Bern", "Zürich"],\n  error: value === "" ? "Say where to send it" : null,\n  action: { icon: "close", label: "Clear", onPress: Message.Cleared() }\n})\ns.field({ name: "amount", label: "Amount", value, onInput, prefix: "CHF", suffix: "per month", inputMode: "decimal" })\ns.select({ name: "plan", label: "Plan", value, onChange, options, placeholder: "Choose a plan" })\ns.textarea({ name: "note", label: "Note for the courier", value, onInput, maxLength: 140 })`,
     shown: (s, d) => [
       s.field({
@@ -636,8 +685,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "flap",
     title: "Flap",
-    summary: "A split-flap readout, as on the departure board of an airport.",
-    when: "Use it for a value that changes while it is watched: minutes left, a count, a status. Each cell is a drum of split flaps. For a new value its flaps fall one after another, through every glyph between, so you see a number count. ",
+    summary: "A split-flap readout for live values, like a station departure board.",
+    when: "Use flap for a live number, status or code that updates while a person watches it. Each cell rolls through every glyph between the old and new values.",
+    guide: [
+      "Pad strings to a fixed width (such as padStart or trailing spaces) so cells stay aligned as values change.",
+      "Use it sparingly for the one or two live figures that deserve focus — a page full of flipping flaps becomes theatre."
+    ],
     code: `s.text("title", s.flap(String(minutes).padStart(2, "0")), " min")`,
     shown: (s, d) => [
       s.text(
@@ -677,8 +730,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "fullscreen",
     title: "Full screen",
-    summary: "One thing given the whole window, and given back.",
-    when: "Use it for a thing a person came to see, when its place on the page is too small for it: a picture, a map, a chart. Content comes before chrome: while it has the window, the navigator steps aside, and only the way out stays.",
+    summary: "Give one picture, map or instrument the whole window, and return it cleanly.",
+    when: "Use fullscreen when one item on the page — a photo, map, chart or custom canvas — needs the entire window. The navigator steps aside while the way out stays visible.",
+    guide: [
+      "Pair fullscreen with s.child for maps, drawing boards or domain instruments that need more room than a grid column.",
+      "Because the element is never remounted, canvas or map views keep their state and only need to respond to resize."
+    ],
     code: `s.fullscreen(\n  {\n    open,\n    label: "The grid",\n    enter: { label: "Full screen", onPress: Message.Entered() },\n    leave: { label: "Back to the page", onPress: Message.Left() },\n    ratio: "16/9"\n  },\n  s.image({ src, alt })   // or a map, with s.child\n)`,
     shown: (s, d) => [
       s.fullscreen(
@@ -715,8 +772,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "item",
     title: "Item",
-    summary: "One thing in a list, and what can be done to it.",
-    when: "Use it for a row of a ruled list that has something to press: remove it, pay it, copy it. The actions are part of the row's block, so there is no doubt which row they act on. A row with nothing to press needs no item.",
+    summary: "A row in a ruled list with actions attached directly to its edge.",
+    when: "Use item inside a ruled list when each row has one or two direct actions (pay, remove, copy). Plain rows with nothing to press do not need item.",
+    guide: [
+      "Attaching actions to the row removes doubt about which item a button acts on.",
+      "Keep at most two actions per row; put rare third actions inside a menu or on the item's detail view."
+    ],
     code: `s.list({ marker: "none", ruled: true },\n  s.item(\n    { actions: [\n      { label: "Remove", icon: "delete", onPress: Message.Removed({ id }) },\n      { label: "Pay", icon: "send", primary: true, onPress: Message.Paid({ id }) }\n    ] },\n    s.text("body", s.em("strong", "Josef Müller")),\n    s.text("caption", "CH93 0076 2011 6238 5295 7")\n  )\n)`,
     shown: (s, d) => [
       s.list(
@@ -754,8 +815,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "lines",
     title: "Lines",
-    summary: "How values go from point to point.",
-    when: "Use it for how something changes over time, such as a price month by month. With fill, the series are areas, each on the one before, so the top is the sum: areas are never laid over one another. With compact, it is a line to be read at a glance beside a number.",
+    summary: "Track how values change across ordered points.",
+    when: "Use lines to show trends over time, such as prices month by month. Turn on fill for stacked areas, or compact for a sparkline beside a number.",
+    guide: [
+      "Use fill only when the series add up to a meaningful total — areas stack and never overlap.",
+      "Keep series names short because they sit directly beside the end of each line, with no legend.",
+      "Pass onSelect when readers need exact values: dragging or pressing updates the split-flap readout above the chart."
+    ],
     code: `s.lines({\n  label: "Price a square foot", numbers: "The numbers",\n  points: { title: "Month", names: ["Jan", "Feb", …] },\n  series: [\n    { name: "Kowloon", values: [13.2, 13.4, …] },\n    { name: "Island", values: [17.8, 17.6, …] }\n  ],\n  format: (value) => value.toFixed(1),\n  at: model.month, onSelect: (month) => Message.ChoseMonth({ month })\n})`,
     shown: (s, d) => [
       s.toggle({ label: "A year before", on: d.flag("lines-before"), onChange: d.setFlag("lines-before") }),
@@ -817,8 +883,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "menu",
     title: "Menu",
-    summary: "A few things to do, behind one button.",
-    when: "Use it for actions that are needed now and then. What is needed every time is a button of its own.",
+    summary: "Secondary actions tucked behind one clear button.",
+    when: "Use a menu for occasional actions that would clutter the page. Actions used every time belong on their own button or on the surface's actions.",
+    guide: [
+      "Give the button a clear noun or verb (“Order”, “More actions”) rather than an unexplained “…” icon.",
+      "Give every item in a menu a pictogram, or none of them, so labels align on one edge."
+    ],
     code: `s.menu({\n  name: "order", label: "Order",\n  items: [\n    { label: "Duplicate", icon: "content-copy", onPress: Message.Duplicated() },\n    { label: "Send by email", icon: "send", onPress: Message.Sent() }\n  ]\n})`,
     shown: (s, d) => [
       s.menu({
@@ -854,9 +924,38 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "navigator",
     title: "Navigator",
-    summary:
-      "The places of the app, every one a link and one press away, and under a place its pages, if it has any. At the side, along the top, or along the bottom.",
-    when: 'Use one for an app or a site with more than one place. Its first layer is the few places the whole app is made of, each by a pictogram and its name, and each a link. One press goes there. It takes one of three places. At the side it is one column down the edge where the page starts, always there. Along the top the places are a row. Along the bottom, where a thumb is, they are a row of tabs; a narrow window always has it there. The place you are at is a block of the accent, the app\'s one colour. The others are in the text colour, so only what is active is in colour. A place may have pages under it: a second layer. Give them to the place as links, and the navigator puts them at the top of the page while you are at one of them. In a wide window they are tabs, each a link. A narrow window has no room for a row of them: there the pages are one strip, in their order, the one you are at by its name and the others by their pictograms alone. The one you are at is always at the start of the row: the strip moves along to put it there, and the pages before it go off the edge of the window. At the end of the row is a button of three bars; a press on it brings the list of them down in front of the page, and a press on one goes there. The list is a dialog, the same one, with its title and its button. When a place has more pages than a row of tabs has room for, as a documentation site or a book has, say pages: "side". Then a wide window has them in a column down the side of the page, one to a row, always there, with the page beside it. This site has its pages there.',
+    summary: "The one permanent landmark of an app: top-level places and, when needed, the pages under them.",
+    when: "Use one navigator for any app with more than one place. Every top-level place is a link one press away, and the current place is marked by a full block of the app's accent.",
+    guide: (s) => [
+      s.facts(
+        {},
+        {
+          name: "Choose place for how people work",
+          value:
+            'Use "side" (default) for deep workspaces and tools, "top" for reading and reference sites, and "bottom" for thumb-first flows. Narrow windows always use the bottom bar.'
+        },
+        {
+          name: "Add a second layer when a place holds pages",
+          value:
+            'Pass links on a place to show its pages while you are inside it. Use pages: "top" (default) for a few peer tabs, or pages: "side" for a long list of chapters, as on this site.'
+        },
+        {
+          name: "How a second layer adapts on narrow screens",
+          value:
+            "On a narrow window, pages collapse into a single strip at the top (the current page by name, others by icon) with a menu button that opens the full list as a dialog."
+        },
+        {
+          name: "Do not repeat the page's name",
+          value:
+            "When the navigator already names the current place, start the page directly with its content or lead figure. Keep a large page title for pages nested underneath, such as an article."
+        },
+        {
+          name: "One primary action at most",
+          value:
+            "Put the app's single main verb (such as “Write” or “New transfer”) in action. It uses the text colour, never the accent — the accent always means where you are."
+        }
+      )
+    ],
     code: `s.page({},\n  s.navigator(\n    {\n      label: "Contents",\n      brand: { name: "Mail" },\n      action: { label: "Write", icon: "edit-note", href: "/new" }, // or onPress\n      place: "side", // or "top", or "bottom"\n      pages: "top", // or "side": where the pages under a place are in a wide window\n      home: { label: "Home", href: "/inbox" },\n      links: [\n        { label: "Inbox", icon: "inbox", href: "/inbox", current: true },\n        { label: "Drafts", icon: "edit-note", href: "/drafts" },\n        {\n          label: "Calendar", icon: "calendar-today", // pages under it: the second layer\n          links: [{ label: "Week", href: "/week" }, { label: "Month", href: "/month" }]\n        }\n      ],\n      more: { label: "Pages here", close: "Close" }\n    },\n    s.section({ as: "main" }, …),\n    s.toasts({ label: "Notifications" })\n  )\n)`,
     shown: (s, d) => [
       s.text(
@@ -931,22 +1030,23 @@ export const components: ReadonlyArray<Page> = [
       ["children", "blocks", "The page. Toasts go last."]
     ],
     input: [
-      "One press on a place goes to it. Nothing opens and nothing closes, and the Model keeps nothing for the navigator.",
-      "A page the navigator names does not say its name again. The block on its place says where you are, so the page starts with what is on it. If the page has one thing to say first, a sum or a count, that takes the large type the name had. Keep a name in large type for a page the navigator does not name, such as an article.",
-      'The pages under a place are at the top of the page, or with pages: "side" in a column down its side. The column stays where it is while the page scrolls, and a column longer than the window scrolls by itself, so the page you are on is always in it. In a change of page they stay where they are, as the navigator does: the page moves under them, and only the block goes from one to the next. The list a narrow window has for them is a dialog, the same one dialog makes: while it is open, the page behind it takes no press and no focus, but the toasts over it do, and the focus goes back to the button when it closes. It opens and closes by itself: Escape, a press outside it, its button, or a press on a page. The Model keeps nothing for it.',
-      "There is no button that goes back: the browser has one, and so has the device. Going back moves the page the other way, as it always did.",
-      "The action is never the accent: the accent says where you are, and the action is not a place. One action, or none.",
-      "A dialog is never over it: it comes in from the edge of the part of the window that is not the navigator's. It is over a bar along the top, to have all the height it can get, but never over the tabs or the column.",
-      "Going to a place is always the same movement: the new page comes in at one side as the old one goes out at the other, under the navigator, which stays as it is.",
-      "The block that marks where you are sweeps from the place you left to the place you reached, in step with the page; no name moves. Where its edge crosses a name, the name is cut there, in the block's colours on one side and the bar's on the other.",
-      "A name along the bottom is never cut off. A tab is never narrower than the longest word of its name, and a name of two words goes onto two lines. When more places are given than fit, the tabs scroll sideways, as tabs do. There is no “More” tab."
+      "One press on a place goes straight there. The Model keeps no open or closed state for the navigator.",
+      'With pages: "side", the chapter column stays fixed while the page scrolls, and scrolls independently if taller than the window.',
+      "On a narrow screen, the second-layer list opens as a dialog: Escape, a press outside, its close button, or choosing a page closes it and returns focus to the button, while toasts stay interactive.",
+      "There is no built-in back button: the browser and device already provide one, and going back slides the canvas in reverse.",
+      "Dialogs stay clear of the navigator's tabs and side column; over a top bar they rise to the top of the window for full height.",
+      "The accent block sweeps smoothly from the old place to the new one without moving any label; on a bottom bar, names wrap rather than truncate, and overflow scrolls sideways with no “More” tab."
     ]
   }),
   component({
     slug: "notice",
     title: "Notice",
-    summary: "Something a person should know before going on.",
-    when: "Use it for something a person should know before going on. “caution” is for what changes their plans; everything else is “info”.",
+    summary: "An inline message a person should see before going on.",
+    when: "Use notice for status or warnings that belong in the flow of the page. Reserve caution (yellow and black) for what changes a person's plans.",
+    guide: [
+      "A notice stops at a readable line measure (68ch) so short messages never stretch awkwardly across a wide screen.",
+      "Use actions on the notice for direct recovery (such as “Go to the menu” on an empty basket) instead of adding loose buttons below it."
+    ],
     code: `s.notice(\n  { title: "The export is taking longer than usual", level: "caution", dismiss: { label: "Dismiss", onPress: Message.Dismissed() } },\n  s.text("body", "Large files add about five minutes.")\n)`,
     shown: (s, d) => [
       !d.flag("notice-gone") &&
@@ -1000,8 +1100,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "options",
     title: "Options",
-    summary: "Which of several values, as a list down the page.",
-    when: "Use it where a choice has more than a few values, or their names are long. The values stay in view, unlike in a select.",
+    summary: "Pick one of several values from a vertical list.",
+    when: "Use options when choices have longer names, need result counts, or should stay visible for comparison. For two to five short labels, use choice; for a long list that can stay closed, use select.",
+    guide: [
+      "Pass count in filters so people see the size of each group before selecting it.",
+      "Order items logically (by price, size, or frequency) rather than alphabetically when order carries meaning."
+    ],
     code: `s.options({ name: "plan", label: "Plan", value, onChange, items })`,
     shown: (s, d) => [
       s.options({
@@ -1048,8 +1152,11 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "pager",
     title: "Pager",
-    summary: "The previous page and the next page, by name.",
-    when: "Use it at the bottom of a page that has neighbours. It says what the next page is, not only that there is one. The one at the bottom of this page is an example.",
+    summary: "Links to the previous and next pages, named in full.",
+    when: "Use pager at the foot of ordered pages — chapters, docs, articles — so the reader sees what comes next by name, not just “Next”.",
+    guide: [
+      'Match axis to how the pages sit in your navigator: "vertical" for a side list of chapters, "horizontal" for a row of pages.'
+    ],
     code: `s.pager({\n  label: "Example pages",\n  previous: { label: "Previous", title: "Chapter two", href },\n  next: { label: "Next", title: "Chapter four", href }\n})`,
     shown: (s) => [
       s.pager({
@@ -1068,8 +1175,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "pagination",
     title: "Pagination",
-    summary: "Which page of several, by number.",
-    when: "Use it for a long list cut into numbered pages. The first page, the last page and the neighbours of the current page are always shown. Where each page of results has an address, give href in place of onChange: every page is then a link.",
+    summary: "Move through numbered pages of a long list.",
+    when: "Use pagination for long result sets split into numbered pages. Prefer href over onChange whenever each page has its own URL.",
+    guide: [
+      "Using href gives users real links: shareable URLs, open-in-new-tab, and native back-button scroll restoration.",
+      "Always show the total result count nearby so people know how large the list is."
+    ],
     code: `s.pagination({ label: "Results", page, count: 12, onChange, previous: "Previous page", next: "Next page" })\n\n// Where every page has an address\ns.pagination({ label: "Results", page, count: 12, href: (page) => \`/results?page=\${page}\`, previous: "Previous page", next: "Next page" })`,
     shown: (s, d) => [
       s.pagination({
@@ -1101,8 +1212,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "pie",
     title: "Pie",
-    summary: "How a whole is shared out, in five parts at most.",
-    when: "Use it only for the parts of one whole, and only when there are few: five at most, and the type refuses a sixth. Past that, sizes can no longer be told apart, and bars say it better. The largest part is first, from twelve o'clock, and the parts are listed beside the circle in the same order, each with its name and value.",
+    summary: "Share of one whole, for five parts at most.",
+    when: "Use pie only to show parts of a single whole with at most five slices (the type refuses a sixth). For more parts or precise comparison, use bars.",
+    guide: [
+      "Slices sort largest-first from twelve o'clock, and the list beside the circle follows the exact same order.",
+      "Standard draws a solid circle with no hole: a donut makes slice angles harder to read just to look decorative."
+    ],
     code: `s.pie({\n  label: "Homes sold", title: "District", numbers: "The numbers",\n  parts: [\n    { name: "Kowloon", value: 1204 },\n    { name: "New Territories", value: 860 },\n    { name: "Island", value: 512 }\n  ]\n})`,
     shown: (s) => [
       s.pie({
@@ -1134,8 +1249,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "popover",
     title: "Popover",
-    summary: "More about something, behind one button, next to it.",
-    when: "Use it for a short aside. It replaces the tooltip, which Standard does not have: a finger cannot hover, so nothing is shown by hover alone.",
+    summary: "A short explanation opened by a press, next to its button.",
+    when: "Use popover for a short note or definition on request. It replaces the tooltip, which Standard omits because a finger cannot hover.",
+    guide: [
+      "Keep popover content brief — if it needs a title, scrolling, or actions, use a dialog.",
+      "If everyone needs the note to fill in a form, put it directly in a field hint instead of hiding it behind a button."
+    ],
     code: `s.popover({ name: "plans", label: "About plans" },\n  s.text("body", "A plan covers everyone in the team, on every device.")\n)`,
     shown: (s) => [
       s.popover(
@@ -1156,8 +1275,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "progress",
     title: "Progress",
-    summary: "How far along something is.",
-    when: "Use it for work the page is doing. For the steps of a task a person is doing, use a route.",
+    summary: "How far along a system task or goal is.",
+    when: "Use progress for work the app is doing or a goal filling up. For named steps a person moves through, use route.",
+    guide: [
+      "Omit value only when the duration is genuinely unknown; a real percentage always calms the user more than a moving bar.",
+      "Use colour when showing several goals side by side so each bar is easy to tell apart."
+    ],
     code: `s.progress({ label: "Uploading the report", value: 0.6 })\ns.progress({ label: "Saved towards the trip", value: 0.4, colour: "orange" })\ns.progress({ label: "Connecting" }) // how far is not known yet`,
     shown: (s, d) => [
       s.progress({ label: "Uploading the report", value: d.number("progress", 30) / 100 }),
@@ -1183,8 +1306,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "radar",
     title: "Radar",
-    summary: "One to three things, measured on the same few scales.",
-    when: "Use it seldom: for two or three things on four to eight scales of the same kind, such as homes on light, space, quiet and price. The shape it draws hangs on the order of the axes, so give them in an order that means something, and keep it. For an exact answer, the table is the way to read it.",
+    summary: "Compare one to three items across four to eight shared scales.",
+    when: "Use radar sparingly to compare overall profiles of two or three items on shared scales. For exact comparisons, bars or a table are clearer.",
+    guide: [
+      "The polygon shape depends on axis order — put axes in a meaningful sequence and keep it consistent.",
+      "Keep axis names to one short word so labels stay crisp around the perimeter."
+    ],
     code: `s.radar({\n  label: "Two homes", numbers: "The numbers", max: 5,\n  axes: { title: "Measure", names: ["Light", "Space", "Quiet", "Transport", "Price"] },\n  series: [\n    { name: "Flat A", values: [4, 3, 5, 2, 3] },\n    { name: "Flat B", values: [2, 5, 3, 4, 4] }\n  ]\n})`,
     shown: (s) => [
       s.radar({
@@ -1225,8 +1352,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "radial",
     title: "Radial",
-    summary: "How far along one thing is, as a ring.",
-    when: "Use it for one value out of a whole that is read at a glance beside others, such as how much of a deposit is saved. It is a progress bar bent into a ring, and has one value: rings inside rings cannot be read against each other. For work the page is doing, use progress.",
+    summary: "A single goal or ratio shown as a ring.",
+    when: "Use radial for one ratio read at a glance beside other metrics, such as a savings goal. For system loading or work in flight, use progress.",
+    guide: [
+      "One ring shows one value — Standard never nests concentric rings because inner and outer arcs distort comparison.",
+      "Pass text when a concrete count (“3 of 10”) says more than a percentage."
+    ],
     code: `s.radial({ label: "Deposit saved", value: 0.62 })\ns.radial({ label: "Viewings booked", value: 0.3, text: "3 of 10", colour: "green" })`,
     shown: (s, d) => [
       s.radial({ label: "Deposit saved", value: d.number("radial", 62) / 100 }),
@@ -1256,8 +1387,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "route",
     title: "Route",
-    summary: "The steps of something with an order, and the one it has reached.",
-    when: "Use it for anything with an order and a position: the steps of a task, the stages of an order, the events of a day. It answers “where am I, and what is ahead”.",
+    summary: "Ordered steps and the point reached along them.",
+    when: "Use route for multi-step tasks, order tracking, or timelines. It answers “where am I, and what is ahead” at a glance.",
+    guide: [
+      'Use axis: "horizontal" for short step names (3–5 steps) above a form; use "vertical" when steps carry notes or detail.',
+      "Pass onSelect only when people are allowed to jump back to earlier steps."
+    ],
     code: `s.route({\n  label: "Order 4127", colour: "green",\n  at: 2, onSelect: (index) => Message.ChoseStop({ index }),\n  stops: [{ name: "Basket" }, { name: "Address", note: "Billing and delivery" }, …]\n})`,
     shown: (s, d) => [
       s.route({
@@ -1278,7 +1413,7 @@ export const components: ReadonlyArray<Page> = [
       ["stops", "{ name, note? }[]", "In order."],
       ["at", "number?", "The step reached. Those before it are done."],
       ["onSelect", "(index) => Msg", "Makes each step a button."],
-      ["line", "Colour?", "The colour of the line."],
+      ["colour", "Colour?", "The colour of the line."],
       ["axis", '"vertical" | "horizontal"', "Horizontal on a wide page only: it becomes vertical on a narrow one."]
     ],
     input: [
@@ -1290,8 +1425,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "signage",
     title: "Signage",
-    summary: "A bullet that tells things of a kind apart, and an arrow that says which way.",
-    when: "Use a bullet where things of a kind need telling apart: each is known by its letter and by its colour, both. Use an arrow where a direction is meant, not as ornament.",
+    summary: "Bullets that distinguish items of a kind, and arrows that point one of eight ways.",
+    when: "Use a bullet to mark items in a set by both letter and colour. Use an arrow only where direction has real meaning, never as ornament.",
+    guide: [
+      "Always pair a bullet's colour with a short letter or number so meaning never depends on colour alone.",
+      "Give a standalone arrow a label so screen readers announce the direction."
+    ],
     code: `s.text("body", s.bullet({ colour: "green" }, "A"), " in review ", s.arrow("up-right"))`,
     shown: (s) => [
       s.text("lead", s.bullet({ colour: "green" }, "A"), " in review ", s.arrow("up-right")),
@@ -1303,7 +1442,7 @@ export const components: ReadonlyArray<Page> = [
       )
     ],
     options: [
-      ["bullet: line", "Colour?", "Its colour. Without one, the colour of the text."],
+      ["bullet: colour", "Colour?", "Its colour. Without one, the colour of the text."],
       ["arrow: direction", "one of eight", "Where it points."],
       ["arrow: label", "string?", "Read out. Without it the arrow is for the eye only."]
     ],
@@ -1312,8 +1451,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "skeleton",
     title: "Skeleton",
-    summary: "Where content will be, while it loads.",
-    when: "Use it when the shape of what is coming is known. It holds the place, so nothing moves when the content arrives.",
+    summary: "A placeholder that holds layout steady while content loads.",
+    when: "Use skeleton when you know the shape of incoming text so the page does not jump when data arrives. For an active process with progress, use progress.",
+    guide: [
+      "Match lines to the expected block height so the layout stays calm on arrival.",
+      "Avoid showing skeletons for fast updates that finish in a split second."
+    ],
     code: `s.skeleton({ label: "Loading orders", lines: 3 })`,
     shown: (s) => [s.skeleton({ label: "Loading orders", lines: 3 })],
     options: [
@@ -1328,8 +1471,11 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "slider",
     title: "Slider",
-    summary: "A number picked along a track.",
-    when: "Use it when the feel of the amount matters more than the number. Where the exact number matters, use a field.",
+    summary: "Adjust a continuous or wide-range value along a track.",
+    when: "Use slider when exploring a range or tuning by feel (such as a mortgage calculator). For exact typed numbers, use field; for small counts, use stepper.",
+    guide: [
+      "Always pass shown with the unit (“10 min”, “£250,000”) so the exact value stays visible beside the label."
+    ],
     code: `s.slider({ name: "walk", label: "Remind me after", value, min: 0, max: 30, step: 5, onInput, shown: \`\${value} min\` })`,
     shown: (s, d) => [
       s.slider({
@@ -1357,8 +1503,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "stepper",
     title: "Stepper",
-    summary: "A small whole number, set one step at a time.",
-    when: "Use it for how many of a thing: cups in an order, seats at a table. For a number picked from a wide range, use a slider; for one that is typed, a field.",
+    summary: "Adjust a small whole number one step at a time.",
+    when: "Use stepper for small counts people adjust by tapping: drinks in a basket, guests, rooms. For wide ranges, use slider; for arbitrary numbers, use field.",
+    guide: [
+      "Place the stepper right beside the item it counts — its label is for screen readers, not drawn on screen.",
+      "Set sensible min and max bounds so the buttons disable cleanly at either end."
+    ],
     code: `s.stepper({ label: "How many: Flat white", value, min: 1, max: 9, onChange: (value) => Message.Counted({ value }), less: "One less", more: "One more" })`,
     shown: (s, d) => [
       s.stepper({
@@ -1398,8 +1548,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "tabs",
     title: "Tabs",
-    summary: "Which of several views is shown.",
-    when: "Use them for views of the same thing, side by side. The selected view is always marked, so there is never any doubt which one is shown. When each view is a page of its own, give every item an href: the tabs are then links. That is how the pages under one place of the navigator are reached, from the top of each of them.",
+    summary: "Switch between peer views of the same subject.",
+    when: "Use tabs to switch between sibling views side by side. Pass href on every item when each view is its own routed page.",
+    guide: [
+      "Use tabs to change the view; use choice to change a setting or filter.",
+      "Keep tab labels short and parallel so the row reads in one scan."
+    ],
     code: `s.tabs({\n  name: "view", label: "View", value, onChange,\n  items: [{ value: "inbox", label: "Inbox" }, { value: "sent", label: "Sent" }]\n})\n\n// each view a page: the tabs are links\ns.tabs({\n  label: "Payments",\n  items: [{ label: "Transfer", href: "/transfer", current: true }, { label: "Payees", href: "/payees" }]\n})`,
     shown: (s, d) => [
       s.tabs({
@@ -1429,14 +1583,18 @@ export const components: ReadonlyArray<Page> = [
       "Native radio buttons: one tab stop, then the arrow keys, which select as they move.",
       "When the row does not fit, it scrolls under a finger and snaps to a tab.",
       "One block for the row, which sweeps from the view you left to the view you chose; no name moves. The navigator's block moves the same way.",
-      "Tabs that are links are links: each is a tab stop, and Enter follows it. The page turns, and the tabs turn with it."
+      "Tabs that are links are links: each is a tab stop, and Enter follows it. The page moves across the canvas, and the tabs move with it."
     ]
   }),
   component({
     slug: "tag",
     title: "Tag",
-    summary: "A word that says what state or kind a thing is, and a key of the keyboard.",
-    when: "Use a tag for a state that has a name. The word carries the meaning; a colour may support it.",
+    summary: "A named status or category, and a keyboard keycap.",
+    when: "Use tag to name a state or category inline, and key to name a keyboard shortcut. The word carries the meaning; colour only supports it.",
+    guide: [
+      "Use neutral tags by default and reserve palette colours for states that genuinely need to stand apart (such as “Late” or “Shipped”).",
+      "A tag is never a button — if it can be pressed, use a button or a choice."
+    ],
     code: `s.text("body", "Order 4128 ", s.tag({ colour: "red" }, "Late"))\ns.text("body", "Press ", s.key("Esc"), " to close.")`,
     shown: (s) => [
       s.text(
@@ -1460,8 +1618,13 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "tile",
     title: "Tile",
-    summary: "One large thing to press.",
-    when: "Use it where a few destinations each deserve a large target. It is a button, or with an href a link: it holds a pictogram, a number, a name and a note, and nothing else can be put in it. What is done to the thing it shows goes in its actions, not in buttons beside it.",
+    summary: "A large pressable destination with optional image, figure and actions.",
+    when: "Use tile when a small set of destinations each deserve a large, clear target — a button with onPress, or a link with href. For non-clickable grouping, use card.",
+    guide: [
+      "Do not turn every page into an equal wall of coloured tiles. Mix spans on the grid, use image when the destination is visual (such as a home or dish), and leave most tiles on the quiet ground.",
+      "Put actions that operate on the item (remove, save, share) in actions so they sit flush across the tile's foot.",
+      "Wrap side-by-side tiles in s.col({ span, fill: true }) so their heights match cleanly across the row."
+    ],
     code: `s.tile({ label: "Drafts", icon: "edit", value: "3", note: "Press to open", colour: "green", onPress })`,
     shown: (s, d) => [
       s.grid(
@@ -1560,8 +1723,12 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "toasts",
     title: "Toasts",
-    summary: "What just happened, said in the top corner of the window.",
-    when: "Use them to confirm something a person just did. They are notices the Model holds, so the Model decides how long they stay. Never put in one something a person must read.",
+    summary: "Brief confirmations stacked in the top corner of the window.",
+    when: "Use toasts to confirm an action that just completed. Never put critical errors or instructions a person must read inside a toast — use a notice or field error instead.",
+    guide: [
+      "Keep at most two or three toasts on screen at once; a stack of ten confirms nothing.",
+      "Always pass a stable key on each s.notice inside toasts so the exact dismissed toast slides out cleanly."
+    ],
     code: `s.page({},\n  …,\n  // the last child of the page\n  s.toasts({ label: "Notifications" },\n    ...model.toasts.map((toast) =>\n      s.notice({ key: toast.id, title: toast.text, dismiss: { label: "Dismiss", onPress: Message.Dismissed({ id: toast.id }) } })\n    )\n  )\n)`,
     shown: (s, d) => [s.button({ onClick: d.toast("Saved to your files") }, "Save")],
     options: [
@@ -1580,8 +1747,11 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "toggle",
     title: "Toggle",
-    summary: "Something that is on or off, and takes effect at once.",
-    when: "Use it for a setting that applies the moment it is switched. For something that waits for a form to be sent, use a check.",
+    summary: "An on-or-off switch that takes effect immediately.",
+    when: "Use toggle for a setting that applies the moment it is switched. For a choice submitted later with a form, use check.",
+    guide: [
+      "Write the label for the on state (“Unread only”, “Step-free routes”) so the switch never reads like a double negative."
+    ],
     code: `s.toggle({ label: "Unread only", on, onChange: (on) => Message.Switched({ on }) })`,
     shown: (s, d) => [
       s.toggle({ label: "Unread only", on: d.flag("toggle"), onChange: d.setFlag("toggle") }),
@@ -1606,8 +1776,11 @@ export const components: ReadonlyArray<Page> = [
   component({
     slug: "trail",
     title: "Trail",
-    summary: "Where you came from: the way here from the top.",
-    when: "Use it where places really are nested, to show the way down from the top. This site is flat, so it has none.",
+    summary: "Breadcrumbs showing the path down from the top.",
+    when: "Use trail only when places are genuinely nested in a hierarchy, such as folders or categories. Flat apps covered by the navigator do not need one.",
+    guide: [
+      "End the trail with the current page in here (plain text, not a link) so people see both where they came from and where they stopped."
+    ],
     code: `s.trail({\n  label: "Example trail",\n  steps: [{ label: "Projects", href: "/" }, { label: "Standard", href: "/docs/button" }],\n  here: "README"\n})`,
     shown: (s) => [
       s.trail({

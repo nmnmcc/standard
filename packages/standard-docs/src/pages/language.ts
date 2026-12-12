@@ -7,13 +7,12 @@ import { DocsRoute } from "../routes.ts"
 
 const doc = (slug: string) => DocsRoute.Doc.href({ params: { slug } })
 
-/** One of the five ideas: what it means, where Metro went wrong with it, what Standard does, and the rules that carry it out. */
-const idea = (
+/** One first principle: why it holds, what Standard does, and the rules that carry it out. */
+const principle = (
   s: S,
   spec: {
     readonly title: string
-    readonly meaning: string
-    readonly wrong: string
+    readonly why: string
     readonly here: string
     readonly rules: string
   }
@@ -21,10 +20,9 @@ const idea = (
   part(
     s,
     spec.title,
-    s.text("body", spec.meaning),
+    s.text("body", spec.why),
     s.facts(
       {},
-      { name: "Where Metro went wrong", value: spec.wrong },
       { name: "What Standard does", value: spec.here },
       { name: "The rules that carry it out", value: spec.rules }
     )
@@ -50,39 +48,56 @@ export const language: ReadonlyArray<Page> = [
     slug: "",
     group: "Introduction",
     title: "Overview",
-    summary: "A design language for interfaces, and the libraries that hold a page to it.",
+    summary: "A design language built from first principles, and the library that holds every page to it.",
     body: (s) => [
       s.text(
         "lead",
-        "Standard is the Swiss Style of graphic design, taken as far as an interface needs: a grid, one typeface, flat colour that means something, and no ornament. Its ideas are the five of Metro, worked out again for today. An app built with it is one canvas, with the navigator staying in the window and every view moving across it; its components are built around what a person does; and nobody in it gets lost."
+        "Standard is a design language for interfaces, and a library whose builders take nothing but tokens. It fixes the floor — alignment, contrast, readable type, visible structure, and one interaction model — so your mind is free to design an interface that truly fits your product."
+      ),
+      s.text(
+        "body",
+        "A strict grammar is not a template for mediocrity. The rules remove ornament and guesswork; they do not decide your typeface, your theme colour, your proportions, your rhythm, or how your users move through their work. Read the principles first, then see how to compose with them."
       ),
       s.grid(
         {},
         s.col(
-          { span: 3, fill: true },
+          { span: 5, fill: true },
           s.card(
             { colour: "red" },
             s.text("label", "01"),
             s.text("heading", "Principles"),
-            s.text("body", "Five ideas from Metro, worked out again, and the eight rules that carry them out.")
+            s.text("body", "Five first principles, the eight rules that carry them out, and where they come from.")
           ),
           s.text("body", s.link({ href: doc("principles") }, "Read the principles"))
         ),
         s.col(
-          { span: 3, fill: true },
+          { span: 5, fill: true },
           s.card(
-            { colour: "blue" },
+            { colour: "orange" },
             s.text("label", "02"),
-            s.text("heading", "Foundations"),
-            s.text("body", "The grid, the type, the colours, the pictograms and the motion every page is made of.")
+            s.text("heading", "Designing with Standard"),
+            s.text(
+              "body",
+              "How to turn a strict grammar into a distinctive UI that fits your product, instead of copying defaults."
+            )
           ),
-          s.text("body", s.link({ href: doc("layout") }, "Start with layout"))
+          s.text("body", s.link({ href: doc("designing") }, "Learn how to design with it"))
         ),
         s.col(
-          { span: 3, fill: true },
+          { span: 5, fill: true },
+          s.card(
+            { colour: "blue" },
+            s.text("label", "03"),
+            s.text("heading", "Foundations"),
+            s.text("body", "The canvas, the grid, the type, the colours, the pictograms, wayfinding, motion and input.")
+          ),
+          s.text("body", s.link({ href: doc("canvas") }, "Start with the canvas"))
+        ),
+        s.col(
+          { span: 5, fill: true },
           s.card(
             { colour: "green" },
-            s.text("label", "03"),
+            s.text("label", "04"),
             s.text("heading", "Components"),
             s.text(
               "body",
@@ -97,15 +112,15 @@ export const language: ReadonlyArray<Page> = [
         "How this site is put together",
         s.text(
           "body",
-          "The navigator has one layer: the four places of the site, each a pictogram and its name, and each one press away. The site has one colour, the accent of its theme: the place you are at is a block of it. A place starts with what is in it, the pages of its group, each by its name. On a narrow window the places are a row of tabs along the bottom. Go to another place, and it is there at once. Go to the page before or after this one, at the foot of the page, and it comes in at the side, whole, as the page you leave goes out."
+          "This site is built with Standard and nothing else. The navigator sits along the top with four places, each one press away, and the pages of the current group sit in a column down the side. On a narrow window, the places move to the bottom bar and the pages fold into a strip with a button. The whole site has one theme colour: what is active is a block of it. Moving between places changes the view at once; moving between pages in a group slides the page across in order."
         )
       ),
       part(
         s,
-        "Examples",
+        "One grammar, six products",
         s.text(
           "body",
-          "Six apps built with the package, served beside this site. The bank, the estate agency, the café and the blog are whole products, and were built to find out what the language was missing."
+          "Six apps built with the package, served beside this site. They use the same rules and builders, yet each makes different choices in voice, proportion, density and flow."
         ),
         s.list(
           { marker: "none", ruled: true },
@@ -133,7 +148,7 @@ export const language: ReadonlyArray<Page> = [
             s.br,
             s.em(
               "muted",
-              "A menu to order from, drinks made your way, a basket, a checkout, an order you can follow, and a stamp card."
+              "A coffee-brown theme, a menu to order from, drinks made your way, a basket, a checkout, an order you can follow, and a stamp card."
             )
           ),
           s.text(
@@ -167,7 +182,7 @@ export const language: ReadonlyArray<Page> = [
           rows: [
             [
               "@nmnmcc/standard",
-              "The library. Its Standard module is the language itself: grid, type, colour, text, forms, and the motion of a change of view. Its Ui module adds interactive components in that language."
+              "The library. Its Standard module is the language itself: grid, type, colour, text, forms, theme, and view travel. Its Ui module adds interactive components in that language. Palette exposes the OKLCH colour math, and Extend is the door for layers built on top."
             ],
             [
               "@nmnmcc/standard-docs",
@@ -182,71 +197,48 @@ export const language: ReadonlyArray<Page> = [
     slug: "principles",
     group: "Introduction",
     title: "Principles",
-    summary: "Five ideas, where Metro went wrong with them, and the eight rules that carry them out here.",
+    summary:
+      "Five first principles about how people read and act, the eight rules that carry them out, and their lineage.",
     body: (s) => [
       s.text(
         "lead",
-        "Standard starts from five ideas. They are the ideas of Metro, the design language of Windows Phone. The ideas were right; the way Metro carried them out was not. Standard keeps the ideas, leaves the look, and works each idea out again for today: for a finger, a mouse and a keyboard at the same time, for a window of any size, for light and dark, for people who use a screen reader, and with a type system that keeps every page to them."
+        "Standard does not start from a visual trend or a nostalgic look. It starts from five truths about how people read a screen and act on it. Every rule in the language and every component in the library follows from these five."
       ),
-      idea(s, {
-        title: "Clean, light, open, fast",
-        meaning: "Nothing is on a page that does not need to be there, and what is there answers at once.",
-        wrong:
-          "Its panoramas and hubs were open, but they kept the structure out of sight. A few screens in, a person no longer knew where they were, or the way back.",
-        here: "Open does not mean hidden. The grid and the door make the structure plain, and the navigator, the pager and the trail say it in words. A press answers at once, with no wait for a second tap. One stylesheet, Effect as the only dependency, and pages that can be made on the server keep it fast.",
-        rules: "1. Everything sits on the grid. 4. No ornament. 7. Nobody gets lost."
+      principle(s, {
+        title: "1. An interface is a tool for reading and acting, not a picture to decorate",
+        why: "A person opens an interface to read something or do something. Every mark on the screen either helps them read, helps them act, or gets in the way. Shadows, rounded corners, textures and decorative colour compete with real meaning.",
+        here: "Standard leaves ornament out. Force comes from the size and weight of type; separation comes from rules, space and flat grounds. What is selected or current is a whole block of colour, never a decorative line under a word.",
+        rules: "4. No ornament."
       }),
-      idea(s, {
-        title: "Celebrate typography",
-        meaning: "Type is the picture. A page gets its force from the size and the weight of its letters.",
-        wrong:
-          "It used type as an ornament: thin weights, every word in small letters, and headings cut off at the edge of the screen. That was hard to read, and every app had to use the same typeface.",
-        here: "Type is celebrated by being read. There are two weights, regular and bold, and no thin one; there are seven sizes and no others. Text is flush left, and a line has 68 characters at most. Every app chooses its own family.",
-        rules: "2. One typeface, two weights, a fixed scale."
+      principle(s, {
+        title: "2. Structure is visible; nothing hides behind a trick",
+        why: "When navigation is hidden behind corners, gestures, hover states or mystery icons, people lose their place and touch users are left out. A finger cannot hover, and nobody should have to guess what can be pressed.",
+        here: "Every page sits on one twelve-column grid and one canvas. The navigator stays in view so every place is one press away. Controls are solid blocks stepped from their ground, actions sit on the exact surface they act on, and mouse, finger and keyboard get the exact same states.",
+        rules:
+          "1. Everything sits on the grid. 5. Around the component, not the screen. 6. The app is one canvas. 7. Nobody gets lost."
       }),
-      idea(s, {
-        title: "Alive in motion",
-        meaning: "Movement says what happened, and where things went.",
-        wrong:
-          "Every screen had a show of its own. Live tiles moved all the time so that they would be looked at, and things faded in and out.",
-        here: "A change of view is one movement, the same everywhere, and which way it goes comes from the history. A thing moves only when it changes place, and nothing fades. Hold Shift down to see a movement slowly; with reduced motion there is none.",
-        rules: "6. The app is one canvas. 8. Things move. Nothing fades."
+      principle(s, {
+        title: "3. Sameness makes difference speak",
+        why: "When every card picks its own font size, margin and colour, the screen turns into noise and nothing stands out. When the grid, the type scale, the spacing and the quiet ground stay steady, a single shift in size, position or colour speaks at once.",
+        here: "One typeface, two weights, seven sizes, one spacing scale, and one quiet theme colour that tints paper, ink and surfaces faintly while marking what is active at full strength. Every colour is computed in OKLCH to reach at least 4.5 to 1 contrast on every ground, in light and dark — never guessed by eye.",
+        rules: "2. One typeface, two weights, a fixed scale. 3. Colour is flat, and means something."
       }),
-      idea(s, {
-        title: "Content, not chrome",
-        meaning:
-          "What a person came for comes first. The parts of the interface that are not content, the chrome, are kept to what is needed.",
-        wrong:
-          "In taking the chrome away, it took away the signs of what can be pressed. Commands were behind “…”, the charms were behind the corners and the edges of the screen, and words that could be pressed looked like any other words.",
-        here: "Less chrome, but never less of what says that a thing can be pressed. A control is a solid block, one step from its ground. What can be done to a thing is part of its surface. Nothing is behind a hover, a long press, a corner or a swipe. The navigator is the one piece of chrome that stays in the window.",
-        rules: "5. Around the component, not the screen. 6. The app is one canvas."
+      principle(s, {
+        title: "4. Motion is geometry, not theatre",
+        why: "A fade makes a thing vanish in one place and appear in another without saying how. Decorative motion pulls the eye away from the work.",
+        here: "State changes at once, and nothing fades. A thing moves only when it changes place — whole, on a clear path the eye can follow. A view change moves across the canvas in the direction of travel. Hold Shift down to slow every movement ten times; with reduced motion, nothing moves at all.",
+        rules: "8. Things move. Nothing fades."
       }),
-      idea(s, {
-        title: "Authentically digital",
-        meaning: "A screen is not paper, leather or glass, and does not act as if it were.",
-        wrong:
-          "It went so flat that it lost depth and contrast together. Its colours were picked by eye, and an accent used as text was often too light to read.",
-        here: "Digital means worked out and checked. Every colour comes from a hue by an algorithm, and can be read at 4.5 to 1, in light and in dark. There is no depth to act out: nothing is seen at an angle and nothing casts a shade. What is in front of the page is told apart by a veil of the page's own ground, flat, at half strength.",
-        rules: "3. Colour is flat, and means something. 4. No ornament."
+      principle(s, {
+        title: "5. Fix the floor, free the room",
+        why: "Design rules kept only as advice break under deadline pressure, and teams spend hours debating pixel radii and contrast ratios instead of solving the user's problem.",
+        here: "The TypeScript compiler and the test suite hold the grammar for you: alignment, contrast, line length, touch targets and focus cannot silently break. That leaves your mind free for the real design of your product — hierarchy, proportion, voice, rhythm and flow.",
+        rules: "See Designing with Standard for how to use that freedom."
       }),
-      s.text(
-        "body",
-        "One thing copies a real object, on purpose: the ",
-        s.link({ href: doc("flap") }, "flap"),
-        " readout. It is the split-flap board of a station or an airport, and it is the bridge between the things people know from life and the digital system. Nothing else copies a real object."
-      ),
-      part(
-        s,
-        "Across all five",
-        s.text(
-          "body",
-          "Metro was made for phones of a few fixed sizes, and for a finger. Its rules were advice, and an app kept them or did not. Standard is made for a window of any size, and a finger, a mouse and a keyboard get the same states from it. Its rules are kept by the types and the tests: a page made with s cannot break them."
-        )
-      ),
       s.rule({}),
       s.text(
         "lead",
-        "The eight rules that carry out the five ideas. The first four are the Swiss style; the last four are what an interface adds to a poster."
+        "The eight rules that carry out the five principles. The first four are the Swiss Style of graphic design; the last four are what an interactive interface adds to a poster."
       ),
       part(
         s,
@@ -269,7 +261,7 @@ export const language: ReadonlyArray<Page> = [
         "3. Colour is flat, and means something",
         s.text(
           "body",
-          "An app has one theme, and the theme has one colour: the accent. It is everywhere, faintly, in the paper, the ink and every surface, and fully in what is active, so the app is one thing wherever you are in it. A palette of eight is there for marks that tell things of one kind apart, such as a tag or a series of a chart. What Standard asks is that colour be flat, and be there to tell things apart or to say what is active. A colour that only decorates is noise."
+          "An app has one theme, and the theme has one colour: the accent. It is everywhere, faintly, in the paper, the ink and every surface, and fully in what is active, so the app is one thing wherever you are in it. A palette of eight is there for marks that tell things of one kind apart, such as a tag or a series of a chart. Colour is flat, and is there to tell things apart or to say what is active. A colour that only decorates is noise."
         )
       ),
       part(
@@ -320,9 +312,18 @@ export const language: ReadonlyArray<Page> = [
         ),
         s.text("body", s.link({ href: doc("motion") }, "Motion"), " lists every motion and its reason.")
       ),
+      s.rule({}),
       part(
         s,
-        "What Standard takes from public transport, and what it leaves",
+        "Where these ideas come from",
+        s.text(
+          "body",
+          "These principles did not appear out of nowhere. Standard learns from three traditions, taking what works and leaving what does not."
+        )
+      ),
+      part(
+        s,
+        "Public transport signage",
         s.text(
           "body",
           "The signage of a transport network is the best-tested interface there is: read by anyone, in a hurry, from a distance, the first time. Standard takes how it works, not how it looks."
@@ -334,6 +335,293 @@ export const language: ReadonlyArray<Page> = [
           "Taken: at every point you can tell where you are and what comes next, without having to remember.",
           "Left: lines, stations and network maps. An app is not a network and its views are not stops. Its places are in one order, and the window moves between them."
         ])
+      ),
+      part(
+        s,
+        "Metro, worked out again",
+        s.text(
+          "body",
+          "Windows Phone's Metro had five right ideas, and carried each one out in a way that broke down in practice. Standard keeps the ideas, leaves the look, and enforces them with types and tests."
+        ),
+        s.table({
+          columns: [{ title: "Idea" }, { title: "Where Metro went wrong" }, { title: "What Standard does instead" }],
+          rows: [
+            [
+              "Clean, light, open, fast",
+              "Panoramas hid structure; a few screens in, people were lost.",
+              "Open never means hidden. The grid, navigator, pager and trail keep structure in plain sight."
+            ],
+            [
+              "Celebrate typography",
+              "Thin weights, all lowercase, headings cut off at the screen edge, one forced typeface.",
+              "Regular and bold only, seven clear sizes, 68-character lines, and every app chooses its own typeface."
+            ],
+            [
+              "Alive in motion",
+              "Live tiles moved for attention; every screen had its own show and things faded.",
+              "One motion grammar across the canvas; nothing fades and nothing moves just to be looked at."
+            ],
+            [
+              "Content, not chrome",
+              "Stripped away signs of what could be pressed; hid commands behind “…” and screen corners.",
+              "Less chrome, never less clarity. Controls are solid blocks; actions sit on the surface they act on."
+            ],
+            [
+              "Authentically digital",
+              "Picked colours by eye, so accents as text often failed contrast; went flat without hierarchy.",
+              "Colours computed in OKLCH to 4.5 to 1 in light and dark; depth shown cleanly by a flat half-ground veil."
+            ]
+          ]
+        }),
+        s.text(
+          "body",
+          "One thing copies a real object, on purpose: the ",
+          s.link({ href: doc("flap") }, "flap"),
+          " readout. It is the split-flap board of a station or an airport, and it is the bridge between the things people know from life and the digital system. Nothing else copies a real object."
+        )
+      )
+    ]
+  },
+  {
+    slug: "designing",
+    group: "Introduction",
+    title: "Designing with Standard",
+    summary:
+      "A strict grammar is not a template for mediocrity. How to use Standard to build a UI that fits your product.",
+    body: (s) => [
+      s.quote(
+        { by: "Josef Müller-Brockmann", from: "Grid Systems in Graphic Design" },
+        "The grid system is an aid, not a guarantee."
+      ),
+      s.text(
+        "lead",
+        "Strict systems often produce mediocre interfaces. Not because the rules are too tight, but because people treat the rules as a list of things they cannot do and copy the default page. Standard holds the floor so your work cannot fall below clear, readable craft. Making it fit your product — and giving it real character — is still your design work."
+      ),
+      part(
+        s,
+        "The trap of following rules blindly",
+        s.text(
+          "body",
+          "It is easy to obey every rule in Standard and still build a dull page: keep the default red, put three equal cards in a row, set every title in heading and every line in body, leave every section on plain paper, and place the navigator wherever the docs site puts it. That page compiles and passes every check, yet it says nothing about the product."
+        ),
+        s.text(
+          "body",
+          "A grammar does not write the sentence for you. Think of Standard as the floor you stand on, not the ceiling over your head. Every choice Standard locks down (alignment, contrast, touch targets, line length) is a choice that never made a product unique anyway. Every choice that actually shapes how a product feels and works is still yours."
+        )
+      ),
+      part(
+        s,
+        "Six design choices Standard leaves to you",
+        s.list(
+          { marker: "number", ruled: true },
+          s.text(
+            "body",
+            s.em("strong", "Give the product a voice: typeface and theme."),
+            " Standard ships no typeface and forces no colour. Choose a grotesque or geometric family whose weight and rhythm match your product, and pick one theme colour in ",
+            s.code("Standard.theme"),
+            ". A warm coffee brown (",
+            s.code("#a0522d"),
+            "), a deep cobalt (",
+            s.code("#0a7cff"),
+            "), a quiet moss, or a pure grey (",
+            s.code("#555555"),
+            ") changes the entire atmosphere while keeping every contrast guarantee."
+          ),
+          s.text(
+            "body",
+            s.em("strong", "Compose with proportion, not equal boxes."),
+            " Twelve columns divide by 2, 3, 4 and 6 — and even more importantly, they allow asymmetric balance: ",
+            s.code("3 + 9"),
+            " for a sticky index beside long reading, ",
+            s.code("4 + 8"),
+            " for a summary beside a form, ",
+            s.code("8 + 4"),
+            " for a main workspace beside context, or open columns with ",
+            s.code("start"),
+            " so space itself does work. Equal boxes everywhere flatten every priority into the same level."
+          ),
+          s.text(
+            "body",
+            s.em("strong", "Use the full type scale."),
+            " Without shadows or borders, contrast in size and weight carries the page. Do not stay in the safe middle (",
+            s.code("heading"),
+            " and ",
+            s.code("body"),
+            "). Put the one thing a person came for — a balance, a headline, a departure time, a price — in ",
+            s.code("display"),
+            " or ",
+            s.code("title"),
+            ", and push supporting detail down to ",
+            s.code("caption"),
+            " or ",
+            s.code("label"),
+            "."
+          ),
+          s.text(
+            "body",
+            s.em("strong", "Pace the page with grounds and density."),
+            " Alternate ",
+            s.code("paper"),
+            ", ",
+            s.code("ink"),
+            " and ",
+            s.code("accent"),
+            " sections with intent so the eye feels the change of chapter. Match spacing (",
+            s.code("pad"),
+            ", ",
+            s.code("gap"),
+            ") and component density (",
+            s.code("dense"),
+            " on ",
+            s.code("board"),
+            ", ",
+            s.code("beside"),
+            " on ",
+            s.code("facts"),
+            ") to the task: tight and scannable for a ledger, open and quiet for an article."
+          ),
+          s.text(
+            "body",
+            s.em("strong", "Fit wayfinding and actions to the work."),
+            " Put the navigator at the ",
+            s.code("side"),
+            " for deep tools, along the ",
+            s.code("top"),
+            " for reading and reference, or along the ",
+            s.code("bottom"),
+            " for thumb-first flows. Give your app's single main verb to ",
+            s.code("navigator.action"),
+            ", and put every other action directly on the ",
+            s.code("tile"),
+            ", ",
+            s.code("card"),
+            ", ",
+            s.code("item"),
+            " or ",
+            s.code("dialog"),
+            " it acts on."
+          ),
+          s.text(
+            "body",
+            s.em("strong", "Know where Standard ends and your instrument begins."),
+            " Standard governs the frame, the words, the layout and the controls. When the heart of your product is a map, a drawing canvas, a timeline or a custom instrument, place it cleanly on the grid with ",
+            s.code("s.child"),
+            ", give it the whole window with ",
+            s.code("s.fullscreen"),
+            ", or build a dedicated domain layer through ",
+            s.code("@nmnmcc/standard/Extend"),
+            "."
+          )
+        )
+      ),
+      example(
+        s,
+        "Same grammar, different presence: timid symmetry vs. purposeful proportion",
+        `// Timid: equal boxes, safe middle type, no clear focal point
+s.grid({ gap: 2 },
+  s.col({ span: 5 }, s.card({}, s.text("heading", "Balance"), s.text("body", "£12,480.00"))),
+  s.col({ span: 5 }, s.card({}, s.text("heading", "Pending"), s.text("body", "£340.00")))
+)
+
+// Purposeful: asymmetric 7 + 3 split, strong ground, full type scale
+s.grid({ gap: 2 },
+  s.col({ span: 7, fill: true },
+    s.card({ tone: "ink", gap: 2 },
+      s.text("label", "Current account"),
+      s.text("display", "£12,480.00"),
+      s.text("caption", "Available now")
+    )
+  ),
+  s.col({ span: 3, fill: true },
+    s.card({ gap: 2 },
+      s.text("label", "Pending"),
+      s.text("title", "£340.00"),
+      s.text("caption", "2 card payments")
+    )
+  )
+)`,
+        s.text("caption", "Timid symmetry: everything has the same weight."),
+        s.grid(
+          { gap: 2 },
+          s.col({ span: 5 }, s.card({}, s.text("heading", "Balance"), s.text("body", "£12,480.00"))),
+          s.col({ span: 5 }, s.card({}, s.text("heading", "Pending"), s.text("body", "£340.00")))
+        ),
+        s.text("caption", "Purposeful proportion: one clear focal point, asymmetric split, distinct ground."),
+        s.grid(
+          { gap: 2 },
+          s.col(
+            { span: 7, fill: true },
+            s.card(
+              { tone: "ink", gap: 2 },
+              s.text("label", "Current account"),
+              s.text("display", "£12,480.00"),
+              s.text("caption", "Available now")
+            )
+          ),
+          s.col(
+            { span: 3, fill: true },
+            s.card(
+              { gap: 2 },
+              s.text("label", "Pending"),
+              s.text("title", "£340.00"),
+              s.text("caption", "2 card payments")
+            )
+          )
+        )
+      ),
+      part(
+        s,
+        "How six different products use the same grammar",
+        s.text(
+          "body",
+          "Every example in this repository is built with the same package. Notice how each one adapts Standard to its domain instead of repeating one layout."
+        ),
+        s.table({
+          columns: [{ title: "Product" }, { title: "What leads the page" }, { title: "How it uses Standard" }],
+          rows: [
+            [
+              "Bank",
+              "Balances in large type, then a dense ledger",
+              "Side navigator, dense board with numeric tabular figures, facts for transfer confirmation, calm neutral theme."
+            ],
+            [
+              "Estate agency",
+              "Pictures of homes and key figures",
+              "Tiles with edge-to-edge photos and attached actions, filter controls beside results, three-step route for valuation."
+            ],
+            [
+              "Café",
+              "Warm coffee-brown theme and fast ordering",
+              "Custom theme (#a0522d), steppers for quantities, card with form-submitting checkout action, live order route."
+            ],
+            [
+              "Blog",
+              "Long-form reading with room to breathe",
+              "Selectable article stacks, quotes on their own surface, captioned figures, asymmetric aside beside the text."
+            ],
+            [
+              "Station",
+              "Live departures read at a glance",
+              "Split-flap readouts, coloured line bullets, scannable departure board, dialog for stop details."
+            ],
+            [
+              "Poster",
+              "Pure typographic tension",
+              "Language module only (no Ui components): asymmetric columns, display type, rules, and switching themes."
+            ]
+          ]
+        })
+      ),
+      part(
+        s,
+        "A short check before you ship",
+        points(s, [
+          "Does the page have one unmistakable focal point, or is every block shouting at the same size?",
+          "Are your columns shaped by the content, or did you divide by 3 out of habit?",
+          "Does your theme colour and typeface belong to this product, or did you leave the defaults untouched?",
+          "Is every action attached to the surface it acts on, and every place in the navigator named for what users actually do?",
+          "Where the product needs a custom instrument (a map, a canvas, a rich preview), did you give it a clean place with s.child instead of forcing it into cards?"
+        ])
       )
     ]
   },
@@ -341,7 +629,7 @@ export const language: ReadonlyArray<Page> = [
     slug: "installation",
     group: "Introduction",
     title: "Installation",
-    summary: "One package, one stylesheet, a typeface you choose, and no build step of your own.",
+    summary: "One package, one stylesheet, your own typeface and theme, and no build step of your own.",
     body: (s) => [
       part(
         s,
@@ -357,14 +645,22 @@ export const language: ReadonlyArray<Page> = [
       ),
       part(
         s,
-        "Choose a typeface",
+        "Choose a typeface and a theme",
         s.text(
           "body",
-          "Standard leaves the typeface to you. Load one, a neo-grotesque if possible, and name it. Without this the page is set in the one the system has."
+          "Standard leaves the typeface and the theme colour to you. Load a typeface — a neo-grotesque if possible — and name it in CSS. Without this, the page uses the system's own grotesque."
         ),
         s.listing(
           { label: "Typeface" },
           `:root {\n  --s-font: "Geist Variable";\n  --s-font-mono: "Geist Mono Variable"; /* optional: for code */\n}`
+        ),
+        s.text(
+          "body",
+          "Give your app's theme colour in the ",
+          s.code("head"),
+          " of its root component with ",
+          s.code("Standard.theme"),
+          ". From that one hex code, Standard computes the paper tint, the ink tint, muted text, and readable accents for light and dark."
         )
       ),
       part(
@@ -384,7 +680,7 @@ export const language: ReadonlyArray<Page> = [
         ),
         s.listing(
           { label: "A component" },
-          `import { Ui } from "@nmnmcc/standard"
+          `import { Standard, Ui } from "@nmnmcc/standard"
 import { Schema } from "effect"
 import { Component } from "effect/ui"
 
@@ -394,17 +690,20 @@ const Logic = Component.define({
   message: Schema.Literal("Switched")
 }).logic({ init: () => false, update: ($) => !$.model })
 
-export const Unread = Ui.component(Logic, (s, on) =>
-  s.page({},
-    s.section({ as: "main" },
-      s.grid({},
-        s.col({ span: 6 },
-          s.text("title", "Inbox"),
-          s.toggle({ label: "Unread only", on, onChange: () => "Switched" })
+export const Unread = Ui.component(
+  Logic,
+  (s, on) =>
+    s.page({},
+      s.section({ as: "main" },
+        s.grid({},
+          s.col({ span: 6 },
+            s.text("title", "Inbox"),
+            s.toggle({ label: "Unread only", on, onChange: () => "Switched" })
+          )
         )
       )
-    )
-  )
+    ),
+  { head: () => [Standard.theme("#0a7cff")] }
 )`
         )
       ),
@@ -459,7 +758,6 @@ export const Unread = Ui.component(Logic, (s, on) =>
           "The page behind a dialog stays where it is. A veil of half the page's own ground is over it, and over everything else in the window: so the page is paler in the light scheme and darker in the dark scheme, and the dialog is what stands out. The veil is there at once, and gone at once.",
           "The navigator is a surface with a block of colour on it, not a list behind a line: the places of the app, at the side, along the top, or along the bottom. Every place is one press away. A place may have pages under it; the navigator puts those at the top of the page, or in a column down its side, and they are one press away too.",
           "The way back is the way you came: closing moves a dialog back out, and going back a page moves the window the other way.",
-          "From one place of the navigator to another, the view does not move: the new one is there at once. Between two pages under one place, it moves by their order there: on to a later one, back to an earlier one, the way the row of pages moves. Anywhere else it moves by the history.",
           "Components do not know where the window is. Each is the same wherever the grid puts it."
         ])
       ),
@@ -573,6 +871,18 @@ s.page({},
           "body",
           "Distances are steps of a scale in half-baselines: 0, 1, 2, 3, 4, 6, 8, 12, 16, 24. There is no 5."
         )
+      ),
+      part(
+        s,
+        "Using the grid well",
+        s.text(
+          "body",
+          "Twelve columns exist because twelve divides cleanly by 2, 3, 4 and 6 — and because it lets you build asymmetric proportions: 3 + 9 for an index beside reading, 4 + 8 for context beside a form, 8 + 4 for a workspace beside an aside. Do not divide every row into three equal boxes by habit. Leave columns empty with ",
+          s.code("start"),
+          " when open space serves the page, and use ",
+          s.code("sticky"),
+          " when a summary or filter should travel with the scroll."
+        )
       )
     ]
   },
@@ -633,6 +943,7 @@ s.page({},
         "Rules",
         points(s, [
           "Display, title and heading are bold. Everything else is regular, with bold for emphasis.",
+          "Without ornament, contrast in size and weight carries the hierarchy. Use the full scale — from display down to caption — instead of keeping every block near body size.",
           "Text is flush left, and is never justified or centred. Lines of body text stop at 68 characters.",
           "Headings balance their lines; body text avoids a short last line.",
           "A link is in the accent and bold. It is not underlined. One that leaves the site ends in a pictogram that says so, and the one to the current page is a block of the accent."
@@ -884,6 +1195,7 @@ s.page({},
         points(s, [
           "Colour is flat. There is no transparency for effect.",
           "Colour tells things apart or says what is active. It is never the only sign: a thing told apart by colour also has a name, and a state also has a word.",
+          "Choose your theme colour for the mood of your product: a vivid hue for energy, a muted hue for warmth, or a grey for quiet neutrality. Pair paper, ink and accent grounds across sections to pace a long page.",
           "The yellow and black of a caution notice are fixed, whatever the page's colour."
         ])
       )

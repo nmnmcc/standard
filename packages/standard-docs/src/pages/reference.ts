@@ -10,7 +10,7 @@ export const reference: ReadonlyArray<Page> = [
     body: (s) => [
       s.text(
         "body",
-        "Standard is strict on purpose. A view gets ",
+        "Standard is strict on purpose: it fixes the floor so your mind is free for the real design of your product. A view gets ",
         s.code("s"),
         " in place of the usual ",
         s.code("h"),
@@ -44,14 +44,13 @@ export const reference: ReadonlyArray<Page> = [
         "The door",
         s.text(
           "body",
-          "A layer above the language is built through ",
-          s.code("@nmnmcc/standard/Extend"),
-          ", as the Ui module is",
-          ", which makes nodes out of what ",
-          s.code("h"),
-          " builds. Whoever imports it is responsible for the result. A page that does not import it cannot leave the system. ",
+          "Standard governs the frame, the layout, the text and the controls — not every domain instrument a product may need. ",
           s.code("s.child"),
-          " places any Effect UI component, which is where a chart or a map comes in."
+          " places any Effect UI component cleanly on the grid, which is where a map, a drawing canvas or a custom instrument belongs. To build a reusable layer above the language, import ",
+          s.code("@nmnmcc/standard/Extend"),
+          " (the way the Ui module itself is built), which turns what ",
+          s.code("h"),
+          " builds into nodes. Whoever imports it is responsible for keeping the result true to the language; a page that does not import it cannot leave the system."
         )
       )
     ]
@@ -62,6 +61,10 @@ export const reference: ReadonlyArray<Page> = [
     title: "Not provided",
     summary: "What other libraries have and Standard does not, and what to use instead.",
     body: (s) => [
+      s.text(
+        "body",
+        "Every omission here follows from the first principles: if a pattern hides structure, relies on hover, or adds ornament without meaning, Standard leaves it out and gives a direct way instead."
+      ),
       s.table({
         columns: [{ title: "Elsewhere" }, { title: "Here" }, { title: "Why" }],
         rows: [
