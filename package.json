@@ -17,6 +17,6 @@
     "dev:blog": "pnpm --filter @nmnmcc/standard build && pnpm --filter @nmnmcc/example-blog dev"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
