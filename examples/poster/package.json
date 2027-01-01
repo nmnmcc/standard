@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@nmnmcc/standard": "workspace:*",
-    "effect": "^4.2.1"
+    "effect": "^4.2.2"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }
